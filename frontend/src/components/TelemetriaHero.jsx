@@ -149,6 +149,10 @@ export function TelemetriaHero() {
                 <img
                   src="/imagenes/hero-escalante.jpg"
                   alt={t('telemetriaHero.heroAlt')}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = '/imagenes/experiencia-terrazas.svg';
+                  }}
                   className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700 ease-out"
                   loading="eager"
                 />
