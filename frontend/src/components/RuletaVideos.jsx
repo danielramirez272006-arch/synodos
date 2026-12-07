@@ -431,15 +431,21 @@ export function RuletaVideos() {
     setConsultaGemini('');
     setBuscandoGemini(true);
 
-    const msgUsuario = { id: `u_${Date.now()}`, rol: 'usuario', texto: q };
-    setMensajesChat((prev) => [...prev, msgUsuario]);
+    // Sin historial de chat: solo se reproduce el video encontrado
+    setMensajesChat([]);
+    const reproducirResultado = (videoObj, inicioSeg = 0) => {
+      if (!videoObj || !videoObj.id) return;
+      abrirReproductor({ video: videoObj, indice: 0, inicio: inicioSeg || 0, origen: 'chat', opener: null, origenEl: null });
+    };
+    const avisoEmergencia = (texto) => {
+      setMensajesChat([{ id: `a_${Date.now()}`, rol: 'asistente', texto, esEmergencia: true }]);
+    };
 
     try {
       // 1. Caso de refinamiento: «uno más corto»
       if (esRefinamientoCorto(qCatalogo)) {
         if (!ultimoTema || !ultimoTema.videos || ultimoTema.videos.length === 0) {
-          setMensajesChat((prev) => [
-            ...prev,
+          setMensajesChat([
             {
               id: `a_${Date.now()}`,
               rol: 'asistente',
@@ -461,36 +467,9 @@ export function RuletaVideos() {
           const ordenados = [masCorto.video, ...candidatos.filter((c) => c.video.id !== masCorto.video.id).map((c) => c.video)].slice(0, 3);
           aplicarResultadosAlCarrusel(ordenados);
           const frag = masCorto.fragmento;
-          setMensajesChat((prev) => [
-            ...prev,
-            {
-              id: `a_${Date.now()}`,
-              rol: 'asistente',
-              texto: t('videos.msgMasCorto', {
-                tema: ultimoTema.query,
-                titulo: masCorto.video.titulo,
-                duracion: formatoTiempo(masCorto.video.duracion || 0),
-                extra: frag ? frag.respuesta : masCorto.video.resumen || ''
-              }),
-              videoPrincipal: masCorto.video,
-              fragmento: frag
-            }
-          ]);
+          reproducirResultado(masCorto.video, frag ? frag.inicio : 0);
         } else {
-          setMensajesChat((prev) => [
-            ...prev,
-            {
-              id: `a_${Date.now()}`,
-              rol: 'asistente',
-              texto: t('videos.msgYaMasCorto', {
-                titulo: videoActual?.titulo || '',
-                duracion: formatoTiempo(duracionActual),
-                tema: ultimoTema.query
-              }),
-              videoPrincipal: videoActual,
-              fragmento: ultimoTema.videos[0]?.fragmento || null
-            }
-          ]);
+          reproducirResultado(videoActual, ultimoTema.videos[0]?.fragmento?.inicio || 0);
         }
         return;
       }
@@ -525,18 +504,8 @@ export function RuletaVideos() {
 
         aplicarResultadosAlCarrusel(top3);
         setUltimoTema({ query: q, videos: coincidencias });
-
-        setMensajesChat((prev) => [
-          ...prev,
-          {
-            id: `a_${Date.now()}`,
-            rol: 'asistente',
-            texto: textoRespuesta,
-            videoPrincipal: principal.video,
-            fragmento: frag,
-            esEmergencia: Boolean(respBackend?.is_medical_emergency)
-          }
-        ]);
+        reproducirResultado(principal.video, frag ? frag.inicio : 0);
+        if (respBackend?.is_medical_emergency) avisoEmergencia(textoRespuesta);
       } else if (respBackend?.best_match?.youtube_id) {
         // Resultado en vivo desde YouTube Data API v3 (cuando no existe en el catálogo local de 6 videos)
         const mapYtVideo = (v) => ({
@@ -560,22 +529,13 @@ export function RuletaVideos() {
 
         aplicarResultadosAlCarrusel(listaYt);
         setUltimoTema({ query: q, videos: listaYt.map((video) => ({ video, fragmento: null })) });
-
-        setMensajesChat((prev) => [
-          ...prev,
-          {
-            id: `a_${Date.now()}`,
-            rol: 'asistente',
-            texto: respBackend.best_match.direct_answer || respBackend.best_match.why_recommended || t('videos.msgEncontrado', { n: listaYt.length }),
-            videoPrincipal: principalYt,
-            fragmento: null,
-            esEmergencia: Boolean(respBackend?.is_medical_emergency)
-          }
-        ]);
+        reproducirResultado(principalYt, 0);
+        if (respBackend?.is_medical_emergency) {
+          avisoEmergencia(respBackend.best_match.direct_answer || t('videos.msgEncontrado', { n: listaYt.length }));
+        }
       } else {
         // Sin coincidencias: informarlo con honestidad y sugerir temas que sí están en el catálogo
-        setMensajesChat((prev) => [
-          ...prev,
+        setMensajesChat([
           {
             id: `a_${Date.now()}`,
             rol: 'asistente',

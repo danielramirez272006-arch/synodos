@@ -330,27 +330,57 @@
 .gxw-chat-wrap {
   position: relative;
   z-index: 35;
-  padding: 76px clamp(20px, 3.4vw, 56px) 0;
+  padding: 120px clamp(20px, 3.4vw, 56px) 24px;
 }
 
 .gxw-chat {
-  max-width: 820px;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 18px 20px;
-  border-radius: 18px;
-  background: var(--gxw-mat);
-  border: 1px solid var(--gxw-line);
-  box-shadow: 0 20px 44px -28px rgba(80, 18, 40, .28);
+  padding: 26px 30px 24px;
+  border-radius: 40px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 44px -28px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
+.gxw-chat .syn-pill-search {
+  background: rgba(0, 0, 0, 0.28) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.gxw-chat .syn-pill-search:focus-within {
+  background: rgba(0, 0, 0, 0.40) !important;
+  border-color: rgba(242, 123, 145, 0.6) !important;
+}
+
+[data-tema='claro'] .gxw-chat {
+  background: rgba(255, 255, 255, 0.45);
+  border-color: rgba(85, 21, 45, 0.14);
+}
+
+[data-tema='claro'] .gxw-chat .syn-pill-search {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border-color: rgba(85, 21, 45, 0.16) !important;
+}
+
+[data-tema='claro'] .gxw .gxw-chat__chip {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(85, 21, 45, 0.14);
+}
+
 .gxw-chat__head {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px;
 }
 
@@ -458,6 +488,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 6px;
 }
 
@@ -471,8 +502,10 @@
   font-weight: 600;
   padding: 5px 11px;
   border-radius: 999px;
-  border: 1px solid var(--gxw-line);
-  background: var(--gxw-bg);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: var(--gxw-ink);
   cursor: pointer;
   transition: border-color .2s, background .2s;
@@ -483,6 +516,7 @@
 }
 
 .gxw-chat__log {
+  text-align: left;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -581,11 +615,12 @@
 
 @media (max-width: 639px) {
   .gxw-chat-wrap {
-    padding-top: 72px;
+    padding-top: 96px;
   }
 
   .gxw-chat {
-    padding: 14px;
+    padding: 20px 16px;
+    border-radius: 28px;
   }
 
   .gxw-chat__form {
@@ -803,7 +838,18 @@
   min-width: 0;
   width: 100%;
   max-width: 440px;
-  padding-bottom: 6px;
+  padding: 22px 24px 20px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 44px -28px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-tema='claro'] .gxw-info {
+  background: rgba(255, 255, 255, 0.45) !important;
+  border-color: rgba(85, 21, 45, 0.14);
 }
 
 .gxw-info__label {
