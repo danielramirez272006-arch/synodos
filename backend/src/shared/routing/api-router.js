@@ -620,7 +620,12 @@ router.patch('/places/owner/my-places/:id', requireAuth, async (req, res, next) 
       ...(body.pet_friendly !== undefined ? { petFriendly: body.pet_friendly } : {}),
       ...(body.decibelios !== undefined ? { decibelios: Number(body.decibelios) || 52 } : {}),
       ...(body.descripcion !== undefined ? { descripcion: String(body.descripcion).slice(0, 600) } : {}),
-      ...(body.menu_pet !== undefined ? { menuPet: String(body.menu_pet).slice(0, 400) } : {})
+      ...(body.menu_pet !== undefined ? { menuPet: String(body.menu_pet).slice(0, 400) } : {}),
+      ...(body.promo_pet !== undefined ? { promoPet: String(body.promo_pet).slice(0, 240) } : {}),
+      ...(body.is_open !== undefined ? { isOpen: Boolean(body.is_open) } : {}),
+      ...(body.aforo_actual !== undefined ? { aforoActual: Math.max(0, Number(body.aforo_actual) || 0) } : {}),
+      ...(body.aforo_max !== undefined ? { aforoMax: Math.max(1, Number(body.aforo_max) || 12) } : {}),
+      ...(Array.isArray(body.amenidades) ? { amenidades: body.amenidades.slice(0, 12) } : {})
     };
 
     const updated = await placesRepository.update(req.params.id, {
@@ -703,6 +708,27 @@ router.delete('/places/owner/my-places/:id/photos/:photoId', requireAuth, async 
     await execute(`DELETE FROM place_photos WHERE id = ? AND place_id = ?`, [req.params.photoId, req.params.id]);
     placesRepository.invalidateCache();
     return success(res, { deleted: true, photoId: req.params.photoId });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/places/owner/my-places/:id/photos/:photoId/cover', requireAuth, async (req, res, next) => {
+  try {
+    const userId = req.user?.id || req.user?.sub;
+    const { query, execute } = require('../config/database');
+    const owned = await query(
+      `SELECT id FROM place_owners WHERE place_id = ? AND user_id = ? LIMIT 1`,
+      [req.params.id, userId]
+    );
+    if (!owned || owned.length === 0) {
+      return failure(res, 'No tienes permisos para editar este restaurante.', 'FORBIDDEN', null, 403);
+    }
+
+    await execute(`UPDATE place_photos SET is_cover = 0 WHERE place_id = ?`, [req.params.id]);
+    await execute(`UPDATE place_photos SET is_cover = 1 WHERE id = ? AND place_id = ?`, [req.params.photoId, req.params.id]);
+    placesRepository.invalidateCache();
+    return success(res, { coverPhotoId: req.params.photoId });
   } catch (err) {
     next(err);
   }

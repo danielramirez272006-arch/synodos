@@ -19,7 +19,11 @@ import {
   Link2,
   Volume2,
   Utensils,
-  X
+  X,
+  Star,
+  Tag,
+  Users,
+  Power
 } from 'lucide-react';
 import { PageWrapper } from '../components/PageWrapper';
 import { LugarFoto } from '../components/LugarFoto';
@@ -48,6 +52,15 @@ const ZONAS_GAM = [
   'Heredia',
   'Cartago',
   'Alajuela'
+];
+
+const AMENIDADES_SUGERIDAS = [
+  'Bowls de agua filtrada',
+  'Terraza techada',
+  'Sombra natural',
+  'Menú para perros',
+  'Área sin correa',
+  'Estacionamiento'
 ];
 
 export function MiRestaurantePage() {
@@ -85,6 +98,8 @@ export function MiRestaurantePage() {
   const [formEdit, setFormEdit] = useState({});
   const [targetPhotoPlaceId, setTargetPhotoPlaceId] = useState(null);
   const [lugarPreview, setLugarPreview] = useState(null);
+  const [urlExtraPorLugar, setUrlExtraPorLugar] = useState({});
+  const [promoEditPorLugar, setPromoEditPorLugar] = useState({});
 
   const cargarMisRestaurantes = useCallback(async () => {
     setCargando(true);
@@ -216,6 +231,57 @@ export function MiRestaurantePage() {
     await cargarMisRestaurantes();
   };
 
+  const handleElegirPortada = async (placeId, photoId) => {
+    await ownerPlacesService.setCoverPhoto(placeId, photoId);
+    setMensajeOk('Foto principal de portada actualizada.');
+    await cargarMisRestaurantes();
+  };
+
+  const handleAgregarUrlExistente = async (placeId) => {
+    const raw = String(urlExtraPorLugar[placeId] || '').trim();
+    if (!raw.startsWith('http://') && !raw.startsWith('https://')) {
+      setErrorMsg('Ingresa una URL válida que empiece por http:// o https://');
+      return;
+    }
+    setErrorMsg('');
+    await ownerPlacesService.addPhotos(placeId, [raw], 'Foto del propietario');
+    setUrlExtraPorLugar((prev) => ({ ...prev, [placeId]: '' }));
+    setMensajeOk('Imagen por URL agregada a la galería.');
+    await cargarMisRestaurantes();
+  };
+
+  const handleToggleEstadoAbierto = async (r) => {
+    const actual = r.attributes_metadata?.isOpen !== false;
+    await ownerPlacesService.updatePlace(r.id, { is_open: !actual });
+    setMensajeOk(!actual ? `"${r.name}" marcado como Abierto ahora.` : `"${r.name}" marcado como Cerrado temporalmente.`);
+    await cargarMisRestaurantes();
+  };
+
+  const handleAjustarAforo = async (r, delta) => {
+    const meta = r.attributes_metadata || {};
+    const max = Number(meta.aforoMax) || 12;
+    const actual = Number(meta.aforoActual ?? 4);
+    const nuevo = Math.max(0, Math.min(max, actual + delta));
+    await ownerPlacesService.updatePlace(r.id, { aforo_actual: nuevo, aforo_max: max });
+    await cargarMisRestaurantes();
+  };
+
+  const handleToggleAmenidad = async (r, amenidad) => {
+    const actuales = Array.isArray(r.attributes_metadata?.amenidades) ? r.attributes_metadata.amenidades : [];
+    const siguientes = actuales.includes(amenidad)
+      ? actuales.filter((a) => a !== amenidad)
+      : [...actuales, amenidad];
+    await ownerPlacesService.updatePlace(r.id, { amenidades: siguientes });
+    await cargarMisRestaurantes();
+  };
+
+  const handleGuardarPromo = async (r) => {
+    const texto = String(promoEditPorLugar[r.id] ?? r.attributes_metadata?.promoPet ?? '').trim();
+    await ownerPlacesService.updatePlace(r.id, { promo_pet: texto });
+    setMensajeOk(texto ? 'Promoción pet-friendly actualizada.' : 'Promoción removida.');
+    await cargarMisRestaurantes();
+  };
+
   const convertirAPreviewLugar = (p) => {
     const meta = p.attributes_metadata || {};
     const fotos = (p.owner_photos || []).map((ph) => ph.photo_url).filter(Boolean);
@@ -283,7 +349,8 @@ export function MiRestaurantePage() {
         <button
           type="button"
           onClick={() => setMostrarFormNuevo((v) => !v)}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-xs font-bold bg-gradient-to-r from-[#501228] to-[#7B1E3F] text-white hover:opacity-95 border border-[#F27B91]/40 shadow-md transition-all active:scale-[0.98] self-start sm:self-auto shrink-0 cursor-pointer"
+          style={{ color: '#FFFFFF' }}
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-xs font-bold bg-[#501228] hover:bg-[#6E1E3A] text-white border border-[#F27B91]/40 shadow-md transition-all active:scale-[0.98] self-start sm:self-auto shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{mostrarFormNuevo ? 'Ocultar formulario' : 'Agregar Restaurante'}</span>
@@ -622,6 +689,18 @@ export function MiRestaurantePage() {
                       <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
+                          onClick={() => handleToggleEstadoAbierto(r)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                            meta.isOpen !== false
+                              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-300'
+                              : 'bg-rose-500/15 border-rose-500/40 text-rose-600 dark:text-rose-300'
+                          }`}
+                        >
+                          <Power className="w-3.5 h-3.5" />
+                          <span>{meta.isOpen !== false ? 'Abierto ahora' : 'Cerrado'}</span>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => setLugarPreview(convertirAPreviewLugar(r))}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-current/20 hover:bg-current/5 cursor-pointer"
                         >
@@ -776,12 +855,93 @@ export function MiRestaurantePage() {
                       </div>
                     )}
 
-                    {/* Galería de fotos del propietario */}
-                    {fotos.length > 0 && (
-                      <div className="pt-3 border-t border-current/10 space-y-2.5">
+                    {/* Panel de Herramientas del Propietario: Aforo en vivo, Amenidades y Promoción */}
+                    <div className="pt-3 border-t border-current/10 space-y-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-current/[0.03] border border-current/10">
+                        <div className="flex items-center gap-2">
+                          <Users className="w-4 h-4 text-[#F27B91]" />
+                          <span>
+                            Aforo de mascotas en vivo:{' '}
+                            <strong>
+                              {meta.aforoActual ?? 4} / {meta.aforoMax ?? 12} cupos
+                            </strong>
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleAjustarAforo(r, -1)}
+                            className="w-7 h-7 rounded-lg border border-current/20 font-bold hover:bg-current/10 cursor-pointer"
+                          >
+                            -
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAjustarAforo(r, 1)}
+                            className="w-7 h-7 rounded-lg border border-current/20 font-bold hover:bg-current/10 cursor-pointer"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Amenidades Pet-Friendly interactivas */}
+                      <div className="space-y-1.5">
                         <span className="text-[11px] font-bold uppercase tracking-wider opacity-70 block">
-                          Galería del propietario ({fotos.length})
+                          Amenidades activas del local (haz clic para activar/desactivar)
                         </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {AMENIDADES_SUGERIDAS.map((am) => {
+                            const activa = Array.isArray(meta.amenidades) && meta.amenidades.includes(am);
+                            return (
+                              <button
+                                key={am}
+                                type="button"
+                                onClick={() => handleToggleAmenidad(r, am)}
+                                style={activa ? { color: '#FFFFFF' } : undefined}
+                                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                                  activa
+                                    ? 'bg-[#501228] border-[#F27B91]/50 text-white'
+                                    : 'bg-current/[0.04] border-current/15 opacity-75 hover:opacity-100'
+                                }`}
+                              >
+                                {activa ? '✓ ' : '+ '}
+                                {am}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Promoción Pet-Friendly */}
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <div className="relative flex-1">
+                          <Tag className="w-3.5 h-3.5 text-[#F27B91] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="text"
+                            value={promoEditPorLugar[r.id] ?? meta.promoPet ?? ''}
+                            onChange={(e) => setPromoEditPorLugar((prev) => ({ ...prev, [r.id]: e.target.value }))}
+                            placeholder="Promoción pet-friendly (ej. Puppuccino gratis los fines de semana)"
+                            className={`w-full pl-8 pr-3 py-2 rounded-xl border outline-none ${inputCls}`}
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleGuardarPromo(r)}
+                          style={{ color: '#FFFFFF' }}
+                          className="px-3.5 py-2 rounded-xl bg-[#501228] hover:bg-[#6E1E3A] text-white font-bold shrink-0 cursor-pointer"
+                        >
+                          Guardar promo
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Galería de fotos del propietario */}
+                    <div className="pt-3 border-t border-current/10 space-y-2.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider opacity-70 block">
+                        Galería del propietario ({fotos.length})
+                      </span>
+                      {fotos.length > 0 && (
                         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
                           {fotos.map((ph, idx) => (
                             <div
@@ -793,10 +953,19 @@ export function MiRestaurantePage() {
                                 alt={r.name}
                                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                               />
-                              {idx === 0 && (
+                              {idx === 0 ? (
                                 <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-black/70 text-white text-[9px] font-bold">
                                   Portada
                                 </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleElegirPortada(r.id, ph.id)}
+                                  title="Usar como portada"
+                                  className="absolute bottom-1 left-1 p-1 rounded-md bg-black/75 text-amber-300 hover:bg-[#501228] cursor-pointer"
+                                >
+                                  <Star className="w-3 h-3" />
+                                </button>
                               )}
                               <button
                                 type="button"
@@ -809,8 +978,26 @@ export function MiRestaurantePage() {
                             </div>
                           ))}
                         </div>
+                      )}
+
+                      <div className="flex gap-2 text-xs pt-1">
+                        <input
+                          type="url"
+                          value={urlExtraPorLugar[r.id] || ''}
+                          onChange={(e) => setUrlExtraPorLugar((prev) => ({ ...prev, [r.id]: e.target.value }))}
+                          placeholder="Agregar foto por enlace URL (https://...)"
+                          className={`flex-1 px-3 py-2 rounded-xl border outline-none ${inputCls}`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleAgregarUrlExistente(r.id)}
+                          className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-current/20 font-semibold hover:bg-current/5 cursor-pointer"
+                        >
+                          <Link2 className="w-3.5 h-3.5" />
+                          <span>Agregar URL</span>
+                        </button>
                       </div>
-                    )}
+                    </div>
                   </div>
                 </div>
               </motion.div>

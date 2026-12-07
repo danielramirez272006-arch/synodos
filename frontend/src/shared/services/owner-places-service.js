@@ -90,7 +90,12 @@ export const ownerPlacesService = {
             ...(updates.pet_friendly !== undefined ? { petFriendly: updates.pet_friendly } : {}),
             ...(updates.decibelios !== undefined ? { decibelios: updates.decibelios } : {}),
             ...(updates.descripcion !== undefined ? { descripcion: updates.descripcion } : {}),
-            ...(updates.menu_pet !== undefined ? { menuPet: updates.menu_pet } : {})
+            ...(updates.menu_pet !== undefined ? { menuPet: updates.menu_pet } : {}),
+            ...(updates.promo_pet !== undefined ? { promoPet: updates.promo_pet } : {}),
+            ...(updates.is_open !== undefined ? { isOpen: updates.is_open } : {}),
+            ...(updates.aforo_actual !== undefined ? { aforoActual: updates.aforo_actual } : {}),
+            ...(updates.aforo_max !== undefined ? { aforoMax: updates.aforo_max } : {}),
+            ...(Array.isArray(updates.amenidades) ? { amenidades: updates.amenidades } : {})
           }
         };
       });
@@ -139,6 +144,25 @@ export const ownerPlacesService = {
         ...p,
         owner_photos: filtered,
         photo_url: filtered[0]?.photo_url || null
+      };
+    });
+    guardarLocalOwnerPlaces(actual);
+    return true;
+  },
+
+  async setCoverPhoto(placeId, photoId) {
+    try {
+      await api.patch(`/places/owner/my-places/${encodeURIComponent(placeId)}/photos/${encodeURIComponent(photoId)}/cover`);
+    } catch {
+      // Fallback local
+    }
+    const actual = leerLocalOwnerPlaces().map((p) => {
+      if (p.id !== placeId) return p;
+      const reordered = [...(p.owner_photos || [])].sort((a, b) => (a.id === photoId ? -1 : b.id === photoId ? 1 : 0));
+      return {
+        ...p,
+        owner_photos: reordered.map((ph, i) => ({ ...ph, is_cover: i === 0 ? 1 : 0 })),
+        photo_url: reordered[0]?.photo_url || p.photo_url
       };
     });
     guardarLocalOwnerPlaces(actual);
