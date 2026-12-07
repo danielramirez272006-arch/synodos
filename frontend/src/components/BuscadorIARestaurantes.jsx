@@ -13,11 +13,18 @@ import {
   Globe,
   Heart,
   CalendarPlus,
+  LocateFixed,
+  Mic,
+  MicOff,
+  Navigation,
+  Award,
+  Thermometer,
 } from 'lucide-react';
 import { api } from '../shared/services/api-client';
 import { useIdioma } from '../context/IdiomaContext';
 import { useTema } from '../context/TemaContext';
 import { useSesion } from '../hooks/useSesion';
+import { useTelemetria } from '../hooks/useTelemetria';
 import { Button } from './ui/Button';
 import { esFavorito, alternarFavorito } from '../servicios/almacenamientoCliente';
 
@@ -208,9 +215,21 @@ const TEXTOS_BUSCADOR = {
 
 const PALETA_PASTEL = ['syn-pastel-vino', 'syn-pastel-menta', 'syn-pastel-cielo', 'syn-pastel-ambar'];
 
+function calcularDistanciaKm(lat1, lng1, lat2, lng2) {
+  if (![lat1, lng1, lat2, lng2].every((v) => Number.isFinite(Number(v)))) return null;
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return Number((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1));
+}
+
 export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
   const { idioma } = useIdioma();
   const { esClaro, esMorado } = useTema();
+  const { telemetria } = useTelemetria();
   const tx = TEXTOS_BUSCADOR[idioma] || TEXTOS_BUSCADOR.es;
 
   const [consulta, setConsulta] = useState('');
@@ -219,6 +238,12 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
   const [resultado, setResultado] = useState(null);
   const [error, setError] = useState('');
   const [, setFavTick] = useState(0);
+  const [coordsUsuario, setCoordsUsuario] = useState(null);
+  const [buscandoGps, setBuscandoGps] = useState(false);
+  const [escuchandoVoz, setEscuchandoVoz] = useState(false);
+
+  const asfaltoCaliente = Number(telemetria?.temperaturaAsfalto || 0) >= 38;
+  const climaAdverso = asfaltoCaliente || /lluvia|aguacero|tormenta/i.test(String(telemetria?.estadoClima || ''));
 
   const ejecutarBusqueda = async (texto) => {
     const q = String(texto ?? consulta).trim();
@@ -227,8 +252,9 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
     setError('');
     setBuscando(true);
     try {
+      const contextoClima = climaAdverso ? ' (priorizar terraza techada o sombra por clima/asfalto)' : '';
       const data = await api.post('/places/ai-search', {
-        query: q,
+        query: `${q}${contextoClima}`,
         pet_friendly: soloPetFriendly,
         language: idioma,
         limit: 5,
@@ -241,6 +267,58 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
       setError(err?.message || 'No se pudo completar la búsqueda inteligente.');
     } finally {
       setBuscando(false);
+    }
+  };
+
+  const buscarCercaDeMi = () => {
+    if (!navigator.geolocation) {
+      setError('Tu navegador no soporta geolocalización GPS.');
+      return;
+    }
+    setBuscandoGps(true);
+    setError('');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(5));
+        const lng = Number(pos.coords.longitude.toFixed(5));
+        setCoordsUsuario({ lat, lng });
+        setBuscandoGps(false);
+        ejecutarBusqueda(`Restaurantes pet-friendly cerca de coordenadas ${lat}, ${lng} en Costa Rica`);
+      },
+      () => {
+        setBuscandoGps(false);
+        setError('No se pudo obtener tu ubicación GPS. Verifica los permisos del navegador.');
+      },
+      { enableHighAccuracy: false, timeout: 8000 }
+    );
+  };
+
+  const iniciarBusquedaVoz = () => {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setError('La búsqueda por voz no está disponible en este navegador.');
+      return;
+    }
+    try {
+      const rec = new SpeechRec();
+      rec.lang = idioma === 'en' ? 'en-US' : 'es-CR';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      setEscuchandoVoz(true);
+      setError('');
+      rec.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || '';
+        setEscuchandoVoz(false);
+        if (transcript.trim()) {
+          setConsulta(transcript.trim());
+          ejecutarBusqueda(transcript.trim());
+        }
+      };
+      rec.onerror = () => setEscuchandoVoz(false);
+      rec.onend = () => setEscuchandoVoz(false);
+      rec.start();
+    } catch {
+      setEscuchandoVoz(false);
     }
   };
 
@@ -295,16 +373,33 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
           <p className="text-xs sm:text-sm opacity-75">{tx.subtitulo}</p>
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer shrink-0">
-          <input
-            type="checkbox"
-            checked={soloPetFriendly}
-            onChange={(e) => setSoloPetFriendly(e.target.checked)}
-            className="rounded accent-[#55152D]"
-          />
-          <PawPrint className="w-3.5 h-3.5 text-[#F27B91]" />
-          <span>{tx.petOnly}</span>
-        </label>
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          {telemetria?.temperaturaAsfalto != null && (
+            <span
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                climaAdverso
+                  ? 'bg-amber-500/15 text-amber-400 border-amber-400/30'
+                  : esClaro
+                    ? 'bg-slate-100 text-slate-700 border-slate-200'
+                    : 'bg-white/5 text-slate-300 border-white/10'
+              }`}
+              title="El agente adapta recomendaciones según el clima y temperatura del asfalto"
+            >
+              <Thermometer className="w-3 h-3 text-[#F27B91]" />
+              {climaAdverso ? `Asfalto ${telemetria.temperaturaAsfalto}°C • Techado` : `Asfalto ${telemetria.temperaturaAsfalto}°C`}
+            </span>
+          )}
+          <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+            <input
+              type="checkbox"
+              checked={soloPetFriendly}
+              onChange={(e) => setSoloPetFriendly(e.target.checked)}
+              className="rounded accent-[#55152D]"
+            />
+            <PawPrint className="w-3.5 h-3.5 text-[#F27B91]" />
+            <span>{tx.petOnly}</span>
+          </label>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className={`syn-pill-search ${buscando ? 'syn-pill-search--loading' : ''}`}>
@@ -313,13 +408,43 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
           type="text"
           value={consulta}
           onChange={(e) => setConsulta(e.target.value)}
-          placeholder={tx.placeholder}
+          placeholder={escuchandoVoz ? 'Escuchando tu voz...' : tx.placeholder}
           className={`syn-pill-search__input ${
             esClaro
               ? 'text-[#351324] placeholder:text-[#8E6D7D]'
               : 'text-white placeholder:text-[#94A3B8]'
           }`}
         />
+        <button
+          type="button"
+          onClick={buscarCercaDeMi}
+          disabled={buscando || buscandoGps}
+          title="Buscar cerca de mi ubicación GPS"
+          className={`p-2 rounded-full transition-colors cursor-pointer shrink-0 ${
+            coordsUsuario
+              ? 'text-emerald-400 bg-emerald-500/15'
+              : esClaro
+                ? 'text-[#55152D]/70 hover:bg-[#55152D]/10'
+                : 'text-slate-300 hover:bg-white/10'
+          }`}
+        >
+          {buscandoGps ? <Loader2 className="w-4 h-4 animate-spin" /> : <LocateFixed className="w-4 h-4" />}
+        </button>
+        <button
+          type="button"
+          onClick={iniciarBusquedaVoz}
+          disabled={buscando}
+          title="Buscar por voz"
+          className={`p-2 rounded-full transition-colors cursor-pointer shrink-0 ${
+            escuchandoVoz
+              ? 'text-rose-400 bg-rose-500/20 animate-pulse'
+              : esClaro
+                ? 'text-[#55152D]/70 hover:bg-[#55152D]/10'
+                : 'text-slate-300 hover:bg-white/10'
+          }`}
+        >
+          {escuchandoVoz ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+        </button>
         <Button
           type="submit"
           disabled={buscando || !consulta.trim()}
@@ -429,16 +554,31 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
                 const favId = lugar.id || `ai_${lugar.name.toLowerCase().replace(/\s+/g, '_')}`;
                 const guardado = esFavorito(favId);
                 const pastelClase = PALETA_PASTEL[idx % PALETA_PASTEL.length];
+                const distKm = coordsUsuario
+                  ? calcularDistanciaKm(coordsUsuario.lat, coordsUsuario.lng, lugar.lat, lugar.lng)
+                  : null;
+                const wazeUrl =
+                  lugar.lat && lugar.lng
+                    ? `https://waze.com/ul?ll=${lugar.lat},${lugar.lng}&navigate=yes`
+                    : `https://waze.com/ul?q=${encodeURIComponent(`${lugar.name} ${lugar.zone || 'Costa Rica'}`)}`;
                 return (
                   <article
                     key={favId}
-                    className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 ${pastelClase}`}
+                    className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 ${pastelClase} ${
+                      idx === 0 ? 'ring-2 ring-[#F27B91]/55' : ''
+                    }`}
                   >
                     <div className="space-y-2">
+                      {idx === 0 && (
+                        <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#55152D] text-white shadow-sm">
+                          <Award className="w-3 h-3 text-[#FDE047]" />
+                          <span>Mejor Match #1</span>
+                        </div>
+                      )}
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[#F27B91]">
-                            {lugar.category}
+                            {lugar.category}{distKm != null ? ` • ~${distKm} km` : ''}
                           </span>
                           <h3 className="font-serif font-bold text-base leading-snug">{lugar.name}</h3>
                         </div>
@@ -480,6 +620,15 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
                         >
                           <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">{tx.verMaps}</span>
+                        </a>
+                        <a
+                          href={wazeUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="Ir con Waze"
+                          className="px-2.5 py-2 rounded-xl border border-sky-400/35 bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 text-xs font-semibold transition-colors inline-flex items-center justify-center"
+                        >
+                          <Navigation className="w-3.5 h-3.5" />
                         </a>
                         <button
                           type="button"
