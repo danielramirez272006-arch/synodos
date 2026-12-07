@@ -520,34 +520,6 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
             </span>
           </div>
 
-          {Array.isArray(resultado.agent_trace) && resultado.agent_trace.length > 0 && (
-            <details
-              className={`rounded-2xl border px-3.5 py-2 text-xs ${
-                esClaro
-                  ? 'bg-slate-50 border-slate-200 text-slate-700'
-                  : 'bg-white/5 border-white/10 text-slate-300'
-              }`}
-            >
-              <summary className="cursor-pointer font-semibold select-none list-none flex items-center justify-between gap-2">
-                <span>
-                  🧠 Agente Autónomo ({resultado.agent_trace.length} pasos
-                  {resultado.memory_used ? ' • Memoria activa' : ''})
-                </span>
-                <span className="text-[10px] opacity-70">Ver razonamiento ▾</span>
-              </summary>
-              <ol className="mt-2 pt-2 border-t border-current/10 space-y-1 text-[11px]">
-                {resultado.agent_trace.map((tr) => (
-                  <li key={tr.step} className="flex items-start justify-between gap-2">
-                    <span>
-                      <strong className="text-[#F27B91]">{tr.step}. [{tr.tool}]</strong> {tr.detail}
-                    </span>
-                    <span className="opacity-60 tabular-nums shrink-0">{tr.ms} ms</span>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
-
           {Array.isArray(resultado.places) && resultado.places.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {resultado.places.map((lugar, idx) => {
