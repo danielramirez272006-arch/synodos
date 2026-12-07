@@ -500,10 +500,10 @@ router.get('/places/owner/my-places', requireAuth, async (req, res, next) => {
       (rows || []).map(async (row) => {
         const place = await placesRepository.findById(row.id);
         const photos = await query(
-          `SELECT id, photo_url, status, provider, caption, created_at
+          `SELECT id, photo_url, approval_status AS status, provider, author AS caption, is_cover, created_at
            FROM place_photos
            WHERE place_id = ?
-           ORDER BY created_at DESC`,
+           ORDER BY is_cover DESC, created_at DESC`,
           [row.id]
         ).catch(() => []);
         return {
@@ -579,14 +579,14 @@ router.post('/places/owner/my-places', requireAuth, async (req, res, next) => {
     );
 
     const safePhotos = Array.isArray(photos) ? photos.slice(0, 6) : [];
-    for (const pUrl of safePhotos) {
-      const cleanUrl = String(pUrl || '').trim();
+    for (let idx = 0; idx < safePhotos.length; idx++) {
+      const cleanUrl = String(safePhotos[idx] || '').trim();
       if (!cleanUrl) continue;
       const photoId = `pht_${crypto.randomBytes(6).toString('hex')}`;
       await execute(
-        `INSERT INTO place_photos (id, place_id, user_id, photo_url, provider, status, caption)
-         VALUES (?, ?, ?, ?, 'owner_upload', 'approved', ?)`,
-        [photoId, createdPlace.id, userId, cleanUrl, `Foto oficial de ${createdPlace.name}`]
+        `INSERT INTO place_photos (id, place_id, provider, photo_url, author, is_cover, approval_status, approved_by, reviewed_at)
+         VALUES (?, ?, 'gotox_owner', ?, ?, ?, 'approved', ?, CURRENT_TIMESTAMP)`,
+        [photoId, createdPlace.id, cleanUrl, `Foto oficial de ${createdPlace.name}`, idx === 0 ? 1 : 0, userId]
       ).catch(() => {});
     }
 
@@ -661,17 +661,24 @@ router.post('/places/owner/my-places/:id/photos', requireAuth, async (req, res, 
       return badRequest(res, 'Debes enviar al menos una imagen (photo_url o photos).');
     }
 
+    const existingPhotos = await query(
+      `SELECT COUNT(*) AS total FROM place_photos WHERE place_id = ?`,
+      [req.params.id]
+    ).catch(() => []);
+    const hasCoverAlready = Number(existingPhotos?.[0]?.total || 0) > 0;
+
     const inserted = [];
-    for (const url of photos.slice(0, 6)) {
-      const clean = String(url || '').trim();
+    for (let idx = 0; idx < photos.slice(0, 6).length; idx++) {
+      const clean = String(photos[idx] || '').trim();
       if (!clean) continue;
       const photoId = `pht_${crypto.randomBytes(6).toString('hex')}`;
+      const isCover = !hasCoverAlready && idx === 0 ? 1 : 0;
       await execute(
-        `INSERT INTO place_photos (id, place_id, user_id, photo_url, provider, status, caption)
-         VALUES (?, ?, ?, ?, 'owner_upload', 'approved', ?)`,
-        [photoId, req.params.id, userId, clean, String(req.body?.caption || 'Foto del propietario').slice(0, 140)]
+        `INSERT INTO place_photos (id, place_id, provider, photo_url, author, is_cover, approval_status, approved_by, reviewed_at)
+         VALUES (?, ?, 'gotox_owner', ?, ?, ?, 'approved', ?, CURRENT_TIMESTAMP)`,
+        [photoId, req.params.id, clean, String(req.body?.caption || 'Foto del propietario').slice(0, 140), isCover, userId]
       );
-      inserted.push({ id: photoId, photo_url: clean, status: 'approved', provider: 'owner_upload' });
+      inserted.push({ id: photoId, photo_url: clean, status: 'approved', provider: 'gotox_owner', is_cover: isCover });
     }
 
     placesRepository.invalidateCache();
