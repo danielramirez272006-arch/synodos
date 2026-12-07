@@ -12,11 +12,20 @@
     </linearGradient>
   </defs>
   <rect width="800" height="460" rx="32" fill="url(#bgCop)"/>
-  <circle cx="400" cy="220" r="145" fill="#F472B6" opacity="0.18"/>
-  <circle cx="400" cy="220" r="105" stroke="#FDE68A" stroke-width="2" stroke-dasharray="10 10" opacity="0.6"/>
+  <circle cx="400" cy="220" r="145" fill="#F472B6" opacity="0.18">
+    <animate attributeName="r" values="132;158;132" dur="4.5s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.12;0.28;0.12" dur="4.5s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="400" cy="220" r="105" stroke="#FDE68A" stroke-width="2" stroke-dasharray="10 10" opacity="0.6">
+    <animateTransform attributeName="transform" type="rotate" from="0 400 220" to="360 400 220" dur="22s" repeatCount="indefinite"/>
+  </circle>
   <!-- Voice & Telemetry Waves -->
-  <path d="M80 230 Q180 150 280 230 T480 230 T720 230" stroke="url(#waveCop)" stroke-width="6" stroke-linecap="round" fill="none"/>
-  <path d="M80 255 Q200 325 320 255 T560 255 T720 255" stroke="#6EE7B7" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <path d="M80 230 Q180 150 280 230 T480 230 T720 230" stroke="url(#waveCop)" stroke-width="6" stroke-linecap="round" fill="none">
+    <animate attributeName="d" dur="3.6s" repeatCount="indefinite" values="M80 230 Q180 150 280 230 T480 230 T720 230;M80 230 Q180 310 280 230 T480 230 T720 230;M80 230 Q180 150 280 230 T480 230 T720 230"/>
+  </path>
+  <path d="M80 255 Q200 325 320 255 T560 255 T720 255" stroke="#6EE7B7" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.75">
+    <animate attributeName="d" dur="4.4s" repeatCount="indefinite" values="M80 255 Q200 325 320 255 T560 255 T720 255;M80 255 Q200 190 320 255 T560 255 T720 255;M80 255 Q200 325 320 255 T560 255 T720 255"/>
+  </path>
   <!-- Central AI Core Badge -->
   <circle cx="400" cy="220" r="64" fill="#FFFDF9"/>
   <circle cx="400" cy="220" r="48" fill="#501228"/>
@@ -24,10 +33,20 @@
   <circle cx="416" cy="212" r="6" fill="#FDE68A"/>
   <path d="M386 232 Q400 244 414 232" stroke="#F27B91" stroke-width="4.5" stroke-linecap="round"/>
   <!-- Floating Telemetry Pills -->
-  <rect x="120" y="96" width="140" height="44" rx="22" fill="#FFFDF9" opacity="0.94"/>
-  <circle cx="146" cy="118" r="10" fill="#F59E0B"/>
-  <rect x="166" y="113" width="72" height="10" rx="5" fill="#1E1B4B"/>
-  <rect x="540" y="320" width="146" height="44" rx="22" fill="#FFFDF9" opacity="0.94"/>
-  <circle cx="566" cy="342" r="10" fill="#10B981"/>
-  <rect x="586" y="337" width="78" height="10" rx="5" fill="#065F46"/>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -10;0 0" dur="3.8s" repeatCount="indefinite"/>
+    <rect x="120" y="96" width="140" height="44" rx="22" fill="#FFFDF9" opacity="0.94"/>
+    <circle cx="146" cy="118" r="10" fill="#F59E0B">
+      <animate attributeName="opacity" values="1;0.35;1" dur="1.6s" repeatCount="indefinite"/>
+    </circle>
+    <rect x="166" y="113" width="72" height="10" rx="5" fill="#1E1B4B"/>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 10;0 0" dur="4.6s" repeatCount="indefinite"/>
+    <rect x="540" y="320" width="146" height="44" rx="22" fill="#FFFDF9" opacity="0.94"/>
+    <circle cx="566" cy="342" r="10" fill="#10B981">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <rect x="586" y="337" width="78" height="10" rx="5" fill="#065F46"/>
+  </g>
 </svg>

@@ -270,7 +270,10 @@
 @media (prefers-reduced-motion: reduce) {
   .synodos-border-beam,
   .synodos-animated-border::after,
-  .synodos-cert-border::after {
+  .synodos-cert-border::after,
+  .synodos-kenburns img,
+  .synodos-sheen::before,
+  .synodos-badge-pulse {
     animation: none;
   }
 }
@@ -598,6 +601,83 @@ html {
 
 .synodos-float-slow {
   animation: synodos-float-slow 5.5s ease-in-out infinite;
+}
+
+@keyframes synodos-kenburns {
+  0%, 100% { transform: scale(1) translate(0, 0); }
+  50% { transform: scale(1.07) translate(-1.2%, -1%); }
+}
+
+@keyframes synodos-sheen-sweep {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  60%, 100% { transform: translateX(260%) skewX(-18deg); }
+}
+
+@keyframes synodos-pop-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes synodos-badge-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 123, 145, 0.55); }
+  50% { box-shadow: 0 0 0 9px rgba(242, 123, 145, 0); }
+}
+
+@keyframes synodos-arrow-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+
+/* Imagen con zoom suave continuo (Ken Burns) */
+.synodos-kenburns img {
+  animation: synodos-kenburns 14s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Destello de luz que cruza la tarjeta */
+.synodos-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.synodos-sheen::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: synodos-sheen-sweep 6.5s ease-in-out infinite;
+  z-index: 3;
+}
+
+.synodos-badge-pulse {
+  animation: synodos-badge-glow 2.8s ease-out infinite;
+}
+
+.synodos-pop-in {
+  animation: synodos-pop-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.group:hover .synodos-arrow-nudge {
+  animation: synodos-arrow-nudge 0.9s ease-in-out infinite;
+}
+
+/* Botones de acceso rápido con elevación fluida */
+.synodos-chip-btn {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, filter 260ms ease;
+}
+
+.synodos-chip-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.45);
+  filter: brightness(1.1);
+}
+
+.synodos-chip-btn:active {
+  transform: translateY(0) scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -438,56 +438,71 @@ export function CopilotoPage() {
           TARJETA VISUAL DE CAPACIDADES IA DE ARGOS
           ============================================================ */}
       <section className="max-w-[1100px] mx-auto px-4 sm:px-6">
-        <div className="synodos-animated-border relative rounded-3xl overflow-hidden border border-white/10 shadow-xl grid grid-cols-1 md:grid-cols-12 bg-[#0F172A]/90">
-          <div className="md:col-span-5 relative h-44 md:h-auto overflow-hidden">
+        <motion.div
+          initial={{ opacity: 0, y: 24, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="synodos-animated-border synodos-sheen relative rounded-3xl overflow-hidden border border-white/10 shadow-xl grid grid-cols-1 md:grid-cols-12 bg-[#0F172A]"
+        >
+          <div className="md:col-span-5 relative h-44 md:h-auto overflow-hidden synodos-kenburns">
             <img
               src="/imagenes/copiloto-argos-art.svg"
               alt="Copiloto Argos IA y Telemetría"
               className="w-full h-full object-cover"
             />
             <span
-              className="absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r from-indigo-600 to-rose-500 shadow-md"
+              className="synodos-badge-pulse absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r from-indigo-600 to-rose-500 shadow-md"
               style={{ color: '#FFFFFF' }}
             >
               Motor Argos • 10 Idiomas
             </span>
           </div>
           <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-center space-y-3 text-left">
-            <h2 className="font-serif text-xl sm:text-2xl font-bold text-white">
+            <motion.h2
+              initial={{ opacity: 0, x: 22 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.55, delay: 0.15 }}
+              className="font-serif text-xl sm:text-2xl font-bold"
+              style={{ color: '#FFFFFF' }}
+            >
               Asistencia inteligente en tiempo real{' '}
               <span className="synodos-gradient-text">para cada paseo</span>
-            </h2>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0, x: 22 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.55, delay: 0.25 }}
+              className="text-xs leading-relaxed"
+              style={{ color: '#CBD5E1' }}
+            >
               Combina respuestas clínicas rápidas con voz natural, cálculo de riesgo térmico según la raza y análisis visual de fotografías con Gemini Vision.
-            </p>
+            </motion.p>
             <div className="flex flex-wrap gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setModoVista('chat')}
-                className="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-gradient-to-r from-[#501228] to-[#9F1239] shadow-xs cursor-pointer"
-                style={{ color: '#FFFFFF' }}
-              >
-                Chat & Voz
-              </button>
-              <button
-                type="button"
-                onClick={() => setModoVista('calculador')}
-                className="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-gradient-to-r from-amber-600 to-orange-500 shadow-xs cursor-pointer"
-                style={{ color: '#FFFFFF' }}
-              >
-                Calculador Térmico
-              </button>
-              <button
-                type="button"
-                onClick={() => setModoVista('detector')}
-                className="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-gradient-to-r from-emerald-600 to-teal-500 shadow-xs cursor-pointer"
-                style={{ color: '#FFFFFF' }}
-              >
-                Detector Visual IA
-              </button>
+              {[
+                { id: 'chat', label: 'Chat & Voz', bg: 'from-[#501228] to-[#9F1239]' },
+                { id: 'calculador', label: 'Calculador Térmico', bg: 'from-amber-600 to-orange-500' },
+                { id: 'detector', label: 'Detector Visual IA', bg: 'from-emerald-600 to-teal-500' }
+              ].map((b, i) => (
+                <motion.button
+                  key={b.id}
+                  type="button"
+                  initial={{ opacity: 0, y: 12, scale: 0.9 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: 0.35 + i * 0.1 }}
+                  onClick={() => setModoVista(b.id)}
+                  className={`synodos-chip-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-gradient-to-r ${b.bg} shadow-xs cursor-pointer`}
+                  style={{ color: '#FFFFFF' }}
+                >
+                  {b.label}
+                </motion.button>
+              ))}
             </div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* ============================================================

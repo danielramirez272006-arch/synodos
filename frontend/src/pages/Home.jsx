@@ -213,27 +213,28 @@ export function Home() {
           ].map((card, i) => (
             <motion.div
               key={card.titulo}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 36, scale: 0.94, rotateX: 8 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.4, delay: i * 0.08 }}
-              whileHover={{ y: -6 }}
+              transition={{ duration: 0.65, delay: i * 0.14, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -10, scale: 1.015 }}
               className="flex"
             >
               <Link
                 to={card.to}
-                className={`synodos-animated-border group w-full rounded-3xl border overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col ${cardSurface}`}
+                className={`synodos-animated-border synodos-sheen group w-full rounded-3xl border overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col ${cardSurface}`}
               >
-                <div className="relative h-48 sm:h-52 overflow-hidden">
+                <div className="relative h-48 sm:h-52 overflow-hidden synodos-kenburns">
                   <img
                     src={card.img}
                     alt={card.titulo}
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                   <span
-                    className={`absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r ${card.badgeBg} text-white shadow-md`}
+                    className={`synodos-badge-pulse absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r ${card.badgeBg} shadow-md`}
+                    style={{ color: '#FFFFFF' }}
                   >
                     {card.badge}
                   </span>
@@ -245,7 +246,7 @@ export function Home() {
                   </div>
                   <div className="pt-2 flex items-center gap-1.5 text-xs font-bold text-[#F27B91]">
                     <span>Descubrir ahora</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="synodos-arrow-nudge w-3.5 h-3.5" />
                   </div>
                 </div>
               </Link>

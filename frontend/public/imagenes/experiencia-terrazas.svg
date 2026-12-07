@@ -22,10 +22,19 @@
   <rect width="800" height="520" rx="32" fill="url(#bgTer)"/>
   <rect width="800" height="520" rx="32" fill="url(#sunTer)"/>
   <!-- Tropical leaves -->
-  <path d="M-20 460 C40 310, 170 250, 260 360 C180 390, 90 450, -20 460 Z" fill="url(#leafGrad)" opacity="0.9"/>
-  <path d="M580 520 C620 330, 740 240, 840 310 C790 410, 710 490, 580 520 Z" fill="url(#leafGrad)" opacity="0.88"/>
-  <circle cx="620" cy="120" r="68" fill="#FDE68A" opacity="0.92"/>
-  <circle cx="620" cy="120" r="105" fill="#FBBF24" opacity="0.22"/>
+  <path d="M-20 460 C40 310, 170 250, 260 360 C180 390, 90 450, -20 460 Z" fill="url(#leafGrad)" opacity="0.9">
+    <animateTransform attributeName="transform" type="rotate" values="0 -20 460;4 -20 460;0 -20 460" dur="5s" repeatCount="indefinite"/>
+  </path>
+  <path d="M580 520 C620 330, 740 240, 840 310 C790 410, 710 490, 580 520 Z" fill="url(#leafGrad)" opacity="0.88">
+    <animateTransform attributeName="transform" type="rotate" values="0 840 520;-4 840 520;0 840 520" dur="6s" repeatCount="indefinite"/>
+  </path>
+  <circle cx="620" cy="120" r="68" fill="#FDE68A" opacity="0.92">
+    <animate attributeName="r" values="64;74;64" dur="3.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="620" cy="120" r="105" fill="#FBBF24" opacity="0.22">
+    <animate attributeName="r" values="96;128;96" dur="3.6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.3;0.1;0.3" dur="3.6s" repeatCount="indefinite"/>
+  </circle>
   <!-- Bistro Awning Stripes -->
   <path d="M80 90 H500 L470 165 H110 Z" fill="#FFF1F2" opacity="0.95"/>
   <path d="M135 90 H195 L180 165 H120 Z" fill="#E11D48"/>
@@ -50,7 +59,13 @@
     <path d="M36 90 Q72 108 108 90 L98 112 Q72 126 46 112 Z" fill="#E11D48"/>
   </g>
   <!-- Floating Sparkles -->
-  <circle cx="150" cy="230" r="7" fill="#FDE68A" opacity="0.9"/>
-  <circle cx="690" cy="240" r="9" fill="#6EE7B7" opacity="0.85"/>
-  <circle cx="240" cy="295" r="5" fill="#FDA4AF" opacity="0.9"/>
+  <circle cx="150" cy="230" r="7" fill="#FDE68A" opacity="0.9">
+    <animate attributeName="cy" values="230;212;230" dur="3s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="690" cy="240" r="9" fill="#6EE7B7" opacity="0.85">
+    <animate attributeName="cy" values="240;220;240" dur="3.8s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="240" cy="295" r="5" fill="#FDA4AF" opacity="0.9">
+    <animate attributeName="cy" values="295;276;295" dur="2.6s" repeatCount="indefinite"/>
+  </circle>
 </svg>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { MIEMBROS_EQUIPO } from '../data/equipo';
 import { RobinCat } from '../components/avatares/RobinCat';
 import { DeadpoolCat } from '../components/avatares/DeadpoolCat';
@@ -56,7 +57,13 @@ export function Nosotros() {
             {t('nosotros.subtitulo')}
           </p>
 
-          <div className="synodos-animated-border relative rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-xl mt-4">
+          <motion.div
+            initial={{ opacity: 0, y: 30, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="synodos-animated-border synodos-sheen synodos-kenburns relative rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-xl mt-4"
+          >
             <img
               src="/imagenes/nosotros-mision-art.svg"
               alt="Comunidad y Comercios Verificados Synodos"
@@ -64,20 +71,28 @@ export function Nosotros() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
             <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-center justify-between gap-2 text-left">
-              <span
-                className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-teal-500 shadow-md"
+              <motion.span
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+                className="synodos-badge-pulse px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-teal-500 shadow-md"
                 style={{ color: '#FFFFFF' }}
               >
                 Red Pet-Friendly Verificada • Costa Rica
-              </span>
-              <span
+              </motion.span>
+              <motion.span
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.4 }}
                 className="px-3 py-1 rounded-full text-[11px] font-semibold bg-black/45 backdrop-blur-md border border-white/20"
                 style={{ color: '#FFFFFF' }}
               >
                 Telemetría GAM • IA • Pasaporte Digital
-              </span>
+              </motion.span>
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Misión y Valores en Grilla */}

@@ -15,8 +15,12 @@
     </linearGradient>
   </defs>
   <rect width="800" height="520" rx="32" fill="url(#bgPass)"/>
-  <circle cx="150" cy="110" r="140" fill="#F472B6" opacity="0.22"/>
-  <circle cx="670" cy="410" r="160" fill="#34D399" opacity="0.2"/>
+  <circle cx="150" cy="110" r="140" fill="#F472B6" opacity="0.22">
+    <animate attributeName="r" values="125;158;125" dur="5s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="670" cy="410" r="160" fill="#34D399" opacity="0.2">
+    <animate attributeName="r" values="175;142;175" dur="6s" repeatCount="indefinite"/>
+  </circle>
   <!-- Digital Passport Card -->
   <rect x="160" y="92" width="480" height="336" rx="28" fill="url(#cardPass)"/>
   <rect x="160" y="92" width="480" height="72" rx="28" fill="#501228"/>
@@ -43,6 +47,10 @@
   <rect x="372" y="358" width="20" height="20" rx="4" fill="#34D399"/>
   <rect x="404" y="358" width="20" height="20" rx="4" fill="#FFFFFF"/>
   <!-- Golden Verified Seal -->
-  <circle cx="558" cy="346" r="44" fill="url(#sealGold)"/>
-  <path d="M540 346 L553 359 L578 332" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="558" cy="346" r="44" fill="url(#sealGold)">
+    <animate attributeName="r" values="42;50;42" dur="2.2s" repeatCount="indefinite"/>
+  </circle>
+  <path d="M540 346 L553 359 L578 332" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="70" stroke-dashoffset="0">
+    <animate attributeName="stroke-dashoffset" values="70;0;0;70" keyTimes="0;0.35;0.85;1" dur="3.4s" repeatCount="indefinite"/>
+  </path>
 </svg>

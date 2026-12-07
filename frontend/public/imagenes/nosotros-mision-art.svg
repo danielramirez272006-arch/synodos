@@ -13,15 +13,27 @@
   <rect width="800" height="460" rx="32" fill="url(#bgNos)"/>
   <rect width="800" height="460" rx="32" fill="url(#glowNos)"/>
   <!-- Community Circles -->
-  <circle cx="220" cy="230" r="88" fill="#FFF1F2" opacity="0.16"/>
-  <circle cx="400" cy="210" r="108" fill="#FDE68A" opacity="0.2"/>
-  <circle cx="580" cy="230" r="88" fill="#6EE7B7" opacity="0.18"/>
+  <circle cx="220" cy="230" r="88" fill="#FFF1F2" opacity="0.16">
+    <animate attributeName="r" values="80;98;80" dur="5s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="400" cy="210" r="108" fill="#FDE68A" opacity="0.2">
+    <animate attributeName="r" values="100;124;100" dur="4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.12;0.3;0.12" dur="4s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="580" cy="230" r="88" fill="#6EE7B7" opacity="0.18">
+    <animate attributeName="r" values="98;80;98" dur="5.5s" repeatCount="indefinite"/>
+  </circle>
   <!-- Central Verified Paw Emblem -->
-  <circle cx="400" cy="215" r="78" fill="#FFFDF9"/>
-  <circle cx="374" cy="196" r="11" fill="#E11D48"/>
-  <circle cx="400" cy="181" r="11" fill="#F59E0B"/>
-  <circle cx="426" cy="196" r="11" fill="#10B981"/>
-  <path d="M377 228 C377 212 423 212 423 228 C423 248 400 258 400 258 C400 258 377 248 377 228 Z" fill="#501228"/>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -9;0 0" dur="3.6s" repeatCount="indefinite"/>
+    <circle cx="400" cy="215" r="78" fill="#FFFDF9"/>
+    <circle cx="374" cy="196" r="11" fill="#E11D48"/>
+    <circle cx="400" cy="181" r="11" fill="#F59E0B"/>
+    <circle cx="426" cy="196" r="11" fill="#10B981"/>
+    <path d="M377 228 C377 212 423 212 423 228 C423 248 400 258 400 258 C400 258 377 248 377 228 Z" fill="#501228">
+      <animate attributeName="opacity" values="1;0.65;1" dur="1.4s" repeatCount="indefinite"/>
+    </path>
+  </g>
   <!-- Side Badges -->
   <rect x="135" y="185" width="128" height="84" rx="20" fill="#FFFDF9" opacity="0.95"/>
   <circle cx="170" cy="227" r="18" fill="#F59E0B"/>
@@ -32,7 +44,13 @@
   <rect x="600" y="216" width="48" height="10" rx="5" fill="#065F46"/>
   <rect x="600" y="232" width="34" height="8" rx="4" fill="#34D399"/>
   <!-- Sparkle Stars -->
-  <circle cx="110" cy="95" r="7" fill="#FDE68A"/>
-  <circle cx="690" cy="110" r="9" fill="#FDA4AF"/>
-  <circle cx="400" cy="365" r="6" fill="#6EE7B7"/>
+  <circle cx="110" cy="95" r="7" fill="#FDE68A">
+    <animate attributeName="opacity" values="1;0.2;1" dur="1.8s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="690" cy="110" r="9" fill="#FDA4AF">
+    <animate attributeName="opacity" values="0.2;1;0.2" dur="2.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="400" cy="365" r="6" fill="#6EE7B7">
+    <animate attributeName="opacity" values="1;0.2;1" dur="1.5s" repeatCount="indefinite"/>
+  </circle>
 </svg>
