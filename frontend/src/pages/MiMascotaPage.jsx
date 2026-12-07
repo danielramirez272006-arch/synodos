@@ -394,6 +394,7 @@ export function MiMascotaPage() {
                   key={id}
                   type="button"
                   onClick={() => setSeccionActiva(id)}
+                  style={activa ? { color: '#FFFFFF' } : undefined}
                   className={`relative px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
                     activa
                       ? 'text-white'
@@ -417,7 +418,7 @@ export function MiMascotaPage() {
           </div>
 
           {/* Panel Editor / Registro Inline con Foto del Perro */}
-          {(editandoMascota || !tieneMascotaRegistrada) && (
+          {seccionActiva === 'perfil' && (editandoMascota || !tieneMascotaRegistrada) && (
             <div
               className={`p-6 sm:p-8 rounded-3xl border shadow-lg space-y-5 ${
                 esClaro ? 'bg-white border-slate-200' : esMorado ? 'bg-[#180A14] border-[#F27B91]/25' : 'bg-[#111827] border-white/10'
