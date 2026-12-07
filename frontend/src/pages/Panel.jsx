@@ -27,6 +27,7 @@ import {
   Search,
   ArrowUpDown,
   ShieldCheck,
+  ShieldAlert,
   Thermometer,
   Volume2,
   Users,
