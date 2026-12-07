@@ -403,18 +403,24 @@
 }
 
 .gxw-chat__input {
+  position: relative;
+  z-index: 30;
+  pointer-events: auto;
   flex: 1;
   min-width: 0;
-  padding: 10px 14px;
-  border-radius: 12px;
+  padding: 11px 18px;
+  border-radius: 9999px;
   border: 1px solid var(--gxw-line);
-  background: var(--gxw-bg);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   color: var(--gxw-ink);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
   outline: none;
-  transition: border-color .2s;
+  box-shadow: 0 6px 18px -8px rgba(85, 21, 45, 0.14);
+  transition: border-color .22s, box-shadow .22s;
 }
 
 .gxw-chat__input::placeholder {
@@ -423,12 +429,13 @@
 
 .gxw-chat__input:focus {
   border-color: var(--gxw-accent);
+  box-shadow: 0 10px 26px -8px rgba(85, 21, 45, 0.25), 0 0 0 3px rgba(242, 123, 145, 0.18);
 }
 
 .gxw .gxw-chat__btn {
-  padding: 10px 18px;
+  padding: 10px 22px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 9999px;
   background: var(--gxw-accent);
   color: #fff;
   font-size: 13px;

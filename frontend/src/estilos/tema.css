@@ -216,30 +216,30 @@
 :root[data-tema='oscuro'] .gotox-layout-publico,
 :root[data-tema='oscuro'] .tema-publico,
 :root[data-tema='oscuro'] .panel-admin {
-  background-color: #090D14 !important;
+  background-color: #04060A !important;
   color: #E8EDF5 !important;
 }
 
 :root[data-tema='oscuro'] section.bg-gradient-to-b,
 :root[data-tema='oscuro'] .gotox-hero-section {
-  background-image: linear-gradient(to bottom, #111827 0%, #0D131F 55%, #090D14 100%) !important;
-  background-color: #090D14 !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  background-image: linear-gradient(to bottom, #090C14 0%, #06080E 55%, #04060A 100%) !important;
+  background-color: #04060A !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
 }
 
 /* Neutralizar gradientes claros en modo oscuro */
 :root[data-tema='oscuro'] .from-white,
 :root[data-tema='oscuro'] .from-slate-50,
 :root[data-tema='oscuro'] .to-\[\#FAF9FE\] {
-  --tw-gradient-from: #111827 !important;
-  --tw-gradient-to: #0D131F !important;
+  --tw-gradient-from: #0A0D14 !important;
+  --tw-gradient-to: #06080E !important;
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
 
 :root[data-tema='oscuro'] .consola-ia-card {
-  background-color: #111827 !important;
+  background-color: #0A0D14 !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 :root[data-tema='oscuro'] .bg-white,
@@ -247,20 +247,20 @@
 :root[data-tema='oscuro'] .bg-white\/90,
 :root[data-tema='oscuro'] .bg-white\/85,
 :root[data-tema='oscuro'] .bg-white\/80 {
-  background-color: #111827 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: #0A0D14 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 :root[data-tema='oscuro'] .bg-slate-50,
 :root[data-tema='oscuro'] .bg-slate-50\/90,
 :root[data-tema='oscuro'] .bg-slate-50\/80,
 :root[data-tema='oscuro'] .bg-slate-100 {
-  background-color: #162032 !important;
+  background-color: #0F141F !important;
 }
 
 :root[data-tema='oscuro'] .bg-\[\#FDF2F4\] {
-  background-color: #162032 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: #0F141F !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 :root[data-tema='oscuro'] .border-\[\#F9E2E8\] {
@@ -320,9 +320,79 @@
 :root[data-tema='oscuro'] input,
 :root[data-tema='oscuro'] select,
 :root[data-tema='oscuro'] textarea {
-  background-color: #162032 !important;
+  background-color: #0B0F17 !important;
   color: #FFFFFF !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+:root[data-tema='oscuro'] .bg-\[\#090D14\],
+:root[data-tema='oscuro'] .bg-\[\#0D131F\],
+:root[data-tema='oscuro'] .bg-slate-950,
+:root[data-tema='oscuro'] footer {
+  background-color: #04060A !important;
+}
+
+:root[data-tema='oscuro'] .bg-\[\#0F172A\],
+:root[data-tema='oscuro'] .bg-\[\#0F172A\]\/95,
+:root[data-tema='oscuro'] .bg-\[\#0F172A\]\/90,
+:root[data-tema='oscuro'] .bg-\[\#0F172A\]\/80,
+:root[data-tema='oscuro'] .bg-\[\#0F172A\]\/70,
+:root[data-tema='oscuro'] .bg-\[\#0F172A\]\/60,
+:root[data-tema='oscuro'] .bg-\[\#111827\],
+:root[data-tema='oscuro'] .bg-\[\#111827\]\/95,
+:root[data-tema='oscuro'] .bg-\[\#111827\]\/90,
+:root[data-tema='oscuro'] .bg-\[\#111827\]\/80,
+:root[data-tema='oscuro'] .bg-\[\#111827\]\/70,
+:root[data-tema='oscuro'] .bg-\[\#111827\]\/60,
+:root[data-tema='oscuro'] .bg-\[\#0B1220\],
+:root[data-tema='oscuro'] .bg-\[\#0D1526\],
+:root[data-tema='oscuro'] .bg-\[\#111A2E\],
+:root[data-tema='oscuro'] .bg-\[\#121B2E\],
+:root[data-tema='oscuro'] .bg-\[\#141526\],
+:root[data-tema='oscuro'] .bg-\[\#162032\],
+:root[data-tema='oscuro'] .bg-\[\#172033\],
+:root[data-tema='oscuro'] .bg-\[\#1E293B\],
+:root[data-tema='oscuro'] .bg-slate-900,
+:root[data-tema='oscuro'] .bg-slate-900\/95,
+:root[data-tema='oscuro'] .bg-slate-900\/90,
+:root[data-tema='oscuro'] .bg-slate-900\/80,
+:root[data-tema='oscuro'] .bg-slate-900\/70,
+:root[data-tema='oscuro'] .bg-slate-900\/60,
+:root[data-tema='oscuro'] .bg-gray-900,
+:root[data-tema='oscuro'] header,
+:root[data-tema='oscuro'] aside {
+  background-color: #080B12 !important;
+}
+
+:root[data-tema='oscuro'] .bg-slate-800,
+:root[data-tema='oscuro'] .bg-slate-800\/90,
+:root[data-tema='oscuro'] .bg-slate-800\/80,
+:root[data-tema='oscuro'] .bg-slate-800\/70,
+:root[data-tema='oscuro'] .bg-slate-800\/60,
+:root[data-tema='oscuro'] .bg-slate-800\/50,
+:root[data-tema='oscuro'] .bg-slate-800\/40,
+:root[data-tema='oscuro'] .bg-slate-700,
+:root[data-tema='oscuro'] .bg-slate-700\/50 {
+  background-color: #111621 !important;
+}
+
+/* Neutralizar gradientes azulados/slate en tarjetas, buscador IA, CTA y protocolos */
+:root[data-tema='oscuro'] .from-\[\#111827\],
+:root[data-tema='oscuro'] .from-\[\#0F172A\],
+:root[data-tema='oscuro'] .from-\[\#0D131F\],
+:root[data-tema='oscuro'] .from-slate-900,
+:root[data-tema='oscuro'] .from-slate-950 {
+  --tw-gradient-from: #080B12 !important;
+  --tw-gradient-to: #04060A !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+:root[data-tema='oscuro'] .to-\[\#090D14\],
+:root[data-tema='oscuro'] .to-\[\#0F172A\],
+:root[data-tema='oscuro'] .to-\[\#111827\],
+:root[data-tema='oscuro'] .to-slate-900,
+:root[data-tema='oscuro'] .to-slate-950 {
+  --tw-gradient-to: #04060A !important;
 }
 
 :root[data-tema='oscuro'] input::placeholder,
@@ -725,4 +795,174 @@
 .telemetria-overlay-card .corredor-tag,
 :root[data-tema='claro'] .telemetria-overlay-card .corredor-tag {
   color: #FDA4AF !important;
+}
+
+
+/* ============================================================================
+   Paleta Pastel Editorial Synodos (Modo Claro, Oscuro y Vino)
+   ============================================================================ */
+.syn-pastel-vino {
+  background: linear-gradient(135deg, rgba(85, 21, 45, 0.10) 0%, rgba(242, 123, 145, 0.08) 100%);
+  border-color: rgba(85, 21, 45, 0.18);
+}
+.syn-pastel-menta {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.11) 0%, rgba(20, 184, 166, 0.07) 100%);
+  border-color: rgba(16, 185, 129, 0.22);
+}
+.syn-pastel-cielo {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.11) 0%, rgba(99, 102, 241, 0.07) 100%);
+  border-color: rgba(14, 165, 233, 0.22);
+}
+.syn-pastel-ambar {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.11) 0%, rgba(244, 63, 94, 0.07) 100%);
+  border-color: rgba(245, 158, 11, 0.22);
+}
+
+[data-tema='oscuro'] .syn-pastel-vino,
+[data-tema='morado'] .syn-pastel-vino,
+[data-tema='vino'] .syn-pastel-vino {
+  background: linear-gradient(135deg, rgba(110, 30, 58, 0.42) 0%, rgba(242, 123, 145, 0.16) 100%);
+  border-color: rgba(242, 123, 145, 0.34);
+  box-shadow: 0 8px 24px -10px rgba(242, 123, 145, 0.25);
+}
+[data-tema='oscuro'] .syn-pastel-vino:hover,
+[data-tema='morado'] .syn-pastel-vino:hover,
+[data-tema='vino'] .syn-pastel-vino:hover {
+  border-color: rgba(242, 123, 145, 0.55);
+  box-shadow: 0 12px 30px -8px rgba(242, 123, 145, 0.38);
+}
+[data-tema='oscuro'] .syn-pastel-menta,
+[data-tema='morado'] .syn-pastel-menta,
+[data-tema='vino'] .syn-pastel-menta {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.26) 0%, rgba(20, 184, 166, 0.12) 100%);
+  border-color: rgba(52, 211, 153, 0.34);
+  box-shadow: 0 8px 24px -10px rgba(16, 185, 129, 0.25);
+}
+[data-tema='oscuro'] .syn-pastel-menta:hover,
+[data-tema='morado'] .syn-pastel-menta:hover,
+[data-tema='vino'] .syn-pastel-menta:hover {
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 12px 30px -8px rgba(16, 185, 129, 0.38);
+}
+[data-tema='oscuro'] .syn-pastel-cielo,
+[data-tema='morado'] .syn-pastel-cielo,
+[data-tema='vino'] .syn-pastel-cielo {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(99, 102, 241, 0.14) 100%);
+  border-color: rgba(56, 189, 248, 0.34);
+  box-shadow: 0 8px 24px -10px rgba(56, 189, 248, 0.25);
+}
+[data-tema='oscuro'] .syn-pastel-cielo:hover,
+[data-tema='morado'] .syn-pastel-cielo:hover,
+[data-tema='vino'] .syn-pastel-cielo:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 12px 30px -8px rgba(56, 189, 248, 0.38);
+}
+[data-tema='oscuro'] .syn-pastel-ambar,
+[data-tema='morado'] .syn-pastel-ambar,
+[data-tema='vino'] .syn-pastel-ambar {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.26) 0%, rgba(244, 63, 94, 0.14) 100%);
+  border-color: rgba(251, 191, 36, 0.34);
+  box-shadow: 0 8px 24px -10px rgba(245, 158, 11, 0.25);
+}
+[data-tema='oscuro'] .syn-pastel-ambar:hover,
+[data-tema='morado'] .syn-pastel-ambar:hover,
+[data-tema='vino'] .syn-pastel-ambar:hover {
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: 0 12px 30px -8px rgba(245, 158, 11, 0.38);
+}
+
+
+/* ============================================================================
+   Buscador tipo Píldora Minimalista (Pill + Glassmorphism — Apple / Arc style)
+   ============================================================================ */
+.syn-pill-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(85, 21, 45, 0.16);
+  box-shadow: 0 8px 24px -10px rgba(85, 21, 45, 0.14);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.syn-pill-search:focus-within {
+  border-color: rgba(85, 21, 45, 0.45);
+  box-shadow: 0 12px 32px -8px rgba(85, 21, 45, 0.26), 0 0 0 3px rgba(242, 123, 145, 0.18);
+  background: rgba(255, 255, 255, 0.94);
+}
+
+[data-tema='oscuro'] .syn-pill-search,
+[data-tema='morado'] .syn-pill-search,
+[data-tema='vino'] .syn-pill-search {
+  background: rgba(24, 12, 20, 0.72);
+  border-color: rgba(242, 123, 145, 0.24);
+  box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.45);
+}
+
+[data-tema='oscuro'] .syn-pill-search {
+  background: rgba(6, 9, 15, 0.78);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-tema='oscuro'] .syn-pill-search:focus-within,
+[data-tema='morado'] .syn-pill-search:focus-within,
+[data-tema='vino'] .syn-pill-search:focus-within {
+  border-color: rgba(242, 123, 145, 0.55);
+  box-shadow: 0 14px 36px -8px rgba(242, 123, 145, 0.28), 0 0 0 3px rgba(242, 123, 145, 0.16);
+  background: rgba(34, 14, 24, 0.88);
+}
+
+[data-tema='oscuro'] .syn-pill-search:focus-within {
+  background: rgba(10, 14, 22, 0.92);
+}
+
+.syn-pill-search__input,
+[data-tema='claro'] .syn-pill-search input.syn-pill-search__input,
+[data-tema='oscuro'] .syn-pill-search input.syn-pill-search__input,
+[data-tema='morado'] .syn-pill-search input.syn-pill-search__input,
+[data-tema='vino'] .syn-pill-search input.syn-pill-search__input {
+  flex: 1;
+  min-width: 0;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font-size: 0.92rem;
+  padding: 10px 8px !important;
+}
+
+.syn-pill-search__btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+  border-radius: 9999px !important;
+  padding: 10px 22px !important;
+  flex-shrink: 0;
+}
+
+@keyframes synPillShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.syn-pill-search--loading {
+  position: relative;
+  border-color: rgba(242, 123, 145, 0.75) !important;
+  box-shadow: 0 0 0 3px rgba(242, 123, 145, 0.22), 0 14px 36px -8px rgba(242, 123, 145, 0.35) !important;
+}
+
+.syn-ai-loading-bar {
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #55152D, #F27B91, #38BDF8, #34D399, #F27B91, #55152D);
+  background-size: 250% 100%;
+  animation: synPillShimmer 1.8s ease infinite;
 }

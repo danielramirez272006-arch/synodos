@@ -85,7 +85,19 @@ class PetVideoSmartSearchService {
           }
         }
       } catch (err) {
-        console.warn('[PetVideoSmartSearch] Error en Gemini, ejecutando motor heurístico local:', err.message);
+        console.warn('[PetVideoSmartSearch] Error en Gemini, intentando YouTube Live o heurística local:', err.message);
+      }
+    }
+
+    // 2.5. Si YouTube Data API v3 está configurada, buscar en vivo en YouTube antes de caer al catálogo mínimo local
+    if (allowYouTubeFallback && youtubeApiClient.isConfigured()) {
+      const ytLive = await this.discoverFromYouTube(cleanQuery, cleanQuery, null);
+      if (ytLive) {
+        return {
+          ...ytLive,
+          is_medical_emergency: isClinicalEmergency,
+          emergency_alert: this.buildEmergencyAlert(isClinicalEmergency)
+        };
       }
     }
 
@@ -211,12 +223,23 @@ ${JSON.stringify(catalogSummary, null, 2)}`;
 
   async discoverFromYouTube(searchQuery, userQuery, aiContext) {
     try {
-      const ytResult = await youtubeApiClient.searchVideos(searchQuery, 3);
+      const hasPetContext = /(perro|gato|mascota|cachorro|veterinari|felin|canin|pet|dog|cat|vet)/i.test(String(searchQuery || ''));
+      const scopedQuery = hasPetContext ? searchQuery : `${searchQuery} mascota veterinario`;
+      const ytResult = await youtubeApiClient.searchVideos(scopedQuery, 5);
       if (!ytResult || !ytResult.videos || ytResult.videos.length === 0) {
         return null;
       }
 
-      const topVideo = ytResult.videos[0];
+      // Filtrar videos irrelevantes (canciones infantiles, caricaturas, música)
+      const offTopicRegex = /(super simple songs|cocomelon|cancion infantil|nursery rhyme|official music video|lyrics|trailer|gameplay)/i;
+      const relevantVideos = ytResult.videos.filter(
+        (v) => !offTopicRegex.test(`${v.title || ''} ${v.channel_title || ''}`)
+      );
+      if (relevantVideos.length === 0) {
+        return null;
+      }
+
+      const topVideo = relevantVideos[0];
       return {
         query: userQuery,
         search_mode: 'gemini_youtube_discovery',

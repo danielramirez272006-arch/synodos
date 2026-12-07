@@ -430,7 +430,7 @@ export function MiMascotaPage() {
           </div>
 
           {/* Panel Editor / Registro Inline con Foto del Perro */}
-          {(editandoMascota || !tieneMascotaRegistrada) && (
+          {seccionActiva === 'perfil' && (editandoMascota || !tieneMascotaRegistrada) && (
             <div
               className={`p-6 sm:p-8 rounded-3xl border shadow-lg space-y-5 ${
                 esClaro ? 'bg-white border-slate-200' : esMorado ? 'bg-[#180A14] border-[#F27B91]/25' : 'bg-[#111827] border-white/10'

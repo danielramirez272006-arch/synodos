@@ -42,7 +42,7 @@ export function Home() {
       etiqueta: 'Gemini + ElevenLabs',
       titulo: 'Copiloto Argos con Voz',
       descripcion: 'Pregunta sobre cuidados, paseos, clima y restaurantes pet-friendly en 10 idiomas con voz natural.',
-      acento: 'from-[#55152D]/25 to-[#F27B91]/10',
+      pastel: 'syn-pastel-vino',
       iconoBg: 'bg-gradient-to-br from-[#55152D] to-[#89284B]'
     },
     {
@@ -52,7 +52,7 @@ export function Home() {
       etiqueta: 'Gemini Vision IA',
       titulo: 'Detector Visual de Mascotas',
       descripcion: 'Sube 1 a 3 fotos para identificar especie/raza, recibir orientación rápida y ubicar veterinarias 24/7.',
-      acento: 'from-emerald-500/20 to-teal-500/10',
+      pastel: 'syn-pastel-menta',
       iconoBg: 'bg-gradient-to-br from-emerald-600 to-teal-700'
     },
     {
@@ -62,7 +62,7 @@ export function Home() {
       etiqueta: 'Clima & Rutas GAM',
       titulo: 'Mapa Interactivo en Vivo',
       descripcion: 'Explora el Gran Área Metropolitana con radar climático, temperatura del asfalto y modo nocturno.',
-      acento: 'from-sky-500/20 to-indigo-500/10',
+      pastel: 'syn-pastel-cielo',
       iconoBg: 'bg-gradient-to-br from-sky-600 to-indigo-700'
     },
     {
@@ -72,7 +72,7 @@ export function Home() {
       etiqueta: '8 Logros en Vivo',
       titulo: 'ARGOS Runner',
       descripcion: 'Juega con Argos, esquiva obstáculos urbanos y desbloquea los 8 logros oficiales en tu perfil.',
-      acento: 'from-amber-500/20 to-rose-500/10',
+      pastel: 'syn-pastel-ambar',
       iconoBg: 'bg-gradient-to-br from-amber-600 to-rose-700'
     }
   ];
@@ -122,12 +122,10 @@ export function Home() {
               >
                 <Link
                   to={item.to}
-                  className={`synodos-animated-border group relative w-full rounded-3xl border p-5 flex flex-col justify-between gap-4 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 overflow-hidden ${cardSurface}`}
+                  className={`synodos-animated-border group relative w-full rounded-3xl border p-5 flex flex-col justify-between gap-4 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 overflow-hidden ${item.pastel} ${
+                    esClaro ? 'text-[#351324]' : 'text-[#F1F5F9]'
+                  }`}
                 >
-                  <div
-                    aria-hidden="true"
-                    className={`absolute inset-0 bg-gradient-to-br ${item.acento} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`}
-                  />
                   <div className="relative space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className={`w-11 h-11 rounded-2xl ${item.iconoBg} text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform`}>

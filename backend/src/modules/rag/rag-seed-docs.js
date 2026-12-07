@@ -85,6 +85,32 @@ const BUILTIN_RAG_DOCUMENTS = [
       '- Heredia, Alajuela y Cartago: clima fresco en zonas altas y oferta variada de sodas, cafés y restaurantes con patio.',
     ].join('\n\n'),
   },
+  {
+    id: 'rag_cr_playas_sinac_viajes',
+    title: 'Playas, Volcanes y Reglas de SINAC para Mascotas en Costa Rica',
+    category: 'viajes_naturaleza',
+    source_type: 'builtin',
+    source_ref: 'synodos://docs/playas-sinac-cr',
+    tags: 'playas,sinac,parques nacionales,volcanes,guanacaste,jaco,manuel antonio,poas,irazu,caribe,viajes',
+    content: [
+      'Regla fundamental de SINAC en Costa Rica: NO se permite el ingreso de mascotas domésticas (perros ni gatos) a los Parques Nacionales ni Reservas Biológicas estatales (como Volcán Poás, Volcán Irazú, Manuel Antonio, Marino Ballena, Cahuita, Corcovado o Tortuguero) para proteger la fauna silvestre y evitar transmisión de enfermedades. Solo se exceptúan perros de asistencia debidamente acreditados.',
+      'Alternativas pet-friendly populares fuera del GAM: playas públicas fuera de parques nacionales como Tamarindo, Sámara, Nosara, Playa Hermosa, Jacó, Herradura, Dominical, Uvita (fuera del parque) y Puerto Viejo / Cocles (con correa y respetando fauna local).',
+      'Consejos de viaje con mascota en CR: llevar suficiente agua potable, sombra portátil en playa (la arena supera los 50 °C entre 10:30 a.m. y 3:00 p.m.), enjuagar sal y arena de las almohadillas, usar arnés con cinturón de seguridad en el vehículo y revisar hoteles o restaurantes con política pet-friendly confirmada antes de salir.',
+    ].join('\n\n'),
+  },
+  {
+    id: 'rag_cr_mascota_perdida_vacunas',
+    title: 'Protocolo de Mascota Perdida y Prevención Veterinaria en Costa Rica',
+    category: 'salud_prevencion',
+    source_type: 'builtin',
+    source_ref: 'synodos://docs/mascota-perdida-vacunas-cr',
+    tags: 'mascota perdida,perro perdido,gato perdido,alerta,vacunas,desparasitacion,garrapatas,chip,placa',
+    content: [
+      'Qué hacer en las primeras 2 horas si se pierde tu mascota en Costa Rica: 1) Recorrer a pie el radio de 300 a 500 metros llamándola con calma y llevando su juguete o snack favorito; 2) Publicar una alerta inmediata en Synodos Pet OS (sección Mascotas Perdidas) con foto reciente, zona exacta, señas particulares y teléfono de contacto; 3) Avisar a veterinarias cercanas, guardas de barrio y grupos locales de la comunidad.',
+      'Identificación recomendada: placa metálica grabada con nombre y número de WhatsApp en el collar/arnés, y microchip registrado en veterinaria. Mantener siempre una foto nítida de frente y cuerpo entero actualizada en el perfil de Mi Mascota en Synodos.',
+      'Prevención en clima tropical de Costa Rica: mantener al día vacunas esenciales (rabia, múltiple/parvovirus/moquillo en perros; triple felina y rabia en gatos) y control mensual o trimestral contra pulgas, garrapatas (ehrlichiosis/anaplasmosis es frecuente en CR) y parásitos internos según indicación de un médico veterinario colegiado.',
+    ].join('\n\n'),
+  },
 ];
 
 module.exports = { BUILTIN_RAG_DOCUMENTS };

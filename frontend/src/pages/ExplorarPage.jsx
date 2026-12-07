@@ -300,15 +300,15 @@ export function ExplorarPage() {
           )}
         </div>
 
-        {/* Buscador de Texto */}
-        <div className="relative">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-40" />
+        {/* Buscador de Texto (Pill + Glassmorphism) */}
+        <div className="syn-pill-search">
+          <Search className="w-4 h-4 opacity-55 shrink-0 pointer-events-none" />
           <input
             type="text"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder={t('explorar.buscarPlaceholder')}
-            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-current/15 bg-transparent text-xs sm:text-sm outline-none focus:border-[#F27B91]"
+            className="syn-pill-search__input text-xs sm:text-sm"
           />
         </div>
 

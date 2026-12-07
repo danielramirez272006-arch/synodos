@@ -183,14 +183,20 @@ const transformEntre = (desde, hacia) =>
   `translate(${desde.left - hacia.left}px, ${desde.top - hacia.top}px) ` +
   `scale(${desde.width / hacia.width}, ${desde.height / hacia.height})`;
 
-const urlReproductor = (id, inicio) =>
-  'https://www.youtube-nocookie.com/embed/' +
-  encodeURIComponent(id) +
-  '?autoplay=1&rel=0&playsinline=1&modestbranding=1' +
-  (inicio > 0 ? '&start=' + inicio : '');
+const urlReproductor = (id, inicio) => {
+  const sec = Math.max(0, Math.floor(Number(inicio) || 0));
+  return (
+    'https://www.youtube-nocookie.com/embed/' +
+    encodeURIComponent(id) +
+    '?autoplay=1&rel=0&playsinline=1&modestbranding=1' +
+    (sec > 0 ? '&start=' + sec : '')
+  );
+};
 
-const urlYouTube = (id, inicio) =>
-  'https://www.youtube.com/watch?v=' + encodeURIComponent(id) + (inicio > 0 ? '&t=' + inicio + 's' : '');
+const urlYouTube = (id, inicio) => {
+  const sec = Math.max(0, Math.floor(Number(inicio) || 0));
+  return 'https://www.youtube.com/watch?v=' + encodeURIComponent(id) + (sec > 0 ? '&t=' + sec + 's' : '');
+};
 
 const formatoTiempo = (s) => `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`;
 
@@ -492,12 +498,15 @@ export function RuletaVideos() {
       // 2. Consulta al flujo de búsqueda existente (/api/pet-videos/smart-search sin inventar externos)
       let respBackend = null;
       try {
-        respBackend = await api.post('/pet-videos/smart-search', { text: qCatalogo, allow_youtube: false });
+        respBackend = await api.post('/pet-videos/smart-search', { text: qCatalogo, allow_youtube: true });
       } catch {
         respBackend = null;
       }
 
-      const usaGeminiReal = Boolean(respBackend && respBackend.search_mode === 'gemini_ai');
+      const usaGeminiReal = Boolean(
+        respBackend &&
+          (respBackend.search_mode === 'gemini_ai' || respBackend.search_mode === 'gemini_youtube_discovery')
+      );
       setModoDemo(!usaGeminiReal);
 
       // Cruzar coincidencias verificadas del catálogo aprobado
@@ -528,6 +537,41 @@ export function RuletaVideos() {
             esEmergencia: Boolean(respBackend?.is_medical_emergency)
           }
         ]);
+      } else if (respBackend?.best_match?.youtube_id) {
+        // Resultado en vivo desde YouTube Data API v3 (cuando no existe en el catálogo local de 6 videos)
+        const mapYtVideo = (v) => ({
+          id: v.youtube_id,
+          dbId: v.id || `yt_${v.youtube_id}`,
+          titulo: v.title || 'Video educativo de mascotas',
+          categoria: v.channel_title || 'YouTube • Cuidado Animal',
+          anio: new Date().getFullYear(),
+          especie: respBackend.detected_species || 'general',
+          tema: respBackend.detected_topic || 'cuidado_general',
+          duracion: Number(v.duration_seconds) || 240,
+          resumen: v.why_recommended || v.direct_answer || '',
+          fragmentos: []
+        });
+        const principalYt = mapYtVideo(respBackend.best_match);
+        const altsYt = (Array.isArray(respBackend.alternative_matches) ? respBackend.alternative_matches : [])
+          .filter((v) => v && v.youtube_id)
+          .slice(0, 2)
+          .map(mapYtVideo);
+        const listaYt = [principalYt, ...altsYt];
+
+        aplicarResultadosAlCarrusel(listaYt);
+        setUltimoTema({ query: q, videos: listaYt.map((video) => ({ video, fragmento: null })) });
+
+        setMensajesChat((prev) => [
+          ...prev,
+          {
+            id: `a_${Date.now()}`,
+            rol: 'asistente',
+            texto: respBackend.best_match.direct_answer || respBackend.best_match.why_recommended || t('videos.msgEncontrado', { n: listaYt.length }),
+            videoPrincipal: principalYt,
+            fragmento: null,
+            esEmergencia: Boolean(respBackend?.is_medical_emergency)
+          }
+        ]);
       } else {
         // Sin coincidencias: informarlo con honestidad y sugerir temas que sí están en el catálogo
         setMensajesChat((prev) => [
@@ -535,7 +579,7 @@ export function RuletaVideos() {
           {
             id: `a_${Date.now()}`,
             rol: 'asistente',
-            texto: t('videos.msgSinCoincidencia', { q }),
+            texto: respBackend?.direct_answer || t('videos.msgSinCoincidencia', { q }),
             sinCoincidencias: true,
             temasSugeridos: temasTraducidos
           }
@@ -1275,7 +1319,7 @@ export function RuletaVideos() {
           </div>
 
           <form
-            className="gxw-chat__form"
+            className={`gxw-chat__form syn-pill-search ${buscandoGemini ? 'syn-pill-search--loading' : ''}`}
             onSubmit={(e) => {
               e.preventDefault();
               buscarVideoConGemini();
@@ -1283,16 +1327,19 @@ export function RuletaVideos() {
           >
             <input
               type="text"
-              className="gxw-chat__input"
+              className="gxw-chat__input syn-pill-search__input"
               value={consultaGemini}
               onChange={(e) => setConsultaGemini(e.target.value)}
+              onKeyDown={(e) => e.stopPropagation()}
+              autoComplete="off"
               placeholder={t('videos.placeholder')}
               aria-label={t('videos.ariaInput')}
             />
-            <button type="submit" className="gxw-chat__btn" disabled={buscandoGemini}>
+            <button type="submit" className="gxw-chat__btn syn-pill-search__btn" disabled={buscandoGemini}>
               {buscandoGemini ? t('videos.buscando') : t('videos.buscar')}
             </button>
           </form>
+          {buscandoGemini && <div className="syn-ai-loading-bar w-full mt-2" />}
 
           <div className="gxw-chat__sugerencias" aria-label={t('videos.sugerenciasAria')}>
             <span className="gxw-chat__sug-label">{t('videos.sugerenciasLabel')}</span>
