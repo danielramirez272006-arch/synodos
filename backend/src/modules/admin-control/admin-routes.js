@@ -63,7 +63,7 @@ router.post('/pet-automation/confirmations', (req, res, next) => adminController
 
 const crypto = require('node:crypto');
 const { query, execute } = require('../../shared/config/database');
-const { success, failure } = require('../../shared/http/api-response');
+const { success, created, notFound, badRequest } = require('../../shared/utils/http-response');
 const ragService = require('../rag/rag-service');
 
 // Gestor de Base de Conocimiento RAG y Memoria de Agentes IA
@@ -90,7 +90,7 @@ router.post('/rag-documents', async (req, res, next) => {
     const tags = String(req.body?.tags || '').trim();
     const content = String(req.body?.content || '').trim();
     if (title.length < 3 || content.length < 20) {
-      return failure(res, 'Ingresa un título y contenido de al menos 20 caracteres.', 'VALIDATION_ERROR', null, 400);
+      return badRequest(res, 'Ingresa un título y contenido de al menos 20 caracteres.');
     }
     const id = `rag_admin_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`;
     const hash = crypto.createHash('sha256').update(content).digest('hex');
@@ -99,7 +99,7 @@ router.post('/rag-documents', async (req, res, next) => {
       [id, title, category, tags, content, hash]
     );
     ragService.invalidateCache();
-    return success(res, { id, title, category, is_active: 1 }, null, 201);
+    return created(res, { id, title, category, is_active: 1 });
   } catch (err) {
     next(err);
   }
@@ -109,7 +109,7 @@ router.patch('/rag-documents/:id/toggle', async (req, res, next) => {
   try {
     await ragService.ensureInitialized();
     const rows = await query(`SELECT is_active FROM rag_documents WHERE id = ? LIMIT 1`, [req.params.id]);
-    if (!rows?.length) return failure(res, 'Documento RAG no encontrado.', 'NOT_FOUND', null, 404);
+    if (!rows?.length) return notFound(res, 'Documento RAG no encontrado.');
     const nextState = Number(rows[0].is_active) === 1 ? 0 : 1;
     await execute(`UPDATE rag_documents SET is_active = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, [nextState, req.params.id]);
     ragService.invalidateCache();
@@ -138,7 +138,7 @@ router.patch('/place-owners/:id/status', async (req, res, next) => {
   try {
     const status = String(req.body?.status || '').trim();
     if (!['verified', 'rejected', 'pending'].includes(status)) {
-      return failure(res, 'Estado inválido (usa verified, rejected o pending).', 'VALIDATION_ERROR', null, 400);
+      return badRequest(res, 'Estado inválido (usa verified, rejected o pending).');
     }
     await execute(`UPDATE place_owners SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, [status, req.params.id]);
     return success(res, { id: req.params.id, status });
