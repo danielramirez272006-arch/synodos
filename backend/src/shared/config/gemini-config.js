@@ -15,6 +15,7 @@ class GeminiSafeClient {
     this.timeoutMs = parseInt(process.env.GEMINI_TIMEOUT_MS || '20000', 10);
     this.visionTimeoutMs = parseInt(process.env.GEMINI_VISION_TIMEOUT_MS || '28000', 10);
     this.chatSessions = new Map(); // session_id -> array of { role: 'user' | 'model', content: string }
+    this.lastChatCleanup = new Map();
   }
 
   _safeParseJson(rawText) {
@@ -154,10 +155,12 @@ class GeminiSafeClient {
     }
   }
 
-  async generateChat({ sessionId = 'default', message, systemInstruction = null, model = null }) {
+  async generateChat({ sessionId = 'default', userId = null, message, systemInstruction = null, model = null }) {
+    if (userId) await this._cleanupExpiredChat(userId, sessionId);
+    const accountMemory = userId ? await this._loadUserMemory(userId) : null;
     let history = this.chatSessions.get(sessionId);
     if (!history) {
-      history = [];
+      history = await this._loadChatHistory(sessionId, userId);
       this.chatSessions.set(sessionId, history);
     }
 
@@ -166,13 +169,13 @@ class GeminiSafeClient {
     }
 
     history.push({ role: 'user', content: message });
-    this._persistChatMessage(sessionId, 'user', message);
+    await this._persistChatMessage(sessionId, userId, 'user', message);
 
     if (!this.checkQuota() || !this.isConfigured()) {
       metricsCollector.recordGeminiCall(true);
       const reply = this.fallbackChatResponse(message, history);
       history.push({ role: 'model', content: reply.response });
-      this._persistChatMessage(sessionId, 'model', reply.response);
+      await this._persistChatMessage(sessionId, userId, 'model', reply.response);
       return {
         session_id: sessionId,
         model: model || this.model,
@@ -203,12 +206,15 @@ class GeminiSafeClient {
 
       if (systemInstruction) {
         bodyPayload.systemInstruction = {
-          parts: [{ text: systemInstruction }]
+          parts: [{ text: accountMemory?.summary
+            ? `${systemInstruction}\n\nMEMORIA DEL USUARIO (contexto previo, úsalo solo cuando sea relevante):\n${accountMemory.summary}`
+            : systemInstruction }]
         };
       } else {
         bodyPayload.systemInstruction = {
           parts: [{
-            text: 'Eres el copiloto conversacional experto de Sinergia Urbana Costa Rica, potenciado por Google Gemini. Conoces los cantones, cultura tica, opciones de café de especialidad, ferias del agricultor, Ley 7600, SINPE Móvil y transporte público.'
+            text: 'Eres el copiloto conversacional experto de Sinergia Urbana Costa Rica, potenciado por Google Gemini. Conoces los cantones, cultura tica, opciones de café de especialidad, ferias del agricultor, Ley 7600, SINPE Móvil y transporte público.' +
+              (accountMemory?.summary ? `\n\nMEMORIA DEL USUARIO (contexto previo, úsalo solo cuando sea relevante):\n${accountMemory.summary}` : '')
           }]
         };
       }
@@ -232,7 +238,8 @@ class GeminiSafeClient {
       const assistantMessage = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No se obtuvo respuesta.';
 
       history.push({ role: 'model', content: assistantMessage });
-      this._persistChatMessage(sessionId, 'model', assistantMessage);
+      await this._persistChatMessage(sessionId, userId, 'model', assistantMessage);
+      if (userId) await this._maybeUpdateUserMemory(userId, accountMemory);
 
       return {
         session_id: sessionId,
@@ -246,7 +253,7 @@ class GeminiSafeClient {
       metricsCollector.recordGeminiCall(true);
       const fallback = this.fallbackChatResponse(message, history);
       history.push({ role: 'model', content: fallback.response });
-      this._persistChatMessage(sessionId, 'model', fallback.response);
+      await this._persistChatMessage(sessionId, userId, 'model', fallback.response);
       return {
         session_id: sessionId,
         model: model || this.model,
@@ -258,12 +265,197 @@ class GeminiSafeClient {
     }
   }
 
-  _persistChatMessage(sessionId, role, content) {
+  async _loadChatHistory(sessionId, userId) {
+    try {
+      const rows = await execute(
+        `SELECT role, content FROM ai_chat_messages WHERE provider = 'gemini' AND session_id = ? AND (user_id = ? OR (user_id IS NULL AND ? IS NULL)) ORDER BY created_at DESC, id DESC LIMIT 20`,
+        [String(sessionId || 'default'), userId ? String(userId) : null, userId ? String(userId) : null]
+      );
+      return (rows || []).reverse().map((row) => ({
+        role: row.role === 'model' || row.role === 'assistant' ? 'model' : 'user',
+        content: String(row.content || '')
+      }));
+    } catch (_) {
+      // Keep chat available if an older database has not applied migration 011 yet.
+      return [];
+    }
+  }
+
+  async _persistChatMessage(sessionId, userId, role, content) {
     const id = `msg_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
-    execute(
-      `INSERT INTO ai_chat_messages (id, session_id, provider, role, content) VALUES (?, ?, 'gemini', ?, ?)`,
-      [id, String(sessionId || 'default'), role, String(content || '').slice(0, 2000)]
-    ).catch(() => {});
+    try {
+      await execute(
+        `INSERT INTO ai_chat_messages (id, session_id, user_id, provider, role, content) VALUES (?, ?, ?, 'gemini', ?, ?)`,
+        [id, String(sessionId || 'default'), userId ? String(userId) : null, role, String(content || '').slice(0, 2000)]
+      );
+    } catch (_) {
+      // A persistence failure should not take down the conversational fallback.
+    }
+  }
+
+  _memoryRowId(userId) {
+    return `mem_${crypto.createHash('sha256').update(String(userId)).digest('hex').slice(0, 32)}`;
+  }
+
+  async _cleanupExpiredChat(userId, sessionId) {
+    const now = Date.now();
+    const lastRun = this.lastChatCleanup.get(String(userId)) || 0;
+    if (now - lastRun < 24 * 60 * 60 * 1000) return;
+    if (this.lastChatCleanup.size > 10000) this.lastChatCleanup.clear();
+    try {
+      const cutoff = new Date(now - 365 * 24 * 60 * 60 * 1000).toISOString();
+      await execute(
+        `DELETE FROM ai_chat_messages WHERE user_id = ? AND provider IN ('gemini', 'memory') AND created_at < ?`,
+        [String(userId), cutoff]
+      );
+      this.chatSessions.delete(sessionId);
+      this.lastChatCleanup.set(String(userId), now);
+    } catch (_) {
+      // Keep chat available on databases that have not applied the history migration.
+    }
+  }
+
+  clearUserChat(userId) {
+    this.chatSessions.delete(`user:${String(userId)}`);
+    this.lastChatCleanup.delete(String(userId));
+  }
+
+  async getUserMemory(userId) {
+    const rows = await execute(
+      `SELECT content, created_at FROM ai_chat_messages WHERE id = ? AND user_id = ? AND provider = 'memory' AND role = 'summary' LIMIT 1`,
+      [this._memoryRowId(userId), String(userId)]
+    );
+    let parsed = {};
+    try { parsed = JSON.parse(rows?.[0]?.content || '{}'); } catch (_) {}
+    const countRows = await execute(
+      `SELECT COUNT(*) AS total FROM ai_chat_messages WHERE user_id = ? AND provider IN ('gemini', 'deepseek')`,
+      [String(userId)]
+    );
+    const questionRows = await execute(
+      `SELECT content, created_at FROM ai_chat_messages WHERE user_id = ? AND provider IN ('gemini', 'deepseek') AND role = 'user' ORDER BY created_at DESC, id DESC LIMIT 10`,
+      [String(userId)]
+    ).catch(() => []);
+    const recentQuestions = (questionRows || []).map((r) => ({
+      question: String(r.content || '').slice(0, 300),
+      created_at: r.created_at || null
+    }));
+    return {
+      summary: String(parsed.summary || ''),
+      recent_questions: recentQuestions,
+      updated_at: rows?.[0]?.created_at || null,
+      messages_saved: Number(countRows?.[0]?.total) || 0
+    };
+  }
+
+  async clearUserMemory(userId) {
+    await execute(
+      `DELETE FROM ai_chat_messages WHERE user_id = ? AND provider IN ('gemini', 'memory')`,
+      [String(userId)]
+    );
+    this.clearUserChat(userId);
+    return { cleared: true };
+  }
+
+  async purgeExpiredChatHistories(retentionDays = 365) {
+    const cutoff = new Date(Date.now() - Math.max(1, Number(retentionDays) || 365) * 24 * 60 * 60 * 1000)
+      .toISOString();
+    const expired = await execute(
+      `SELECT COUNT(*) AS total FROM ai_chat_messages WHERE provider IN ('gemini', 'memory') AND created_at < ?`,
+      [cutoff]
+    );
+    await execute(
+      `DELETE FROM ai_chat_messages WHERE provider IN ('gemini', 'memory') AND created_at < ?`,
+      [cutoff]
+    );
+    this.chatSessions.clear();
+    this.lastChatCleanup.clear();
+    return {
+      ok: true,
+      cutoff,
+      deleted_rows: Number(expired?.[0]?.total) || 0,
+      purged_at: new Date().toISOString()
+    };
+  }
+
+  async _loadUserMemory(userId) {
+    try {
+      const rows = await execute(
+        `SELECT content FROM ai_chat_messages WHERE id = ? AND user_id = ? AND provider = 'memory' AND role = 'summary' LIMIT 1`,
+        [this._memoryRowId(userId), String(userId)]
+      );
+      const parsed = JSON.parse(rows?.[0]?.content || '{}');
+      const baseSummary = String(parsed.summary || '').slice(0, 5000);
+      const questionRows = await execute(
+        `SELECT content FROM ai_chat_messages WHERE user_id = ? AND provider IN ('gemini', 'deepseek') AND role = 'user' ORDER BY created_at DESC, id DESC LIMIT 6`,
+        [String(userId)]
+      ).catch(() => []);
+      const recentQuestions = (questionRows || [])
+        .reverse()
+        .map((r) => String(r.content || '').trim().slice(0, 180))
+        .filter(Boolean);
+      const questionsBlock = recentQuestions.length
+        ? `Preguntas recientes del usuario:\n- ${recentQuestions.join('\n- ')}`
+        : '';
+      const combinedSummary = [baseSummary, questionsBlock].filter(Boolean).join('\n\n').slice(0, 6000);
+      return {
+        summary: combinedSummary,
+        userMessageCount: Math.max(0, Number(parsed.userMessageCount) || 0)
+      };
+    } catch (_) {
+      return { summary: '', userMessageCount: 0 };
+    }
+  }
+
+  async _maybeUpdateUserMemory(userId, memory = { summary: '', userMessageCount: 0 }) {
+    try {
+      if (!this.isConfigured() || !this.checkQuota()) return;
+      const counts = await execute(
+        `SELECT COUNT(*) AS total FROM ai_chat_messages WHERE user_id = ? AND provider IN ('gemini', 'deepseek') AND role = 'user'`,
+        [String(userId)]
+      );
+      const userMessageCount = Number(counts?.[0]?.total) || 0;
+      if (userMessageCount < memory.userMessageCount + 3) return;
+
+      const rows = await execute(
+        `SELECT role, content FROM ai_chat_messages WHERE user_id = ? AND provider = 'gemini' ORDER BY created_at DESC, id DESC LIMIT 40`,
+        [String(userId)]
+      );
+      const transcript = (rows || []).reverse().map((row) =>
+        `${row.role === 'model' ? 'Argos' : 'Usuario'}: ${String(row.content || '').slice(0, 1800)}`
+      ).join('\n').slice(-24000);
+      const bodyPayload = {
+        systemInstruction: {
+          parts: [{ text: 'Resume la memoria conversacional para futuras respuestas. Conserva preferencias estables, datos relevantes de sus mascotas y asuntos pendientes. No incluyas contraseñas, claves, correos, teléfonos, direcciones exactas ni datos financieros. Devuelve solo un resumen breve en español, máximo 1200 caracteres; si no hay datos duraderos, devuelve una cadena vacía.' }]
+        },
+        contents: [{ role: 'user', parts: [{ text: `Memoria anterior:\n${memory.summary || '(ninguna)'}\n\nConversación reciente:\n${transcript}` }] }],
+        generationConfig: { temperature: 0.1, maxOutputTokens: 320 }
+      };
+      this.requestCountToday++;
+      metricsCollector.recordGeminiCall(false);
+      const result = await this._requestGenerateContent(this.model, bodyPayload, this.timeoutMs);
+      const summary = String(result?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim().slice(0, 1200);
+      if (!summary) return;
+
+      const rowId = this._memoryRowId(userId);
+      const content = JSON.stringify({ summary, userMessageCount });
+      const existing = await execute(
+        `SELECT id FROM ai_chat_messages WHERE id = ? AND user_id = ? LIMIT 1`,
+        [rowId, String(userId)]
+      );
+      if (existing?.length) {
+        await execute(
+          `UPDATE ai_chat_messages SET content = ?, created_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?`,
+          [content, rowId, String(userId)]
+        );
+      } else {
+        await execute(
+          `INSERT INTO ai_chat_messages (id, session_id, user_id, provider, role, content) VALUES (?, ?, ?, 'memory', 'summary', ?)`,
+          [rowId, `user:${userId}`, String(userId), content]
+        );
+      }
+    } catch (_) {
+      // Memory refresh is best effort; it must not interrupt the chat response.
+    }
   }
 
   fallbackChatResponse(prompt = '', history = []) {
