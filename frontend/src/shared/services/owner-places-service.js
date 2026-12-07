@@ -1,10 +1,39 @@
 import { api } from './api-client';
 
-const LOCAL_OWNER_PLACES_KEY = 'synodos_owner_places_v1';
+const LEGACY_LOCAL_OWNER_PLACES_KEY = 'synodos_owner_places_v1';
+
+function getCurrentOwnerScopeKey() {
+  try {
+    const token = api.getAccessToken?.();
+    if (token && token.includes('.')) {
+      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      const id = payload?.sub || payload?.userId || payload?.id || payload?.email;
+      if (id) return String(id).toLowerCase();
+    }
+  } catch {
+    // Ignorar error decodificando token
+  }
+  try {
+    for (const k of ['synodos_usuario', 'gotox_usuario', 'user']) {
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      const id = parsed?.id || parsed?.userId || parsed?.correo || parsed?.email;
+      if (id) return String(id).toLowerCase();
+    }
+  } catch {
+    // Ignorar error leyendo usuario local
+  }
+  return 'anon';
+}
+
+function getScopedStorageKey() {
+  return `${LEGACY_LOCAL_OWNER_PLACES_KEY}_${getCurrentOwnerScopeKey()}`;
+}
 
 function leerLocalOwnerPlaces() {
   try {
-    const raw = localStorage.getItem(LOCAL_OWNER_PLACES_KEY);
+    const raw = localStorage.getItem(getScopedStorageKey());
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -14,7 +43,8 @@ function leerLocalOwnerPlaces() {
 
 function guardarLocalOwnerPlaces(lista) {
   try {
-    localStorage.setItem(LOCAL_OWNER_PLACES_KEY, JSON.stringify(lista));
+    localStorage.removeItem(LEGACY_LOCAL_OWNER_PLACES_KEY);
+    localStorage.setItem(getScopedStorageKey(), JSON.stringify(Array.isArray(lista) ? lista : []));
   } catch {
     // Ignorar error de cuota
   }
@@ -22,13 +52,14 @@ function guardarLocalOwnerPlaces(lista) {
 
 export const ownerPlacesService = {
   async getMyPlaces() {
+    if (!api.getAccessToken?.()) {
+      return [];
+    }
     try {
       const data = await api.get('/places/owner/my-places', { silent: true });
       const list = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
-      if (list.length > 0) {
-        guardarLocalOwnerPlaces(list);
-      }
-      return list.length > 0 ? list : leerLocalOwnerPlaces();
+      guardarLocalOwnerPlaces(list);
+      return list;
     } catch {
       return leerLocalOwnerPlaces();
     }

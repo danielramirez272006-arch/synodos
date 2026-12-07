@@ -120,6 +120,7 @@ export function Perfil({ embebido = false }) {
       return;
     }
     let activo = true;
+    setRestaurantesDueno([]);
     ownerPlacesService
       .getMyPlaces()
       .then((lista) => {
@@ -131,7 +132,7 @@ export function Perfil({ embebido = false }) {
     return () => {
       activo = false;
     };
-  }, [isLoggedIn]);
+  }, [isLoggedIn, usuario?.id, usuario?.correo]);
 
   const esDuenoLocal = usuario?.rol === 'business_owner' || restaurantesDueno.length > 0;
   const localPrincipalDueno = restaurantesDueno[0] || null;

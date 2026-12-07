@@ -163,6 +163,10 @@ export function Acceso() {
       err.claveLogin = t('accesoExt.errIngresaClave');
       faltantes.push('Contraseña');
     }
+    if (!aceptaTerminosPrivacidad) {
+      err.aceptaTerminosPrivacidad = t('accesoExt.errAceptarTerminos');
+      faltantes.push('Aceptar términos y condiciones');
+    }
     setErrores(err);
     if (faltantes.length > 0) {
       setErrorBackend(`Falta información necesaria: ${faltantes.join(', ')}.`);
@@ -383,6 +387,11 @@ export function Acceso() {
   };
 
   const handleGoogleCredential = React.useCallback(async (credential) => {
+    if (!aceptaTerminosPrivacidad) {
+      setErrores((prev) => ({ ...prev, aceptaTerminosPrivacidad: t('accesoExt.errAceptarTerminos') }));
+      setErrorBackend('Debes aceptar los Términos, Condiciones y Política de Privacidad antes de iniciar sesión con Google.');
+      return;
+    }
     setErrorBackend('');
     setCuentaYaExiste(false);
     setExitoMensaje('');
@@ -406,7 +415,7 @@ export function Acceso() {
       setCargando(false);
       setErrorBackend(err?.message || 'No se pudo iniciar sesión con Google.');
     }
-  }, [loginConGoogle, t]);
+  }, [aceptaTerminosPrivacidad, loginConGoogle, t]);
 
   const mascotaPreview =
     modo === 'registro'
@@ -531,6 +540,55 @@ export function Acceso() {
               </button>
             </div>
 
+            {/* Aceptación obligatoria de Términos y Condiciones (aplica a Login, Registro y Google) */}
+            {modo !== 'recuperar' && (
+              <div
+                className={`p-3.5 rounded-2xl border space-y-1.5 ${
+                  errores.aceptaTerminosPrivacidad
+                    ? 'border-rose-400 bg-rose-50/80 dark:bg-rose-950/35'
+                    : esClaro
+                    ? 'bg-slate-50 border-slate-200/80'
+                    : esMorado
+                    ? 'bg-[#180A14] border-[#F27B91]/25'
+                    : 'bg-[#111827] border-white/10'
+                }`}
+              >
+                <label className="flex items-start gap-2.5 text-xs cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={aceptaTerminosPrivacidad}
+                    onChange={(e) => {
+                      setAceptaTerminosPrivacidad(e.target.checked);
+                      if (e.target.checked && errores.aceptaTerminosPrivacidad) {
+                        setErrores((prev) => ({ ...prev, aceptaTerminosPrivacidad: undefined }));
+                        setErrorBackend('');
+                      }
+                    }}
+                    className="mt-0.5 w-4 h-4 rounded accent-[#501228] shrink-0"
+                  />
+                  <span className="leading-relaxed text-pretty text-slate-700 dark:text-slate-200">
+                    {t('accesoExt.aceptoPrefix')}
+                    <a
+                      href="#/terminos"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate('/terminos');
+                      }}
+                      className="font-bold underline text-[#501228] dark:text-[#F27B91]"
+                    >
+                      {t('accesoExt.aceptoLink')}
+                    </a>
+                    {t('accesoExt.aceptoSuffix')}
+                  </span>
+                </label>
+                {errores.aceptaTerminosPrivacidad && (
+                  <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 pl-6">
+                    {errores.aceptaTerminosPrivacidad}
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* Botón oficial Continuar con Google */}
             {modo !== 'recuperar' && (
               <BotonGoogleAcceso
@@ -539,6 +597,16 @@ export function Acceso() {
                 esClaro={esClaro}
                 esMorado={esMorado}
                 disabled={cargando}
+                requiresTerms={!aceptaTerminosPrivacidad}
+                onRequireTerms={() => {
+                  setErrores((prev) => ({
+                    ...prev,
+                    aceptaTerminosPrivacidad: t('accesoExt.errAceptarTerminos')
+                  }));
+                  setErrorBackend(
+                    'Debes aceptar los Términos, Condiciones y Política de Privacidad antes de continuar con Google.'
+                  );
+                }}
               />
             )}
 
@@ -1062,52 +1130,6 @@ export function Acceso() {
                       </p>
                     )}
                   </div>
-
-                  {/* SECCIÓN 3: CONSENTIMIENTO INFORMADO OBLIGATORIO (LEY N.º 8968 CR) */}
-                  <div
-                    className={`p-4 rounded-2xl border space-y-2 ${
-                      errores.aceptaTerminosPrivacidad
-                        ? 'border-rose-400 bg-rose-50/70 dark:bg-rose-950/30'
-                        : esClaro
-                        ? 'bg-slate-50 border-slate-200/80'
-                        : esMorado
-                        ? 'bg-[#180A14] border-[#F27B91]/25'
-                        : 'bg-[#111827] border-white/10'
-                    }`}
-                  >
-                    <label className="flex items-start gap-2.5 text-xs cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={aceptaTerminosPrivacidad}
-                        onChange={(e) => {
-                          setAceptaTerminosPrivacidad(e.target.checked);
-                          if (e.target.checked && errores.aceptaTerminosPrivacidad) {
-                            setErrores((prev) => ({ ...prev, aceptaTerminosPrivacidad: undefined }));
-                          }
-                        }}
-                        className="mt-0.5 w-4 h-4 rounded accent-[#501228] shrink-0"
-                      />
-                      <span className="leading-relaxed text-pretty text-slate-700 dark:text-slate-200">
-                        {t('accesoExt.aceptoPrefix')}
-                        <a
-                          href="#/terminos"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            navigate('/terminos');
-                          }}
-                          className="font-bold underline text-[#501228] dark:text-[#F27B91]"
-                        >
-                          {t('accesoExt.aceptoLink')}
-                        </a>
-                        {t('accesoExt.aceptoSuffix')}
-                      </span>
-                    </label>
-                    {errores.aceptaTerminosPrivacidad && (
-                      <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 pl-6">
-                        {errores.aceptaTerminosPrivacidad}
-                      </p>
-                    )}
-                  </div>
                 </>
               )}
 
@@ -1154,23 +1176,6 @@ export function Acceso() {
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <span className="font-semibold">{exitoMensaje}</span>
                 </div>
-              )}
-
-              {modo !== 'registro' && (
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {t('accesoExt.alContinuarPrefix')}
-                  <a
-                    href="#/terminos"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigate('/terminos');
-                    }}
-                    className="font-semibold underline text-[#501228] dark:text-[#F27B91]"
-                  >
-                    {t('accesoExt.alContinuarLink')}
-                  </a>
-                  .
-                </p>
               )}
 
               {/* Botón Prominente de Acción */}
