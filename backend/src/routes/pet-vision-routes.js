@@ -29,4 +29,34 @@ router.get('/analyze-photo/:analysisId', authenticateOptional, (req, res) =>
   petVisionController.getAnalysisById(req, res)
 );
 
+const petSmartScanners = require('../services/pet-smart-scanners-service');
+const { success } = require('../shared/utils/http-response');
+
+// POST /api/pets/scan-food — IA sin chat: Semáforo "¿Puede comer esto mi mascota?"
+router.post('/scan-food', authenticateOptional, aiLimiter, async (req, res, next) => {
+  try {
+    const result = await petSmartScanners.scanFoodSafety({
+      imageBase64: req.body?.image_base64 || '',
+      foodText: req.body?.food_text || '',
+      species: req.body?.species || 'perro',
+    });
+    return success(res, result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/pets/scan-vaccine — IA sin chat: Escáner OCR de Carnet de Vacunas / Receta
+router.post('/scan-vaccine', authenticateOptional, aiLimiter, async (req, res, next) => {
+  try {
+    const result = await petSmartScanners.scanVaccineCard({
+      imageBase64: req.body?.image_base64 || '',
+      species: req.body?.species || 'perro',
+    });
+    return success(res, result);
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;
