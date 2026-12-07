@@ -61,4 +61,90 @@ router.post('/pet-automation/events/:id/acknowledge', (req, res, next) => adminC
 router.post('/pet-automation/detect-hints', (req, res, next) => adminController.runPetHintDetectionBatch(req, res, next));
 router.post('/pet-automation/confirmations', (req, res, next) => adminController.recordPetAutomationConfirmation(req, res, next));
 
+const crypto = require('node:crypto');
+const { query, execute } = require('../../shared/config/database');
+const { success, failure } = require('../../shared/http/api-response');
+const ragService = require('../rag/rag-service');
+
+// Gestor de Base de Conocimiento RAG y Memoria de Agentes IA
+router.get('/rag-memory-overview', async (req, res, next) => {
+  try {
+    await ragService.ensureInitialized();
+    const docs = await query(
+      `SELECT id, title, category, source_type, is_active, updated_at FROM rag_documents ORDER BY is_active DESC, id ASC`
+    );
+    const memoryStats = await query(
+      `SELECT provider, role, COUNT(*) AS total FROM ai_chat_messages GROUP BY provider, role ORDER BY provider ASC`
+    ).catch(() => []);
+    return success(res, { docs: docs || [], memory_stats: memoryStats || [] });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/rag-documents', async (req, res, next) => {
+  try {
+    await ragService.ensureInitialized();
+    const title = String(req.body?.title || '').trim();
+    const category = String(req.body?.category || 'general').trim();
+    const tags = String(req.body?.tags || '').trim();
+    const content = String(req.body?.content || '').trim();
+    if (title.length < 3 || content.length < 20) {
+      return failure(res, 'Ingresa un título y contenido de al menos 20 caracteres.', 'VALIDATION_ERROR', null, 400);
+    }
+    const id = `rag_admin_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`;
+    const hash = crypto.createHash('sha256').update(content).digest('hex');
+    await execute(
+      `INSERT INTO rag_documents (id, title, category, source_type, source_ref, tags, content, content_hash, is_active) VALUES (?, ?, ?, 'admin_upload', 'admin_panel', ?, ?, ?, 1)`,
+      [id, title, category, tags, content, hash]
+    );
+    ragService.invalidateCache();
+    return success(res, { id, title, category, is_active: 1 }, null, 201);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/rag-documents/:id/toggle', async (req, res, next) => {
+  try {
+    await ragService.ensureInitialized();
+    const rows = await query(`SELECT is_active FROM rag_documents WHERE id = ? LIMIT 1`, [req.params.id]);
+    if (!rows?.length) return failure(res, 'Documento RAG no encontrado.', 'NOT_FOUND', null, 404);
+    const nextState = Number(rows[0].is_active) === 1 ? 0 : 1;
+    await execute(`UPDATE rag_documents SET is_active = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, [nextState, req.params.id]);
+    ragService.invalidateCache();
+    return success(res, { id: req.params.id, is_active: nextState });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Cola de aprobación de dueños de locales (place_owners)
+router.get('/place-owners', async (req, res, next) => {
+  try {
+    const rows = await query(
+      `SELECT po.id, po.place_id, po.user_id, po.status, po.business_email, po.business_phone, po.verification_method, po.created_at, p.name AS place_name
+       FROM place_owners po
+       LEFT JOIN places p ON p.id = po.place_id
+       ORDER BY po.created_at DESC LIMIT 50`
+    ).catch(() => []);
+    return success(res, { owners: rows || [] });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/place-owners/:id/status', async (req, res, next) => {
+  try {
+    const status = String(req.body?.status || '').trim();
+    if (!['verified', 'rejected', 'pending'].includes(status)) {
+      return failure(res, 'Estado inválido (usa verified, rejected o pending).', 'VALIDATION_ERROR', null, 400);
+    }
+    await execute(`UPDATE place_owners SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, [status, req.params.id]);
+    return success(res, { id: req.params.id, status });
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;
