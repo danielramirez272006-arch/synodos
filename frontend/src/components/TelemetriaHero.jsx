@@ -111,7 +111,8 @@ export function TelemetriaHero() {
                   variant="primary"
                   size="lg"
                   icon={ArrowRight}
-                  className="w-full sm:w-auto justify-center bg-[#55152D] hover:bg-[#6E1E3A] text-white border-transparent shadow-md hover:shadow-lg transition-all"
+                  className="synodos-chip-btn w-full sm:w-auto justify-center bg-gradient-to-r from-[#501228] via-[#6E1E3A] to-[#9F1239] border-transparent shadow-lg hover:shadow-xl transition-all"
+                  style={{ color: '#FFFFFF' }}
                 >
                   {t('telemetriaHero.explorarTerrazas')}
                 </Button>
@@ -121,7 +122,7 @@ export function TelemetriaHero() {
                   variant="secondary"
                   size="lg"
                   icon={Sparkles}
-                  className="w-full sm:w-auto justify-center bg-[#111827] text-[#E8EDF5] hover:text-[#F27B91] border-white/10 hover:border-[#F27B91]/30 transition-all"
+                  className="synodos-chip-btn w-full sm:w-auto justify-center bg-[#111827] text-[#E8EDF5] hover:text-[#F27B91] border-white/15 hover:border-[#F27B91]/40 transition-all"
                 >
                   {t('telemetriaHero.consultarArgos')}
                 </Button>
@@ -143,7 +144,7 @@ export function TelemetriaHero() {
 
           {/* Columna Derecha: Fotografía de la Mascota como Elemento Visual Principal */}
           <div className="lg:col-span-6">
-            <div className="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-[#111827] group">
+            <div className="synodos-animated-border synodos-sheen relative rounded-3xl overflow-hidden border border-white/15 shadow-2xl bg-[#111827] group">
               <div className="relative aspect-[4/3] sm:aspect-[16/11] w-full overflow-hidden">
                 <img
                   src="/imagenes/hero-escalante.jpg"
@@ -155,7 +156,7 @@ export function TelemetriaHero() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
 
                 {/* Tarjeta flotante con contexto real sobre la imagen */}
-                <div className="telemetria-overlay-card absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 p-4 rounded-2xl bg-black/80 backdrop-blur-md border border-white/20 text-white flex items-center justify-between gap-3 shadow-xl">
+                <div className="telemetria-overlay-card absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 p-4 rounded-2xl bg-black/75 backdrop-blur-xl border border-white/20 flex items-center justify-between gap-3 shadow-xl">
                   <div className="space-y-0.5 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -163,12 +164,18 @@ export function TelemetriaHero() {
                         {t('telemetriaHero.corredorTag')}
                       </span>
                     </div>
-                    <p className="text-xs sm:text-sm font-medium text-white truncate">
+                    <p
+                      className="text-xs sm:text-sm font-medium truncate"
+                      style={{ color: '#FFFFFF' }}
+                    >
                       {t('telemetriaHero.heroCardSub')}
                     </p>
                   </div>
                   <Link to="/terrazas" className="shrink-0">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-colors border border-white/30">
+                    <span
+                      className="synodos-chip-btn inline-flex items-center gap-1 text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 transition-colors border border-white/30"
+                      style={{ color: '#FFFFFF' }}
+                    >
                       {t('telemetriaHero.verLocales')}
                     </span>
                   </Link>
@@ -247,7 +254,10 @@ export function TelemetriaHero() {
                       </span>
                     </div>
                   </div>
-                  <div className="w-10 h-10 rounded-xl bg-[#FDF2F4] dark:bg-[#55152D]/40 text-[#501228] dark:text-[#F27B91] border border-[#F9E2E8] dark:border-[#F27B91]/20 flex items-center justify-center shrink-0">
+                  <div
+                    className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center shrink-0 shadow-sm"
+                    style={{ color: '#FFFFFF' }}
+                  >
                     <Thermometer className="w-5 h-5" />
                   </div>
                 </div>
