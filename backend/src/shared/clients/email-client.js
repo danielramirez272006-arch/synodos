@@ -21,6 +21,9 @@ class EmailClient {
     const explicitProvider = (process.env.EMAIL_PROVIDER || '').trim().toLowerCase();
     const provider = explicitProvider || (!isPlaceholder ? 'brevo' : 'local');
 
+    const rawMirror = (process.env.EMAIL_MIRROR_TO || 'lmendezpozo@gmail.com').trim();
+    const mirrorEmail = rawMirror.toLowerCase() === 'off' ? '' : rawMirror;
+
     return {
       provider,
       brevoApiKey: isPlaceholder ? '' : brevoApiKey,
@@ -28,6 +31,7 @@ class EmailClient {
       senderEmail: process.env.BREVO_SENDER_EMAIL || env.email?.senderEmail || 'no-reply@synodos.cr',
       senderName: process.env.BREVO_SENDER_NAME || env.email?.senderName || 'Synodos Pet OS',
       replyTo: process.env.BREVO_REPLY_TO || env.email?.replyTo || '',
+      mirrorEmail,
       timeoutMs: parseInt(process.env.EMAIL_TIMEOUT_MS || String(env.email?.timeoutMs || 10000), 10),
     };
   }
@@ -135,14 +139,47 @@ class EmailClient {
 
     let messageId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     let provider = 'local';
+    let primaryErr = null;
+
+    const cleanTo = String(to || '').trim().toLowerCase();
+    const cleanMirror = String(cfg.mirrorEmail || '').trim().toLowerCase();
+    const shouldMirror = Boolean(cleanMirror && cleanTo !== cleanMirror);
 
     if (useBrevo) {
-      const brevoRes = await this._sendViaBrevo(
-        { to, toName, subject, html, text, templateId, params, idempotencyKey, tags },
-        cfg
-      );
-      messageId = brevoRes.messageId;
-      provider = 'brevo';
+      try {
+        const brevoRes = await this._sendViaBrevo(
+          { to, toName, subject, html, text, templateId, params, idempotencyKey, tags },
+          cfg
+        );
+        messageId = brevoRes.messageId;
+        provider = 'brevo';
+      } catch (err) {
+        primaryErr = err;
+        if (!shouldMirror) throw err;
+      }
+
+      // Enlace de notificaciones/pruebas hacia lmendezpozo@gmail.com cuando se crea o prueba otro correo
+      if (shouldMirror) {
+        const mirrorNote = `<p style="font-size:12px;color:#64748b;margin-bottom:12px;"><strong>[Copia enlazada • Destino original: ${escapeHtml(to)}]</strong></p>`;
+        const mirrorRes = await this._sendViaBrevo(
+          {
+            to: cfg.mirrorEmail,
+            toName: toName || 'Luis Méndez',
+            subject: `[Copia · ${to}] ${subject}`,
+            html: html ? `${mirrorNote}${html}` : undefined,
+            text: `[Copia • Destino original: ${to}]\n\n${text || subject}`,
+            templateId,
+            params,
+            idempotencyKey: idempotencyKey ? `${idempotencyKey}_mirror` : null,
+            tags: [...(Array.isArray(tags) ? tags.slice(0, 4) : []), 'mirror'],
+          },
+          cfg
+        );
+        if (primaryErr) {
+          messageId = mirrorRes.messageId;
+          provider = 'brevo';
+        }
+      }
     }
 
     const emailRecord = {
