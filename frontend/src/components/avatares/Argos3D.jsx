@@ -268,18 +268,18 @@ void main() {
   float minBulb = 99.0;
   bool hit = false;
 
-  for (int i = 0; i < 68; i++) {
+  for (int i = 0; i < 52; i++) {
     vec3 p = ro + rd * t;
     float bDist;
     vec2 h = mapScene(p, bDist);
     minBulb = min(minBulb, max(bDist, 0.002));
-    if (h.x < 0.002) {
+    if (h.x < 0.0025) {
       mat = h.y;
       hit = true;
       break;
     }
-    t += h.x * 0.86;
-    if (t > 5.2) break;
+    t += h.x * 0.92;
+    if (t > 5.0) break;
   }
 
   vec3 col = bg;
@@ -671,7 +671,7 @@ export function Argos3D({
 
     const resize = () => {
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.85);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.1);
       const rect = canvas.getBoundingClientRect();
       const w = Math.max(1, Math.floor(rect.width * dpr));
       const h = Math.max(1, Math.floor(rect.height * dpr));
@@ -685,10 +685,15 @@ export function Argos3D({
     window.addEventListener('resize', resize);
 
     let rafId = 0;
+    let visible = true;
     const t0 = performance.now();
     let prev = t0;
 
     const frame = (now) => {
+      if (!visible || document.hidden) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
       const elapsed = (now - t0) / 1000;
@@ -748,10 +753,36 @@ export function Argos3D({
       rafId = requestAnimationFrame(frame);
     };
 
-    rafId = requestAnimationFrame(frame);
+    const startLoop = () => {
+      if (!rafId && visible && !document.hidden) {
+        prev = performance.now();
+        rafId = requestAnimationFrame(frame);
+      }
+    };
+
+    const onVisibility = () => {
+      if (!document.hidden) startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    let io = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          visible = Boolean(entry?.isIntersecting);
+          if (visible) startLoop();
+        },
+        { rootMargin: '120px' }
+      );
+      io.observe(canvas);
+    }
+
+    startLoop();
 
     return () => {
       cancelAnimationFrame(rafId);
+      if (io) io.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', resize);
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
