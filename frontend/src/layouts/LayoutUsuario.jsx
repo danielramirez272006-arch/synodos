@@ -282,6 +282,7 @@ export function LayoutUsuario({ children, tabs, tabActiva, onTabChange }) {
                       aria-current={activa ? 'page' : undefined}
                       title={compacta ? tab.label : undefined}
                       onClick={() => onTabChange && onTabChange(tab.id)}
+                      style={activa ? { color: '#FFFFFF' } : undefined}
                       className={`w-full flex items-center justify-start pl-1.5 pr-2.5 py-1 rounded-xl text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 group ${
                         activa ? clasesTema.tabActiva : clasesTema.tabInactiva
                       } ${clasesTema.focusRing}`}
