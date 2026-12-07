@@ -1433,6 +1433,27 @@ router.use('/client', require('../../modules/client-dashboard').clientRoutes);
 router.use('/agents', require('../../routes/agents-routes'));
 router.use('/rag', require('../../modules/rag').ragRoutes);
 
+const securityReportRouter = express.Router();
+securityReportRouter.post(
+  '/report-attempt',
+  require('../middlewares/auth-role-guard').authenticateOptional,
+  rateLimiter.authLimiter,
+  async (req, res) => {
+    const { attemptType = 'FRONTEND_ADMIN_ROUTE_ATTEMPT', endpoint = '/panel', details = '' } = req.body || {};
+    const { recordSecurityIncident } = require('../services/security-audit-service');
+    await recordSecurityIncident({
+      req,
+      user: req.user,
+      attemptType: String(attemptType).slice(0, 60),
+      severity: 'critical',
+      endpoint: String(endpoint).slice(0, 180),
+      details: String(details || 'Intento de acceso directo a ruta administrativa protegida desde el navegador.').slice(0, 500)
+    });
+    return res.status(201).json({ ok: true });
+  }
+);
+router.use('/security', securityReportRouter);
+
 ensureOpenApiCoverage(router, openApiSpec);
 
 module.exports = router;

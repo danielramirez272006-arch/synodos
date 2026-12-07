@@ -128,8 +128,18 @@ export function Panel() {
   const [ajustesLocales, setAjustesLocales] = useState(ajustes);
   const [guardadoAjustes, setGuardadoAjustes] = useState(false);
 
-  // Estados reales de auditoría, agentes autónomos y cola de notificaciones
+  // Estados reales de auditoría, seguridad (malandros), agentes autónomos y cola de notificaciones
   const [auditoriaBackend, setAuditoriaBackend] = useState([]);
+  const [incidentesSeguridad, setIncidentesSeguridad] = useState([]);
+  const [malandrosDetectados, setMalandrosDetectados] = useState([]);
+  const [resumenSeguridad, setResumenSeguridad] = useState({
+    total_incidents: 0,
+    unique_offenders: 0,
+    pending_incidents: 0,
+    critical_incidents: 0
+  });
+  const [busquedaMalandro, setBusquedaMalandro] = useState('');
+  const [actualizandoIncidenteId, setActualizandoIncidenteId] = useState('');
   const [cargandoAuditoria, setCargandoAuditoria] = useState(false);
   const [errorAuditoria, setErrorAuditoria] = useState('');
 
@@ -192,14 +202,43 @@ export function Panel() {
     setCargandoAuditoria(true);
     setErrorAuditoria('');
     try {
-      const logs = await api.get('/admin/audit-logs');
+      const [logs, secData] = await Promise.all([
+        api.get('/admin/audit-logs'),
+        api.get('/admin/security-incidents?limit=150').catch(() => null)
+      ]);
       setAuditoriaBackend(Array.isArray(logs) ? logs : []);
+      if (secData) {
+        setIncidentesSeguridad(Array.isArray(secData.incidents) ? secData.incidents : []);
+        setMalandrosDetectados(Array.isArray(secData.offenders) ? secData.offenders : []);
+        setResumenSeguridad(
+          secData.summary || {
+            total_incidents: 0,
+            unique_offenders: 0,
+            pending_incidents: 0,
+            critical_incidents: 0
+          }
+        );
+      }
     } catch (err) {
       setErrorAuditoria(err?.message || 'No se pudieron cargar los registros de /api/admin/audit-logs.');
     } finally {
       setCargandoAuditoria(false);
     }
   }, [esAdmin]);
+
+  const actualizarEstadoIncidente = async (incidentId, nuevoEstado) => {
+    setActualizandoIncidenteId(incidentId);
+    try {
+      await api.patch(`/admin/security-incidents/${encodeURIComponent(incidentId)}`, {
+        status: nuevoEstado
+      });
+      await cargarAuditoria();
+    } catch (err) {
+      setErrorAuditoria(err?.message || 'No se pudo actualizar el estado del incidente.');
+    } finally {
+      setActualizandoIncidenteId('');
+    }
+  };
 
   const cargarAgentes = useCallback(async () => {
     if (!esAdmin) return;
@@ -858,10 +897,203 @@ export function Panel() {
           )}
 
           {/* ============================================================
-              PESTAÑA 5: PISTA CRIPTOGRÁFICA DE AUDITORÍA
+              PESTAÑA 5: AUDITORÍA DE SEGURIDAD (MALANDROS) Y BITÁCORA
               ============================================================ */}
           {tabActiva === 'auditoria' && (
-            <div className="space-y-4">
+            <div className="space-y-6">
+              {/* BLOQUE DE SEGURIDAD: INTENTOS DE SALTO Y MALANDROS */}
+              <Card className="p-5 sm:p-6 border border-rose-500/30 bg-rose-500/[0.03] space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-current/10">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-10 h-10 rounded-xl bg-rose-600/15 text-rose-500 flex items-center justify-center shrink-0">
+                      <ShieldAlert className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-serif font-bold text-lg">
+                        Auditoría de Seguridad • Intentos de Salto y Malandros
+                      </h3>
+                      <p className="text-xs opacity-70">
+                        Registro persistente de usuarios que intentaron acceder sin permisos, usar tokens manipulados o saltar rutas protegidas.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={busquedaMalandro}
+                      onChange={(e) => setBusquedaMalandro(e.target.value)}
+                      placeholder="Buscar nombre, correo o ruta..."
+                      className="px-3 py-1.5 rounded-xl border border-current/20 bg-transparent text-xs outline-none focus:border-rose-500 w-52"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      icon={RefreshCw}
+                      onClick={cargarAuditoria}
+                      disabled={cargandoAuditoria}
+                    >
+                      {cargandoAuditoria ? 'Cargando...' : 'Actualizar'}
+                    </Button>
+                  </div>
+                </div>
+
+                {/* KPIs de Seguridad */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="p-3.5 rounded-2xl border border-current/10 bg-current/[0.03]">
+                    <span className="text-[10px] uppercase font-bold opacity-60 block">Intentos Bloqueados</span>
+                    <strong className="font-serif text-2xl text-rose-500">{resumenSeguridad.total_incidents}</strong>
+                  </div>
+                  <div className="p-3.5 rounded-2xl border border-current/10 bg-current/[0.03]">
+                    <span className="text-[10px] uppercase font-bold opacity-60 block">Malandros Detectados</span>
+                    <strong className="font-serif text-2xl text-amber-500">{resumenSeguridad.unique_offenders}</strong>
+                  </div>
+                  <div className="p-3.5 rounded-2xl border border-current/10 bg-current/[0.03]">
+                    <span className="text-[10px] uppercase font-bold opacity-60 block">Pendientes de Revisión</span>
+                    <strong className="font-serif text-2xl">{resumenSeguridad.pending_incidents}</strong>
+                  </div>
+                  <div className="p-3.5 rounded-2xl border border-current/10 bg-current/[0.03]">
+                    <span className="text-[10px] uppercase font-bold opacity-60 block">Críticos</span>
+                    <strong className="font-serif text-2xl text-rose-600">{resumenSeguridad.critical_incidents}</strong>
+                  </div>
+                </div>
+
+                {/* Ranking de Malandros Detectados */}
+                {malandrosDetectados.length > 0 && (
+                  <div className="space-y-2.5">
+                    <h4 className="text-xs font-bold uppercase tracking-wider opacity-75">
+                      Lista de Malandros Detectados ({malandrosDetectados.length})
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {malandrosDetectados
+                        .filter((m) => {
+                          if (!busquedaMalandro.trim()) return true;
+                          const q = busquedaMalandro.toLowerCase();
+                          return (
+                            String(m.user_name || '').toLowerCase().includes(q) ||
+                            String(m.user_email || '').toLowerCase().includes(q) ||
+                            String(m.ip_address || '').toLowerCase().includes(q)
+                          );
+                        })
+                        .map((m) => (
+                          <div
+                            key={m.key}
+                            className="p-3.5 rounded-2xl border border-rose-500/25 bg-rose-500/[0.04] flex items-start justify-between gap-2 text-xs"
+                          >
+                            <div className="min-w-0 space-y-0.5">
+                              <p className="font-bold text-sm truncate">{m.user_name}</p>
+                              <p className="text-[11px] opacity-70 truncate">{m.user_email || 'Sin correo (Anónimo)'}</p>
+                              <p className="text-[10px] font-mono opacity-60">
+                                Rol: {m.user_role || '—'} &bull; IP: {m.ip_address || '—'}
+                              </p>
+                              <p className="text-[10px] text-rose-500 font-semibold truncate">
+                                Último: {m.latest_attempt_type}
+                              </p>
+                            </div>
+                            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-600 text-white shrink-0">
+                              {m.total_attempts} {m.total_attempts === 1 ? 'intento' : 'intentos'}
+                            </span>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Tabla Detallada de Intentos */}
+                {incidentesSeguridad.length === 0 ? (
+                  <div className="p-5 rounded-2xl border border-dashed border-current/15 text-xs text-center opacity-75">
+                    Sin intentos de intrusión o salto de seguridad registrados todavía.
+                  </div>
+                ) : (
+                  <Tabla
+                    headers={[
+                      'Fecha / Hora',
+                      'Nombre del Malandro',
+                      'Tipo de Salto',
+                      'Ruta Atacada',
+                      'Detalle / IP',
+                      'Estado & Acción'
+                    ]}
+                  >
+                    {incidentesSeguridad
+                      .filter((inc) => {
+                        if (!busquedaMalandro.trim()) return true;
+                        const q = busquedaMalandro.toLowerCase();
+                        return (
+                          String(inc.user_name || '').toLowerCase().includes(q) ||
+                          String(inc.user_email || '').toLowerCase().includes(q) ||
+                          String(inc.endpoint || '').toLowerCase().includes(q) ||
+                          String(inc.attempt_type || '').toLowerCase().includes(q)
+                        );
+                      })
+                      .map((inc) => (
+                        <Tr key={inc.id}>
+                          <Td>
+                            <span className="text-[11px] opacity-80 whitespace-nowrap">
+                              {inc.created_at ? new Date(inc.created_at).toLocaleString() : '—'}
+                            </span>
+                          </Td>
+                          <Td>
+                            <div className="text-xs">
+                              <strong className="block">{inc.user_name}</strong>
+                              <span className="text-[10px] opacity-70">{inc.user_email || 'Sin correo'}</span>
+                            </div>
+                          </Td>
+                          <Td>
+                            <Badge variant={inc.severity === 'critical' ? 'danger' : 'warning'}>
+                              {inc.attempt_type}
+                            </Badge>
+                          </Td>
+                          <Td>
+                            <span className="font-mono text-[11px] break-all">{inc.endpoint}</span>
+                          </Td>
+                          <Td>
+                            <div className="text-[11px] max-w-[240px]">
+                              <p className="opacity-85 line-clamp-2">{inc.details || '—'}</p>
+                              <span className="font-mono text-[10px] opacity-60">IP: {inc.ip_address || '—'}</span>
+                            </div>
+                          </Td>
+                          <Td>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <Badge
+                                variant={
+                                  inc.status === 'bloqueado'
+                                    ? 'danger'
+                                    : inc.status === 'revisado'
+                                    ? 'success'
+                                    : 'warning'
+                                }
+                              >
+                                {inc.status}
+                              </Badge>
+                              {inc.status !== 'revisado' && (
+                                <button
+                                  type="button"
+                                  disabled={actualizandoIncidenteId === inc.id}
+                                  onClick={() => actualizarEstadoIncidente(inc.id, 'revisado')}
+                                  className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-600/15 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-600/25 cursor-pointer"
+                                >
+                                  Revisado
+                                </button>
+                              )}
+                              {inc.status !== 'bloqueado' && (
+                                <button
+                                  type="button"
+                                  disabled={actualizandoIncidenteId === inc.id}
+                                  onClick={() => actualizarEstadoIncidente(inc.id, 'bloqueado')}
+                                  className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-600/15 text-rose-600 dark:text-rose-300 hover:bg-rose-600/25 cursor-pointer"
+                                >
+                                  Bloquear
+                                </button>
+                              )}
+                            </div>
+                          </Td>
+                        </Tr>
+                      ))}
+                  </Tabla>
+                )}
+              </Card>
+
               <div className="p-4 rounded-2xl bg-current/5 border border-current/10 text-xs flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <Lock className="w-4 h-4 text-emerald-500" />
@@ -869,16 +1101,6 @@ export function Panel() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="font-mono text-[11px] opacity-60">GET /api/admin/audit-logs</span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    icon={RefreshCw}
-                    onClick={cargarAuditoria}
-                    disabled={cargandoAuditoria}
-                  >
-                    {cargandoAuditoria ? 'Cargando...' : 'Actualizar'}
-                  </Button>
                 </div>
               </div>
 

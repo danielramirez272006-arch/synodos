@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env-config');
 const { execute, query, getDialect } = require('../config/database');
 const { unauthorized, forbidden } = require('../utils/http-response');
+const { recordSecurityIncident } = require('../services/security-audit-service');
 
 // Registro en memoria + respaldo persistente en BD (revoked_tokens) para sobrevivir reinicios del servidor
 const revokedTokenIds = new Set();
@@ -203,16 +204,44 @@ function authenticateOptional(req, res, next) {
 function requireAuth(req, res, next) {
   authenticateOptional(req, res, async () => {
     if (!req.user) {
+      const authHeader = req.headers.authorization || req.headers.Authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        let decodedUnsafe = null;
+        try {
+          decodedUnsafe = jwt.decode(authHeader.substring(7));
+        } catch {}
+        recordSecurityIncident({
+          req,
+          user: decodedUnsafe,
+          attemptType: 'INVALID_OR_TAMPERED_TOKEN',
+          severity: 'high',
+          details: 'Intento de acceso con token JWT inválido, manipulado o expirado.'
+        }).catch(() => {});
+      }
       return unauthorized(res, 'Se requiere inicio de sesión para realizar esta acción');
     }
     try {
       const rows = await query('SELECT role, password_hash FROM users WHERE id = ?', [req.user.id]);
       const user = rows?.[0];
       if (!user || user.password_hash === 'ACCOUNT_DELETED_REVOKED') {
+        recordSecurityIncident({
+          req,
+          user: req.user,
+          attemptType: 'DELETED_OR_INACTIVE_ACCOUNT',
+          severity: 'high',
+          details: 'Intento de acceso usando sesión de una cuenta eliminada o inactiva.'
+        }).catch(() => {});
         return unauthorized(res, 'La cuenta ya no está activa');
       }
       const tokenIssuedMs = Number(req.user.issued_at_ms) || (Number(req.user.iat) * 1000) || 0;
       if (await isUserAccessTokenRevoked(req.user.id, tokenIssuedMs)) {
+        recordSecurityIncident({
+          req,
+          user: req.user,
+          attemptType: 'REVOKED_TOKEN_USE',
+          severity: 'high',
+          details: 'Intento de reutilizar un token JWT previamente revocado.'
+        }).catch(() => {});
         return unauthorized(res, 'La sesión fue revocada. Inicia sesión nuevamente.');
       }
       req.user.currentRole = user.role;
@@ -229,6 +258,14 @@ function requireRole(allowedRoles = []) {
       try {
         const currentRole = req.user.currentRole;
         if (!currentRole || currentRole !== req.user.role || !allowedRoles.includes(currentRole)) {
+          const isAdminTarget = allowedRoles.includes('admin');
+          recordSecurityIncident({
+            req,
+            user: req.user,
+            attemptType: isAdminTarget ? 'ADMIN_BYPASS' : 'ROLE_BYPASS',
+            severity: isAdminTarget ? 'critical' : 'high',
+            details: `Intentó saltar restricción de rol (${allowedRoles.join(', ')}) teniendo rol actual "${currentRole || 'ninguno'}" (token "${req.user.role || 'ninguno'}").`
+          }).catch(() => {});
           return forbidden(res, `Acceso restringido. Se requiere rol vigente: ${allowedRoles.join(', ')}`);
         }
         next();
@@ -245,6 +282,13 @@ function requirePermission(requiredPermission) {
       const userRole = req.user.currentRole || 'client';
       const userPermissions = ROLE_PERMISSIONS[userRole] || [];
       if (userRole !== req.user.role || !userPermissions.includes(requiredPermission)) {
+        recordSecurityIncident({
+          req,
+          user: req.user,
+          attemptType: 'PERMISSION_ESCALATION',
+          severity: 'high',
+          details: `Intentó ejecutar acción que requiere permiso [${requiredPermission}] con rol "${userRole}".`
+        }).catch(() => {});
         return forbidden(res, `Permiso insuficiente: Se requiere [${requiredPermission}] para ejecutar esta operación.`);
       }
       next();

@@ -42,6 +42,8 @@ router.get('/ai/context', (req, res, next) => adminController.getAdminAiContext(
 router.post('/ai/query', aiLimiter, (req, res, next) => adminController.runAdminAiQuery(req, res, next));
 router.post('/ai/execute-action', aiLimiter, (req, res, next) => adminController.executeAdminAiAction(req, res, next));
 router.get('/audit-logs', (req, res, next) => adminController.getAuditLogs(req, res, next));
+router.get('/security-incidents', (req, res, next) => adminController.getSecurityIncidents(req, res, next));
+router.patch('/security-incidents/:id', (req, res, next) => adminController.updateSecurityIncidentStatus(req, res, next));
 
 // Gestión administrativa de usuarios y roles
 router.get('/users', (req, res, next) => adminController.listUsers(req, res, next));
