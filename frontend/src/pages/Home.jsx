@@ -109,7 +109,7 @@ export function Home() {
               <Link
                 key={item.id}
                 to={item.to}
-                className={`group relative rounded-3xl border p-5 flex flex-col justify-between gap-4 shadow-lg transition-all duration-300 hover:-translate-y-1 overflow-hidden ${cardSurface}`}
+                className={`group relative rounded-3xl border p-5 flex flex-col justify-between gap-4 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden ${cardSurface}`}
               >
                 <div
                   aria-hidden="true"
@@ -117,7 +117,7 @@ export function Home() {
                 />
                 <div className="relative space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="w-11 h-11 rounded-2xl bg-[#55152D] text-white flex items-center justify-center shadow-md">
+                    <div className="w-11 h-11 rounded-2xl bg-[#55152D] text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
                       <Icono className="w-5 h-5" />
                     </div>
                     <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/15 border border-current/15">

@@ -824,7 +824,7 @@ export function Acceso() {
                         }}
                         className="mt-0.5 w-4 h-4 rounded accent-[#501228] shrink-0"
                       />
-                      <span className="leading-relaxed text-slate-700 dark:text-slate-200">
+                      <span className="leading-relaxed text-pretty text-slate-700 dark:text-slate-200">
                         {t('accesoExt.aceptoPrefix')}
                         <a
                           href="#/terminos"

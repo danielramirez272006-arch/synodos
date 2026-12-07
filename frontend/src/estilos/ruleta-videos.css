@@ -877,9 +877,10 @@
 /* Especificidad > 0,1,1 para ganarle a la regla global de títulos */
 .gxw .gxw-info__title {
   margin: 0;
+  padding-right: 12px;
   font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: clamp(20px, 2.2vw, 30px);
-  line-height: 1.18;
+  font-size: clamp(18px, 1.9vw, 26px);
+  line-height: 1.22;
   letter-spacing: -.025em;
   font-weight: 800;
   color: var(--gxw-ink);
