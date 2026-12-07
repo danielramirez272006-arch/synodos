@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" fill="none">
+  <defs>
+    <linearGradient id="bgPet" x1="0" y1="0" x2="800" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ECFDF5"/>
+      <stop offset="50%" stop-color="#FEF3C7"/>
+      <stop offset="100%" stop-color="#FFE4E6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" rx="28" fill="url(#bgPet)"/>
+  <circle cx="400" cy="240" r="165" fill="#FFFFFF" opacity="0.85"/>
+  <!-- Cute Happy Pup -->
+  <g transform="translate(230 130)">
+    <ellipse cx="105" cy="175" rx="68" ry="52" fill="#FBBF24"/>
+    <circle cx="105" cy="92" r="52" fill="#FCD34D"/>
+    <ellipse cx="62" cy="88" rx="18" ry="34" transform="rotate(14 62 88)" fill="#D97706"/>
+    <ellipse cx="148" cy="88" rx="18" ry="34" transform="rotate(-14 148 88)" fill="#D97706"/>
+    <circle cx="88" cy="84" r="6" fill="#1F2937"/>
+    <circle cx="122" cy="84" r="6" fill="#1F2937"/>
+    <ellipse cx="105" cy="100" rx="10" ry="7" fill="#1F2937"/>
+    <path d="M92 114 Q105 126 118 114" stroke="#1F2937" stroke-width="4" stroke-linecap="round"/>
+    <path d="M62 142 Q105 162 148 142 L138 168 Q105 184 72 168 Z" fill="#FB7185"/>
+  </g>
+  <!-- Cute Happy Cat -->
+  <g transform="translate(425 160)">
+    <ellipse cx="78" cy="152" rx="52" ry="42" fill="#94A3B8"/>
+    <circle cx="78" cy="84" r="42" fill="#CBD5E1"/>
+    <polygon points="44,58 56,22 76,48" fill="#94A3B8"/>
+    <polygon points="112,58 100,22 80,48" fill="#94A3B8"/>
+    <circle cx="64" cy="80" r="5" fill="#1F2937"/>
+    <circle cx="92" cy="80" r="5" fill="#1F2937"/>
+    <polygon points="78,94 72,88 84,88" fill="#FB7185"/>
+    <path d="M68 102 Q78 110 88 102" stroke="#1F2937" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="46" y="122" width="64" height="12" rx="6" fill="#10B981"/>
+  </g>
+</svg>

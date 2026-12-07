@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" fill="none">
+  <defs>
+    <linearGradient id="skyExp" x1="0" y1="0" x2="800" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="55%" stop-color="#D1FAE5"/>
+      <stop offset="100%" stop-color="#FEF3C7"/>
+    </linearGradient>
+    <linearGradient id="leafExp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" rx="28" fill="url(#skyExp)"/>
+  <circle cx="650" cy="110" r="64" fill="#FDE68A"/>
+  <circle cx="650" cy="110" r="96" fill="#FCD34D" opacity="0.25"/>
+  <!-- Fresh Garden Hills -->
+  <path d="M0 360 Q220 270 460 340 T800 315 V480 H0 Z" fill="#A7F3D0"/>
+  <path d="M0 400 Q280 345 560 390 T800 370 V480 H0 Z" fill="#6EE7B7"/>
+  <!-- Monstera Leaves -->
+  <path d="M-10 450 C50 300, 175 250, 240 340 C175 375, 90 430, -10 450 Z" fill="url(#leafExp)"/>
+  <path d="M590 480 C630 330, 740 265, 825 320 C780 400, 700 455, 590 480 Z" fill="url(#leafExp)"/>
+  <!-- Fresh Cafe Table & Matcha -->
+  <ellipse cx="390" cy="365" rx="170" ry="28" fill="#FFFFFF"/>
+  <rect x="378" y="382" width="24" height="98" fill="#D97706" opacity="0.75"/>
+  <rect x="330" y="278" width="48" height="72" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="3"/>
+  <rect x="336" y="302" width="36" height="42" rx="8" fill="#34D399"/>
+  <path d="M354 248 L366 302" stroke="#F43F5E" stroke-width="5" stroke-linecap="round"/>
+  <!-- Compass Pin Badge -->
+  <circle cx="465" cy="235" r="56" fill="#FFFFFF"/>
+  <circle cx="465" cy="235" r="44" fill="#0EA5E9" opacity="0.15"/>
+  <path d="M465 198 L484 235 L465 272 L446 235 Z" fill="#0284C7"/>
+  <circle cx="465" cy="235" r="9" fill="#FFFFFF"/>
+</svg>

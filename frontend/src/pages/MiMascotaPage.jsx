@@ -257,19 +257,19 @@ export function MiMascotaPage() {
 
   return (
     <PageWrapper className="space-y-8 pb-24">
-      {/* Encabezado Visual Vibrante */}
-      <div className="synodos-animated-border synodos-sheen relative rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-lg p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white/95 dark:bg-[#0F172A]/90">
+      {/* Encabezado Visual Fresco */}
+      <div className="relative rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-md p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white/95 dark:bg-[#0F172A]/90">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="w-full sm:w-36 h-24 rounded-2xl overflow-hidden shrink-0 synodos-kenburns border border-white/15 shadow-md">
+          <div className="w-full sm:w-40 h-26 rounded-2xl overflow-hidden shrink-0 border border-slate-200/70 dark:border-white/10 shadow-sm">
             <img
-              src="/imagenes/pasaporte-digital-art.svg"
+              src="/imagenes/mascota-fresco.svg"
               alt="Pasaporte Digital Mascota"
               className="w-full h-full object-cover"
             />
           </div>
           <div>
             <div
-              className="synodos-badge-pulse inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-[#501228] via-[#9F1239] to-[#D97706] shadow-sm mb-2"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-[#501228] via-[#9F1239] to-[#D97706] shadow-sm mb-2"
               style={{ color: '#FFFFFF' }}
             >
               <Dog className="w-3.5 h-3.5" />
