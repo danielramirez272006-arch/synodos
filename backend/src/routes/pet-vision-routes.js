@@ -59,4 +59,45 @@ router.post('/scan-vaccine', authenticateOptional, aiLimiter, async (req, res, n
   }
 });
 
+// POST /api/pets/generate-plan — IA sin chat: Generador Automático de Plan de Salida
+router.post('/generate-plan', authenticateOptional, aiLimiter, async (req, res, next) => {
+  try {
+    const result = await petSmartScanners.generateOutingPlan({
+      zone: req.body?.zone || 'Barrio Escalante',
+      timeSlot: req.body?.time_slot || 'Tarde (3:30 PM)',
+      budgetCrc: req.body?.budget_crc || '₡15.000',
+      species: req.body?.species || 'perro',
+    });
+    return success(res, result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/pets/match-lost-pet — IA sin chat: Emparejador Visual de Mascotas Perdidas
+router.post('/match-lost-pet', authenticateOptional, aiLimiter, async (req, res, next) => {
+  try {
+    const result = await petSmartScanners.matchLostPet({
+      imageBase64: req.body?.image_base64 || '',
+      description: req.body?.description || '',
+      zone: req.body?.zone || 'GAM',
+    });
+    return success(res, result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/pets/scan-receipt — IA sin chat: Escáner OCR de Facturas Veterinarias / Restaurantes
+router.post('/scan-receipt', authenticateOptional, aiLimiter, async (req, res, next) => {
+  try {
+    const result = await petSmartScanners.scanReceipt({
+      imageBase64: req.body?.image_base64 || '',
+    });
+    return success(res, result);
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;

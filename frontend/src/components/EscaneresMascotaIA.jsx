@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Utensils, FileText, Upload, Sparkles, Loader2, ShieldAlert, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Utensils, FileText, Upload, Sparkles, Loader2, ShieldAlert, CheckCircle2, AlertTriangle, Map, Search, Receipt } from 'lucide-react';
 import { api } from '../shared/services/api-client';
 import { useTema } from '../context/TemaContext';
 
@@ -27,6 +27,24 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
   const [fotoVacuna, setFotoVacuna] = useState('');
   const [cargandoVacuna, setCargandoVacuna] = useState(false);
   const [resultadoVacuna, setResultadoVacuna] = useState(null);
+
+  // Estado Generador de Plan
+  const [zonaPlan, setZonaPlan] = useState('Barrio Escalante');
+  const [horaPlan, setHoraPlan] = useState('Tarde (3:30 PM)');
+  const [presupuestoPlan, setPresupuestoPlan] = useState('₡15.000');
+  const [cargandoPlan, setCargandoPlan] = useState(false);
+  const [resultadoPlan, setResultadoPlan] = useState(null);
+
+  // Estado Emparejador Mascota Perdida
+  const [fotoPerdida, setFotoPerdida] = useState('');
+  const [descPerdida, setDescPerdida] = useState('');
+  const [cargandoPerdida, setCargandoPerdida] = useState(false);
+  const [resultadoPerdida, setResultadoPerdida] = useState(null);
+
+  // Estado Escáner de Facturas
+  const [fotoFactura, setFotoFactura] = useState('');
+  const [cargandoFactura, setCargandoFactura] = useState(false);
+  const [resultadoFactura, setResultadoFactura] = useState(null);
 
   const [error, setError] = useState('');
 
@@ -64,6 +82,58 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
     }
   };
 
+  const generarPlanIA = async (e) => {
+    if (e) e.preventDefault();
+    setError('');
+    setCargandoPlan(true);
+    try {
+      const data = await api.post('/pets/generate-plan', {
+        zone: zonaPlan,
+        time_slot: horaPlan,
+        budget_crc: presupuestoPlan,
+        species: especie,
+      });
+      setResultadoPlan(data);
+    } catch (err) {
+      setError(err?.message || 'No se pudo generar el plan de salida.');
+    } finally {
+      setCargandoPlan(false);
+    }
+  };
+
+  const analizarMascotaPerdida = async (e) => {
+    if (e) e.preventDefault();
+    setError('');
+    setCargandoPerdida(true);
+    try {
+      const data = await api.post('/pets/match-lost-pet', {
+        image_base64: fotoPerdida,
+        description: descPerdida,
+        zone: zonaPlan,
+      });
+      setResultadoPerdida(data);
+    } catch (err) {
+      setError(err?.message || 'No se pudo analizar la mascota encontrada.');
+    } finally {
+      setCargandoPerdida(false);
+    }
+  };
+
+  const escanearFacturaIA = async () => {
+    setError('');
+    setCargandoFactura(true);
+    try {
+      const data = await api.post('/pets/scan-receipt', {
+        image_base64: fotoFactura,
+      });
+      setResultadoFactura(data);
+    } catch (err) {
+      setError(err?.message || 'No se pudo leer la factura.');
+    } finally {
+      setCargandoFactura(false);
+    }
+  };
+
   const superficie = esClaro
     ? 'bg-white border-slate-200 text-slate-900'
     : esMorado
@@ -85,7 +155,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
             Herramientas IA sin Chat • 1 Clic
           </span>
           <h3 className="font-serif font-bold text-lg sm:text-xl">
-            Escáner de Alimentos y Carnet de Vacunas
+            Suite de 5 Herramientas IA (Sin Chat)
           </h3>
         </div>
 
@@ -131,7 +201,43 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
           }`}
         >
           <FileText className="w-3.5 h-3.5" />
-          Escáner Carnet de Vacunas (OCR)
+          Carnet Vacunas
+        </button>
+        <button
+          type="button"
+          onClick={() => { setModo('plan'); setError(''); }}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+            modo === 'plan'
+              ? 'bg-[#55152D] text-white border-[#F27B91]/50 shadow-sm'
+              : 'border-current/15 opacity-75 hover:opacity-100'
+          }`}
+        >
+          <Map className="w-3.5 h-3.5" />
+          Plan de Salida
+        </button>
+        <button
+          type="button"
+          onClick={() => { setModo('perdida'); setError(''); }}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+            modo === 'perdida'
+              ? 'bg-[#55152D] text-white border-[#F27B91]/50 shadow-sm'
+              : 'border-current/15 opacity-75 hover:opacity-100'
+          }`}
+        >
+          <Search className="w-3.5 h-3.5" />
+          Mascota Perdida
+        </button>
+        <button
+          type="button"
+          onClick={() => { setModo('factura'); setError(''); }}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+            modo === 'factura'
+              ? 'bg-[#55152D] text-white border-[#F27B91]/50 shadow-sm'
+              : 'border-current/15 opacity-75 hover:opacity-100'
+          }`}
+        >
+          <Receipt className="w-3.5 h-3.5" />
+          Escáner Facturas
         </button>
       </div>
 
@@ -231,6 +337,154 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
               <p><strong>Próxima dosis:</strong> {resultadoVacuna.next_due_date}</p>
               <p><strong>Clínica:</strong> {resultadoVacuna.vet_clinic}</p>
               <p className="opacity-85">{resultadoVacuna.notes}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* MODO 3: GENERADOR AUTOMÁTICO DE PLAN DE SALIDA */}
+      {modo === 'plan' && (
+        <form onSubmit={generarPlanIA} className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select
+              value={zonaPlan}
+              onChange={(e) => setZonaPlan(e.target.value)}
+              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-xs"
+            >
+              {['Barrio Escalante', 'Escazú', 'Santa Ana', 'Heredia', 'Curridabat', 'Cartago', 'Alajuela'].map((z) => (
+                <option key={z} value={z}>{z}</option>
+              ))}
+            </select>
+            <select
+              value={horaPlan}
+              onChange={(e) => setHoraPlan(e.target.value)}
+              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-xs"
+            >
+              <option value="Mañana (8:30 AM)">Mañana (8:30 AM)</option>
+              <option value="Tarde (3:30 PM)">Tarde (3:30 PM)</option>
+              <option value="Atardecer (5:00 PM)">Atardecer (5:00 PM)</option>
+            </select>
+            <select
+              value={presupuestoPlan}
+              onChange={(e) => setPresupuestoPlan(e.target.value)}
+              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-xs"
+            >
+              <option value="₡10.000">₡10.000</option>
+              <option value="₡15.000">₡15.000</option>
+              <option value="₡25.000">₡25.000</option>
+            </select>
+          </div>
+          <button
+            type="submit"
+            disabled={cargandoPlan}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-[#55152D] hover:bg-[#6E1E3A] text-white border border-[#F27B91]/40 disabled:opacity-50 cursor-pointer"
+          >
+            {cargandoPlan ? <Loader2 className="w-4 h-4 animate-spin" /> : <Map className="w-4 h-4" />}
+            <span>{cargandoPlan ? 'Armando itinerario...' : 'Generar Plan en 1 Clic'}</span>
+          </button>
+
+          {resultadoPlan && (
+            <div className="p-4 rounded-2xl border border-sky-500/35 bg-sky-500/10 space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <strong className="text-sm text-sky-400">{resultadoPlan.title}</strong>
+                <span className="text-[10px] opacity-80">{resultadoPlan.estimated_total_crc}</span>
+              </div>
+              <ol className="space-y-1.5">
+                {(resultadoPlan.steps || []).map((st, idx) => (
+                  <li key={idx}>
+                    <strong>{st.time} — {st.place}:</strong> {st.activity} <span className="opacity-75">({st.tip})</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </form>
+      )}
+
+      {/* MODO 4: EMPAREJADOR VISUAL DE MASCOTA PERDIDA */}
+      {modo === 'perdida' && (
+        <form onSubmit={analizarMascotaPerdida} className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              type="text"
+              value={descPerdida}
+              onChange={(e) => setDescPerdida(e.target.value)}
+              placeholder="Ej. Perro mediano café con collar rojo en Heredia..."
+              className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/15 text-xs"
+            />
+            <label className="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-dashed border-current/25 text-xs font-semibold cursor-pointer hover:border-[#F27B91]">
+              <Upload className="w-4 h-4 text-[#F27B91]" />
+              <span>{fotoPerdida ? 'Foto cargada (cambiar)' : 'Subir foto de mascota encontrada'}</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  if (f) setFotoPerdida(await leerArchivoBase64(f));
+                }}
+              />
+            </label>
+          </div>
+          <button
+            type="submit"
+            disabled={cargandoPerdida || (!fotoPerdida && !descPerdida.trim())}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-[#55152D] hover:bg-[#6E1E3A] text-white border border-[#F27B91]/40 disabled:opacity-50 cursor-pointer"
+          >
+            {cargandoPerdida ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+            <span>{cargandoPerdida ? 'Analizando rasgos...' : 'Analizar y Emparejar'}</span>
+          </button>
+
+          {resultadoPerdida && (
+            <div className="p-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between">
+                <strong className="text-sm text-amber-400">
+                  {resultadoPerdida.species} • {resultadoPerdida.estimated_breed} ({resultadoPerdida.size})
+                </strong>
+                <span className="font-bold text-amber-300">{resultadoPerdida.match_confidence}% precisión</span>
+              </div>
+              <p><strong>Colores:</strong> {(resultadoPerdida.coat_colors || []).join(', ')}</p>
+              <p><strong>Señas:</strong> {resultadoPerdida.distinctive_marks}</p>
+              <p className="opacity-90">{resultadoPerdida.recommended_action}</p>
+            </div>
+          )}
+        </form>
+      )}
+
+      {/* MODO 5: ESCÁNER OCR DE FACTURAS */}
+      {modo === 'factura' && (
+        <div className="space-y-3">
+          <label className="flex items-center justify-center gap-2 px-4 py-5 rounded-2xl border-2 border-dashed border-current/25 text-xs font-semibold cursor-pointer hover:border-[#F27B91]">
+            <Upload className="w-5 h-5 text-[#F27B91]" />
+            <span>{fotoFactura ? 'Factura cargada (clic para cambiar)' : 'Subir foto de factura veterinaria o restaurante'}</span>
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (f) setFotoFactura(await leerArchivoBase64(f));
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            onClick={escanearFacturaIA}
+            disabled={cargandoFactura || !fotoFactura}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-[#55152D] hover:bg-[#6E1E3A] text-white border border-[#F27B91]/40 disabled:opacity-50 cursor-pointer"
+          >
+            {cargandoFactura ? <Loader2 className="w-4 h-4 animate-spin" /> : <Receipt className="w-4 h-4" />}
+            <span>{cargandoFactura ? 'Extrayendo monto...' : 'Leer Factura con IA'}</span>
+          </button>
+
+          {resultadoFactura && (
+            <div className="p-4 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between">
+                <strong className="text-sm text-emerald-400">{resultadoFactura.merchant}</strong>
+                <span className="font-bold text-sm">₡{Number(resultadoFactura.total_crc || 0).toLocaleString('es-CR')}</span>
+              </div>
+              <p><strong>Categoría:</strong> {resultadoFactura.category} • <strong>Fecha:</strong> {resultadoFactura.date}</p>
+              <p className="opacity-85">{resultadoFactura.items_summary}</p>
             </div>
           )}
         </div>
