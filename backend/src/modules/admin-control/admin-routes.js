@@ -119,6 +119,19 @@ router.patch('/rag-documents/:id/toggle', async (req, res, next) => {
   }
 });
 
+router.delete('/rag-documents/:id', async (req, res, next) => {
+  try {
+    await ragService.ensureInitialized();
+    const rows = await query(`SELECT id, title FROM rag_documents WHERE id = ? LIMIT 1`, [req.params.id]);
+    if (!rows?.length) return notFound(res, 'Documento RAG no encontrado.');
+    await execute(`DELETE FROM rag_documents WHERE id = ?`, [req.params.id]);
+    ragService.invalidateCache();
+    return success(res, { deleted: true, id: req.params.id, title: rows[0].title });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Cola de aprobación de dueños de locales (place_owners)
 router.get('/place-owners', async (req, res, next) => {
   try {
