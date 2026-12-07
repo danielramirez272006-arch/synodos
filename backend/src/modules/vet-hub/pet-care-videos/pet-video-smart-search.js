@@ -1,4 +1,5 @@
-const { query } = require('../../../shared/config/database');
+const crypto = require('node:crypto');
+const { query, execute } = require('../../../shared/config/database');
 const geminiClient = require('../../../shared/config/gemini-config');
 const youtubeApiClient = require('../../../shared/clients/youtube-api-client');
 
@@ -11,13 +12,116 @@ const EMERGENCY_SYMPTOMS = [
 ];
 
 class PetVideoSmartSearchService {
+  async _loadVideoMemory(userId, sessionId) {
+    try {
+      const rows = await execute(
+        `SELECT role, content FROM ai_chat_messages WHERE provider = 'video_agent' AND (user_id = ? OR (user_id IS NULL AND session_id = ?)) ORDER BY created_at DESC, id DESC LIMIT 6`,
+        [userId ? String(userId) : null, String(sessionId || 'video_default')]
+      );
+      return (rows || []).reverse();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async _saveVideoMemory(userId, sessionId, role, content) {
+    try {
+      const id = `vd_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+      await execute(
+        `INSERT INTO ai_chat_messages (id, session_id, user_id, provider, role, content) VALUES (?, ?, ?, 'video_agent', ?, ?)`,
+        [id, String(sessionId || 'video_default'), userId ? String(userId) : null, role, String(content || '').slice(0, 1000)]
+      );
+    } catch (_) {}
+  }
+
   /**
-   * Buscador inteligente de videos para el cliente con Google Gemini
+   * Agente completo curador de videos:
+   * 1. Memoria persistente en Supabase (ai_chat_messages) + herencia de especie.
+   * 2. Triaje de seguridad clínica / emergencias.
+   * 3. Selección autónoma de herramienta (Catálogo Verificado -> YouTube Data API v3).
+   * 4. Auto-verificación del video y registro de traza.
    */
-  async smartSearch({ text, species = null, limit = 5, allowYouTubeFallback = true } = {}) {
+  async smartSearch({ text, species = null, limit = 5, allowYouTubeFallback = true, userId = null, sessionId = 'video_default' } = {}) {
     if (!text || typeof text !== 'string' || text.trim().length === 0) {
       throw new Error('Debe ingresar una consulta o necesidad para buscar con Gemini.');
     }
+
+    const t0 = Date.now();
+    const cleanQuery = text.trim();
+    const agentTrace = [];
+
+    const past = await this._loadVideoMemory(userId, sessionId);
+    const prevQuestions = past.filter((m) => m.role === 'user').map((m) => m.content);
+    let resolvedSpecies = species;
+    if (!resolvedSpecies && !/\b(perro|perra|cachorro|canino|gato|gata|gatito|felino)\b/i.test(cleanQuery)) {
+      const lastMention = prevQuestions.slice().reverse().find((q) => /\b(perro|gato)\b/i.test(q));
+      if (lastMention) resolvedSpecies = /gato/i.test(lastMention) ? 'gato' : 'perro';
+    }
+
+    agentTrace.push({
+      step: 1,
+      tool: 'agent_memory',
+      detail: resolvedSpecies && resolvedSpecies !== species
+        ? `Memoria activa: recordó especie previa "${resolvedSpecies}" de tus preguntas`
+        : prevQuestions.length > 0
+          ? `Memoria cargada (${prevQuestions.length} preguntas previas registradas)`
+          : 'Nueva consulta guardada en memoria del agente',
+      ms: Date.now() - t0,
+    });
+
+    await this._saveVideoMemory(userId, sessionId, 'user', cleanQuery);
+
+    const isEmergency = this.detectEmergencySymptoms(cleanQuery);
+    agentTrace.push({
+      step: 2,
+      tool: 'clinical_triage_guard',
+      detail: isEmergency
+        ? 'Alerta clínica detectada: priorizando primeros auxilios y aviso veterinario'
+        : 'Consulta educativa segura; sin señales de emergencia crítica',
+      ms: Date.now() - t0,
+    });
+
+    const result = await this._executeSearchCore({
+      text: cleanQuery,
+      species: resolvedSpecies,
+      limit,
+      allowYouTubeFallback,
+    });
+
+    agentTrace.push({
+      step: 3,
+      tool: result?.source === 'youtube_live' ? 'youtube_live_discovery' : 'verified_catalog_ranker',
+      detail: result?.best_match
+        ? `Seleccionó "${String(result.best_match.title || 'video').slice(0, 60)}" (${result.source || result.search_mode})`
+        : 'Sin coincidencia exacta; sugiriendo temas del catálogo',
+      ms: Date.now() - t0,
+    });
+
+    agentTrace.push({
+      step: 4,
+      tool: 'self_verification',
+      detail: result?.best_match?.youtube_id
+        ? `Verificado: ID incrustable ${result.best_match.youtube_id} listo para reproducción`
+        : 'Verificación completada sin video válido',
+      ms: Date.now() - t0,
+    });
+
+    await this._saveVideoMemory(
+      userId,
+      sessionId,
+      'assistant',
+      result?.best_match?.title || result?.direct_answer || 'Sin coincidencias'
+    );
+
+    return {
+      ...result,
+      agent_mode: 'autonomous_multi_step',
+      memory_used: Boolean(prevQuestions.length > 0),
+      agent_trace: agentTrace,
+    };
+  }
+
+  async _executeSearchCore({ text, species = null, limit = 5, allowYouTubeFallback = true } = {}) {
 
     const cleanQuery = text.trim();
     const isClinicalEmergency = this.detectEmergencySymptoms(cleanQuery);

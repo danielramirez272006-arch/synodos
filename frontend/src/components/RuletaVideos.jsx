@@ -228,6 +228,7 @@ export function RuletaVideos() {
   const [buscandoGemini, setBuscandoGemini] = useState(false);
   const [modoDemo, setModoDemo] = useState(true);
   const [mensajesChat, setMensajesChat] = useState([]);
+  const [trazaAgente, setTrazaAgente] = useState([]);
   const [ultimoTema, setUltimoTema] = useState(null);
   const [busquedaActiva, setBusquedaActiva] = useState(false);
   const busquedaActivaRef = useRef(false);
@@ -487,6 +488,9 @@ export function RuletaVideos() {
           (respBackend.search_mode === 'gemini_ai' || respBackend.search_mode === 'gemini_youtube_discovery')
       );
       setModoDemo(!usaGeminiReal);
+      if (Array.isArray(respBackend?.agent_trace)) {
+        setTrazaAgente(respBackend.agent_trace);
+      }
 
       // Cruzar coincidencias verificadas del catálogo aprobado
       const coincidencias = buscarEnCatalogo(qCatalogo, catalogoBase);
@@ -1318,6 +1322,25 @@ export function RuletaVideos() {
               {t('videos.sugerencia2')}
             </button>
           </div>
+
+          {trazaAgente.length > 0 && (
+            <details className="w-full text-left rounded-2xl border border-white/15 bg-black/25 px-3.5 py-2 text-[11px] text-white/85">
+              <summary className="cursor-pointer font-semibold select-none list-none flex items-center justify-between gap-2">
+                <span>🧠 Agente Curador ({trazaAgente.length} pasos ejecutados)</span>
+                <span className="text-[10px] opacity-75">Ver pasos ▾</span>
+              </summary>
+              <ol className="mt-2 pt-2 border-t border-white/10 space-y-1">
+                {trazaAgente.map((tr) => (
+                  <li key={tr.step} className="flex items-start justify-between gap-2">
+                    <span>
+                      <strong className="text-[#F9A8B8]">{tr.step}. [{tr.tool}]</strong> {tr.detail}
+                    </span>
+                    <span className="opacity-60 tabular-nums shrink-0">{tr.ms} ms</span>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
 
           {mensajesChat.length > 0 && (
             <div className="gxw-chat__log" aria-live="polite">
