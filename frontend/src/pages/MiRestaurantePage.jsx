@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Store,
   Plus,
@@ -17,7 +18,8 @@ import {
   ImagePlus,
   Link2,
   Volume2,
-  Utensils
+  Utensils,
+  X
 } from 'lucide-react';
 import { PageWrapper } from '../components/PageWrapper';
 import { LugarFoto } from '../components/LugarFoto';
@@ -255,17 +257,25 @@ export function MiRestaurantePage() {
         className="hidden"
       />
 
-      {/* Cabecera Portal del Propietario */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-current/10">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#501228] text-white border border-[#F27B91]/30 mb-2">
+      {/* Cabecera Editorial Portal del Propietario */}
+      <div
+        className={`p-6 sm:p-8 rounded-3xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5 ${
+          esClaro
+            ? 'bg-gradient-to-br from-[#FDF2F6] via-white to-[#FAF5F9] border-[#E9D3DD]'
+            : esMorado
+              ? 'bg-gradient-to-br from-[#2B0F1E] via-[#180A14] to-[#12060E] border-[#F27B91]/25'
+              : 'bg-gradient-to-br from-[#1A1325] via-[#111827] to-[#0B101B] border-white/10'
+        }`}
+      >
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#501228] text-white border border-[#F27B91]/35 shadow-xs">
             <Store className="w-3.5 h-3.5 text-[#F27B91]" />
             <span>Portal del Propietario • Synodos</span>
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight">
             Mi Restaurante &amp; Galería Oficial
           </h1>
-          <p className="text-sm opacity-75 mt-1">
+          <p className="text-xs sm:text-sm opacity-80 max-w-2xl leading-relaxed">
             Administra tus locales, sube fotografías reales de tu restaurante, actualiza horarios y destaca tu política pet-friendly.
           </p>
         </div>
@@ -273,7 +283,7 @@ export function MiRestaurantePage() {
         <button
           type="button"
           onClick={() => setMostrarFormNuevo((v) => !v)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold bg-[#501228] text-white hover:bg-[#6E1E3A] border border-[#F27B91]/40 shadow-md transition-all self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-xs font-bold bg-gradient-to-r from-[#501228] to-[#7B1E3F] text-white hover:opacity-95 border border-[#F27B91]/40 shadow-md transition-all active:scale-[0.98] self-start sm:self-auto shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{mostrarFormNuevo ? 'Ocultar formulario' : 'Agregar Restaurante'}</span>
@@ -282,29 +292,29 @@ export function MiRestaurantePage() {
 
       {/* Métricas rápidas */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className={`p-4 rounded-2xl border flex items-center gap-3.5 ${cardBg}`}>
-          <div className="w-11 h-11 rounded-2xl bg-[#501228]/15 text-[#F27B91] flex items-center justify-center shrink-0">
+        <div className={`p-4 rounded-2xl border flex items-center gap-3.5 shadow-2xs hover:-translate-y-0.5 hover:shadow-md transition-all ${cardBg}`}>
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#501228]/20 to-[#F27B91]/20 border border-[#F27B91]/25 text-[#F27B91] flex items-center justify-center shrink-0">
             <Store className="w-5 h-5" />
           </div>
           <div>
             <span className="text-[11px] uppercase tracking-wider opacity-65 block font-semibold">Restaurantes</span>
-            <strong className="text-xl font-bold">{restaurantes.length}</strong>
+            <strong className="text-xl font-bold tabular-nums">{restaurantes.length}</strong>
           </div>
         </div>
-        <div className={`p-4 rounded-2xl border flex items-center gap-3.5 ${cardBg}`}>
-          <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+        <div className={`p-4 rounded-2xl border flex items-center gap-3.5 shadow-2xs hover:-translate-y-0.5 hover:shadow-md transition-all ${cardBg}`}>
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/25 text-emerald-500 flex items-center justify-center shrink-0">
             <Camera className="w-5 h-5" />
           </div>
           <div>
             <span className="text-[11px] uppercase tracking-wider opacity-65 block font-semibold">Fotos publicadas</span>
-            <strong className="text-xl font-bold">{totalFotos}</strong>
+            <strong className="text-xl font-bold tabular-nums">{totalFotos}</strong>
           </div>
         </div>
-        <div className={`p-4 rounded-2xl border flex items-center gap-3.5 ${cardBg}`}>
-          <div className="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+        <div className={`p-4 rounded-2xl border flex items-center gap-3.5 shadow-2xs hover:-translate-y-0.5 hover:shadow-md transition-all ${cardBg}`}>
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/25 text-amber-500 flex items-center justify-center shrink-0">
             <Sparkles className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <span className="text-[11px] uppercase tracking-wider opacity-65 block font-semibold">Propietario</span>
             <strong className="text-sm font-bold truncate block">{usuario?.nombre || 'Comercio Verificado'}</strong>
           </div>
@@ -312,16 +322,26 @@ export function MiRestaurantePage() {
       </div>
 
       {mensajeOk && (
-        <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 text-xs flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span className="font-semibold">{mensajeOk}</span>
+        <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-600 dark:text-emerald-300 text-xs flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span className="font-semibold">{mensajeOk}</span>
+          </div>
+          <button type="button" onClick={() => setMensajeOk('')} className="p-1 rounded-lg hover:bg-emerald-500/20 cursor-pointer" aria-label="Cerrar">
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-400 text-xs flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
-          <span className="font-semibold">{errorMsg}</span>
+        <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-600 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span className="font-semibold">{errorMsg}</span>
+          </div>
+          <button type="button" onClick={() => setErrorMsg('')} className="p-1 rounded-lg hover:bg-rose-500/20 cursor-pointer" aria-label="Cerrar">
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 
@@ -551,19 +571,30 @@ export function MiRestaurantePage() {
             const enEdicion = editandoId === r.id;
 
             return (
-              <div key={r.id} className={`p-5 sm:p-7 rounded-3xl border shadow-sm space-y-5 ${cardBg}`}>
+              <motion.div
+                key={r.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25 }}
+                className={`p-5 sm:p-7 rounded-3xl border shadow-md hover:shadow-xl transition-shadow space-y-5 ${cardBg}`}
+              >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                   {/* Portada */}
                   <div className="lg:col-span-4 space-y-3">
-                    <div className="relative h-48 rounded-2xl overflow-hidden border border-current/15 bg-slate-900">
+                    <div className="group relative h-52 rounded-2xl overflow-hidden border border-current/15 bg-slate-900 shadow-sm">
                       <LugarFoto
                         src={fotos[0]?.photo_url || r.photo_url || null}
                         alt={r.name}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-600 text-white shadow">
+                      <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-600/95 text-white shadow backdrop-blur-xs">
                         Propietario Verificado
                       </span>
+                      {fotos.length > 0 && (
+                        <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-black/70 text-white backdrop-blur-xs">
+                          {fotos.length} {fotos.length === 1 ? 'foto' : 'fotos'}
+                        </span>
+                      )}
                     </div>
 
                     <button
@@ -572,7 +603,7 @@ export function MiRestaurantePage() {
                         setTargetPhotoPlaceId(r.id);
                         fileInputAddPhotoRef.current?.click();
                       }}
-                      className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border border-[#F27B91]/40 bg-[#501228]/15 hover:bg-[#501228] hover:text-white transition-colors cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-[#F27B91]/40 bg-[#501228]/10 hover:bg-[#501228] hover:text-white transition-all active:scale-[0.98] cursor-pointer"
                     >
                       <ImagePlus className="w-4 h-4" />
                       <span>Agregar imágenes del restaurante</span>
@@ -706,56 +737,72 @@ export function MiRestaurantePage() {
                         </div>
                       </form>
                     ) : (
-                      <div className="space-y-3 text-xs">
-                        {meta.descripcion && <p className="opacity-85 leading-relaxed">{meta.descripcion}</p>}
+                      <div className="space-y-3.5 text-xs">
+                        {meta.descripcion && (
+                          <p className="opacity-85 leading-relaxed text-sm">{meta.descripcion}</p>
+                        )}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          <p className="flex items-center gap-1.5 opacity-80">
-                            <MapPin className="w-3.5 h-3.5 text-[#F27B91] shrink-0" />
-                            <span>{r.address}</span>
-                          </p>
-                          <p className="flex items-center gap-1.5 opacity-80">
-                            <Clock className="w-3.5 h-3.5 text-[#F27B91] shrink-0" />
-                            <span>{r.schedule_info}</span>
-                          </p>
+                          <div className="p-2.5 rounded-xl bg-current/[0.04] border border-current/10 flex items-center gap-2">
+                            <MapPin className="w-4 h-4 text-[#F27B91] shrink-0" />
+                            <span className="truncate font-medium">{r.address}</span>
+                          </div>
+                          <div className="p-2.5 rounded-xl bg-current/[0.04] border border-current/10 flex items-center gap-2">
+                            <Clock className="w-4 h-4 text-[#F27B91] shrink-0" />
+                            <span className="truncate font-medium">{r.schedule_info}</span>
+                          </div>
                           {r.phone && (
-                            <p className="flex items-center gap-1.5 opacity-80">
-                              <PhoneCall className="w-3.5 h-3.5 text-[#F27B91] shrink-0" />
-                              <span>{r.phone}</span>
-                            </p>
+                            <div className="p-2.5 rounded-xl bg-current/[0.04] border border-current/10 flex items-center gap-2">
+                              <PhoneCall className="w-4 h-4 text-[#F27B91] shrink-0" />
+                              <span className="font-mono font-semibold">{r.phone}</span>
+                            </div>
                           )}
-                          <p className="flex items-center gap-1.5 opacity-80">
-                            <Dog className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                            <span>{meta.petFriendly === 'solo-humanos' ? 'Solo humanos' : 'Pet-Friendly activo'} • {r.price_level || '$$'}</span>
-                          </p>
+                          <div className="p-2.5 rounded-xl bg-current/[0.04] border border-current/10 flex items-center gap-2">
+                            <Dog className="w-4 h-4 text-emerald-500 shrink-0" />
+                            <span className="font-semibold">
+                              {meta.petFriendly === 'solo-humanos' ? 'Solo humanos' : 'Pet-Friendly activo'} • {r.price_level || '$$'}
+                            </span>
+                          </div>
                           {meta.menuPet && (
-                            <p className="sm:col-span-2 flex items-center gap-1.5 text-emerald-500 font-semibold">
-                              <Utensils className="w-3.5 h-3.5 shrink-0" />
+                            <div className="sm:col-span-2 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-2 text-emerald-600 dark:text-emerald-300 font-semibold">
+                              <Utensils className="w-4 h-4 shrink-0" />
                               <span>Menú / Amenidades Pet: {meta.menuPet}</span>
-                            </p>
+                            </div>
                           )}
-                          <p className="flex items-center gap-1.5 opacity-75">
-                            <Volume2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                            <span>Acústica estimada: {meta.decibelios || 52} dB</span>
-                          </p>
+                          <div className="p-2.5 rounded-xl bg-current/[0.04] border border-current/10 flex items-center gap-2">
+                            <Volume2 className="w-4 h-4 text-cyan-500 shrink-0" />
+                            <span>Acústica estimada: <strong>{meta.decibelios || 52} dB</strong></span>
+                          </div>
                         </div>
                       </div>
                     )}
 
                     {/* Galería de fotos del propietario */}
                     {fotos.length > 0 && (
-                      <div className="pt-3 border-t border-current/10 space-y-2">
+                      <div className="pt-3 border-t border-current/10 space-y-2.5">
                         <span className="text-[11px] font-bold uppercase tracking-wider opacity-70 block">
                           Galería del propietario ({fotos.length})
                         </span>
                         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
-                          {fotos.map((ph) => (
-                            <div key={ph.id} className="relative aspect-square rounded-xl overflow-hidden border border-current/15">
-                              <img src={ph.photo_url} alt={r.name} className="w-full h-full object-cover" />
+                          {fotos.map((ph, idx) => (
+                            <div
+                              key={ph.id}
+                              className="group relative aspect-square rounded-2xl overflow-hidden border border-current/15 shadow-xs"
+                            >
+                              <img
+                                src={ph.photo_url}
+                                alt={r.name}
+                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                              {idx === 0 && (
+                                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-black/70 text-white text-[9px] font-bold">
+                                  Portada
+                                </span>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => handleEliminarFoto(r.id, ph.id)}
                                 aria-label="Eliminar foto"
-                                className="absolute top-1 right-1 p-1 rounded-lg bg-black/75 text-white hover:bg-rose-600 cursor-pointer"
+                                className="absolute top-1.5 right-1.5 p-1 rounded-lg bg-black/75 text-white hover:bg-rose-600 transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-3 h-3" />
                               </button>
@@ -766,7 +813,7 @@ export function MiRestaurantePage() {
                     )}
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
