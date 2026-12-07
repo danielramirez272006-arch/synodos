@@ -333,23 +333,23 @@ export function TerrazasPage() {
       <section className="max-w-[1240px] mx-auto px-4 sm:px-6 space-y-2.5">
         <div className="sticky top-3 z-20 p-3 sm:p-4 rounded-2xl bg-[#111827]/92 backdrop-blur-xl border border-white/15 shadow-lg">
           <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-            {/* Input de Búsqueda Destacado */}
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" aria-hidden="true" />
+            {/* Input de Búsqueda Destacado (Pill + Glassmorphism) */}
+            <div className="syn-pill-search flex-1">
+              <Search className="w-4 h-4 opacity-60 shrink-0 pointer-events-none" aria-hidden="true" />
               <input
                 type="text"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 aria-label={t('terrazas.buscarPlaceholder')}
                 placeholder={t('terrazas.buscarPlaceholder')}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#162032] border border-white/10 text-xs sm:text-sm text-[#E8EDF5] placeholder-[#64748b] focus:outline-none focus:border-[#F27B91]/50 focus:ring-1 focus:ring-[#F27B91]/30 transition-all"
+                className="syn-pill-search__input text-xs sm:text-sm"
               />
               {busqueda && (
                 <button
                   type="button"
                   aria-label={t('home.limpiar')}
                   onClick={() => setBusqueda('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#94A3B8] hover:text-[#E8EDF5]"
+                  className="px-2 text-xs opacity-70 hover:opacity-100"
                 >
                   &times;
                 </button>

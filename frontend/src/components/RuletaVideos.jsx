@@ -1319,7 +1319,7 @@ export function RuletaVideos() {
           </div>
 
           <form
-            className="gxw-chat__form"
+            className={`gxw-chat__form syn-pill-search ${buscandoGemini ? 'syn-pill-search--loading' : ''}`}
             onSubmit={(e) => {
               e.preventDefault();
               buscarVideoConGemini();
@@ -1327,7 +1327,7 @@ export function RuletaVideos() {
           >
             <input
               type="text"
-              className="gxw-chat__input"
+              className="gxw-chat__input syn-pill-search__input"
               value={consultaGemini}
               onChange={(e) => setConsultaGemini(e.target.value)}
               onKeyDown={(e) => e.stopPropagation()}
@@ -1335,10 +1335,11 @@ export function RuletaVideos() {
               placeholder={t('videos.placeholder')}
               aria-label={t('videos.ariaInput')}
             />
-            <button type="submit" className="gxw-chat__btn" disabled={buscandoGemini}>
+            <button type="submit" className="gxw-chat__btn syn-pill-search__btn" disabled={buscandoGemini}>
               {buscandoGemini ? t('videos.buscando') : t('videos.buscar')}
             </button>
           </form>
+          {buscandoGemini && <div className="syn-ai-loading-bar w-full mt-2" />}
 
           <div className="gxw-chat__sugerencias" aria-label={t('videos.sugerenciasAria')}>
             <span className="gxw-chat__sug-label">{t('videos.sugerenciasLabel')}</span>

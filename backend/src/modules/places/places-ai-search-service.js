@@ -132,16 +132,16 @@ VERIFICACIÓN CON GOOGLE SEARCH:
 }`;
 
         const userPrompt = `Consulta del usuario: "${cleanQuery}"
-Zona de referencia: ${zone}
 Preferencia pet-friendly: ${petFriendlyOnly ? 'Sí, priorizar lugares pet-friendly o con terraza' : 'Cualquiera'}
-Cantidad máxima de lugares reales y abiertos a devolver: ${safeLimit}`;
+Cantidad máxima de lugares reales y abiertos a devolver: ${safeLimit}
+IMPORTANTE: Respeta ESTRICTAMENTE la zona, cantón, barrio o provincia mencionada en la consulta del usuario (por ejemplo Escazú, Heredia, Santo Domingo, Curridabat, Alajuela, Cartago, Guanacaste, etc.). NUNCA devuelvas locales de Barrio Escalante o San José Centro si el usuario pidió otra zona. Solo usa "${zone}" como referencia si el usuario no especificó ninguna ubicación.`;
 
         const bodyPayload = {
           contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
           systemInstruction: { parts: [{ text: systemInstruction }] },
           tools: [{ google_search: {} }],
           generationConfig: {
-            temperature: 0.2,
+            temperature: 0.45,
             maxOutputTokens: 1600,
           },
         };
@@ -195,8 +195,8 @@ Cantidad máxima de lugares reales y abiertos a devolver: ${safeLimit}`;
         if (deepSeekClient.isConfigured()) {
           try {
             const dsParsed = await deepSeekClient.generateJson({
-              prompt: `Consulta del usuario: "${cleanQuery}"\nZona: ${zone}\nPet-friendly: ${petFriendlyOnly ? 'Sí' : 'Cualquiera'}\nMáximo: ${safeLimit} restaurantes reales y conocidos en Costa Rica.`,
-              systemInstruction: `Eres el Buscador de Restaurantes de Synodos Pet OS en Costa Rica. Responde en ${langName} (${langCode}) exclusivamente con JSON válido: { "summary": string, "places": Array<{ "name": string, "zone": string, "category": string, "pet_friendly_status": string, "why_recommended": string, "estimated_budget_crc": string, "schedule_hint": string, "lat": number, "lng": number, "verified_open": true }> }. Incluye coordenadas reales aproximadas (lat, lng) en Costa Rica. Solo recomienda lugares reales y reconocidos; nunca inventes nombres.`,
+              prompt: `Consulta del usuario: "${cleanQuery}"\nPet-friendly: ${petFriendlyOnly ? 'Sí' : 'Cualquiera'}\nMáximo: ${safeLimit} restaurantes reales y conocidos en Costa Rica.\nREGLA OBLIGATORIA: Todos los restaurantes devueltos DEBEN estar exactamente en la ciudad, cantón, barrio o provincia que pidió el usuario en su consulta. Si pidió Heredia, Escazú, Curridabat, Alajuela, Cartago o playa, NO devuelvas nada de Barrio Escalante ni San José Centro.`,
+              systemInstruction: `Eres el Buscador de Restaurantes de Synodos Pet OS en Costa Rica. Responde en ${langName} (${langCode}) exclusivamente con JSON válido: { "summary": string, "places": Array<{ "name": string, "zone": string, "category": string, "pet_friendly_status": string, "why_recommended": string, "estimated_budget_crc": string, "schedule_hint": string, "lat": number, "lng": number, "verified_open": true }> }. Incluye coordenadas reales aproximadas (lat, lng) en la zona exacta pedida por el usuario. Solo recomienda lugares reales y reconocidos; nunca inventes nombres ni repitas siempre los mismos locales de Escalante cuando piden otra zona.`,
             });
             const dsPlaces = (Array.isArray(dsParsed?.places) ? dsParsed.places : [])
               .filter((p) => p && p.name)

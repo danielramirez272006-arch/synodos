@@ -205,6 +205,8 @@ const TEXTOS_BUSCADOR = {
   },
 };
 
+const PALETA_PASTEL = ['syn-pastel-vino', 'syn-pastel-menta', 'syn-pastel-cielo', 'syn-pastel-ambar'];
+
 export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
   const { idioma } = useIdioma();
   const { esClaro, esMorado } = useTema();
@@ -296,28 +298,26 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
         </label>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2.5">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50 pointer-events-none" />
-          <input
-            type="text"
-            value={consulta}
-            onChange={(e) => setConsulta(e.target.value)}
-            placeholder={tx.placeholder}
-            className={`w-full pl-10 pr-4 py-3 rounded-2xl border text-sm outline-none transition-colors ${
-              esClaro
-                ? 'bg-white border-[#E2C6D4] text-[#351324] placeholder:text-[#8E6D7D] focus:border-[#55152D]'
-                : 'bg-[#090D14]/70 border-white/15 text-white placeholder:text-[#94A3B8] focus:border-[#F27B91]'
-            }`}
-          />
-        </div>
+      <form onSubmit={handleSubmit} className={`syn-pill-search ${buscando ? 'syn-pill-search--loading' : ''}`}>
+        <Search className={`w-4 h-4 shrink-0 pointer-events-none transition-colors ${buscando ? 'text-[#F27B91] animate-pulse' : 'opacity-55'}`} />
+        <input
+          type="text"
+          value={consulta}
+          onChange={(e) => setConsulta(e.target.value)}
+          placeholder={tx.placeholder}
+          className={`syn-pill-search__input ${
+            esClaro
+              ? 'text-[#351324] placeholder:text-[#8E6D7D]'
+              : 'text-white placeholder:text-[#94A3B8]'
+          }`}
+        />
         <Button
           type="submit"
           disabled={buscando || !consulta.trim()}
-          className="bg-[#55152D] hover:bg-[#6E1E3A] text-white px-6 py-3 rounded-2xl shrink-0"
+          className="syn-pill-search__btn bg-[#55152D] hover:bg-[#6E1E3A] text-white"
         >
-          {buscando ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : <Sparkles className="w-4 h-4 mr-1.5" />}
-          {buscando ? tx.buscando : tx.buscar}
+          {buscando ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <Sparkles className="w-4 h-4 shrink-0" />}
+          <span>{buscando ? tx.buscando : tx.buscar}</span>
         </Button>
       </form>
 
@@ -339,6 +339,30 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
         ))}
       </div>
 
+      {buscando && (
+        <div className="space-y-3 pt-2">
+          <div className="syn-ai-loading-bar w-full" />
+          <div className="flex items-center gap-2 text-xs font-medium text-[#F27B91]">
+            <Sparkles className="w-3.5 h-3.5 animate-spin" />
+            <span>{tx.buscando}</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            {[0, 1, 2].map((idx) => (
+              <div
+                key={idx}
+                className="rounded-2xl border border-current/10 p-4 space-y-3 animate-pulse bg-current/5"
+              >
+                <div className="h-3 w-20 rounded-full bg-current/15" />
+                <div className="h-4 w-3/4 rounded-full bg-current/20" />
+                <div className="h-3 w-full rounded-full bg-current/10" />
+                <div className="h-3 w-2/3 rounded-full bg-current/10" />
+                <div className="h-8 w-full rounded-xl bg-current/15 mt-2" />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {error && (
         <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -350,7 +374,13 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
         <div className="space-y-4 pt-2 border-t border-white/10">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium">{resultado.summary}</p>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            <span
+              className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
+                esClaro
+                  ? 'bg-emerald-600/10 text-emerald-800 border-emerald-600/25'
+                  : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+              }`}
+            >
               <CheckCircle2 className="w-3.5 h-3.5" />
               {resultado.provider}
             </span>
@@ -358,13 +388,14 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
 
           {Array.isArray(resultado.places) && resultado.places.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {resultado.places.map((lugar) => {
+              {resultado.places.map((lugar, idx) => {
                 const favId = lugar.id || `ai_${lugar.name.toLowerCase().replace(/\s+/g, '_')}`;
                 const guardado = esFavorito(favId);
+                const pastelClase = PALETA_PASTEL[idx % PALETA_PASTEL.length];
                 return (
                   <article
                     key={favId}
-                    className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-colors ${cardClase}`}
+                    className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 ${pastelClase}`}
                   >
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
@@ -374,7 +405,13 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
                           </span>
                           <h3 className="font-serif font-bold text-base leading-snug">{lugar.name}</h3>
                         </div>
-                        <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        <span
+                          className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                            esClaro
+                              ? 'bg-emerald-600/10 text-emerald-800 border-emerald-600/25'
+                              : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                          }`}
+                        >
                           <PawPrint className="w-2.5 h-2.5" />
                           {lugar.pet_friendly_status}
                         </span>
