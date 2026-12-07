@@ -61,7 +61,15 @@ function GoogleLogoSvg({ hovered }) {
   );
 }
 
-export function BotonGoogleAcceso({ onCredential, onError, esClaro = true, esMorado = false, disabled = false }) {
+export function BotonGoogleAcceso({
+  onCredential,
+  onError,
+  esClaro = true,
+  esMorado = false,
+  disabled = false,
+  requiresTerms = false,
+  onRequireTerms
+}) {
   const gsiOverlayRef = useRef(null);
   const [clientId, setClientId] = useState(() => (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim());
   const [listo, setListo] = useState(false);
@@ -160,6 +168,15 @@ export function BotonGoogleAcceso({ onCredential, onError, esClaro = true, esMor
           aria-label="Continuar con Google"
           className="absolute inset-0 flex items-center justify-center opacity-[0.001] scale-125 cursor-pointer"
         />
+
+        {requiresTerms && (
+          <button
+            type="button"
+            onClick={() => onRequireTerms?.()}
+            aria-label="Acepta los términos y condiciones antes de continuar con Google"
+            className="absolute inset-0 z-20 cursor-pointer bg-transparent"
+          />
+        )}
       </motion.div>
     </div>
   );

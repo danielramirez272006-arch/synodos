@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <defs>
+    <linearGradient id="skyNight" x1="0" y1="0" x2="800" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="50%" stop-color="#831843"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="hillGrad" x1="0" y1="300" x2="800" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#065F46"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" rx="32" fill="url(#skyNight)"/>
+  <!-- Sunset Glow -->
+  <circle cx="400" cy="260" r="140" fill="#FB923C" opacity="0.55">
+    <animate attributeName="r" values="128;156;128" dur="4.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="400" cy="260" r="88" fill="#FDE68A" opacity="0.88">
+    <animate attributeName="r" values="84;94;84" dur="4.2s" repeatCount="indefinite"/>
+  </circle>
+  <!-- City & Mountain Silhouette (San Jose GAM) -->
+  <path d="M0 365 Q160 285 330 345 T680 320 L800 340 V520 H0 Z" fill="url(#hillGrad)"/>
+  <rect x="95" y="255" width="76" height="145" rx="10" fill="#1F122B" opacity="0.88"/>
+  <rect x="190" y="220" width="92" height="180" rx="10" fill="#2A1230" opacity="0.92"/>
+  <rect x="520" y="235" width="84" height="165" rx="10" fill="#2A1230" opacity="0.9"/>
+  <rect x="625" y="265" width="74" height="135" rx="10" fill="#1F122B" opacity="0.86"/>
+  <!-- Warm Bistro String Lights -->
+  <path d="M40 120 Q230 185 410 130 T760 135" stroke="#FDE68A" stroke-width="3" fill="none" opacity="0.7"/>
+  <circle cx="110" cy="144" r="9" fill="#FDE68A"><animate attributeName="opacity" values="1;0.25;1" dur="1.6s" repeatCount="indefinite"/></circle>
+  <circle cx="215" cy="154" r="9" fill="#FDA4AF"><animate attributeName="opacity" values="0.25;1;0.25" dur="1.9s" repeatCount="indefinite"/></circle>
+  <circle cx="320" cy="146" r="9" fill="#FDE68A"><animate attributeName="opacity" values="1;0.25;1" dur="2.1s" repeatCount="indefinite"/></circle>
+  <circle cx="435" cy="130" r="9" fill="#6EE7B7"><animate attributeName="opacity" values="0.25;1;0.25" dur="1.7s" repeatCount="indefinite"/></circle>
+  <circle cx="555" cy="146" r="9" fill="#FDE68A"><animate attributeName="opacity" values="1;0.25;1" dur="2.3s" repeatCount="indefinite"/></circle>
+  <circle cx="670" cy="148" r="9" fill="#FDA4AF"><animate attributeName="opacity" values="0.25;1;0.25" dur="1.8s" repeatCount="indefinite"/></circle>
+  <!-- Glowing Heart & Paw Emblem -->
+  <circle cx="400" cy="390" r="56" fill="#501228" stroke="#F27B91" stroke-width="4"/>
+  <circle cx="382" cy="378" r="7" fill="#FDE68A"/>
+  <circle cx="400" cy="368" r="7" fill="#FDE68A"/>
+  <circle cx="418" cy="378" r="7" fill="#FDE68A"/>
+  <path d="M385 398 C385 388 415 388 415 398 C415 410 400 416 400 416 C400 416 385 410 385 398 Z" fill="#F27B91"/>
+</svg>

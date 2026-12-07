@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Sparkles,
   ArrowRight,
@@ -9,6 +10,7 @@ import {
   Gamepad2,
   ShieldCheck,
   Navigation,
+  Store
 } from 'lucide-react';
 import { TelemetriaHero } from '../components/TelemetriaHero';
 import { BuscadorIARestaurantes } from '../components/BuscadorIARestaurantes';
@@ -41,6 +43,7 @@ export function Home() {
       titulo: 'Copiloto Argos con Voz',
       descripcion: 'Pregunta sobre cuidados, paseos, clima y restaurantes pet-friendly en 10 idiomas con voz natural.',
       pastel: 'syn-pastel-vino',
+      iconoBg: 'bg-gradient-to-br from-[#55152D] to-[#89284B]'
     },
     {
       id: 'vision',
@@ -50,6 +53,7 @@ export function Home() {
       titulo: 'Detector Visual de Mascotas',
       descripcion: 'Sube 1 a 3 fotos para identificar especie/raza, recibir orientación rápida y ubicar veterinarias 24/7.',
       pastel: 'syn-pastel-menta',
+      iconoBg: 'bg-gradient-to-br from-emerald-600 to-teal-700'
     },
     {
       id: 'mapa',
@@ -59,6 +63,7 @@ export function Home() {
       titulo: 'Mapa Interactivo en Vivo',
       descripcion: 'Explora el Gran Área Metropolitana con radar climático, temperatura del asfalto y modo nocturno.',
       pastel: 'syn-pastel-cielo',
+      iconoBg: 'bg-gradient-to-br from-sky-600 to-indigo-700'
     },
     {
       id: 'minijuego',
@@ -68,11 +73,12 @@ export function Home() {
       titulo: 'ARGOS Runner',
       descripcion: 'Juega con Argos, esquiva obstáculos urbanos y desbloquea los 8 logros oficiales en tu perfil.',
       pastel: 'syn-pastel-ambar',
-    },
+      iconoBg: 'bg-gradient-to-br from-amber-600 to-rose-700'
+    }
   ];
 
   return (
-    <PageWrapper className="space-y-0 pb-12">
+    <PageWrapper className="space-y-0 pb-20">
       {/* 1. HERO CON TELEMETRÍA EN VIVO (ASFALTO Y CLIMA GAM) */}
       <TelemetriaHero />
 
@@ -103,38 +109,147 @@ export function Home() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {bentoHerramientas.map((item) => {
+          {bentoHerramientas.map((item, idx) => {
             const Icono = item.icono;
             return (
-              <Link
+              <motion.div
                 key={item.id}
-                to={item.to}
-                className={`group relative rounded-3xl border p-5 flex flex-col justify-between gap-4 shadow-lg transition-all duration-300 hover:-translate-y-1 overflow-hidden ${item.pastel} ${
-                  esClaro ? 'text-[#351324]' : 'text-[#F1F5F9]'
-                }`}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.35, delay: idx * 0.06 }}
+                className="flex"
               >
-                <div className="relative space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="w-11 h-11 rounded-2xl bg-[#55152D] text-white flex items-center justify-center shadow-md">
-                      <Icono className="w-5 h-5" />
+                <Link
+                  to={item.to}
+                  className={`synodos-animated-border group relative w-full rounded-3xl border p-5 flex flex-col justify-between gap-4 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 overflow-hidden ${item.pastel} ${
+                    esClaro ? 'text-[#351324]' : 'text-[#F1F5F9]'
+                  }`}
+                >
+                  <div className="relative space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className={`w-11 h-11 rounded-2xl ${item.iconoBg} text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform`}>
+                        <Icono className="w-5 h-5" />
+                      </div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/15 border border-current/15">
+                        {item.etiqueta}
+                      </span>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/15 border border-current/15">
-                      {item.etiqueta}
-                    </span>
+                    <div className="space-y-1">
+                      <h3 className="font-serif font-bold text-lg leading-snug">{item.titulo}</h3>
+                      <p className="text-xs opacity-80 leading-relaxed">{item.descripcion}</p>
+                    </div>
                   </div>
-                  <div className="space-y-1">
-                    <h3 className="font-serif font-bold text-lg leading-snug">{item.titulo}</h3>
-                    <p className="text-xs opacity-80 leading-relaxed">{item.descripcion}</p>
-                  </div>
-                </div>
 
-                <div className="relative flex items-center gap-1.5 text-xs font-bold text-[#F27B91]">
-                  <span>Abrir herramienta</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
+                  <div className="relative flex items-center gap-1.5 text-xs font-bold text-[#F27B91]">
+                    <span>Abrir herramienta</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </Link>
+              </motion.div>
             );
           })}
+        </div>
+      </section>
+
+      {/* 3.5 GALERÍA VISUAL CON ILUSTRACIONES Y COLORES VIBRANTES */}
+      <section className="max-w-[1240px] mx-auto px-4 sm:px-6 py-8 space-y-6 relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 left-1/4 w-72 h-72 rounded-full bg-gradient-to-tr from-[#F27B91]/20 via-amber-400/15 to-emerald-400/15 blur-3xl synodos-float-slow"
+        />
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 relative z-10">
+          <div>
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#501228] via-[#9F1239] to-[#D97706] shadow-sm mb-2"
+              style={{ color: '#FFFFFF' }}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              Experiencia Visual Costa Rica
+            </span>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight">
+              Vive la ciudad con{' '}
+              <span className="synodos-gradient-text">energía pet-friendly</span>
+            </h2>
+          </div>
+          <Link
+            to="/explorar"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#501228] hover:bg-[#6E1E3A] transition-colors shadow-sm self-start sm:self-auto"
+            style={{ color: '#FFFFFF' }}
+          >
+            <span>Explorar catálogo</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 relative z-10">
+          {[
+            {
+              img: '/imagenes/experiencia-terrazas.svg',
+              badge: 'Terrazas & Café',
+              badgeBg: 'from-rose-600 to-amber-500',
+              titulo: 'Cafeterías y Patios al Sol',
+              desc: 'Descubre espacios con sombra, hidratación y ambiente acústico agradable para disfrutar sin estrés.',
+              to: '/explorar'
+            },
+            {
+              img: '/imagenes/pasaporte-digital-art.svg',
+              badge: 'Identidad Digital',
+              badgeBg: 'from-violet-600 to-pink-500',
+              titulo: 'Pasaporte & Collar QR',
+              desc: 'Lleva el carnet de vacunación, alergias y placa QR inteligente de tu mascota siempre a mano.',
+              to: isLoggedIn ? '/usuario?tab=mascota' : '/acceso'
+            },
+            {
+              img: '/imagenes/comunidad-gam-vibe.svg',
+              badge: 'Ruta Nocturna GAM',
+              badgeBg: 'from-emerald-600 to-orange-500',
+              titulo: 'Atardeceres en Escalante',
+              desc: 'Planes sociales, clima en vivo y locales verificados por sus propios dueños en todo el GAM.',
+              to: '/mapa'
+            }
+          ].map((card, i) => (
+            <motion.div
+              key={card.titulo}
+              initial={{ opacity: 0, y: 36, scale: 0.94, rotateX: 8 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.65, delay: i * 0.14, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -10, scale: 1.015 }}
+              className="flex"
+            >
+              <Link
+                to={card.to}
+                className={`synodos-animated-border synodos-sheen group w-full rounded-3xl border overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col ${cardSurface}`}
+              >
+                <div className="relative h-48 sm:h-52 overflow-hidden synodos-kenburns">
+                  <img
+                    src={card.img}
+                    alt={card.titulo}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                  <span
+                    className={`synodos-badge-pulse absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r ${card.badgeBg} shadow-md`}
+                    style={{ color: '#FFFFFF' }}
+                  >
+                    {card.badge}
+                  </span>
+                </div>
+                <div className="p-5 space-y-1.5 flex-1 flex flex-col justify-between">
+                  <div className="space-y-1">
+                    <h3 className="font-serif font-bold text-lg leading-snug">{card.titulo}</h3>
+                    <p className="text-xs opacity-80 leading-relaxed">{card.desc}</p>
+                  </div>
+                  <div className="pt-2 flex items-center gap-1.5 text-xs font-bold text-[#F27B91]">
+                    <span>Descubrir ahora</span>
+                    <ArrowRight className="synodos-arrow-nudge w-3.5 h-3.5" />
+                  </div>
+                </div>
+              </Link>
+            </motion.div>
+          ))}
         </div>
       </section>
 
@@ -160,6 +275,14 @@ export function Home() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Button
+                variant="primary"
+                onClick={() => navigate(isLoggedIn ? '/usuario?tab=restaurante' : '/acceso')}
+                className="bg-white/10 hover:bg-white/20 text-white border border-white/25 px-5 py-3 rounded-2xl"
+              >
+                <Store className="w-4 h-4 mr-1.5" />
+                <span>{isLoggedIn ? 'Mi Restaurante' : '¿Tienes un restaurante?'}</span>
+              </Button>
               <Button
                 variant="primary"
                 onClick={() => navigate(isLoggedIn ? '/mi-espacio' : '/acceso')}

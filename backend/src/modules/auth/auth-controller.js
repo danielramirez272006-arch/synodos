@@ -93,7 +93,7 @@ class AuthController {
   async register(req, res, next) {
     try {
       const {
-        name, email, password, phone, zone, hasPet, pet,
+        name, email, password, phone, zone, hasPet, pet, hasRestaurant, role,
         acceptTerms, acceptPrivacy, termsVersion, cookiesPreferences
       } = req.body || {};
       if (!name || !email || !password) return badRequest(res, 'name, email y password son requeridos');
@@ -104,8 +104,9 @@ class AuthController {
         return badRequest(res, 'Debes aceptar los Términos y Condiciones (acceptTerms: true) y la Política de Privacidad (acceptPrivacy: true) según la Ley N.º 8968.');
       }
 
+      const assignedRole = role === 'business_owner' || hasRestaurant === true ? 'business_owner' : 'client';
       const result = await authService.register(
-        { name, email, password, role: 'client', phone, zone, hasPet, pet, termsVersion, cookiesPreferences },
+        { name, email, password, role: assignedRole, phone, zone, hasPet, pet, termsVersion, cookiesPreferences },
         req
       );
       setRefreshCookie(res, result.refresh_token);

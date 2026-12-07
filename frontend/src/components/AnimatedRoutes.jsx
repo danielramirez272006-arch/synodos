@@ -17,10 +17,25 @@ const MinijuegoPage = lazy(() => import('../pages/MinijuegoPage').then((m) => ({
 
 function CargadorRuta() {
   return (
-    <div className="min-h-[55vh] flex items-center justify-center p-6">
-      <div className="flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-current/15 bg-current/[0.04] text-sm font-medium opacity-80">
-        <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
-        <span>Cargando módulo...</span>
+    <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-10 space-y-6 animate-pulse">
+      <div className="space-y-3">
+        <div className="h-5 w-36 rounded-full bg-[#501228]/20 dark:bg-[#F27B91]/15" />
+        <div className="h-9 w-72 max-w-full rounded-2xl bg-current/10" />
+        <div className="h-4 w-96 max-w-full rounded-xl bg-current/[0.06]" />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {[0, 1, 2].map((i) => (
+          <div
+            key={i}
+            className="h-44 rounded-3xl border border-current/10 bg-current/[0.04] p-5 flex flex-col justify-between"
+          >
+            <div className="w-10 h-10 rounded-2xl bg-[#501228]/20 dark:bg-[#F27B91]/15" />
+            <div className="space-y-2">
+              <div className="h-4 w-3/4 rounded-lg bg-current/10" />
+              <div className="h-3 w-full rounded-lg bg-current/[0.06]" />
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

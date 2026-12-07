@@ -153,7 +153,7 @@ export function Footer() {
         </div>
 
         {/* Barra inferior sin saltos estrechos ni solapamiento con el dock */}
-        <div className="pt-6 border-t border-current/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs opacity-85">
+        <div className="pt-6 pb-14 lg:pb-6 lg:pr-48 border-t border-current/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs opacity-85">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <p>
               &copy; {new Date().getFullYear()} Synodos Pet OS. {t('footer.derechos')}
@@ -169,13 +169,13 @@ export function Footer() {
               className={`inline-flex items-center gap-1 underline ${claseHoverLink} transition-colors font-medium cursor-pointer`}
             >
               <Cookie className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t('footer.configCookies')}</span>
+              <span>{t('footer.configCookies', 'Configurar cookies')}</span>
             </button>
           </div>
           <div className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
             <span>{t('footer.hechoCon')}</span>
             <Heart className="w-3.5 h-3.5 text-[#F27B91] fill-[#F27B91] shrink-0" aria-hidden="true" />
-            <span>{t('footer.paraSanJose')}</span>
+            <span>{t('footer.paraSanJose', 'para San José')}</span>
           </div>
         </div>
       </div>

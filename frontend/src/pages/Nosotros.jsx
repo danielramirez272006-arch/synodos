@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { MIEMBROS_EQUIPO } from '../data/equipo';
 import { RobinCat } from '../components/avatares/RobinCat';
 import { DeadpoolCat } from '../components/avatares/DeadpoolCat';
@@ -32,56 +33,111 @@ export function Nosotros() {
   return (
     <PageWrapper className="py-12 md:py-20">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-16">
-        {/* Encabezado Editorial */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF2F4] text-[#501228] text-xs font-semibold">
-            <Heart className="w-3.5 h-3.5 fill-[#501228]" aria-hidden="true" />
-            <span>{t('nosotros.badge')}</span>
-          </div>
+        {/* Encabezado Editorial Vibrante */}
+        <div className="relative text-center max-w-4xl mx-auto space-y-5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-80 h-44 rounded-full bg-gradient-to-r from-[#F27B91]/25 via-amber-400/20 to-emerald-400/20 blur-3xl synodos-float-slow"
+          />
 
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#111827] tracking-tight">
-            {t('nosotros.titulo')}
+          <span
+            className="relative inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#501228] via-[#9F1239] to-[#D97706] text-[11px] font-bold uppercase tracking-wider shadow-sm"
+            style={{ color: '#FFFFFF' }}
+          >
+            <Heart className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
+            <span>{t('nosotros.badge')}</span>
+          </span>
+
+          <h1 className="relative font-serif text-4xl sm:text-5xl font-bold text-[#111827] dark:text-white tracking-tight">
+            {t('nosotros.titulo')}{' '}
+            <span className="synodos-gradient-text block sm:inline">Synodos Pet OS</span>
           </h1>
 
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+          <p className="relative text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
             {t('nosotros.subtitulo')}
           </p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 30, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="synodos-animated-border synodos-sheen synodos-kenburns relative rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-xl mt-4"
+          >
+            <img
+              src="/imagenes/nosotros-mision-art.svg"
+              alt="Comunidad y Comercios Verificados Synodos"
+              className="w-full h-52 sm:h-64 object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-center justify-between gap-2 text-left">
+              <motion.span
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+                className="synodos-badge-pulse px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-teal-500 shadow-md"
+                style={{ color: '#FFFFFF' }}
+              >
+                Red Pet-Friendly Verificada • Costa Rica
+              </motion.span>
+              <motion.span
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.4 }}
+                className="px-3 py-1 rounded-full text-[11px] font-semibold bg-black/45 backdrop-blur-md border border-white/20"
+                style={{ color: '#FFFFFF' }}
+              >
+                Telemetría GAM • IA • Pasaporte Digital
+              </motion.span>
+            </div>
+          </motion.div>
         </div>
 
         {/* Misión y Valores en Grilla */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="p-6 border-slate-200/80 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FDF2F4] text-[#501228] flex items-center justify-center font-bold">
+            <div
+              className="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center font-bold shadow-md"
+              style={{ color: '#FFFFFF' }}
+            >
               01
             </div>
-            <h3 className="font-serif font-bold text-xl text-[#111827]">
+            <h3 className="font-serif font-bold text-xl text-[#111827] dark:text-white">
               {t('nosotros.pilar1Titulo')}
             </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               {t('nosotrosExt.pilar1Desc')}
             </p>
           </Card>
 
           <Card className="p-6 border-slate-200/80 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FDF2F4] text-[#501228] flex items-center justify-center font-bold">
+            <div
+              className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-600 to-pink-500 flex items-center justify-center font-bold shadow-md"
+              style={{ color: '#FFFFFF' }}
+            >
               02
             </div>
-            <h3 className="font-serif font-bold text-xl text-[#111827]">
+            <h3 className="font-serif font-bold text-xl text-[#111827] dark:text-white">
               {t('nosotros.pilar2Titulo')}
             </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               {t('nosotrosExt.pilar2Desc')}
             </p>
           </Card>
 
           <Card className="p-6 border-slate-200/80 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FDF2F4] text-[#501228] flex items-center justify-center font-bold">
+            <div
+              className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 flex items-center justify-center font-bold shadow-md"
+              style={{ color: '#FFFFFF' }}
+            >
               03
             </div>
-            <h3 className="font-serif font-bold text-xl text-[#111827]">
+            <h3 className="font-serif font-bold text-xl text-[#111827] dark:text-white">
               {t('nosotros.pilar3Titulo')}
             </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               {t('nosotrosExt.pilar3Desc')}
             </p>
           </Card>

@@ -480,6 +480,268 @@ router.post('/places/:id/photos/community', requireAuth, rateLimiter.aiLimiter, 
   }
 });
 
+const ZONA_COORDS_OWNER = {
+  'Barrio Escalante': { lat: 9.9349, lng: -84.0642 },
+  'San Pedro': { lat: 9.9326, lng: -84.0519 },
+  'Sabana / Rohrmoser': { lat: 9.9389, lng: -84.1112 },
+  Curridabat: { lat: 9.9165, lng: -84.0357 },
+  Escazú: { lat: 9.9189, lng: -84.1398 },
+  'Santa Ana': { lat: 9.9326, lng: -84.1825 },
+  Heredia: { lat: 9.9981, lng: -84.1165 },
+  Cartago: { lat: 9.8644, lng: -83.9194 },
+  Alajuela: { lat: 10.0162, lng: -84.2116 }
+};
+
+router.get('/places/owner/my-places', requireAuth, async (req, res, next) => {
+  try {
+    const userId = req.user?.id || req.user?.sub;
+    const { query } = require('../config/database');
+    const rows = await query(
+      `SELECT p.*, po.status AS owner_status, po.business_email, po.business_phone
+       FROM places p
+       INNER JOIN place_owners po ON po.place_id = p.id
+       WHERE po.user_id = ?
+       ORDER BY p.created_at DESC`,
+      [userId]
+    );
+    const enriched = await Promise.all(
+      (rows || []).map(async (row) => {
+        const place = await placesRepository.findById(row.id);
+        const photos = await query(
+          `SELECT id, photo_url, approval_status AS status, provider, author AS caption, is_cover, created_at
+           FROM place_photos
+           WHERE place_id = ?
+           ORDER BY is_cover DESC, created_at DESC`,
+          [row.id]
+        ).catch(() => []);
+        return {
+          ...(place || placesRepository.deserialize(row)),
+          owner_status: row.owner_status || 'verified',
+          business_email: row.business_email,
+          business_phone: row.business_phone,
+          owner_photos: photos || []
+        };
+      })
+    );
+    return success(res, enriched, { total: enriched.length });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/places/owner/my-places', requireAuth, async (req, res, next) => {
+  try {
+    const userId = req.user?.id || req.user?.sub;
+    const userEmail = req.user?.email || null;
+    const {
+      name,
+      category = 'Cafetería & Bistro',
+      district = 'Barrio Escalante',
+      canton = 'San José',
+      address,
+      phone = '',
+      schedule_info = 'Lun - Dom 8:00 a.m. - 9:00 p.m.',
+      price_level = '$$',
+      pet_friendly = 'si',
+      decibelios = 52,
+      descripcion = '',
+      lat,
+      lng,
+      photos = []
+    } = req.body || {};
+
+    if (!name || !String(name).trim() || !address || !String(address).trim()) {
+      return badRequest(res, 'El nombre y la dirección del restaurante son obligatorios.');
+    }
+
+    const baseCoords = ZONA_COORDS_OWNER[district] || { lat: 9.9333, lng: -84.0833 };
+    const placeLat = Number.isFinite(Number(lat)) ? Number(lat) : baseCoords.lat;
+    const placeLng = Number.isFinite(Number(lng)) ? Number(lng) : baseCoords.lng;
+
+    const createdPlace = await placesRepository.create({
+      name: String(name).trim().slice(0, 140),
+      category: String(category).trim().slice(0, 80),
+      lat: placeLat,
+      lng: placeLng,
+      address: String(address).trim().slice(0, 240),
+      district: String(district).trim().slice(0, 80),
+      canton: String(canton).trim().slice(0, 80),
+      phone: String(phone).trim().slice(0, 40),
+      schedule_info: String(schedule_info).trim().slice(0, 140),
+      price_level: ['$', '$$', '$$$'].includes(price_level) ? price_level : '$$',
+      verified_by_admin: true,
+      attributes_metadata: {
+        petFriendly: pet_friendly,
+        decibelios: Number(decibelios) || 52,
+        descripcion: String(descripcion || '').trim().slice(0, 600),
+        owner_user_id: userId
+      }
+    });
+
+    const { execute } = require('../config/database');
+    const claimId = `own_${crypto.randomBytes(8).toString('hex')}`;
+    await execute(
+      `INSERT INTO place_owners (id, place_id, user_id, business_email, business_phone, verification_method, evidence_notes, status, verified_at)
+       VALUES (?, ?, ?, ?, ?, 'owner_onboarding', 'Registrado por el propietario desde Synodos', 'verified', CURRENT_TIMESTAMP)`,
+      [claimId, createdPlace.id, userId, userEmail, String(phone || '').slice(0, 40)]
+    );
+
+    const safePhotos = Array.isArray(photos) ? photos.slice(0, 6) : [];
+    for (let idx = 0; idx < safePhotos.length; idx++) {
+      const cleanUrl = String(safePhotos[idx] || '').trim();
+      if (!cleanUrl) continue;
+      const photoId = `pht_${crypto.randomBytes(6).toString('hex')}`;
+      await execute(
+        `INSERT INTO place_photos (id, place_id, provider, photo_url, author, is_cover, approval_status, approved_by, reviewed_at)
+         VALUES (?, ?, 'gotox_owner', ?, ?, ?, 'approved', ?, CURRENT_TIMESTAMP)`,
+        [photoId, createdPlace.id, cleanUrl, `Foto oficial de ${createdPlace.name}`, idx === 0 ? 1 : 0, userId]
+      ).catch(() => {});
+    }
+
+    placesRepository.invalidateCache();
+    const fresh = await placesRepository.findById(createdPlace.id);
+    return created(res, { ...(fresh || createdPlace), owner_status: 'verified' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/places/owner/my-places/:id', requireAuth, async (req, res, next) => {
+  try {
+    const userId = req.user?.id || req.user?.sub;
+    const { query } = require('../config/database');
+    const owned = await query(
+      `SELECT id FROM place_owners WHERE place_id = ? AND user_id = ? LIMIT 1`,
+      [req.params.id, userId]
+    );
+    if (!owned || owned.length === 0) {
+      return failure(res, 'No tienes permisos para editar este restaurante.', 'FORBIDDEN', null, 403);
+    }
+
+    const existing = await placesRepository.findById(req.params.id);
+    if (!existing) return failure(res, 'Restaurante no encontrado', 'NOT_FOUND', null, 404);
+
+    const body = req.body || {};
+    const prevMeta = existing.attributes_metadata || {};
+    const nextMeta = {
+      ...prevMeta,
+      ...(body.pet_friendly !== undefined ? { petFriendly: body.pet_friendly } : {}),
+      ...(body.decibelios !== undefined ? { decibelios: Number(body.decibelios) || 52 } : {}),
+      ...(body.descripcion !== undefined ? { descripcion: String(body.descripcion).slice(0, 600) } : {}),
+      ...(body.menu_pet !== undefined ? { menuPet: String(body.menu_pet).slice(0, 400) } : {}),
+      ...(body.promo_pet !== undefined ? { promoPet: String(body.promo_pet).slice(0, 240) } : {}),
+      ...(body.is_open !== undefined ? { isOpen: Boolean(body.is_open) } : {}),
+      ...(body.aforo_actual !== undefined ? { aforoActual: Math.max(0, Number(body.aforo_actual) || 0) } : {}),
+      ...(body.aforo_max !== undefined ? { aforoMax: Math.max(1, Number(body.aforo_max) || 12) } : {}),
+      ...(Array.isArray(body.amenidades) ? { amenidades: body.amenidades.slice(0, 12) } : {})
+    };
+
+    const updated = await placesRepository.update(req.params.id, {
+      ...(body.name ? { name: String(body.name).trim().slice(0, 140) } : {}),
+      ...(body.category ? { category: String(body.category).trim().slice(0, 80) } : {}),
+      ...(body.address ? { address: String(body.address).trim().slice(0, 240) } : {}),
+      ...(body.district ? { district: String(body.district).trim().slice(0, 80) } : {}),
+      ...(body.phone !== undefined ? { phone: String(body.phone).trim().slice(0, 40) } : {}),
+      ...(body.schedule_info !== undefined ? { schedule_info: String(body.schedule_info).trim().slice(0, 140) } : {}),
+      ...(body.price_level ? { price_level: body.price_level } : {}),
+      attributes_metadata: nextMeta
+    });
+
+    return success(res, updated);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/places/owner/my-places/:id/photos', requireAuth, async (req, res, next) => {
+  try {
+    const userId = req.user?.id || req.user?.sub;
+    const { query, execute } = require('../config/database');
+    const owned = await query(
+      `SELECT id FROM place_owners WHERE place_id = ? AND user_id = ? LIMIT 1`,
+      [req.params.id, userId]
+    );
+    if (!owned || owned.length === 0) {
+      return failure(res, 'No tienes permisos para subir fotos a este restaurante.', 'FORBIDDEN', null, 403);
+    }
+
+    const photos = Array.isArray(req.body?.photos)
+      ? req.body.photos
+      : req.body?.photo_url
+        ? [req.body.photo_url]
+        : [];
+    if (photos.length === 0) {
+      return badRequest(res, 'Debes enviar al menos una imagen (photo_url o photos).');
+    }
+
+    const existingPhotos = await query(
+      `SELECT COUNT(*) AS total FROM place_photos WHERE place_id = ?`,
+      [req.params.id]
+    ).catch(() => []);
+    const hasCoverAlready = Number(existingPhotos?.[0]?.total || 0) > 0;
+
+    const inserted = [];
+    for (let idx = 0; idx < photos.slice(0, 6).length; idx++) {
+      const clean = String(photos[idx] || '').trim();
+      if (!clean) continue;
+      const photoId = `pht_${crypto.randomBytes(6).toString('hex')}`;
+      const isCover = !hasCoverAlready && idx === 0 ? 1 : 0;
+      await execute(
+        `INSERT INTO place_photos (id, place_id, provider, photo_url, author, is_cover, approval_status, approved_by, reviewed_at)
+         VALUES (?, ?, 'gotox_owner', ?, ?, ?, 'approved', ?, CURRENT_TIMESTAMP)`,
+        [photoId, req.params.id, clean, String(req.body?.caption || 'Foto del propietario').slice(0, 140), isCover, userId]
+      );
+      inserted.push({ id: photoId, photo_url: clean, status: 'approved', provider: 'gotox_owner', is_cover: isCover });
+    }
+
+    placesRepository.invalidateCache();
+    return created(res, { added: inserted });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/places/owner/my-places/:id/photos/:photoId', requireAuth, async (req, res, next) => {
+  try {
+    const userId = req.user?.id || req.user?.sub;
+    const { query, execute } = require('../config/database');
+    const owned = await query(
+      `SELECT id FROM place_owners WHERE place_id = ? AND user_id = ? LIMIT 1`,
+      [req.params.id, userId]
+    );
+    if (!owned || owned.length === 0) {
+      return failure(res, 'No tienes permisos para eliminar fotos de este restaurante.', 'FORBIDDEN', null, 403);
+    }
+
+    await execute(`DELETE FROM place_photos WHERE id = ? AND place_id = ?`, [req.params.photoId, req.params.id]);
+    placesRepository.invalidateCache();
+    return success(res, { deleted: true, photoId: req.params.photoId });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/places/owner/my-places/:id/photos/:photoId/cover', requireAuth, async (req, res, next) => {
+  try {
+    const userId = req.user?.id || req.user?.sub;
+    const { query, execute } = require('../config/database');
+    const owned = await query(
+      `SELECT id FROM place_owners WHERE place_id = ? AND user_id = ? LIMIT 1`,
+      [req.params.id, userId]
+    );
+    if (!owned || owned.length === 0) {
+      return failure(res, 'No tienes permisos para editar este restaurante.', 'FORBIDDEN', null, 403);
+    }
+
+    await execute(`UPDATE place_photos SET is_cover = 0 WHERE place_id = ?`, [req.params.id]);
+    await execute(`UPDATE place_photos SET is_cover = 1 WHERE id = ? AND place_id = ?`, [req.params.photoId, req.params.id]);
+    placesRepository.invalidateCache();
+    return success(res, { coverPhotoId: req.params.photoId });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.post('/places/:id/claim-owner', requireAuth, rateLimiter.aiLimiter, async (req, res, next) => {
   try {
     const place = await placesRepository.findById(req.params.id);

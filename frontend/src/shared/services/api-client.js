@@ -103,7 +103,22 @@ class ApiClient {
     };
 
     try {
-      const response = await fetch(`${BASE_URL}${endpoint}`, config);
+      let response;
+      try {
+        response = await fetch(`${BASE_URL}${endpoint}`, config);
+      } catch (networkErr) {
+        if (!_retried) {
+          await new Promise((resolve) => setTimeout(resolve, 700));
+          return this.request(endpoint, { method, body, headers, silent, _retried: true });
+        }
+        const friendlyErr = new Error(
+          'No se pudo conectar con el servidor de Synodos. Verifica tu conexión o espera unos segundos mientras despierta el servidor e intenta de nuevo.'
+        );
+        friendlyErr.code = 'NETWORK_UNREACHABLE';
+        friendlyErr.cause = networkErr;
+        throw friendlyErr;
+      }
+
       if (
         response.status === 401 &&
         !_retried &&
@@ -147,6 +162,10 @@ class ApiClient {
 
   put(endpoint, body, options) {
     return this.request(endpoint, { method: 'PUT', body, ...options });
+  }
+
+  patch(endpoint, body, options) {
+    return this.request(endpoint, { method: 'PATCH', body, ...options });
   }
 
   delete(endpoint, options) {

@@ -138,7 +138,19 @@
   animation-delay: 1.2s;
 }
 
-/* 1. Border Beam Luminoso Perimetral (inspirado en Magic UI BorderBeam) */
+/* 1. Border Beam Luminoso Perimetral (rotación cónica 60fps para cualquier tarjeta) */
+@property --synodos-border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes synodos-border-spin {
+  to {
+    --synodos-border-angle: 360deg;
+  }
+}
+
 @keyframes synodos-border-beam {
   0% {
     offset-distance: 0%;
@@ -148,39 +160,122 @@
   }
 }
 
+@keyframes synodos-border-pulse {
+  0%, 100% {
+    border-color: rgba(242, 123, 145, 0.25);
+  }
+  50% {
+    border-color: rgba(242, 123, 145, 0.58);
+  }
+}
+
 .synodos-border-beam {
   pointer-events: none;
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border: 1.5px solid transparent;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--synodos-border-angle, 0deg),
+    transparent 0deg,
+    transparent 245deg,
+    var(--beam-from, rgba(242, 123, 145, 0.78)) 295deg,
+    var(--beam-to, rgba(136, 19, 55, 0.92)) 335deg,
+    transparent 360deg
+  );
   -webkit-mask:
-    linear-gradient(transparent, transparent),
-    linear-gradient(#000, #000);
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
   mask:
-    linear-gradient(transparent, transparent),
-    linear-gradient(#000, #000);
-  -webkit-mask-clip: padding-box, border-box;
-  mask-clip: padding-box, border-box;
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: synodos-border-spin var(--beam-duration, 5.5s) linear infinite;
   z-index: 2;
 }
 
-.synodos-border-beam::after {
+/* Borde animado reutilizable para tarjetas y contenedores sin <Card> */
+.synodos-animated-border {
+  position: relative;
+}
+
+.synodos-animated-border::after {
   content: "";
+  pointer-events: none;
   position: absolute;
-  aspect-ratio: 1 / 1;
-  width: var(--beam-size, 95px);
-  background: linear-gradient(
-    to left,
-    var(--beam-from, #fb7185),
-    var(--beam-to, #e11d48),
-    transparent
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--synodos-border-angle, 0deg),
+    transparent 0deg,
+    transparent 235deg,
+    rgba(242, 123, 145, 0.72) 295deg,
+    rgba(80, 18, 40, 0.85) 338deg,
+    transparent 360deg
   );
-  offset-path: rect(0 auto auto 0 round var(--beam-size, 95px));
-  animation: synodos-border-beam var(--beam-duration, 6.5s) linear infinite;
-  animation-delay: var(--beam-delay, 0s);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: synodos-border-spin 6s linear infinite;
+  opacity: 0.72;
+  transition: opacity 280ms ease;
+  z-index: 2;
+}
+
+.synodos-animated-border:hover::after {
+  opacity: 1;
+}
+
+/* Borde dorado-burdeos animado para el Certificado de Dueño de Local */
+.synodos-cert-border {
+  position: relative;
+}
+
+.synodos-cert-border::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--synodos-border-angle, 0deg),
+    rgba(245, 158, 11, 0.25) 0deg,
+    rgba(251, 191, 36, 0.95) 75deg,
+    rgba(80, 18, 40, 0.9) 150deg,
+    rgba(242, 123, 145, 0.85) 215deg,
+    rgba(245, 158, 11, 0.25) 285deg,
+    rgba(251, 191, 36, 0.95) 345deg,
+    rgba(245, 158, 11, 0.25) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: synodos-border-spin 5s linear infinite;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .synodos-border-beam,
+  .synodos-animated-border::after,
+  .synodos-cert-border::after,
+  .synodos-kenburns img,
+  .synodos-sheen::before,
+  .synodos-badge-pulse {
+    animation: none;
+  }
 }
 
 /* 2. Spotlight Radial Reactivo al Cursor (inspirado en Magic UI MagicCard) */
@@ -477,6 +572,114 @@ html {
 }
 
 /* Respeto a accesibilidad reducida */
+@keyframes synodos-gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes synodos-float-slow {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-8px) scale(1.02);
+  }
+}
+
+.synodos-gradient-text {
+  background: linear-gradient(120deg, #F27B91 0%, #F59E0B 35%, #10B981 70%, #F27B91 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: synodos-gradient-shift 6s ease infinite;
+}
+
+.synodos-float-slow {
+  animation: synodos-float-slow 5.5s ease-in-out infinite;
+}
+
+@keyframes synodos-kenburns {
+  0%, 100% { transform: scale(1) translate(0, 0); }
+  50% { transform: scale(1.07) translate(-1.2%, -1%); }
+}
+
+@keyframes synodos-sheen-sweep {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  60%, 100% { transform: translateX(260%) skewX(-18deg); }
+}
+
+@keyframes synodos-pop-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes synodos-badge-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 123, 145, 0.55); }
+  50% { box-shadow: 0 0 0 9px rgba(242, 123, 145, 0); }
+}
+
+@keyframes synodos-arrow-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+
+/* Imagen con zoom suave continuo (Ken Burns) */
+.synodos-kenburns img {
+  animation: synodos-kenburns 14s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Destello de luz que cruza la tarjeta */
+.synodos-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.synodos-sheen::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: synodos-sheen-sweep 6.5s ease-in-out infinite;
+  z-index: 3;
+}
+
+.synodos-badge-pulse {
+  animation: synodos-badge-glow 2.8s ease-out infinite;
+}
+
+.synodos-pop-in {
+  animation: synodos-pop-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.group:hover .synodos-arrow-nudge {
+  animation: synodos-arrow-nudge 0.9s ease-in-out infinite;
+}
+
+/* Botones de acceso rápido con elevación fluida */
+.synodos-chip-btn {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, filter 260ms ease;
+}
+
+.synodos-chip-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.45);
+  filter: brightness(1.1);
+}
+
+.synodos-chip-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gotox-root *,
   .gotox-root *::before,
