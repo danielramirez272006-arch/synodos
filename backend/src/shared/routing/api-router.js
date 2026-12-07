@@ -394,12 +394,16 @@ router.get('/places/photo-providers/policy', (req, res) => {
   });
 });
 
-router.post('/places/ai-search', async (req, res, next) => {
+router.post('/places/ai-search', rateLimiter.aiLimiter, async (req, res, next) => {
   try {
+    const rawQuery = String(req.body?.query || req.body?.q || '').trim();
+    if (rawQuery.length > 300) {
+      return badRequest(res, 'La consulta no puede exceder los 300 caracteres.', { code: 'QUERY_TOO_LONG' });
+    }
     const placesAiSearchService = require('../../modules/places/places-ai-search-service');
     const acceptLang = String(req.headers['accept-language'] || '').split(',')[0].trim();
     const result = await placesAiSearchService.searchWithGrounding({
-      queryText: req.body?.query || req.body?.q || '',
+      queryText: rawQuery,
       zone: req.body?.zone || 'Gran Área Metropolitana, Costa Rica',
       petFriendlyOnly: req.body?.pet_friendly !== false,
       language: req.body?.language || req.body?.lang || acceptLang || 'es',
@@ -414,7 +418,7 @@ router.post('/places/ai-search', async (req, res, next) => {
   }
 });
 
-router.post('/places/:id/verify-photo', async (req, res, next) => {
+router.post('/places/:id/verify-photo', rateLimiter.aiLimiter, async (req, res, next) => {
   try {
     const verifiedPhotoService = require('../../modules/places/verified-place-photo-service');
     const place = await placesRepository.findById(req.params.id);
@@ -450,8 +454,12 @@ router.post('/places/:id/verify-photo', async (req, res, next) => {
   }
 });
 
-router.post('/places/:id/photos/community', requireAuth, async (req, res, next) => {
+router.post('/places/:id/photos/community', requireAuth, rateLimiter.aiLimiter, async (req, res, next) => {
   try {
+    const rawB64 = String(req.body?.image_base64 || '');
+    if (rawB64.length > 8_800_000) {
+      return badRequest(res, 'La imagen excede el tamaño máximo permitido (6 MB).', { code: 'IMAGE_TOO_LARGE' });
+    }
     const verifiedPhotoService = require('../../modules/places/verified-place-photo-service');
     const place = await placesRepository.findById(req.params.id);
     if (!place) return failure(res, 'Lugar no encontrado', 'NOT_FOUND', null, 404);
@@ -472,7 +480,7 @@ router.post('/places/:id/photos/community', requireAuth, async (req, res, next) 
   }
 });
 
-router.post('/places/:id/claim-owner', requireAuth, async (req, res, next) => {
+router.post('/places/:id/claim-owner', requireAuth, rateLimiter.aiLimiter, async (req, res, next) => {
   try {
     const place = await placesRepository.findById(req.params.id);
     if (!place) return failure(res, 'Lugar no encontrado', 'NOT_FOUND', null, 404);
