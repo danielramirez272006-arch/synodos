@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <defs>
+    <linearGradient id="bgTer" x1="0" y1="0" x2="800" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#501228"/>
+      <stop offset="48%" stop-color="#9F1239"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <radialGradient id="sunTer" cx="0.78" cy="0.24" r="0.48">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#FB7185" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#501228" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#065F46"/>
+    </linearGradient>
+    <linearGradient id="cupGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" rx="32" fill="url(#bgTer)"/>
+  <rect width="800" height="520" rx="32" fill="url(#sunTer)"/>
+  <!-- Tropical leaves -->
+  <path d="M-20 460 C40 310, 170 250, 260 360 C180 390, 90 450, -20 460 Z" fill="url(#leafGrad)" opacity="0.9"/>
+  <path d="M580 520 C620 330, 740 240, 840 310 C790 410, 710 490, 580 520 Z" fill="url(#leafGrad)" opacity="0.88"/>
+  <circle cx="620" cy="120" r="68" fill="#FDE68A" opacity="0.92"/>
+  <circle cx="620" cy="120" r="105" fill="#FBBF24" opacity="0.22"/>
+  <!-- Bistro Awning Stripes -->
+  <path d="M80 90 H500 L470 165 H110 Z" fill="#FFF1F2" opacity="0.95"/>
+  <path d="M135 90 H195 L180 165 H120 Z" fill="#E11D48"/>
+  <path d="M255 90 H315 L300 165 H240 Z" fill="#E11D48"/>
+  <path d="M375 90 H435 L420 165 H360 Z" fill="#E11D48"/>
+  <!-- Cafe Table & Iced Coffee -->
+  <ellipse cx="400" cy="405" rx="220" ry="38" fill="#FFF7ED" opacity="0.96"/>
+  <rect x="386" y="425" width="28" height="95" fill="#78350F"/>
+  <rect x="315" y="295" width="54" height="84" rx="14" fill="url(#cupGrad)"/>
+  <path d="M320 322 H364 L360 374 H324 Z" fill="#78350F" opacity="0.85"/>
+  <path d="M342 260 L356 320" stroke="#F43F5E" stroke-width="6" stroke-linecap="round"/>
+  <!-- Happy Pup Silhouette in Coral-Gold -->
+  <g transform="translate(430 235)">
+    <ellipse cx="72" cy="115" rx="54" ry="44" fill="#FBBF24"/>
+    <circle cx="72" cy="54" r="38" fill="#FCD34D"/>
+    <ellipse cx="40" cy="52" rx="14" ry="26" transform="rotate(14 40 52)" fill="#D97706"/>
+    <ellipse cx="104" cy="52" rx="14" ry="26" transform="rotate(-14 104 52)" fill="#D97706"/>
+    <circle cx="58" cy="48" r="5" fill="#1F2937"/>
+    <circle cx="86" cy="48" r="5" fill="#1F2937"/>
+    <ellipse cx="72" cy="61" rx="8" ry="6" fill="#1F2937"/>
+    <path d="M62 72 Q72 82 82 72" stroke="#1F2937" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M36 90 Q72 108 108 90 L98 112 Q72 126 46 112 Z" fill="#E11D48"/>
+  </g>
+  <!-- Floating Sparkles -->
+  <circle cx="150" cy="230" r="7" fill="#FDE68A" opacity="0.9"/>
+  <circle cx="690" cy="240" r="9" fill="#6EE7B7" opacity="0.85"/>
+  <circle cx="240" cy="295" r="5" fill="#FDA4AF" opacity="0.9"/>
+</svg>

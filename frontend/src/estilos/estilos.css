@@ -569,6 +569,37 @@ html {
 }
 
 /* Respeto a accesibilidad reducida */
+@keyframes synodos-gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes synodos-float-slow {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-8px) scale(1.02);
+  }
+}
+
+.synodos-gradient-text {
+  background: linear-gradient(120deg, #F27B91 0%, #F59E0B 35%, #10B981 70%, #F27B91 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: synodos-gradient-shift 6s ease infinite;
+}
+
+.synodos-float-slow {
+  animation: synodos-float-slow 5.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gotox-root *,
   .gotox-root *::before,

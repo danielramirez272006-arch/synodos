@@ -122,7 +122,7 @@ export function Home() {
               >
                 <Link
                   to={item.to}
-                  className={`group relative w-full rounded-3xl border p-5 flex flex-col justify-between gap-4 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden ${cardSurface}`}
+                  className={`synodos-animated-border group relative w-full rounded-3xl border p-5 flex flex-col justify-between gap-4 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 overflow-hidden ${cardSurface}`}
                 >
                   <div
                     aria-hidden="true"
@@ -151,6 +151,103 @@ export function Home() {
               </motion.div>
             );
           })}
+        </div>
+      </section>
+
+      {/* 3.5 GALERÍA VISUAL CON ILUSTRACIONES Y COLORES VIBRANTES */}
+      <section className="max-w-[1240px] mx-auto px-4 sm:px-6 py-8 space-y-6 relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 left-1/4 w-72 h-72 rounded-full bg-gradient-to-tr from-[#F27B91]/20 via-amber-400/15 to-emerald-400/15 blur-3xl synodos-float-slow"
+        />
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 relative z-10">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#501228] via-[#9F1239] to-[#D97706] text-white shadow-sm mb-2">
+              <Sparkles className="w-3.5 h-3.5" />
+              Experiencia Visual Costa Rica
+            </span>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight">
+              Vive la ciudad con{' '}
+              <span className="synodos-gradient-text">energía pet-friendly</span>
+            </h2>
+          </div>
+          <Link
+            to="/explorar"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#501228] hover:bg-[#6E1E3A] transition-colors shadow-sm self-start sm:self-auto"
+            style={{ color: '#FFFFFF' }}
+          >
+            <span>Explorar catálogo</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 relative z-10">
+          {[
+            {
+              img: '/imagenes/experiencia-terrazas.svg',
+              badge: 'Terrazas & Café',
+              badgeBg: 'from-rose-600 to-amber-500',
+              titulo: 'Cafeterías y Patios al Sol',
+              desc: 'Descubre espacios con sombra, hidratación y ambiente acústico agradable para disfrutar sin estrés.',
+              to: '/explorar'
+            },
+            {
+              img: '/imagenes/pasaporte-digital-art.svg',
+              badge: 'Identidad Digital',
+              badgeBg: 'from-violet-600 to-pink-500',
+              titulo: 'Pasaporte & Collar QR',
+              desc: 'Lleva el carnet de vacunación, alergias y placa QR inteligente de tu mascota siempre a mano.',
+              to: isLoggedIn ? '/usuario?tab=mascota' : '/acceso'
+            },
+            {
+              img: '/imagenes/comunidad-gam-vibe.svg',
+              badge: 'Ruta Nocturna GAM',
+              badgeBg: 'from-emerald-600 to-orange-500',
+              titulo: 'Atardeceres en Escalante',
+              desc: 'Planes sociales, clima en vivo y locales verificados por sus propios dueños en todo el GAM.',
+              to: '/mapa'
+            }
+          ].map((card, i) => (
+            <motion.div
+              key={card.titulo}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.4, delay: i * 0.08 }}
+              whileHover={{ y: -6 }}
+              className="flex"
+            >
+              <Link
+                to={card.to}
+                className={`synodos-animated-border group w-full rounded-3xl border overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col ${cardSurface}`}
+              >
+                <div className="relative h-48 sm:h-52 overflow-hidden">
+                  <img
+                    src={card.img}
+                    alt={card.titulo}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                  <span
+                    className={`absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r ${card.badgeBg} text-white shadow-md`}
+                  >
+                    {card.badge}
+                  </span>
+                </div>
+                <div className="p-5 space-y-1.5 flex-1 flex flex-col justify-between">
+                  <div className="space-y-1">
+                    <h3 className="font-serif font-bold text-lg leading-snug">{card.titulo}</h3>
+                    <p className="text-xs opacity-80 leading-relaxed">{card.desc}</p>
+                  </div>
+                  <div className="pt-2 flex items-center gap-1.5 text-xs font-bold text-[#F27B91]">
+                    <span>Descubrir ahora</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </div>
+              </Link>
+            </motion.div>
+          ))}
         </div>
       </section>
 
