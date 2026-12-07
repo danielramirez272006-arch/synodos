@@ -231,7 +231,7 @@ export function TelemetriaHero() {
           {hayDatos && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {/* 1. PRIORIDAD: Temperatura del Pavimento */}
-              <Card beam={true} className="p-5 sm:p-6 bg-[#111827] border-white/10 rounded-2xl space-y-4 hover:border-[#F27B91]/30 transition-colors shadow-sm">
+              <Card beam={true} className="p-5 sm:p-6 bg-[#111827] border-white/10 rounded-2xl space-y-4 hover:border-[#F27B91]/40 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 shadow-sm">
                 <div className="flex items-start justify-between">
                   <div className="space-y-1">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8] block">

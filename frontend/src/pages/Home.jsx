@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Sparkles,
   ArrowRight,
@@ -9,6 +10,7 @@ import {
   Gamepad2,
   ShieldCheck,
   Navigation,
+  Store
 } from 'lucide-react';
 import { TelemetriaHero } from '../components/TelemetriaHero';
 import { BuscadorIARestaurantes } from '../components/BuscadorIARestaurantes';
@@ -41,6 +43,7 @@ export function Home() {
       titulo: 'Copiloto Argos con Voz',
       descripcion: 'Pregunta sobre cuidados, paseos, clima y restaurantes pet-friendly en 10 idiomas con voz natural.',
       acento: 'from-[#55152D]/25 to-[#F27B91]/10',
+      iconoBg: 'bg-gradient-to-br from-[#55152D] to-[#89284B]'
     },
     {
       id: 'vision',
@@ -50,6 +53,7 @@ export function Home() {
       titulo: 'Detector Visual de Mascotas',
       descripcion: 'Sube 1 a 3 fotos para identificar especie/raza, recibir orientación rápida y ubicar veterinarias 24/7.',
       acento: 'from-emerald-500/20 to-teal-500/10',
+      iconoBg: 'bg-gradient-to-br from-emerald-600 to-teal-700'
     },
     {
       id: 'mapa',
@@ -59,6 +63,7 @@ export function Home() {
       titulo: 'Mapa Interactivo en Vivo',
       descripcion: 'Explora el Gran Área Metropolitana con radar climático, temperatura del asfalto y modo nocturno.',
       acento: 'from-sky-500/20 to-indigo-500/10',
+      iconoBg: 'bg-gradient-to-br from-sky-600 to-indigo-700'
     },
     {
       id: 'minijuego',
@@ -68,11 +73,12 @@ export function Home() {
       titulo: 'ARGOS Runner',
       descripcion: 'Juega con Argos, esquiva obstáculos urbanos y desbloquea los 8 logros oficiales en tu perfil.',
       acento: 'from-amber-500/20 to-rose-500/10',
-    },
+      iconoBg: 'bg-gradient-to-br from-amber-600 to-rose-700'
+    }
   ];
 
   return (
-    <PageWrapper className="space-y-0 pb-12">
+    <PageWrapper className="space-y-0 pb-20">
       {/* 1. HERO CON TELEMETRÍA EN VIVO (ASFALTO Y CLIMA GAM) */}
       <TelemetriaHero />
 
@@ -103,38 +109,46 @@ export function Home() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {bentoHerramientas.map((item) => {
+          {bentoHerramientas.map((item, idx) => {
             const Icono = item.icono;
             return (
-              <Link
+              <motion.div
                 key={item.id}
-                to={item.to}
-                className={`group relative rounded-3xl border p-5 flex flex-col justify-between gap-4 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden ${cardSurface}`}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.35, delay: idx * 0.06 }}
+                className="flex"
               >
-                <div
-                  aria-hidden="true"
-                  className={`absolute inset-0 bg-gradient-to-br ${item.acento} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`}
-                />
-                <div className="relative space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="w-11 h-11 rounded-2xl bg-[#55152D] text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-                      <Icono className="w-5 h-5" />
+                <Link
+                  to={item.to}
+                  className={`group relative w-full rounded-3xl border p-5 flex flex-col justify-between gap-4 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden ${cardSurface}`}
+                >
+                  <div
+                    aria-hidden="true"
+                    className={`absolute inset-0 bg-gradient-to-br ${item.acento} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`}
+                  />
+                  <div className="relative space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className={`w-11 h-11 rounded-2xl ${item.iconoBg} text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform`}>
+                        <Icono className="w-5 h-5" />
+                      </div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/15 border border-current/15">
+                        {item.etiqueta}
+                      </span>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/15 border border-current/15">
-                      {item.etiqueta}
-                    </span>
+                    <div className="space-y-1">
+                      <h3 className="font-serif font-bold text-lg leading-snug">{item.titulo}</h3>
+                      <p className="text-xs opacity-80 leading-relaxed">{item.descripcion}</p>
+                    </div>
                   </div>
-                  <div className="space-y-1">
-                    <h3 className="font-serif font-bold text-lg leading-snug">{item.titulo}</h3>
-                    <p className="text-xs opacity-80 leading-relaxed">{item.descripcion}</p>
-                  </div>
-                </div>
 
-                <div className="relative flex items-center gap-1.5 text-xs font-bold text-[#F27B91]">
-                  <span>Abrir herramienta</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
+                  <div className="relative flex items-center gap-1.5 text-xs font-bold text-[#F27B91]">
+                    <span>Abrir herramienta</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </Link>
+              </motion.div>
             );
           })}
         </div>
@@ -162,6 +176,14 @@ export function Home() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Button
+                variant="primary"
+                onClick={() => navigate(isLoggedIn ? '/usuario?tab=restaurante' : '/acceso')}
+                className="bg-white/10 hover:bg-white/20 text-white border border-white/25 px-5 py-3 rounded-2xl"
+              >
+                <Store className="w-4 h-4 mr-1.5" />
+                <span>{isLoggedIn ? 'Mi Restaurante' : '¿Tienes un restaurante?'}</span>
+              </Button>
               <Button
                 variant="primary"
                 onClick={() => navigate(isLoggedIn ? '/mi-espacio' : '/acceso')}
