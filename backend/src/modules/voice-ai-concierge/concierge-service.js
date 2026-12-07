@@ -60,7 +60,7 @@ Devuelve exclusivamente un JSON con los campos:
     return aiResult;
   }
 
-  async chat({ sessionId = 'default', message, petProfile = null, telemetry = null, language = 'es' }) {
+  async chat({ sessionId = 'default', userId = null, message, petProfile = null, telemetry = null, language = 'es' }) {
     const langCode = resolveSupportedLanguage(language);
     const langName = SUPPORTED_LANGUAGES[langCode];
     const contextParts = [];
@@ -127,6 +127,7 @@ ESTILO Y VARIEDAD:
 
     const result = await geminiClient.generateChat({
       sessionId,
+      userId,
       message: enrichedMessage,
       systemInstruction,
     });

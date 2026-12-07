@@ -5,6 +5,7 @@ import { PageWrapper } from '../components/PageWrapper';
 import { LOCALES as LOCALES_DATA } from '../data/locales';
 import { UNIDADES_FLOTA } from '../data/flota';
 import { ConsolaIA } from '../components/ConsolaIA';
+import { AdminGobernanzaIA } from '../components/AdminGobernanzaIA';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
@@ -33,6 +34,7 @@ import {
   Users,
   CheckCircle2,
   AlertTriangle,
+  Download,
   Battery,
   PhoneCall,
   Save,
@@ -492,9 +494,39 @@ export function Panel() {
                 {t('panelExt.centroMandoTag')}
               </p>
             </div>
-            <div className="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40 text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 gotox-radar-dot" />
-              <span>{t('panelExt.sensoresLinea')}</span>
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              {(tabActiva === 'vitals' || tabActiva === 'auditoria') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const filas = [
+                      ['Tipo', 'ID', 'Nombre / Acción', 'Detalle / Estado'],
+                      ...locales.map((l) => ['Local', l.id, l.nombre, l.zona || 'GAM']),
+                      ...usuarios.map((u) => ['Usuario', u.id, u.nombre || u.email, u.rol || 'usuario']),
+                      ...incidencias.map((i) => ['Incidencia', i.id, i.titulo || i.tipo, i.estado]),
+                      ...auditoriaBackend.map((a) => ['Auditoría', a.id, a.action || a.event_type, a.created_at || '']),
+                    ];
+                    const csv = filas
+                      .map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(','))
+                      .join('\n');
+                    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `synodos-reporte-admin-${new Date().toISOString().slice(0, 10)}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#55152D] hover:bg-[#6E1E3A] text-white text-xs font-semibold border border-[#F27B91]/40 transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Exportar CSV</span>
+                </button>
+              )}
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40 text-xs font-semibold">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 gotox-radar-dot" />
+                <span>{t('panelExt.sensoresLinea')}</span>
+              </div>
             </div>
           </div>
 
@@ -1382,6 +1414,9 @@ export function Panel() {
 
           {tabActiva === 'operaciones' && (
             <div className="space-y-6">
+              {/* Gestor RAG, Memoria IA y Aprobación de Dueños */}
+              <AdminGobernanzaIA />
+
               {/* Agentes Autónomos */}
               <Card className="p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">

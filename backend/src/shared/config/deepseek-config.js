@@ -1,5 +1,7 @@
+const crypto = require('node:crypto');
 const env = require('./env-config');
 const metricsCollector = require('../telemetry/metrics-collector');
+const { execute } = require('./database');
 
 class DeepSeekSafeClient {
   constructor() {
@@ -114,10 +116,37 @@ class DeepSeekSafeClient {
     }
   }
 
-  async generateChat({ sessionId = 'default', message, systemInstruction = null, model = null }) {
+  async _loadChatHistory(sessionId, userId) {
+    try {
+      const rows = await execute(
+        `SELECT role, content FROM ai_chat_messages WHERE provider = 'deepseek' AND session_id = ? AND (user_id = ? OR (user_id IS NULL AND ? IS NULL)) ORDER BY created_at DESC, id DESC LIMIT 20`,
+        [String(sessionId || 'default'), userId ? String(userId) : null, userId ? String(userId) : null]
+      );
+      return (rows || []).reverse().map((row) => ({
+        role: row.role === 'assistant' || row.role === 'model' ? 'assistant' : 'user',
+        content: String(row.content || '')
+      }));
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async _persistChatMessage(sessionId, userId, role, content) {
+    const id = `ds_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+    try {
+      await execute(
+        `INSERT INTO ai_chat_messages (id, session_id, user_id, provider, role, content) VALUES (?, ?, ?, 'deepseek', ?, ?)`,
+        [id, String(sessionId || 'default'), userId ? String(userId) : null, role, String(content || '').slice(0, 2000)]
+      );
+    } catch (_) {
+      // No bloquear la respuesta conversacional si falla la persistencia
+    }
+  }
+
+  async generateChat({ sessionId = 'default', userId = null, message, systemInstruction = null, model = null }) {
     let history = this.chatSessions.get(sessionId);
     if (!history) {
-      history = [];
+      history = await this._loadChatHistory(sessionId, userId);
       this.chatSessions.set(sessionId, history);
     }
 
@@ -126,11 +155,13 @@ class DeepSeekSafeClient {
     }
 
     history.push({ role: 'user', content: message });
+    await this._persistChatMessage(sessionId, userId, 'user', message);
 
     if (!this.isConfigured()) {
       metricsCollector.recordDeepSeekCall(true);
       const reply = this.fallbackChatResponse(message, history);
       history.push({ role: 'assistant', content: reply.response });
+      await this._persistChatMessage(sessionId, userId, 'assistant', reply.response);
       return {
         session_id: sessionId,
         model: model || this.model,
@@ -176,6 +207,7 @@ class DeepSeekSafeClient {
       const reasoning = data?.choices?.[0]?.message?.reasoning_content || null;
 
       history.push({ role: 'assistant', content: assistantMessage });
+      await this._persistChatMessage(sessionId, userId, 'assistant', assistantMessage);
 
       return {
         session_id: sessionId,
@@ -189,6 +221,7 @@ class DeepSeekSafeClient {
       metricsCollector.recordDeepSeekCall(true);
       const fallback = this.fallbackChatResponse(message, history);
       history.push({ role: 'assistant', content: fallback.response });
+      await this._persistChatMessage(sessionId, userId, 'assistant', fallback.response);
       return {
         session_id: sessionId,
         model: model || this.model,

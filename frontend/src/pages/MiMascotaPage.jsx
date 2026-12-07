@@ -5,6 +5,7 @@ import { CarnetDigital } from '../components/CarnetDigital';
 import { RuletaVideos } from '../components/RuletaVideos';
 import { SelectorFotoMascota } from '../components/SelectorFotoMascota';
 import { DetectorMascotaVision } from '../components/DetectorMascotaVision';
+import { EscaneresMascotaIA } from '../components/EscaneresMascotaIA';
 import { LugarFoto } from '../components/LugarFoto';
 import { useSesion } from '../hooks/useSesion';
 import { useTema } from '../context/TemaContext';
@@ -1339,7 +1340,10 @@ export function MiMascotaPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
           >
-            <DetectorMascotaVision />
+            <div className="space-y-6">
+              <DetectorMascotaVision />
+              <EscaneresMascotaIA especieInicial={mascotaActiva?.especie || 'perro'} />
+            </div>
           </motion.div>
           )}
 

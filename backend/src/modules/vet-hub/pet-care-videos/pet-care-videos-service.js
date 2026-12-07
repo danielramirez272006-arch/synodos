@@ -812,8 +812,8 @@ class PetCareVideosService {
   /**
    * Buscador inteligente de videos para el cliente con IA Gemini
    */
-  async smartSearch({ text, species = null, limit = 5, allowYouTubeFallback = true } = {}) {
-    return await petVideoSmartSearch.smartSearch({ text, species, limit, allowYouTubeFallback });
+  async smartSearch({ text, species = null, limit = 5, allowYouTubeFallback = true, userId = null, sessionId = 'video_default' } = {}) {
+    return await petVideoSmartSearch.smartSearch({ text, species, limit, allowYouTubeFallback, userId, sessionId });
   }
 }
 

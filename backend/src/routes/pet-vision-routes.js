@@ -29,4 +29,75 @@ router.get('/analyze-photo/:analysisId', authenticateOptional, (req, res) =>
   petVisionController.getAnalysisById(req, res)
 );
 
+const petSmartScanners = require('../services/pet-smart-scanners-service');
+const { success } = require('../shared/utils/http-response');
+
+// POST /api/pets/scan-food — IA sin chat: Semáforo "¿Puede comer esto mi mascota?"
+router.post('/scan-food', authenticateOptional, aiLimiter, async (req, res, next) => {
+  try {
+    const result = await petSmartScanners.scanFoodSafety({
+      imageBase64: req.body?.image_base64 || '',
+      foodText: req.body?.food_text || '',
+      species: req.body?.species || 'perro',
+    });
+    return success(res, result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/pets/scan-vaccine — IA sin chat: Escáner OCR de Carnet de Vacunas / Receta
+router.post('/scan-vaccine', authenticateOptional, aiLimiter, async (req, res, next) => {
+  try {
+    const result = await petSmartScanners.scanVaccineCard({
+      imageBase64: req.body?.image_base64 || '',
+      species: req.body?.species || 'perro',
+    });
+    return success(res, result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/pets/generate-plan — IA sin chat: Generador Automático de Plan de Salida
+router.post('/generate-plan', authenticateOptional, aiLimiter, async (req, res, next) => {
+  try {
+    const result = await petSmartScanners.generateOutingPlan({
+      zone: req.body?.zone || 'Barrio Escalante',
+      timeSlot: req.body?.time_slot || 'Tarde (3:30 PM)',
+      budgetCrc: req.body?.budget_crc || '₡15.000',
+      species: req.body?.species || 'perro',
+    });
+    return success(res, result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/pets/match-lost-pet — IA sin chat: Emparejador Visual de Mascotas Perdidas
+router.post('/match-lost-pet', authenticateOptional, aiLimiter, async (req, res, next) => {
+  try {
+    const result = await petSmartScanners.matchLostPet({
+      imageBase64: req.body?.image_base64 || '',
+      description: req.body?.description || '',
+      zone: req.body?.zone || 'GAM',
+    });
+    return success(res, result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/pets/scan-receipt — IA sin chat: Escáner OCR de Facturas Veterinarias / Restaurantes
+router.post('/scan-receipt', authenticateOptional, aiLimiter, async (req, res, next) => {
+  try {
+    const result = await petSmartScanners.scanReceipt({
+      imageBase64: req.body?.image_base64 || '',
+    });
+    return success(res, result);
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;

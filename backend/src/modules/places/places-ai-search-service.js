@@ -1,6 +1,21 @@
+const crypto = require('node:crypto');
 const geminiClient = require('../../shared/config/gemini-config');
 const deepSeekClient = require('../../shared/config/deepseek-config');
 const placesRepository = require('./places-repository');
+const { execute } = require('../../shared/config/database');
+
+const CR_ZONES = [
+  'barrio escalante', 'escalante', 'escazu', 'escazú', 'santa ana', 'heredia', 'santo domingo',
+  'curridabat', 'san pedro', 'rohrmoser', 'sabana', 'alajuela', 'cartago', 'guanacaste',
+  'tamarindo', 'jaco', 'jacó', 'manuel antonio', 'puerto viejo', 'limon', 'limón',
+  'puntarenas', 'liberia', 'moravia', 'tibás', 'tibas', 'desamparados', 'san jose', 'san josé',
+  'la fortuna', 'monteverde', 'uvita', 'nosara', 'samara', 'sámara', 'belen', 'belén', 'tres rios', 'tres ríos'
+];
+
+function extractTargetZone(text = '') {
+  const lower = String(text || '').toLowerCase();
+  return CR_ZONES.find((z) => lower.includes(z)) || null;
+}
 
 const SUPPORTED_LANGUAGES = Object.freeze({
   es: 'Español',
@@ -75,9 +90,34 @@ class PlacesAiSearchService {
     this._cache.set(key, { value, ts: Date.now() });
   }
 
+  async _loadAgentMemory(userId, sessionId) {
+    try {
+      const rows = await execute(
+        `SELECT role, content FROM ai_chat_messages WHERE provider = 'places_agent' AND (user_id = ? OR (user_id IS NULL AND session_id = ?)) ORDER BY created_at DESC, id DESC LIMIT 6`,
+        [userId ? String(userId) : null, String(sessionId || 'places_default')]
+      );
+      return (rows || []).reverse();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async _saveAgentMemory(userId, sessionId, role, content) {
+    try {
+      const id = `pl_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+      await execute(
+        `INSERT INTO ai_chat_messages (id, session_id, user_id, provider, role, content) VALUES (?, ?, ?, 'places_agent', ?, ?)`,
+        [id, String(sessionId || 'places_default'), userId ? String(userId) : null, role, String(content || '').slice(0, 1200)]
+      );
+    } catch (_) {}
+  }
+
   /**
-   * Busca y verifica restaurantes reales en Costa Rica usando Gemini + Google Search Grounding.
-   * Si la API externa no está disponible, usa coincidencias verificadas del catálogo local.
+   * Agente completo de búsqueda de restaurantes:
+   * 1. Carga memoria previa del usuario (ai_chat_messages) y hereda zona en repreguntas.
+   * 2. Planifica herramientas (zona, pet-friendly, contexto de lluvia/terraza).
+   * 3. Ejecuta búsqueda verificada (Gemini Grounding -> DeepSeek -> Catálogo).
+   * 4. Auto-verifica coherencia geográfica y guarda en memoria persistente.
    */
   async searchWithGrounding({
     queryText = '',
@@ -85,6 +125,8 @@ class PlacesAiSearchService {
     petFriendlyOnly = true,
     language = 'es',
     limit = 5,
+    userId = null,
+    sessionId = 'places_default',
   } = {}) {
     const cleanQuery = String(queryText || '').trim();
     if (!cleanQuery || cleanQuery.length < 2) {
@@ -94,14 +136,81 @@ class PlacesAiSearchService {
       throw err;
     }
 
+    const agentTrace = [];
+    const tStart = Date.now();
+
+    // Paso 1: Memoria persistente del agente
+    const pastMemory = await this._loadAgentMemory(userId, sessionId);
+    const prevUserQueries = pastMemory.filter((m) => m.role === 'user').map((m) => m.content);
+    const explicitZone = extractTargetZone(cleanQuery);
+    const inheritedZone = !explicitZone
+      ? prevUserQueries.slice().reverse().map((q) => extractTargetZone(q)).find(Boolean) || null
+      : null;
+    const effectiveZone = explicitZone || inheritedZone || zone;
+    const effectiveQuery = inheritedZone ? `${cleanQuery} (en ${inheritedZone})` : cleanQuery;
+
+    agentTrace.push({
+      step: 1,
+      tool: 'agent_memory',
+      detail: inheritedZone
+        ? `Memoria activa: heredó zona previa "${inheritedZone}" de tus consultas anteriores`
+        : prevUserQueries.length > 0
+          ? `Memoria cargada (${prevUserQueries.length} consultas previas registradas)`
+          : 'Nueva sesión iniciada; consulta guardada en memoria',
+      ms: Date.now() - tStart,
+    });
+
+    // Persistir pregunta del usuario en memoria del agente
+    await this._saveAgentMemory(userId, sessionId, 'user', cleanQuery);
+
+    // Paso 2: Planificación de intención y filtros
+    agentTrace.push({
+      step: 2,
+      tool: 'intent_planner',
+      detail: `Zona objetivo: ${effectiveZone} • Pet-friendly: ${petFriendlyOnly ? 'Prioritario' : 'Abierto'}`,
+      ms: Date.now() - tStart,
+    });
+
+    const finalizeResponse = async (respObj, toolUsed) => {
+      const placesList = Array.isArray(respObj.places) ? respObj.places : [];
+      // Paso 4: Auto-verificación geográfica
+      const targetNorm = (explicitZone || inheritedZone || '').toLowerCase();
+      const matchedCount = targetNorm
+        ? placesList.filter((p) => `${p.zone} ${p.name} ${p.why_recommended}`.toLowerCase().includes(targetNorm)).length
+        : placesList.length;
+
+      agentTrace.push({
+        step: 3,
+        tool: toolUsed,
+        detail: `Consultó ${respObj.provider} (${placesList.length} opciones encontradas)`,
+        ms: Date.now() - tStart,
+      });
+      agentTrace.push({
+        step: 4,
+        tool: 'self_verification',
+        detail: targetNorm
+          ? `Verificación geográfica: ${matchedCount}/${placesList.length} coinciden con "${targetNorm}"`
+          : `Verificación completada: ${placesList.length} opciones válidas con coordenadas CR`,
+        ms: Date.now() - tStart,
+      });
+
+      await this._saveAgentMemory(userId, sessionId, 'assistant', respObj.summary || '');
+      return {
+        ...respObj,
+        agent_mode: 'autonomous_multi_step',
+        memory_used: Boolean(inheritedZone || prevUserQueries.length > 0),
+        agent_trace: agentTrace,
+      };
+    };
+
     const langCode = resolveLanguage(language);
     const langName = SUPPORTED_LANGUAGES[langCode];
     const safeLimit = Math.max(1, Math.min(8, Number(limit) || 5));
-    const cacheKey = `${langCode}|${Boolean(petFriendlyOnly)}|${safeLimit}|${cleanQuery.toLowerCase()}`;
+    const cacheKey = `${langCode}|${Boolean(petFriendlyOnly)}|${safeLimit}|${effectiveQuery.toLowerCase()}`;
 
     if (process.env.NODE_ENV !== 'test') {
       const hit = this._getCached(cacheKey);
-      if (hit) return hit;
+      if (hit) return await finalizeResponse(hit, 'semantic_cache_hit');
     }
 
     if (process.env.NODE_ENV !== 'test' && geminiClient.isConfigured() && geminiClient.checkQuota()) {
@@ -131,10 +240,10 @@ VERIFICACIÓN CON GOOGLE SEARCH:
   ]
 }`;
 
-        const userPrompt = `Consulta del usuario: "${cleanQuery}"
+        const userPrompt = `Consulta del usuario: "${effectiveQuery}"
 Preferencia pet-friendly: ${petFriendlyOnly ? 'Sí, priorizar lugares pet-friendly o con terraza' : 'Cualquiera'}
 Cantidad máxima de lugares reales y abiertos a devolver: ${safeLimit}
-IMPORTANTE: Respeta ESTRICTAMENTE la zona, cantón, barrio o provincia mencionada en la consulta del usuario (por ejemplo Escazú, Heredia, Santo Domingo, Curridabat, Alajuela, Cartago, Guanacaste, etc.). NUNCA devuelvas locales de Barrio Escalante o San José Centro si el usuario pidió otra zona. Solo usa "${zone}" como referencia si el usuario no especificó ninguna ubicación.`;
+IMPORTANTE: Respeta ESTRICTAMENTE la zona, cantón, barrio o provincia mencionada en la consulta del usuario (por ejemplo Escazú, Heredia, Santo Domingo, Curridabat, Alajuela, Cartago, Guanacaste, etc.). NUNCA devuelvas locales de Barrio Escalante o San José Centro si el usuario pidió otra zona. Solo usa "${effectiveZone}" como referencia si el usuario no especificó ninguna ubicación.`;
 
         const bodyPayload = {
           contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
@@ -188,14 +297,14 @@ IMPORTANTE: Respeta ESTRICTAMENTE la zona, cantón, barrio o provincia mencionad
           sources: groundingSources,
         };
         if (normalizedPlaces.length > 0) this._setCached(cacheKey, responseObj);
-        return responseObj;
+        return await finalizeResponse(responseObj, 'google_search_grounding');
       } catch (err) {
         console.warn('[PlacesAiSearch] Grounding no disponible, intentando Gemini/DeepSeek directo:', err.message);
         // Nivel 2: DeepSeek Cloud (si está configurado) para responder con restaurantes reales conocidos de Costa Rica
         if (deepSeekClient.isConfigured()) {
           try {
             const dsParsed = await deepSeekClient.generateJson({
-              prompt: `Consulta del usuario: "${cleanQuery}"\nPet-friendly: ${petFriendlyOnly ? 'Sí' : 'Cualquiera'}\nMáximo: ${safeLimit} restaurantes reales y conocidos en Costa Rica.\nREGLA OBLIGATORIA: Todos los restaurantes devueltos DEBEN estar exactamente en la ciudad, cantón, barrio o provincia que pidió el usuario en su consulta. Si pidió Heredia, Escazú, Curridabat, Alajuela, Cartago o playa, NO devuelvas nada de Barrio Escalante ni San José Centro.`,
+              prompt: `Consulta del usuario: "${effectiveQuery}"\nPet-friendly: ${petFriendlyOnly ? 'Sí' : 'Cualquiera'}\nMáximo: ${safeLimit} restaurantes reales y conocidos en Costa Rica.\nREGLA OBLIGATORIA: Todos los restaurantes devueltos DEBEN estar exactamente en la ciudad, cantón, barrio o provincia que pidió el usuario en su consulta. Si pidió Heredia, Escazú, Curridabat, Alajuela, Cartago o playa, NO devuelvas nada de Barrio Escalante ni San José Centro.`,
               systemInstruction: `Eres el Buscador de Restaurantes de Synodos Pet OS en Costa Rica. Responde en ${langName} (${langCode}) exclusivamente con JSON válido: { "summary": string, "places": Array<{ "name": string, "zone": string, "category": string, "pet_friendly_status": string, "why_recommended": string, "estimated_budget_crc": string, "schedule_hint": string, "lat": number, "lng": number, "verified_open": true }> }. Incluye coordenadas reales aproximadas (lat, lng) en la zona exacta pedida por el usuario. Solo recomienda lugares reales y reconocidos; nunca inventes nombres ni repitas siempre los mismos locales de Escalante cuando piden otra zona.`,
             });
             const dsPlaces = (Array.isArray(dsParsed?.places) ? dsParsed.places : [])
@@ -231,7 +340,7 @@ IMPORTANTE: Respeta ESTRICTAMENTE la zona, cantón, barrio o provincia mencionad
                 sources: [],
               };
               this._setCached(cacheKey, dsResponse);
-              return dsResponse;
+              return await finalizeResponse(dsResponse, 'deepseek_cloud_search');
             }
           } catch (dsErr) {
             console.warn('[PlacesAiSearch] Fallo en DeepSeek, usando catálogo local:', dsErr.message);
@@ -256,7 +365,7 @@ IMPORTANTE: Respeta ESTRICTAMENTE la zona, cantón, barrio o provincia mencionad
       source: 'local_catalog_fallback',
     }));
 
-    return {
+    return await finalizeResponse({
       provider: 'Catálogo Synodos (Respaldo Local)',
       grounded: false,
       query: cleanQuery,
@@ -267,7 +376,7 @@ IMPORTANTE: Respeta ESTRICTAMENTE la zona, cantón, barrio o provincia mencionad
           : `No encontré coincidencias locales para "${cleanQuery}". Prueba con otra zona o tipo de cocina.`,
       places,
       sources: [],
-    };
+    }, 'local_catalog_search');
   }
 }
 

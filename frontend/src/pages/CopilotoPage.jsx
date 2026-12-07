@@ -602,19 +602,19 @@ export function CopilotoPage() {
               </div>
 
               {chequeoAbierto && (
-                <div className="p-3.5 sm:px-5 border-b border-white/10 bg-[#162032]/95 space-y-2.5 text-xs text-left">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#E8EDF5]">
+                <div className="p-3.5 sm:px-5 border-b border-slate-200 bg-slate-50 space-y-2.5 text-xs text-left">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-slate-900">
                       {t('copilotoExt.comoEstaHoy', { nombre: nombreMascotaVisible })}
                     </span>
-                    <span className="text-[10px] text-[#94A3B8]">{t('copilotoExt.orientacionInfo')}</span>
+                    <span className="text-[11px] text-slate-600">{t('copilotoExt.orientacionInfo')}</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <select
                       value={energia}
                       onChange={(e) => setEnergia(e.target.value)}
                       aria-label={t('copilotoExt.energiaAria')}
-                      className="px-2.5 py-1.5 rounded-xl bg-[#111827] border border-white/10 text-[#E8EDF5]"
+                      className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 font-medium"
                     >
                       <option value="Activo">{t('copilotoExt.energiaActivo')}</option>
                       <option value="Cansado">{t('copilotoExt.energiaCansado')}</option>
@@ -624,7 +624,7 @@ export function CopilotoPage() {
                       value={apetito}
                       onChange={(e) => setApetito(e.target.value)}
                       aria-label={t('copilotoExt.apetitoAria')}
-                      className="px-2.5 py-1.5 rounded-xl bg-[#111827] border border-white/10 text-[#E8EDF5]"
+                      className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 font-medium"
                     >
                       <option value="Normal">{t('copilotoExt.apetitoNormal')}</option>
                       <option value="Poco apetito">{t('copilotoExt.apetitoPoco')}</option>
@@ -634,7 +634,7 @@ export function CopilotoPage() {
                       value={hidratacion}
                       onChange={(e) => setHidratacion(e.target.value)}
                       aria-label={t('copilotoExt.hidratacionAria')}
-                      className="px-2.5 py-1.5 rounded-xl bg-[#111827] border border-white/10 text-[#E8EDF5]"
+                      className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 font-medium"
                     >
                       <option value="Hidratado">{t('copilotoExt.aguaHidratado')}</option>
                       <option value="Sediento">{t('copilotoExt.aguaSediento')}</option>
@@ -645,7 +645,7 @@ export function CopilotoPage() {
                     <button
                       type="button"
                       onClick={enviarChequeoMascota}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#55152D] hover:bg-[#6E1E3A] text-white font-semibold border border-[#F27B91]/40"
+                      className="px-4 py-1.5 rounded-xl bg-[#55152D] hover:bg-[#6E1E3A] text-white font-semibold border border-[#F27B91]/40 transition-colors cursor-pointer"
                     >
                       {t('copilotoExt.consultarEstado')}
                     </button>

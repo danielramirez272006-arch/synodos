@@ -1,4 +1,7 @@
 const { formatError } = require('../utils/http-response');
+const crypto = require('node:crypto');
+const database = require('../config/database');
+let lastSharedBucketCleanup = 0;
 
 /**
  * IP del cliente. Solo se confía en X-Forwarded-For cuando el despliegue está detrás de un
@@ -20,17 +23,11 @@ class RateLimiterRegistry {
     windowMs = 60 * 1000,
     message = 'Demasiadas solicitudes. Límite de tasa excedido.',
     skipInTest = true,
-    keyFn = null
+    keyFn = null,
+    sharedPostgres = false
   } = {}) {
-    return (req, res, next) => {
-      if (skipInTest && process.env.NODE_ENV === 'test' && !req.headers['x-test-rate-limit']) {
-        return next();
-      }
-
-      const identity = keyFn ? String(keyFn(req) || clientIp(req)) : clientIp(req);
+    const applyLocalLimit = (req, res, next, identity, now = Date.now()) => {
       const key = `${name}:${identity}`;
-      const now = Date.now();
-
       if (this.buckets.size > 1000) {
         for (const [k, v] of this.buckets.entries()) {
           if (now > v.resetTime) this.buckets.delete(k);
@@ -44,23 +41,57 @@ class RateLimiterRegistry {
       } else {
         record.count++;
       }
+      return respondWithLimit(req, res, next, record.count, record.resetTime, now);
+    };
 
-      const remaining = Math.max(0, maxRequests - record.count);
-      const retryAfterSeconds = Math.ceil((record.resetTime - now) / 1000);
-
+    const respondWithLimit = (req, res, next, count, resetTime, now) => {
+      const remaining = Math.max(0, maxRequests - count);
+      const retryAfterSeconds = Math.ceil((resetTime - now) / 1000);
       res.setHeader('X-RateLimit-Limit', maxRequests);
       res.setHeader('X-RateLimit-Remaining', remaining);
-      res.setHeader('X-RateLimit-Reset', Math.ceil(record.resetTime / 1000));
-
-      if (record.count > maxRequests) {
+      res.setHeader('X-RateLimit-Reset', Math.ceil(resetTime / 1000));
+      if (count > maxRequests) {
         res.setHeader('Retry-After', retryAfterSeconds);
         return res.status(429).json(formatError('RATE_LIMIT_EXCEEDED', message, {
           retry_after_seconds: retryAfterSeconds,
           limit: maxRequests
         }));
       }
+      return next();
+    };
 
-      next();
+    return (req, res, next) => {
+      if (skipInTest && process.env.NODE_ENV === 'test' && !req.headers['x-test-rate-limit']) {
+        return next();
+      }
+
+      const identity = keyFn ? String(keyFn(req) || clientIp(req)) : clientIp(req);
+      const now = Date.now();
+      if (!sharedPostgres || database.getDatabaseSecurityStats().dialect !== 'postgres') {
+        return applyLocalLimit(req, res, next, identity, now);
+      }
+
+      const rateLimitSecret = process.env.JWT_SECRET || 'synodos-ai-rate-limit-development';
+      const bucketKey = `${name}:${crypto.createHmac('sha256', rateLimitSecret).update(identity).digest('hex')}`;
+      const nextReset = now + windowMs;
+      database.query(
+        `INSERT INTO ai_rate_limit_buckets (bucket_key, request_count, reset_at, updated_at)
+         VALUES (?, 1, ?, CURRENT_TIMESTAMP)
+         ON CONFLICT (bucket_key) DO UPDATE SET
+           request_count = CASE WHEN ai_rate_limit_buckets.reset_at <= ? THEN 1 ELSE ai_rate_limit_buckets.request_count + 1 END,
+           reset_at = CASE WHEN ai_rate_limit_buckets.reset_at <= ? THEN ? ELSE ai_rate_limit_buckets.reset_at END,
+           updated_at = CURRENT_TIMESTAMP
+         RETURNING request_count, reset_at`,
+        [bucketKey, nextReset, now, now, nextReset]
+      ).then((rows) => {
+        const record = rows?.[0];
+        if (!record) return applyLocalLimit(req, res, next, identity, now);
+        if (now - lastSharedBucketCleanup > 5 * 60 * 1000) {
+          lastSharedBucketCleanup = now;
+          database.query('DELETE FROM ai_rate_limit_buckets WHERE reset_at < ?', [now - 60 * 1000]).catch(() => {});
+        }
+        return respondWithLimit(req, res, next, Number(record.request_count), Number(record.reset_at), now);
+      }).catch(() => applyLocalLimit(req, res, next, identity, now));
     };
   }
 
@@ -89,7 +120,8 @@ const aiLimiter = registry.createLimiter({
   name: 'ai-copilot',
   maxRequests: 30,
   windowMs: 60 * 1000,
-  message: 'Cuota de consultas al Copiloto DeepSeek temporalmente agotada por este minuto.'
+  message: 'Límite de consultas de IA alcanzado. Intenta nuevamente en un minuto.',
+  sharedPostgres: true
 });
 
 // Límite por cuenta (correo) para frenar fuerza bruta aunque cambie la IP

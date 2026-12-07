@@ -13,30 +13,43 @@ import { obtenerFavoritosIds } from '../servicios/almacenamientoCliente';
 import { getSavedPlanCodes } from '../shared/services/social-plans-service';
 import { Compass, Calendar, Heart, Dog, User, Store } from 'lucide-react';
 
-const TABS_VALIDAS = ['cuenta', 'explorar', 'planes', 'favoritos', 'mascota', 'restaurante'];
+const TABS_BASE = ['cuenta', 'explorar', 'planes', 'favoritos', 'mascota'];
 
 /**
  * Página exclusiva para usuarios autenticados (/usuario).
  * Agrupa únicamente las herramientas personales del usuario:
- * Mi Cuenta, Explorar Lugares, Mis Planes, Favoritos y Mi Mascota.
+ * Mi Cuenta, Explorar Lugares, Mis Planes, Favoritos y Mi Mascota
+ * (y Mi Restaurante exclusivamente para cuentas de propietarios/business_owner).
  * Al presionar el logo GoToX en la barra lateral o móvil, regresa a la página principal (/).
  */
 export function UsuarioPanel() {
   const { t } = useIdioma();
+  const { sesion, esAdmin } = useSesion();
+  const esDuenoRestaurante = Boolean(
+    esAdmin ||
+      ['business_owner', 'owner', 'restaurant_owner', 'propietario'].includes(
+        String(sesion?.usuario?.role || '').toLowerCase()
+      )
+  );
+  const tabsValidas = esDuenoRestaurante ? [...TABS_BASE, 'restaurante'] : TABS_BASE;
+
   const [searchParams, setSearchParams] = useSearchParams();
   const tabQuery = searchParams.get('tab');
-  const initialTab = TABS_VALIDAS.includes(tabQuery) ? tabQuery : 'cuenta';
+  const initialTab = tabsValidas.includes(tabQuery) ? tabQuery : 'cuenta';
 
   const [tabActiva, setTabActiva] = useState(initialTab);
   const [favoritosCount, setFavoritosCount] = useState(() => obtenerFavoritosIds().length);
   const [planesCount, setPlanesCount] = useState(() => getSavedPlanCodes().length);
 
-  // Sincronizar si cambia ?tab=... en la URL
+  // Sincronizar si cambia ?tab=... en la URL y proteger la pestaña de propietario
   useEffect(() => {
-    if (tabQuery && TABS_VALIDAS.includes(tabQuery) && tabQuery !== tabActiva) {
+    if (tabQuery && tabsValidas.includes(tabQuery) && tabQuery !== tabActiva) {
       setTabActiva(tabQuery);
+    } else if (!esDuenoRestaurante && tabActiva === 'restaurante') {
+      setTabActiva('cuenta');
+      setSearchParams({ tab: 'cuenta' }, { replace: true });
     }
-  }, [tabQuery, tabActiva]);
+  }, [tabQuery, tabActiva, esDuenoRestaurante]);
 
   // Mantener contadores reactivos
   useEffect(() => {
@@ -53,6 +66,7 @@ export function UsuarioPanel() {
   }, []);
 
   const handleTabChange = (nuevaTab) => {
+    if (nuevaTab === 'restaurante' && !esDuenoRestaurante) return;
     setTabActiva(nuevaTab);
     setSearchParams({ tab: nuevaTab }, { replace: true });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -64,7 +78,7 @@ export function UsuarioPanel() {
     { id: 'planes', label: t('usuario.planes'), icon: Calendar, badge: planesCount },
     { id: 'favoritos', label: t('usuario.favoritos'), icon: Heart, badge: favoritosCount },
     { id: 'mascota', label: t('usuario.mascota'), icon: Dog },
-    { id: 'restaurante', label: 'Mi Restaurante', icon: Store }
+    ...(esDuenoRestaurante ? [{ id: 'restaurante', label: 'Mi Restaurante', icon: Store }] : [])
   ];
 
   return (
@@ -74,7 +88,7 @@ export function UsuarioPanel() {
       {tabActiva === 'planes' && <MisPlanesPage />}
       {tabActiva === 'favoritos' && <FavoritosPage />}
       {tabActiva === 'mascota' && <MiMascotaPage />}
-      {tabActiva === 'restaurante' && <MiRestaurantePage />}
+      {tabActiva === 'restaurante' && esDuenoRestaurante && <MiRestaurantePage />}
     </LayoutUsuario>
   );
 }

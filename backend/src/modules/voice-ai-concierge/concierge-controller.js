@@ -19,9 +19,14 @@ class ConciergeController {
       const { session_id, message, pet_profile, telemetry, language, lang } = req.body;
       if (!message) return badRequest(res, 'El mensaje para el copiloto es obligatorio');
 
+      const userId = req.user?.id ? String(req.user.id) : null;
+      const clientSessionId = String(session_id || 'default').slice(0, 128);
+      // Registered users keep one private Argos history across browser sessions and devices.
+      const sessionId = userId ? `user:${userId}` : clientSessionId;
       const acceptLang = String(req.headers['accept-language'] || '').split(',')[0].trim();
       const result = await conciergeService.chat({
-        sessionId: session_id || 'default_user',
+        sessionId,
+        userId,
         message,
         petProfile: pet_profile || null,
         telemetry: telemetry || null,

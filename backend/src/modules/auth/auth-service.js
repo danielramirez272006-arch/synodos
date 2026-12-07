@@ -15,6 +15,7 @@ const auditService = require('../../shared/audit/audit-service');
 const emailClient = require('../../shared/clients/email-client');
 const notificationService = require('../notifications/notification-service');
 const { encryptColumnValue, decryptColumnValue } = require('../../models');
+const geminiClient = require('../../shared/config/gemini-config');
 
 // Cuentas exclusivas administrativas y usuarios demo de desarrollo
 const DEFAULT_ACCOUNTS = [
@@ -1497,6 +1498,7 @@ class AuthService {
         [reqId]
       );
     });
+    geminiClient.clearUserChat(user.id);
     await revokeAllUserAccessTokens(user.id);
 
     const deletionSubject = 'Confirmación de eliminación de datos personales (Ley N.º 8968) — Synodos';
