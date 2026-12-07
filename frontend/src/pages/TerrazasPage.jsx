@@ -102,8 +102,6 @@ export function TerrazasPage() {
   const cargandoFotos = cargandoDb || cargandoFotosLocales;
 
   const terrazasConFotos = useMemo(() => {
-    // Catálogo estático anterior desactivado: los lugares se descubren vía Buscador IA
-    return [];
     const porNombre = new Map();
 
     // 1. Primero las terrazas locales auditadas
