@@ -154,40 +154,69 @@ export function Acceso() {
 
   const validarLogin = () => {
     const err = {};
+    const faltantes = [];
     if (!correoLogin.includes('@') || !correoLogin.includes('.')) {
       err.correoLogin = t('accesoExt.errCorreoValido');
+      faltantes.push('Correo electrónico válido');
     }
     if (!claveLogin || claveLogin.length < 4) {
       err.claveLogin = t('accesoExt.errIngresaClave');
+      faltantes.push('Contraseña');
     }
     setErrores(err);
+    if (faltantes.length > 0) {
+      setErrorBackend(`Falta información necesaria: ${faltantes.join(', ')}.`);
+    }
     return Object.keys(err).length === 0;
   };
 
   const validarRegistro = () => {
     const err = {};
+    const faltantes = [];
     if (!nombreUsuario.trim()) {
       err.nombreUsuario = t('accesoExt.errNombreReq');
+      faltantes.push('Nombre completo');
     }
     if (!correoRegistro.includes('@') || !correoRegistro.includes('.')) {
       err.correoRegistro = t('accesoExt.errCorreoValido');
+      faltantes.push('Correo electrónico válido');
     }
     if (!claveRegistro || claveRegistro.length < 8 || !/[a-zA-Z]/.test(claveRegistro) || !/\d/.test(claveRegistro)) {
       err.claveRegistro = 'Mínimo 8 caracteres, incluyendo al menos una letra y un número.';
+      faltantes.push('Contraseña (mín. 8 caracteres, letra y número)');
     }
     if (incluirMascota) {
-      if (!nombrePerro.trim()) err.nombrePerro = t('accesoExt.errNombreMascota');
-      if (!razaPerro.trim()) err.razaPerro = t('accesoExt.errRazaReq');
-      if (pesoPerro && Number(pesoPerro) <= 0) err.pesoPerro = t('accesoExt.errPesoValido');
+      if (!nombrePerro.trim()) {
+        err.nombrePerro = t('accesoExt.errNombreMascota');
+        faltantes.push('Nombre de tu mascota');
+      }
+      if (!razaPerro.trim()) {
+        err.razaPerro = t('accesoExt.errRazaReq');
+        faltantes.push('Raza o especie de tu mascota');
+      }
+      if (pesoPerro && Number(pesoPerro) <= 0) {
+        err.pesoPerro = t('accesoExt.errPesoValido');
+        faltantes.push('Peso válido de tu mascota');
+      }
     }
     if (incluirRestaurante) {
-      if (!restNombre.trim()) err.restNombre = 'Ingresa el nombre de tu restaurante o comercio.';
-      if (!restDireccion.trim()) err.restDireccion = 'Ingresa la dirección exacta del restaurante.';
+      if (!restNombre.trim()) {
+        err.restNombre = 'Ingresa el nombre de tu restaurante o comercio.';
+        faltantes.push('Nombre del restaurante');
+      }
+      if (!restDireccion.trim()) {
+        err.restDireccion = 'Ingresa la dirección exacta del restaurante.';
+        faltantes.push('Dirección del restaurante');
+      }
     }
     if (!aceptaTerminosPrivacidad) {
       err.aceptaTerminosPrivacidad = t('accesoExt.errAceptarTerminos');
+      faltantes.push('Aceptar términos y privacidad');
     }
     setErrores(err);
+    if (faltantes.length > 0) {
+      setErrorBackend(`Falta información necesaria para crear tu cuenta: ${faltantes.join(' · ')}.`);
+    }
     return Object.keys(err).length === 0;
   };
 
