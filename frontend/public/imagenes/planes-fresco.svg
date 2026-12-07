@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" fill="none">
+  <defs>
+    <linearGradient id="bgPlan" x1="0" y1="0" x2="800" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="52%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#ECFDF5"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" rx="28" fill="url(#bgPlan)"/>
+  <circle cx="670" cy="95" r="68" fill="#FDE68A" opacity="0.85"/>
+  <circle cx="140" cy="390" r="130" fill="#A7F3D0" opacity="0.45"/>
+  <!-- Winding Sunny Route -->
+  <path d="M90 340 C220 340, 220 165, 395 190 C540 210, 560 325, 705 260" stroke="#0EA5E9" stroke-width="10" stroke-linecap="round" stroke-dasharray="18 16"/>
+  <!-- Stop 1: Cafe -->
+  <circle cx="135" cy="336" r="42" fill="#FFFFFF" stroke="#FB7185" stroke-width="6"/>
+  <circle cx="135" cy="336" r="18" fill="#FB7185"/>
+  <!-- Stop 2: Park -->
+  <circle cx="395" cy="190" r="48" fill="#FFFFFF" stroke="#10B981" stroke-width="6"/>
+  <circle cx="395" cy="190" r="22" fill="#10B981"/>
+  <!-- Stop 3: Bistro -->
+  <circle cx="665" cy="276" r="42" fill="#FFFFFF" stroke="#F59E0B" stroke-width="6"/>
+  <circle cx="665" cy="276" r="18" fill="#F59E0B"/>
+  <!-- Floating Calendar Card -->
+  <rect x="285" y="295" width="230" height="118" rx="22" fill="#FFFFFF"/>
+  <rect x="285" y="295" width="230" height="36" rx="22" fill="#0284C7"/>
+  <rect x="285" y="315" width="230" height="16" fill="#0284C7"/>
+  <rect x="315" y="352" width="140" height="12" rx="6" fill="#BAE6FD"/>
+  <rect x="315" y="376" width="102" height="10" rx="5" fill="#A7F3D0"/>
+</svg>

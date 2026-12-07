@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" fill="none">
+  <defs>
+    <linearGradient id="bgUsr" x1="0" y1="0" x2="800" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#501228"/>
+      <stop offset="50%" stop-color="#9F1239"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <radialGradient id="glowUsr" cx="0.72" cy="0.4" r="0.55">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.48"/>
+      <stop offset="60%" stop-color="#FB7185" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#501228" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="320" rx="28" fill="url(#bgUsr)"/>
+  <rect width="800" height="320" rx="28" fill="url(#glowUsr)"/>
+  <!-- Animated Rings -->
+  <circle cx="620" cy="160" r="110" stroke="#FDE68A" stroke-width="2" stroke-dasharray="10 10" opacity="0.45">
+    <animateTransform attributeName="transform" type="rotate" from="0 620 160" to="360 620 160" dur="24s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="620" cy="160" r="76" fill="#FFFDF9" opacity="0.12">
+    <animate attributeName="r" values="68;86;68" dur="4.2s" repeatCount="indefinite"/>
+  </circle>
+  <!-- Floating Pet & Heart Emblem -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="3.6s" repeatCount="indefinite"/>
+    <circle cx="620" cy="160" r="52" fill="#FFFDF9"/>
+    <circle cx="602" cy="146" r="7.5" fill="#E11D48"/>
+    <circle cx="620" cy="136" r="7.5" fill="#F59E0B"/>
+    <circle cx="638" cy="146" r="7.5" fill="#10B981"/>
+    <path d="M604 170 C604 158 636 158 636 170 C636 184 620 192 620 192 C620 192 604 184 604 170 Z" fill="#501228"/>
+  </g>
+  <!-- Floating Achievement Pill -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 7;0 0" dur="4.5s" repeatCount="indefinite"/>
+    <rect x="430" y="64" width="136" height="40" rx="20" fill="#FFFDF9" opacity="0.95"/>
+    <circle cx="454" cy="84" r="9" fill="#10B981">
+      <animate attributeName="opacity" values="1;0.4;1" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+    <rect x="472" y="79" width="76" height="10" rx="5" fill="#501228"/>
+  </g>
+  <!-- Twinkling Sparkles -->
+  <circle cx="140" cy="72" r="5" fill="#FDE68A"><animate attributeName="opacity" values="1;0.2;1" dur="1.7s" repeatCount="indefinite"/></circle>
+  <circle cx="290" cy="245" r="6" fill="#6EE7B7"><animate attributeName="opacity" values="0.2;1;0.2" dur="2.2s" repeatCount="indefinite"/></circle>
+  <circle cx="725" cy="70" r="5.5" fill="#FDA4AF"><animate attributeName="opacity" values="1;0.2;1" dur="1.9s" repeatCount="indefinite"/></circle>
+</svg>

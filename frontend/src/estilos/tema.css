@@ -254,8 +254,14 @@
 :root[data-tema='oscuro'] .bg-slate-50,
 :root[data-tema='oscuro'] .bg-slate-50\/90,
 :root[data-tema='oscuro'] .bg-slate-50\/80,
-:root[data-tema='oscuro'] .bg-slate-100 {
-  background-color: #0F141F !important;
+:root[data-tema='oscuro'] .bg-slate-50\/70,
+:root[data-tema='oscuro'] .bg-slate-100,
+:root[data-tema='oscuro'] thead tr {
+  background-color: #111621 !important;
+}
+
+:root[data-tema='oscuro'] thead th {
+  color: #E2E8F0 !important;
 }
 
 :root[data-tema='oscuro'] .bg-\[\#FDF2F4\] {
@@ -475,10 +481,16 @@
 :root[data-tema='morado'] .bg-slate-50,
 :root[data-tema='morado'] .bg-slate-50\/90,
 :root[data-tema='morado'] .bg-slate-50\/80,
+:root[data-tema='morado'] .bg-slate-50\/70,
 :root[data-tema='morado'] .bg-slate-100,
-:root[data-tema='morado'] .bg-\[\#162032\] {
+:root[data-tema='morado'] .bg-\[\#162032\],
+:root[data-tema='morado'] thead tr {
   background-color: #23121F !important;
   border-color: rgba(242, 123, 145, 0.18) !important;
+}
+
+:root[data-tema='morado'] thead th {
+  color: #FDF2F6 !important;
 }
 
 :root[data-tema='morado'] .bg-\[\#FDF2F4\] {

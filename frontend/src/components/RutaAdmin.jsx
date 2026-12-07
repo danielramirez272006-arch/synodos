@@ -19,6 +19,23 @@ export function RutaAdmin({ children }) {
     isLoggedIn && usuario?.role === 'admin' ? 'permitido' : 'verificando'
   );
   const [rolDetectado, setRolDetectado] = useState(usuario?.role || null);
+  const reportadoRef = React.useRef(false);
+
+  const reportarIntentoNoAutorizado = (rolActual) => {
+    if (reportadoRef.current) return;
+    reportadoRef.current = true;
+    api
+      .post(
+        '/security/report-attempt',
+        {
+          attemptType: 'FRONTEND_ADMIN_ROUTE_ATTEMPT',
+          endpoint: typeof window !== 'undefined' ? window.location.pathname : '/panel',
+          details: `Usuario${usuario?.nombre ? ` "${usuario.nombre}"` : ''} intentó ingresar al panel administrativo con rol "${rolActual || 'sin_rol'}".`
+        },
+        { silent: true }
+      )
+      .catch(() => {});
+  };
 
   useEffect(() => {
     let activo = true;
@@ -36,7 +53,12 @@ export function RutaAdmin({ children }) {
           return;
         }
         setRolDetectado(me.user?.role || null);
-        setEstado(me.user?.role === 'admin' ? 'permitido' : 'denegado');
+        if (me.user?.role === 'admin') {
+          setEstado('permitido');
+        } else {
+          setEstado('denegado');
+          reportarIntentoNoAutorizado(me.user?.role);
+        }
       })
       .catch(() => {
         if (!activo) return;
@@ -44,6 +66,7 @@ export function RutaAdmin({ children }) {
           setEstado('permitido');
         } else {
           setEstado(isLoggedIn ? 'denegado' : 'sin_sesion');
+          if (isLoggedIn) reportarIntentoNoAutorizado(usuario?.role);
         }
       });
 

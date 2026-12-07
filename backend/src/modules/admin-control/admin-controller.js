@@ -7,6 +7,7 @@ const notificationService = require('../notifications/notification-service');
 const deepSeekClient = require('../../shared/config/deepseek-config');
 const { scheduler } = require('../../autonomous-agents');
 const { success, created, notFound, badRequest } = require('../../shared/utils/http-response');
+const securityAuditService = require('../../shared/services/security-audit-service');
 
 class AdminController {
   async patchEvent(req, res, next) {
@@ -168,6 +169,31 @@ class AdminController {
       const logs = await adminService.getAuditLogs();
       return success(res, logs);
     } catch (err) {
+      next(err);
+    }
+  }
+
+  async getSecurityIncidents(req, res, next) {
+    try {
+      const { limit, status } = req.query || {};
+      const data = await securityAuditService.listSecurityIncidents({ limit, status });
+      return success(res, data);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updateSecurityIncidentStatus(req, res, next) {
+    try {
+      const { status } = req.body || {};
+      if (!status) return badRequest(res, 'El campo status es requerido');
+      const updated = await securityAuditService.updateSecurityIncidentStatus(req.params.id, status);
+      if (!updated) return notFound(res, 'Incidente de seguridad no encontrado');
+      return success(res, { incident: updated });
+    } catch (err) {
+      if (err.message === 'Estado de incidente inválido') {
+        return badRequest(res, err.message);
+      }
       next(err);
     }
   }
