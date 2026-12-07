@@ -1083,7 +1083,12 @@ export function CopilotoPage() {
                 </button>
               </div>
               <div className="p-4 sm:p-5 max-h-[80vh] overflow-y-auto">
-                <Argos3D altura={380} compacto />
+                <Argos3D
+                  altura={380}
+                  compacto
+                  hablando={hablando}
+                  moodExterno={escribiendo ? 'pensativo' : hablando ? 'hablar' : escuchando ? 'curioso' : null}
+                />
               </div>
             </motion.div>
           </motion.div>
