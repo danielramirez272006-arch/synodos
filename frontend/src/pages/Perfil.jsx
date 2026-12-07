@@ -18,6 +18,7 @@ import { authService } from '../shared/services/auth-service';
 import { abrirConfiguracionCookies } from '../shared/utils/cookie-consent';
 import { obtenerFavoritosIds } from '../servicios/almacenamientoCliente';
 import { getSavedPlanCodes } from '../shared/services/social-plans-service';
+import { ownerPlacesService } from '../shared/services/owner-places-service';
 import {
   User,
   Dog,
@@ -40,7 +41,10 @@ import {
   Cookie,
   KeyRound,
   Eye,
-  EyeOff
+  EyeOff,
+  Store,
+  Award,
+  Printer
 } from 'lucide-react';
 
 export function Perfil({ embebido = false }) {
@@ -73,6 +77,7 @@ export function Perfil({ embebido = false }) {
 
   const [favoritosCount, setFavoritosCount] = useState(() => obtenerFavoritosIds().length);
   const [planesCount, setPlanesCount] = useState(() => getSavedPlanCodes().length);
+  const [restaurantesDueno, setRestaurantesDueno] = useState([]);
 
   // Estado del usuario conectado
   const [perfilUsuario, setPerfilUsuario] = useState({
@@ -107,6 +112,33 @@ export function Perfil({ embebido = false }) {
   useEffect(() => {
     cargarBovedaBackend().catch(() => {});
   }, [cargarBovedaBackend]);
+
+  // Cargar restaurantes del dueño para insignia y certificado identificativo
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setRestaurantesDueno([]);
+      return;
+    }
+    let activo = true;
+    ownerPlacesService
+      .getMyPlaces()
+      .then((lista) => {
+        if (activo && Array.isArray(lista)) {
+          setRestaurantesDueno(lista);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      activo = false;
+    };
+  }, [isLoggedIn]);
+
+  const esDuenoLocal = usuario?.rol === 'business_owner' || restaurantesDueno.length > 0;
+  const localPrincipalDueno = restaurantesDueno[0] || null;
+  const folioCertificadoDueno = `SYN-LOCAL-${String(localPrincipalDueno?.id || usuario?.id || '2026')
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .slice(-6)
+    .toUpperCase()}`;
 
   // Sincronizar contadores locales si cambian en otras vistas
   useEffect(() => {
@@ -427,8 +459,22 @@ export function Perfil({ embebido = false }) {
                   {perfilUsuario.nombre}
                 </h1>
                 <Badge variant="burdeos">
-                  {esAdmin ? t('perfil.rolAdmin') : t('perfil.rolUsuario')}
+                  {esAdmin
+                    ? t('perfil.rolAdmin')
+                    : esDuenoLocal
+                    ? 'Dueño de Local Verificado'
+                    : t('perfil.rolUsuario')}
                 </Badge>
+                {esDuenoLocal && (
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-0.5 rounded-full border border-amber-300/80 dark:border-amber-700/50">
+                    <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                    <span>
+                      {localPrincipalDueno?.name
+                        ? `Certificado: ${localPrincipalDueno.name}`
+                        : 'Certificado de Propietario'}
+                    </span>
+                  </span>
+                )}
                 {perfilUsuario.tieneMascota ? (
                   <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full border border-emerald-200/70 dark:border-emerald-800/40">
                     <Dog className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
@@ -642,6 +688,92 @@ export function Perfil({ embebido = false }) {
 
             {/* Columna derecha: Accesos rápidos personales */}
             <div className="lg:col-span-5 space-y-6">
+              {esDuenoLocal && (
+                <Card className="p-6 border-2 border-amber-300/80 dark:border-amber-600/40 bg-gradient-to-br from-[#FFFDF9] via-white to-[#FDF6EC] dark:from-[#1B1622] dark:via-[#161B26] dark:to-[#1F1824] shadow-md space-y-4 relative overflow-hidden">
+                  <div className="flex items-start justify-between gap-3 pb-3 border-b border-amber-200/70 dark:border-amber-700/30">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-10 h-10 rounded-xl bg-[#501228] flex items-center justify-center shrink-0 shadow-sm">
+                        <Award className="w-5 h-5 text-amber-300" />
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-300">
+                          Acreditación Oficial Synodos
+                        </p>
+                        <h3 className="font-serif font-bold text-lg text-[#111827] dark:text-white leading-tight">
+                          Certificado de Dueño de Local
+                        </h3>
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-700/50 shrink-0">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      Verificado
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Synodos certifica que <strong className="text-slate-900 dark:text-white">{perfilUsuario.nombre}</strong> es propietario autorizado dentro de la red de comercios pet-friendly en Costa Rica.
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-white/80 dark:bg-black/20 p-3.5 rounded-xl border border-amber-200/60 dark:border-white/10">
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                        Folio de Certificado
+                      </span>
+                      <strong className="font-mono text-[#501228] dark:text-amber-300">
+                        {folioCertificadoDueno}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                        Locales Acreditados
+                      </span>
+                      <strong className="text-slate-800 dark:text-white">
+                        {restaurantesDueno.length > 0
+                          ? restaurantesDueno.map((r) => r.name).join(', ')
+                          : 'Comercio en registro'}
+                      </strong>
+                    </div>
+                    {localPrincipalDueno?.zone && (
+                      <div>
+                        <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                          Zona / Ubicación
+                        </span>
+                        <span className="text-slate-700 dark:text-slate-200 font-medium">
+                          {localPrincipalDueno.zone}
+                        </span>
+                      </div>
+                    )}
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                        Estado del Sello
+                      </span>
+                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                        Activo • Pet-Friendly
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <Link
+                      to="/usuario?tab=restaurante"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#501228] hover:bg-[#3f0e1f] transition-colors shadow-xs"
+                      style={{ color: '#FFFFFF' }}
+                    >
+                      <Store className="w-3.5 h-3.5" />
+                      <span>Gestionar Mi Local</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-amber-300/80 dark:border-amber-700/50 bg-white dark:bg-[#162032] text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      <span>Imprimir Certificado</span>
+                    </button>
+                  </div>
+                </Card>
+              )}
+
               <Card className="p-6 border-slate-200/80 dark:border-white/10 space-y-4">
                 <h3 className="font-serif font-bold text-lg text-[#111827] dark:text-white pb-2 border-b border-slate-100 dark:border-white/10">
                   {t('perfil.actividadTitulo')}
