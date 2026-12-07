@@ -15,13 +15,33 @@ class PetVideoSmartSearchService {
   async _loadVideoMemory(userId, sessionId) {
     try {
       const rows = await execute(
-        `SELECT role, content FROM ai_chat_messages WHERE provider = 'video_agent' AND (user_id = ? OR (user_id IS NULL AND session_id = ?)) ORDER BY created_at DESC, id DESC LIMIT 6`,
+        `SELECT role, content FROM ai_chat_messages WHERE provider IN ('video_agent', 'gemini') AND (user_id = ? OR (user_id IS NULL AND session_id = ?)) ORDER BY created_at DESC, id DESC LIMIT 10`,
         [userId ? String(userId) : null, String(sessionId || 'video_default')]
       );
       return (rows || []).reverse();
     } catch (_) {
       return [];
     }
+  }
+
+  _buildPersonalizedSuggestions(resolvedSpecies, prevQuestions = []) {
+    const joined = prevQuestions.join(' ').toLowerCase();
+    if (resolvedSpecies === 'gato' || /gato|felino|arena|maulla/i.test(joined)) {
+      return [
+        'Cómo cortar las uñas a mi gato sin estrés',
+        'Juegos de enriquecimiento para gatos en casa'
+      ];
+    }
+    if (resolvedSpecies === 'perro' || /perro|cachorro|paseo|ladr/i.test(joined)) {
+      return [
+        'Cómo calmar la ansiedad de mi perro en casa',
+        'Cuidados de almohadillas y baño para perros'
+      ];
+    }
+    return [
+      'Primeros auxilios básicos para mascotas',
+      'Juegos para estimular a mi mascota en casa'
+    ];
   }
 
   async _saveVideoMemory(userId, sessionId, role, content) {
@@ -117,6 +137,7 @@ class PetVideoSmartSearchService {
       ...result,
       agent_mode: 'autonomous_multi_step',
       memory_used: Boolean(prevQuestions.length > 0),
+      personalized_suggestions: this._buildPersonalizedSuggestions(resolvedSpecies, [...prevQuestions, cleanQuery]),
       agent_trace: agentTrace,
     };
   }

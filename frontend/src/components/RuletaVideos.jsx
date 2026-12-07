@@ -229,6 +229,7 @@ export function RuletaVideos() {
   const [modoDemo, setModoDemo] = useState(true);
   const [mensajesChat, setMensajesChat] = useState([]);
   const [trazaAgente, setTrazaAgente] = useState([]);
+  const [sugerenciasMemoria, setSugerenciasMemoria] = useState(null);
   const [ultimoTema, setUltimoTema] = useState(null);
   const [busquedaActiva, setBusquedaActiva] = useState(false);
   const busquedaActivaRef = useRef(false);
@@ -478,7 +479,16 @@ export function RuletaVideos() {
       // 2. Consulta al flujo de búsqueda existente (/api/pet-videos/smart-search sin inventar externos)
       let respBackend = null;
       try {
-        respBackend = await api.post('/pet-videos/smart-search', { text: qCatalogo, allow_youtube: true });
+        let vidSession = 'video_default';
+        try {
+          vidSession = localStorage.getItem('synodos_video_agent_session') || `vid_${Date.now()}`;
+          localStorage.setItem('synodos_video_agent_session', vidSession);
+        } catch {}
+        respBackend = await api.post('/pet-videos/smart-search', {
+          text: qCatalogo,
+          allow_youtube: true,
+          session_id: vidSession
+        });
       } catch {
         respBackend = null;
       }
@@ -490,6 +500,9 @@ export function RuletaVideos() {
       setModoDemo(!usaGeminiReal);
       if (Array.isArray(respBackend?.agent_trace)) {
         setTrazaAgente(respBackend.agent_trace);
+      }
+      if (Array.isArray(respBackend?.personalized_suggestions) && respBackend.personalized_suggestions.length >= 2) {
+        setSugerenciasMemoria(respBackend.personalized_suggestions.slice(0, 2));
       }
 
       // Cruzar coincidencias verificadas del catálogo aprobado
@@ -1306,20 +1319,32 @@ export function RuletaVideos() {
           {buscandoGemini && <div className="syn-ai-loading-bar w-full mt-2" />}
 
           <div className="gxw-chat__sugerencias" aria-label={t('videos.sugerenciasAria')}>
-            <span className="gxw-chat__sug-label">{t('videos.sugerenciasLabel')}</span>
+            <span className="gxw-chat__sug-label">
+              {sugerenciasMemoria ? 'Para ti (Memoria IA):' : t('videos.sugerenciasLabel')}
+            </span>
             <button
               type="button"
               className="gxw-chat__chip"
-              onClick={() => buscarVideoConGemini(t('videos.sugerencia1'), 'Juegos para mi perro en casa')}
+              onClick={() =>
+                buscarVideoConGemini(
+                  sugerenciasMemoria ? sugerenciasMemoria[0] : t('videos.sugerencia1'),
+                  sugerenciasMemoria ? sugerenciasMemoria[0] : 'Juegos para mi perro en casa'
+                )
+              }
             >
-              {t('videos.sugerencia1')}
+              {sugerenciasMemoria ? sugerenciasMemoria[0] : t('videos.sugerencia1')}
             </button>
             <button
               type="button"
               className="gxw-chat__chip"
-              onClick={() => buscarVideoConGemini(t('videos.sugerencia2'), 'Cómo acostumbrar a mi gato a la transportadora')}
+              onClick={() =>
+                buscarVideoConGemini(
+                  sugerenciasMemoria ? sugerenciasMemoria[1] : t('videos.sugerencia2'),
+                  sugerenciasMemoria ? sugerenciasMemoria[1] : 'Cómo acostumbrar a mi gato a la transportadora'
+                )
+              }
             >
-              {t('videos.sugerencia2')}
+              {sugerenciasMemoria ? sugerenciasMemoria[1] : t('videos.sugerencia2')}
             </button>
           </div>
 

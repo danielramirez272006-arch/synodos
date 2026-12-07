@@ -230,11 +230,16 @@ class PetCareVideosController {
       const limit = req.body?.limit ? parseInt(req.body.limit, 10) : (req.query?.limit ? parseInt(req.query.limit, 10) : 5);
       const allowYouTubeFallback = req.body?.allow_youtube !== undefined ? Boolean(req.body.allow_youtube) : true;
 
+      const userId = req.user?.id || req.user?.sub || req.body?.user_id || null;
+      const sessionId = req.body?.session_id || (userId ? `user:${userId}` : 'video_default');
+
       const result = await petCareVideosService.smartSearch({
         text,
         species,
         limit,
-        allowYouTubeFallback
+        allowYouTubeFallback,
+        userId,
+        sessionId
       });
 
       return success(res, result);
