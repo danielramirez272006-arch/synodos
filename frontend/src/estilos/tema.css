@@ -320,9 +320,31 @@
 :root[data-tema='oscuro'] input,
 :root[data-tema='oscuro'] select,
 :root[data-tema='oscuro'] textarea {
-  background-color: #162032 !important;
+  background-color: #0B0F17 !important;
   color: #FFFFFF !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+:root[data-tema='oscuro'] .bg-\[\#090D14\],
+:root[data-tema='oscuro'] .bg-\[\#0D131F\],
+:root[data-tema='oscuro'] .bg-slate-950,
+:root[data-tema='oscuro'] footer {
+  background-color: #04060A !important;
+}
+
+:root[data-tema='oscuro'] .bg-\[\#0F172A\],
+:root[data-tema='oscuro'] .bg-\[\#111827\],
+:root[data-tema='oscuro'] .bg-\[\#111827\]\/95,
+:root[data-tema='oscuro'] .bg-\[\#111827\]\/90,
+:root[data-tema='oscuro'] .bg-\[\#111827\]\/80,
+:root[data-tema='oscuro'] .bg-\[\#162032\],
+:root[data-tema='oscuro'] .bg-slate-900,
+:root[data-tema='oscuro'] .bg-slate-900\/90,
+:root[data-tema='oscuro'] .bg-slate-900\/80,
+:root[data-tema='oscuro'] .bg-gray-900,
+:root[data-tema='oscuro'] header,
+:root[data-tema='oscuro'] aside {
+  background-color: #080B12 !important;
 }
 
 :root[data-tema='oscuro'] input::placeholder,
