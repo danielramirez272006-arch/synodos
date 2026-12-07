@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -15,7 +15,7 @@ import {
 import { TelemetriaHero } from '../components/TelemetriaHero';
 import { BuscadorIARestaurantes } from '../components/BuscadorIARestaurantes';
 import { CopilotoBruno } from '../components/CopilotoBruno';
-import { RuletaVideos } from '../components/RuletaVideos';
+const RuletaVideos = lazy(() => import('../components/RuletaVideos').then((m) => ({ default: m.RuletaVideos })));
 import { PageWrapper } from '../components/PageWrapper';
 import { Button } from '../components/ui/Button';
 import { useTema } from '../context/TemaContext';
@@ -254,7 +254,9 @@ export function Home() {
       </section>
 
       {/* 4. RULETA DE VIDEOS EDUCATIVOS + COPILOTO ARGOS */}
-      <RuletaVideos />
+      <Suspense fallback={<div className="h-80 rounded-3xl bg-white/5 animate-pulse" />}>
+        <RuletaVideos />
+      </Suspense>
       <CopilotoBruno />
 
       {/* 5. BANNER CTA COMPACTO */}
