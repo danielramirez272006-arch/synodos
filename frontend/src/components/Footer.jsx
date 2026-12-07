@@ -83,7 +83,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to={isLoggedIn ? '/usuario?tab=cuenta' : '/acceso'} className={`${claseHoverLink} transition-colors`}>
+                <Link to={isLoggedIn ? '/usuario?tab=mascota' : '/acceso'} className={`${claseHoverLink} transition-colors`}>
                   {t('footer.bovedaPasaporte')}
                 </Link>
               </li>
