@@ -199,29 +199,42 @@ export function ExplorarPage() {
 
   return (
     <PageWrapper className="space-y-8">
-      {/* Encabezado Principal */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-current/10">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#501228] text-white border border-[#F27B91]/30 mb-2">
-            <Compass className="w-3.5 h-3.5 text-[#F27B91]" />
-            <span>{t('explorar.tag')}</span>
+      {/* Encabezado Visual Vibrante */}
+      <div className="synodos-animated-border synodos-sheen relative rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-lg p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/95 dark:bg-[#0F172A]/90">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="w-full sm:w-36 h-24 rounded-2xl overflow-hidden shrink-0 synodos-kenburns border border-white/15 shadow-md">
+            <img
+              src="/imagenes/experiencia-terrazas.svg"
+              alt="Explorar Terrazas Pet-Friendly"
+              className="w-full h-full object-cover"
+            />
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight">
-            {t('explorar.titulo')}
-          </h1>
-          <p className="text-sm opacity-75 mt-1 font-sans">
-            {t('explorar.subtitulo')}
-          </p>
+          <div>
+            <div
+              className="synodos-badge-pulse inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-[#501228] via-[#9F1239] to-[#D97706] shadow-sm mb-2"
+              style={{ color: '#FFFFFF' }}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>{t('explorar.tag')}</span>
+            </div>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight">
+              <span className="synodos-gradient-text">{t('explorar.titulo')}</span>
+            </h1>
+            <p className="text-xs sm:text-sm opacity-75 mt-1 font-sans">
+              {t('explorar.subtitulo')}
+            </p>
+          </div>
         </div>
 
         {/* Botón Toggle para Mapa Complementario */}
-        <div className="flex items-center gap-3 self-start sm:self-auto">
+        <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
           <button
             type="button"
             onClick={() => setMostrarMapaComplementario(!mostrarMapaComplementario)}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border transition-all ${
+            style={mostrarMapaComplementario ? { color: '#FFFFFF' } : undefined}
+            className={`synodos-chip-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
               mostrarMapaComplementario
-                ? 'bg-[#501228] text-white border-[#F27B91]/40'
+                ? 'bg-[#501228] text-white border-[#F27B91]/40 shadow-sm'
                 : 'border-current/20 hover:bg-current/5'
             }`}
           >

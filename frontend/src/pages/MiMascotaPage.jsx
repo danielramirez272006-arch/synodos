@@ -257,19 +257,31 @@ export function MiMascotaPage() {
 
   return (
     <PageWrapper className="space-y-8 pb-24">
-      {/* Encabezado */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-current/10">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#501228] text-white border border-[#F27B91]/30 mb-2">
-            <Dog className="w-3.5 h-3.5 text-[#F27B91]" />
-            <span>{t('mascotaPage.tag')}</span>
+      {/* Encabezado Visual Vibrante */}
+      <div className="synodos-animated-border synodos-sheen relative rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-lg p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white/95 dark:bg-[#0F172A]/90">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="w-full sm:w-36 h-24 rounded-2xl overflow-hidden shrink-0 synodos-kenburns border border-white/15 shadow-md">
+            <img
+              src="/imagenes/pasaporte-digital-art.svg"
+              alt="Pasaporte Digital Mascota"
+              className="w-full h-full object-cover"
+            />
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight">
-            {t('mascotaPage.titulo')}
-          </h1>
-          <p className="text-sm opacity-75 mt-1 font-sans">
-            {t('mascotaPage.subtitulo')}
-          </p>
+          <div>
+            <div
+              className="synodos-badge-pulse inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-[#501228] via-[#9F1239] to-[#D97706] shadow-sm mb-2"
+              style={{ color: '#FFFFFF' }}
+            >
+              <Dog className="w-3.5 h-3.5" />
+              <span>{t('mascotaPage.tag')}</span>
+            </div>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight">
+              <span className="synodos-gradient-text">{t('mascotaPage.titulo')}</span>
+            </h1>
+            <p className="text-xs sm:text-sm opacity-75 mt-1 font-sans">
+              {t('mascotaPage.subtitulo')}
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
@@ -394,6 +406,7 @@ export function MiMascotaPage() {
                   key={id}
                   type="button"
                   onClick={() => setSeccionActiva(id)}
+                  style={activa ? { color: '#FFFFFF' } : undefined}
                   className={`relative px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
                     activa
                       ? 'text-white'
@@ -1165,7 +1178,10 @@ export function MiMascotaPage() {
                     </button>
                     <div className="space-y-0.5 text-xs">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#501228] text-[#F27B91]">
+                        <span
+                          className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-[#501228] shadow-2xs"
+                          style={{ color: '#FFFFFF' }}
+                        >
                           {labelCategoriaRec(rec.categoria)}
                         </span>
                         <span className="font-mono text-[11px] opacity-75">
