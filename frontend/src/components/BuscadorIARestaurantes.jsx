@@ -564,34 +564,36 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
                 return (
                   <article
                     key={favId}
-                    className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 ${pastelClase} ${
+                    className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 overflow-hidden min-w-0 ${pastelClase} ${
                       idx === 0 ? 'ring-2 ring-[#F27B91]/55' : ''
                     }`}
                   >
-                    <div className="space-y-2">
-                      {idx === 0 && (
-                        <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#55152D] text-white shadow-sm">
-                          <Award className="w-3 h-3 text-[#FDE047]" />
-                          <span>Mejor Match #1</span>
-                        </div>
-                      )}
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#F27B91]">
-                            {lugar.category}{distKm != null ? ` • ~${distKm} km` : ''}
+                    <div className="space-y-2 min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {idx === 0 && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#55152D] text-white shadow-sm shrink-0">
+                            <Award className="w-3 h-3 text-[#FDE047]" />
+                            <span>Mejor Match #1</span>
                           </span>
-                          <h3 className="font-serif font-bold text-base leading-snug">{lugar.name}</h3>
-                        </div>
+                        )}
                         <span
-                          className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                          title={lugar.pet_friendly_status}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border max-w-full min-w-0 ${
                             esClaro
                               ? 'bg-emerald-600/10 text-emerald-800 border-emerald-600/25'
                               : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
                           }`}
                         >
-                          <PawPrint className="w-2.5 h-2.5" />
-                          {lugar.pet_friendly_status}
+                          <PawPrint className="w-2.5 h-2.5 shrink-0" />
+                          <span className="truncate">{lugar.pet_friendly_status}</span>
                         </span>
+                      </div>
+
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-[#F27B91] truncate">
+                          {lugar.category}{distKm != null ? ` • ~${distKm} km` : ''}
+                        </span>
+                        <h3 className="font-serif font-bold text-base leading-snug break-words">{lugar.name}</h3>
                       </div>
 
                       <p className="text-xs opacity-80 flex items-center gap-1">
