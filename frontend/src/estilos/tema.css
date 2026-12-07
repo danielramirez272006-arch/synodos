@@ -216,30 +216,30 @@
 :root[data-tema='oscuro'] .gotox-layout-publico,
 :root[data-tema='oscuro'] .tema-publico,
 :root[data-tema='oscuro'] .panel-admin {
-  background-color: #090D14 !important;
+  background-color: #04060A !important;
   color: #E8EDF5 !important;
 }
 
 :root[data-tema='oscuro'] section.bg-gradient-to-b,
 :root[data-tema='oscuro'] .gotox-hero-section {
-  background-image: linear-gradient(to bottom, #111827 0%, #0D131F 55%, #090D14 100%) !important;
-  background-color: #090D14 !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  background-image: linear-gradient(to bottom, #090C14 0%, #06080E 55%, #04060A 100%) !important;
+  background-color: #04060A !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
 }
 
 /* Neutralizar gradientes claros en modo oscuro */
 :root[data-tema='oscuro'] .from-white,
 :root[data-tema='oscuro'] .from-slate-50,
 :root[data-tema='oscuro'] .to-\[\#FAF9FE\] {
-  --tw-gradient-from: #111827 !important;
-  --tw-gradient-to: #0D131F !important;
+  --tw-gradient-from: #0A0D14 !important;
+  --tw-gradient-to: #06080E !important;
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
 
 :root[data-tema='oscuro'] .consola-ia-card {
-  background-color: #111827 !important;
+  background-color: #0A0D14 !important;
   background-image: none !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 :root[data-tema='oscuro'] .bg-white,
@@ -247,20 +247,20 @@
 :root[data-tema='oscuro'] .bg-white\/90,
 :root[data-tema='oscuro'] .bg-white\/85,
 :root[data-tema='oscuro'] .bg-white\/80 {
-  background-color: #111827 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: #0A0D14 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 :root[data-tema='oscuro'] .bg-slate-50,
 :root[data-tema='oscuro'] .bg-slate-50\/90,
 :root[data-tema='oscuro'] .bg-slate-50\/80,
 :root[data-tema='oscuro'] .bg-slate-100 {
-  background-color: #162032 !important;
+  background-color: #0F141F !important;
 }
 
 :root[data-tema='oscuro'] .bg-\[\#FDF2F4\] {
-  background-color: #162032 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: #0F141F !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 :root[data-tema='oscuro'] .border-\[\#F9E2E8\] {
@@ -834,8 +834,8 @@
 }
 
 [data-tema='oscuro'] .syn-pill-search {
-  background: rgba(15, 23, 42, 0.62);
-  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(6, 9, 15, 0.78);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 [data-tema='oscuro'] .syn-pill-search:focus-within,
@@ -847,7 +847,7 @@
 }
 
 [data-tema='oscuro'] .syn-pill-search:focus-within {
-  background: rgba(15, 23, 42, 0.82);
+  background: rgba(10, 14, 22, 0.92);
 }
 
 .syn-pill-search__input,
