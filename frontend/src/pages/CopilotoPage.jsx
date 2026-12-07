@@ -362,7 +362,10 @@ export function CopilotoPage() {
 
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF2F4] dark:bg-[#55152D]/30 text-[#501228] dark:text-[#F27B91] border border-[#F9E2E8] dark:border-[#55152D]/50 text-xs font-semibold">
+                  <div
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#501228] via-[#9F1239] to-[#D97706] text-xs font-bold shadow-sm"
+                    style={{ color: '#FFFFFF' }}
+                  >
                     <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{t('copiloto.badge')}</span>
                   </div>
@@ -376,7 +379,8 @@ export function CopilotoPage() {
                   </button>
                 </div>
                 <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#E8EDF5] tracking-tight">
-                  {t('copiloto.titulo')}
+                  {t('copiloto.titulo')}{' '}
+                  <span className="synodos-gradient-text">IA & Voz</span>
                 </h1>
                 <p className="text-xs sm:text-sm text-[#94A3B8] max-w-xl">
                   {t('copiloto.subtitulo')}
@@ -424,6 +428,62 @@ export function CopilotoPage() {
               >
                 <Camera className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Detector Visual IA</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================
+          TARJETA VISUAL DE CAPACIDADES IA DE ARGOS
+          ============================================================ */}
+      <section className="max-w-[1100px] mx-auto px-4 sm:px-6">
+        <div className="synodos-animated-border relative rounded-3xl overflow-hidden border border-white/10 shadow-xl grid grid-cols-1 md:grid-cols-12 bg-[#0F172A]/90">
+          <div className="md:col-span-5 relative h-44 md:h-auto overflow-hidden">
+            <img
+              src="/imagenes/copiloto-argos-art.svg"
+              alt="Copiloto Argos IA y Telemetría"
+              className="w-full h-full object-cover"
+            />
+            <span
+              className="absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r from-indigo-600 to-rose-500 shadow-md"
+              style={{ color: '#FFFFFF' }}
+            >
+              Motor Argos • 10 Idiomas
+            </span>
+          </div>
+          <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-center space-y-3 text-left">
+            <h2 className="font-serif text-xl sm:text-2xl font-bold text-white">
+              Asistencia inteligente en tiempo real{' '}
+              <span className="synodos-gradient-text">para cada paseo</span>
+            </h2>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Combina respuestas clínicas rápidas con voz natural, cálculo de riesgo térmico según la raza y análisis visual de fotografías con Gemini Vision.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setModoVista('chat')}
+                className="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-gradient-to-r from-[#501228] to-[#9F1239] shadow-xs cursor-pointer"
+                style={{ color: '#FFFFFF' }}
+              >
+                Chat & Voz
+              </button>
+              <button
+                type="button"
+                onClick={() => setModoVista('calculador')}
+                className="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-gradient-to-r from-amber-600 to-orange-500 shadow-xs cursor-pointer"
+                style={{ color: '#FFFFFF' }}
+              >
+                Calculador Térmico
+              </button>
+              <button
+                type="button"
+                onClick={() => setModoVista('detector')}
+                className="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-gradient-to-r from-emerald-600 to-teal-500 shadow-xs cursor-pointer"
+                style={{ color: '#FFFFFF' }}
+              >
+                Detector Visual IA
               </button>
             </div>
           </div>

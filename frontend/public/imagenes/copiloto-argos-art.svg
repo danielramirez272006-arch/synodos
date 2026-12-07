@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" fill="none">
+  <defs>
+    <linearGradient id="bgCop" x1="0" y1="0" x2="800" y2="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="52%" stop-color="#701A75"/>
+      <stop offset="100%" stop-color="#E11D48"/>
+    </linearGradient>
+    <linearGradient id="waveCop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#F472B6"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="460" rx="32" fill="url(#bgCop)"/>
+  <circle cx="400" cy="220" r="145" fill="#F472B6" opacity="0.18"/>
+  <circle cx="400" cy="220" r="105" stroke="#FDE68A" stroke-width="2" stroke-dasharray="10 10" opacity="0.6"/>
+  <!-- Voice & Telemetry Waves -->
+  <path d="M80 230 Q180 150 280 230 T480 230 T720 230" stroke="url(#waveCop)" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M80 255 Q200 325 320 255 T560 255 T720 255" stroke="#6EE7B7" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <!-- Central AI Core Badge -->
+  <circle cx="400" cy="220" r="64" fill="#FFFDF9"/>
+  <circle cx="400" cy="220" r="48" fill="#501228"/>
+  <circle cx="384" cy="212" r="6" fill="#FDE68A"/>
+  <circle cx="416" cy="212" r="6" fill="#FDE68A"/>
+  <path d="M386 232 Q400 244 414 232" stroke="#F27B91" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Floating Telemetry Pills -->
+  <rect x="120" y="96" width="140" height="44" rx="22" fill="#FFFDF9" opacity="0.94"/>
+  <circle cx="146" cy="118" r="10" fill="#F59E0B"/>
+  <rect x="166" y="113" width="72" height="10" rx="5" fill="#1E1B4B"/>
+  <rect x="540" y="320" width="146" height="44" rx="22" fill="#FFFDF9" opacity="0.94"/>
+  <circle cx="566" cy="342" r="10" fill="#10B981"/>
+  <rect x="586" y="337" width="78" height="10" rx="5" fill="#065F46"/>
+</svg>

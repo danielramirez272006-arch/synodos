@@ -162,7 +162,10 @@ export function Home() {
         />
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 relative z-10">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#501228] via-[#9F1239] to-[#D97706] text-white shadow-sm mb-2">
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#501228] via-[#9F1239] to-[#D97706] shadow-sm mb-2"
+              style={{ color: '#FFFFFF' }}
+            >
               <Sparkles className="w-3.5 h-3.5" />
               Experiencia Visual Costa Rica
             </span>
