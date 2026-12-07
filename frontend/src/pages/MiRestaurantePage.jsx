@@ -1,0 +1,782 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Store,
+  Plus,
+  Camera,
+  Trash2,
+  MapPin,
+  PhoneCall,
+  Clock,
+  CheckCircle2,
+  AlertTriangle,
+  Edit3,
+  Save,
+  Eye,
+  Dog,
+  Sparkles,
+  ImagePlus,
+  Link2,
+  Volume2,
+  Utensils
+} from 'lucide-react';
+import { PageWrapper } from '../components/PageWrapper';
+import { LugarFoto } from '../components/LugarFoto';
+import { ModalDetalleLugar } from '../components/ModalDetalleLugar';
+import { useTema } from '../context/TemaContext';
+import { useSesion } from '../hooks/useSesion';
+import { ownerPlacesService } from '../shared/services/owner-places-service';
+import { fileToCompressedDataUrl } from '../shared/services/pet-vision-service';
+
+const CATEGORIAS_LOCAL = [
+  'Cafetería & Bistro',
+  'Restaurante Familiar',
+  'Terraza & Bar',
+  'Pastelería & Brunch',
+  'Heladería & Café',
+  'Gastro-Pub Pet-Friendly'
+];
+
+const ZONAS_GAM = [
+  'Barrio Escalante',
+  'San Pedro',
+  'Sabana / Rohrmoser',
+  'Curridabat',
+  'Escazú',
+  'Santa Ana',
+  'Heredia',
+  'Cartago',
+  'Alajuela'
+];
+
+export function MiRestaurantePage() {
+  const { esClaro, esMorado } = useTema();
+  const { usuario } = useSesion();
+  const fileInputNewRef = useRef(null);
+  const fileInputAddPhotoRef = useRef(null);
+
+  const [restaurantes, setRestaurantes] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [mostrarFormNuevo, setMostrarFormNuevo] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [mensajeOk, setMensajeOk] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  // Formulario de nuevo restaurante
+  const [nuevoLocal, setNuevoLocal] = useState({
+    name: '',
+    category: 'Cafetería & Bistro',
+    district: 'Barrio Escalante',
+    address: '',
+    phone: '',
+    schedule_info: 'Lun - Dom 8:00 a.m. - 9:00 p.m.',
+    price_level: '$$',
+    pet_friendly: 'si',
+    decibelios: '52',
+    menu_pet: '',
+    descripcion: '',
+    photos: []
+  });
+  const [urlFotoNueva, setUrlFotoNueva] = useState('');
+
+  // Edición de restaurante existente
+  const [editandoId, setEditandoId] = useState(null);
+  const [formEdit, setFormEdit] = useState({});
+  const [targetPhotoPlaceId, setTargetPhotoPlaceId] = useState(null);
+  const [lugarPreview, setLugarPreview] = useState(null);
+
+  const cargarMisRestaurantes = useCallback(async () => {
+    setCargando(true);
+    try {
+      const lista = await ownerPlacesService.getMyPlaces();
+      setRestaurantes(lista);
+      if (lista.length === 0) setMostrarFormNuevo(true);
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    cargarMisRestaurantes();
+  }, [cargarMisRestaurantes]);
+
+  const cardBg = esClaro
+    ? 'bg-white border-slate-200 text-slate-800'
+    : esMorado
+      ? 'bg-[#180A14] border-[#F27B91]/25 text-[#FDF2F6]'
+      : 'bg-[#111827] border-white/10 text-[#E8EDF5]';
+
+  const inputCls = esClaro
+    ? 'bg-slate-50 border-slate-300 text-slate-900'
+    : esMorado
+      ? 'bg-[#24111E] border-[#F27B91]/25 text-[#FDF2F6]'
+      : 'bg-[#162032] border-white/15 text-[#E8EDF5]';
+
+  const handleSubirFotosNuevo = async (e) => {
+    const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
+    if (files.length === 0) return;
+    try {
+      const urls = await Promise.all(files.slice(0, 6 - nuevoLocal.photos.length).map((f) => fileToCompressedDataUrl(f, 1200, 0.82)));
+      setNuevoLocal((prev) => ({ ...prev, photos: [...prev.photos, ...urls].slice(0, 6) }));
+    } catch (err) {
+      setErrorMsg(err?.message || 'No se pudieron procesar las imágenes.');
+    } finally {
+      if (fileInputNewRef.current) fileInputNewRef.current.value = '';
+    }
+  };
+
+  const handleAgregarUrlNuevo = () => {
+    const clean = urlFotoNueva.trim();
+    if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
+      setErrorMsg('Ingresa una URL válida que empiece por http:// o https://');
+      return;
+    }
+    setErrorMsg('');
+    setNuevoLocal((prev) => ({ ...prev, photos: [...prev.photos, clean].slice(0, 6) }));
+    setUrlFotoNueva('');
+  };
+
+  const handleCrearRestaurante = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setMensajeOk('');
+    if (!nuevoLocal.name.trim() || !nuevoLocal.address.trim()) {
+      setErrorMsg('El nombre y la dirección exacta del restaurante son obligatorios.');
+      return;
+    }
+    setGuardando(true);
+    try {
+      await ownerPlacesService.createPlace({
+        ...nuevoLocal,
+        decibelios: Number(nuevoLocal.decibelios) || 52
+      });
+      setMensajeOk(`¡Restaurante "${nuevoLocal.name}" agregado y publicado en Synodos!`);
+      setNuevoLocal({
+        name: '',
+        category: 'Cafetería & Bistro',
+        district: 'Barrio Escalante',
+        address: '',
+        phone: '',
+        schedule_info: 'Lun - Dom 8:00 a.m. - 9:00 p.m.',
+        price_level: '$$',
+        pet_friendly: 'si',
+        decibelios: '52',
+        menu_pet: '',
+        descripcion: '',
+        photos: []
+      });
+      setMostrarFormNuevo(false);
+      await cargarMisRestaurantes();
+    } catch (err) {
+      setErrorMsg(err?.message || 'No se pudo registrar el restaurante.');
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const handleGuardarEdicion = async (e) => {
+    e.preventDefault();
+    if (!editandoId) return;
+    setGuardando(true);
+    setErrorMsg('');
+    setMensajeOk('');
+    try {
+      await ownerPlacesService.updatePlace(editandoId, formEdit);
+      setMensajeOk('Datos del restaurante actualizados correctamente.');
+      setEditandoId(null);
+      await cargarMisRestaurantes();
+    } catch (err) {
+      setErrorMsg(err?.message || 'No se pudieron guardar los cambios.');
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const handleSubirFotoExistente = async (e) => {
+    const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
+    if (!targetPhotoPlaceId || files.length === 0) return;
+    setErrorMsg('');
+    try {
+      const urls = await Promise.all(files.slice(0, 4).map((f) => fileToCompressedDataUrl(f, 1200, 0.82)));
+      await ownerPlacesService.addPhotos(targetPhotoPlaceId, urls, 'Foto oficial del propietario');
+      setMensajeOk('Imágenes agregadas a la galería de tu restaurante.');
+      await cargarMisRestaurantes();
+    } catch (err) {
+      setErrorMsg(err?.message || 'No se pudieron subir las fotografías.');
+    } finally {
+      setTargetPhotoPlaceId(null);
+      if (fileInputAddPhotoRef.current) fileInputAddPhotoRef.current.value = '';
+    }
+  };
+
+  const handleEliminarFoto = async (placeId, photoId) => {
+    await ownerPlacesService.removePhoto(placeId, photoId);
+    setMensajeOk('Fotografía eliminada de la galería.');
+    await cargarMisRestaurantes();
+  };
+
+  const convertirAPreviewLugar = (p) => {
+    const meta = p.attributes_metadata || {};
+    const fotos = (p.owner_photos || []).map((ph) => ph.photo_url).filter(Boolean);
+    return {
+      id: p.id,
+      nombre: p.name,
+      categoria: p.category,
+      zona: p.district || 'GAM',
+      direccion: p.address,
+      telefono: p.phone,
+      horario: p.schedule_info,
+      rangoPrecio: p.price_level || '$$',
+      decibelios: meta.decibelios || 52,
+      nivelRuido: (meta.decibelios || 52) <= 55 ? 'Tranquilo' : 'Moderado',
+      petFriendly: meta.petFriendly || 'si',
+      verificado: true,
+      insignia: 'Local del Propietario',
+      descripcion: meta.descripcion || 'Establecimiento registrado por su propietario en Synodos.',
+      imagen: fotos[0] || p.photo_url || null,
+      galeria: fotos,
+      lat: p.lat || 9.9333,
+      lng: p.lng || -84.0833,
+      aforoActual: 4,
+      aforoMax: 12,
+      tiempoEstimado: '60 - 90 min'
+    };
+  };
+
+  const totalFotos = restaurantes.reduce((acc, r) => acc + (r.owner_photos?.length || (r.photo_url ? 1 : 0)), 0);
+
+  return (
+    <PageWrapper className="space-y-8 pb-24">
+      <input
+        ref={fileInputAddPhotoRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        onChange={handleSubirFotoExistente}
+        className="hidden"
+      />
+
+      {/* Cabecera Portal del Propietario */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-current/10">
+        <div>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#501228] text-white border border-[#F27B91]/30 mb-2">
+            <Store className="w-3.5 h-3.5 text-[#F27B91]" />
+            <span>Portal del Propietario • Synodos</span>
+          </div>
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight">
+            Mi Restaurante &amp; Galería Oficial
+          </h1>
+          <p className="text-sm opacity-75 mt-1">
+            Administra tus locales, sube fotografías reales de tu restaurante, actualiza horarios y destaca tu política pet-friendly.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setMostrarFormNuevo((v) => !v)}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold bg-[#501228] text-white hover:bg-[#6E1E3A] border border-[#F27B91]/40 shadow-md transition-all self-start sm:self-auto cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>{mostrarFormNuevo ? 'Ocultar formulario' : 'Agregar Restaurante'}</span>
+        </button>
+      </div>
+
+      {/* Métricas rápidas */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className={`p-4 rounded-2xl border flex items-center gap-3.5 ${cardBg}`}>
+          <div className="w-11 h-11 rounded-2xl bg-[#501228]/15 text-[#F27B91] flex items-center justify-center shrink-0">
+            <Store className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[11px] uppercase tracking-wider opacity-65 block font-semibold">Restaurantes</span>
+            <strong className="text-xl font-bold">{restaurantes.length}</strong>
+          </div>
+        </div>
+        <div className={`p-4 rounded-2xl border flex items-center gap-3.5 ${cardBg}`}>
+          <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+            <Camera className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[11px] uppercase tracking-wider opacity-65 block font-semibold">Fotos publicadas</span>
+            <strong className="text-xl font-bold">{totalFotos}</strong>
+          </div>
+        </div>
+        <div className={`p-4 rounded-2xl border flex items-center gap-3.5 ${cardBg}`}>
+          <div className="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+            <Sparkles className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[11px] uppercase tracking-wider opacity-65 block font-semibold">Propietario</span>
+            <strong className="text-sm font-bold truncate block">{usuario?.nombre || 'Comercio Verificado'}</strong>
+          </div>
+        </div>
+      </div>
+
+      {mensajeOk && (
+        <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span className="font-semibold">{mensajeOk}</span>
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-400 text-xs flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span className="font-semibold">{errorMsg}</span>
+        </div>
+      )}
+
+      {/* Formulario para agregar nuevo restaurante */}
+      {mostrarFormNuevo && (
+        <form onSubmit={handleCrearRestaurante} className={`p-6 sm:p-8 rounded-3xl border shadow-lg space-y-5 ${cardBg}`}>
+          <div className="flex items-center justify-between pb-3 border-b border-current/10">
+            <div className="flex items-center gap-2">
+              <Store className="w-5 h-5 text-[#F27B91]" />
+              <h2 className="font-serif font-bold text-xl">Registrar Nuevo Restaurante</h2>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+            <div>
+              <label className="block font-semibold opacity-75 mb-1">Nombre del restaurante *</label>
+              <input
+                type="text"
+                required
+                value={nuevoLocal.name}
+                onChange={(e) => setNuevoLocal({ ...nuevoLocal, name: e.target.value })}
+                placeholder="Ej. Café Jardín Escalante"
+                className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
+              />
+            </div>
+            <div>
+              <label className="block font-semibold opacity-75 mb-1">Categoría</label>
+              <select
+                value={nuevoLocal.category}
+                onChange={(e) => setNuevoLocal({ ...nuevoLocal, category: e.target.value })}
+                className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
+              >
+                {CATEGORIAS_LOCAL.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block font-semibold opacity-75 mb-1">Zona GAM</label>
+              <select
+                value={nuevoLocal.district}
+                onChange={(e) => setNuevoLocal({ ...nuevoLocal, district: e.target.value })}
+                className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
+              >
+                {ZONAS_GAM.map((z) => <option key={z} value={z}>{z}</option>)}
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block font-semibold opacity-75 mb-1">Dirección exacta *</label>
+              <input
+                type="text"
+                required
+                value={nuevoLocal.address}
+                onChange={(e) => setNuevoLocal({ ...nuevoLocal, address: e.target.value })}
+                placeholder="Ej. Calle 33, 150m norte del Parque Francia"
+                className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
+              />
+            </div>
+            <div>
+              <label className="block font-semibold opacity-75 mb-1">Teléfono del local</label>
+              <input
+                type="text"
+                value={nuevoLocal.phone}
+                onChange={(e) => setNuevoLocal({ ...nuevoLocal, phone: e.target.value })}
+                placeholder="+506 2222-0000"
+                className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
+              />
+            </div>
+            <div>
+              <label className="block font-semibold opacity-75 mb-1">Horario</label>
+              <input
+                type="text"
+                value={nuevoLocal.schedule_info}
+                onChange={(e) => setNuevoLocal({ ...nuevoLocal, schedule_info: e.target.value })}
+                className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
+              />
+            </div>
+            <div>
+              <label className="block font-semibold opacity-75 mb-1">Política Pet-Friendly</label>
+              <select
+                value={nuevoLocal.pet_friendly}
+                onChange={(e) => setNuevoLocal({ ...nuevoLocal, pet_friendly: e.target.value })}
+                className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
+              >
+                <option value="si">Pet-Friendly (Terraza y/o salón)</option>
+                <option value="solo-humanos">Solo humanos</option>
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block font-semibold opacity-75 mb-1">Precio</label>
+                <select
+                  value={nuevoLocal.price_level}
+                  onChange={(e) => setNuevoLocal({ ...nuevoLocal, price_level: e.target.value })}
+                  className={`w-full px-3 py-2.5 rounded-xl border outline-none ${inputCls}`}
+                >
+                  <option value="$">$ Económico</option>
+                  <option value="$$">$$ Moderado</option>
+                  <option value="$$$">$$$ Gourmet</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold opacity-75 mb-1">Ruido (dB)</label>
+                <input
+                  type="number"
+                  min="30"
+                  max="95"
+                  value={nuevoLocal.decibelios}
+                  onChange={(e) => setNuevoLocal({ ...nuevoLocal, decibelios: e.target.value })}
+                  className={`w-full px-3 py-2.5 rounded-xl border outline-none ${inputCls}`}
+                />
+              </div>
+            </div>
+            <div className="sm:col-span-3">
+              <label className="block font-semibold opacity-75 mb-1">Menú o amenidades para mascotas (opcional)</label>
+              <input
+                type="text"
+                value={nuevoLocal.menu_pet}
+                onChange={(e) => setNuevoLocal({ ...nuevoLocal, menu_pet: e.target.value })}
+                placeholder="Ej. Bowls de agua filtrada, puppuccino sin lactosa, sombra natural..."
+                className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
+              />
+            </div>
+            <div className="sm:col-span-3">
+              <label className="block font-semibold opacity-75 mb-1">Descripción del restaurante</label>
+              <textarea
+                rows={2}
+                value={nuevoLocal.descripcion}
+                onChange={(e) => setNuevoLocal({ ...nuevoLocal, descripcion: e.target.value })}
+                placeholder="Describe el ambiente, especialidad culinaria y comodidades para tus clientes..."
+                className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
+              />
+            </div>
+          </div>
+
+          {/* Subida de imágenes del propietario */}
+          <div className="p-4 rounded-2xl border border-dashed border-current/20 space-y-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold flex items-center gap-1.5">
+                <Camera className="w-4 h-4 text-[#F27B91]" />
+                <span>Imágenes oficiales del restaurante ({nuevoLocal.photos.length}/6)</span>
+              </span>
+              <input
+                ref={fileInputNewRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={handleSubirFotosNuevo}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputNewRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#501228] text-white font-semibold hover:bg-[#6E1E3A] cursor-pointer"
+              >
+                <ImagePlus className="w-3.5 h-3.5" />
+                <span>Subir fotos desde archivo</span>
+              </button>
+            </div>
+
+            <div className="flex gap-2">
+              <input
+                type="url"
+                value={urlFotoNueva}
+                onChange={(e) => setUrlFotoNueva(e.target.value)}
+                placeholder="O pega un enlace URL de foto (https://...)"
+                className={`flex-1 px-3 py-2 rounded-xl border outline-none ${inputCls}`}
+              />
+              <button
+                type="button"
+                onClick={handleAgregarUrlNuevo}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-current/20 font-semibold hover:bg-current/5 cursor-pointer"
+              >
+                <Link2 className="w-3.5 h-3.5" />
+                <span>Agregar URL</span>
+              </button>
+            </div>
+
+            {nuevoLocal.photos.length > 0 && (
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 pt-1">
+                {nuevoLocal.photos.map((src, i) => (
+                  <div key={i} className="relative aspect-square rounded-xl overflow-hidden border border-current/15">
+                    <img src={src} alt={`Foto ${i + 1}`} className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setNuevoLocal((prev) => ({
+                          ...prev,
+                          photos: prev.photos.filter((_, idx) => idx !== i)
+                        }))
+                      }
+                      className="absolute top-1 right-1 p-1 rounded-lg bg-black/75 text-white hover:bg-rose-600 cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={guardando}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-[#501228] text-white hover:bg-[#6E1E3A] border border-[#F27B91]/40 shadow-md cursor-pointer"
+            >
+              <Save className="w-4 h-4" />
+              <span>{guardando ? 'Guardando restaurante...' : 'Guardar y Publicar Restaurante'}</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Lista de Restaurantes del Propietario */}
+      {cargando ? (
+        <div className="p-8 text-center text-xs opacity-70">Cargando tus restaurantes...</div>
+      ) : restaurantes.length === 0 ? (
+        <div className={`p-8 rounded-3xl border text-center space-y-2 ${cardBg}`}>
+          <Store className="w-10 h-10 mx-auto text-[#F27B91] opacity-75" />
+          <p className="font-serif font-bold text-lg">Aún no tienes restaurantes registrados</p>
+          <p className="text-xs opacity-70">Completa el formulario superior para publicar tu primer local y subir sus fotos oficiales.</p>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {restaurantes.map((r) => {
+            const meta = r.attributes_metadata || {};
+            const fotos = r.owner_photos || [];
+            const enEdicion = editandoId === r.id;
+
+            return (
+              <div key={r.id} className={`p-5 sm:p-7 rounded-3xl border shadow-sm space-y-5 ${cardBg}`}>
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  {/* Portada */}
+                  <div className="lg:col-span-4 space-y-3">
+                    <div className="relative h-48 rounded-2xl overflow-hidden border border-current/15 bg-slate-900">
+                      <LugarFoto
+                        src={fotos[0]?.photo_url || r.photo_url || null}
+                        alt={r.name}
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-600 text-white shadow">
+                        Propietario Verificado
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTargetPhotoPlaceId(r.id);
+                        fileInputAddPhotoRef.current?.click();
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border border-[#F27B91]/40 bg-[#501228]/15 hover:bg-[#501228] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <ImagePlus className="w-4 h-4" />
+                      <span>Agregar imágenes del restaurante</span>
+                    </button>
+                  </div>
+
+                  {/* Información + Acciones */}
+                  <div className="lg:col-span-8 space-y-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#F27B91]">
+                          {r.category} • {r.district}
+                        </span>
+                        <h2 className="font-serif font-bold text-2xl mt-0.5">{r.name}</h2>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setLugarPreview(convertirAPreviewLugar(r))}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-current/20 hover:bg-current/5 cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Ver ficha pública</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (enEdicion) {
+                              setEditandoId(null);
+                            } else {
+                              setEditandoId(r.id);
+                              setFormEdit({
+                                name: r.name,
+                                category: r.category,
+                                district: r.district,
+                                address: r.address,
+                                phone: r.phone || '',
+                                schedule_info: r.schedule_info || '',
+                                price_level: r.price_level || '$$',
+                                pet_friendly: meta.petFriendly || 'si',
+                                decibelios: meta.decibelios || 52,
+                                menu_pet: meta.menuPet || '',
+                                descripcion: meta.descripcion || ''
+                              });
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#501228] text-white hover:bg-[#6E1E3A] cursor-pointer"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>{enEdicion ? 'Cancelar' : 'Editar local'}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {enEdicion ? (
+                      <form onSubmit={handleGuardarEdicion} className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-current/10">
+                        <div>
+                          <label className="block opacity-70 mb-1">Nombre</label>
+                          <input
+                            type="text"
+                            value={formEdit.name || ''}
+                            onChange={(e) => setFormEdit({ ...formEdit, name: e.target.value })}
+                            className={`w-full px-3 py-2 rounded-xl border outline-none ${inputCls}`}
+                          />
+                        </div>
+                        <div>
+                          <label className="block opacity-70 mb-1">Teléfono</label>
+                          <input
+                            type="text"
+                            value={formEdit.phone || ''}
+                            onChange={(e) => setFormEdit({ ...formEdit, phone: e.target.value })}
+                            className={`w-full px-3 py-2 rounded-xl border outline-none ${inputCls}`}
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="block opacity-70 mb-1">Dirección</label>
+                          <input
+                            type="text"
+                            value={formEdit.address || ''}
+                            onChange={(e) => setFormEdit({ ...formEdit, address: e.target.value })}
+                            className={`w-full px-3 py-2 rounded-xl border outline-none ${inputCls}`}
+                          />
+                        </div>
+                        <div>
+                          <label className="block opacity-70 mb-1">Horario</label>
+                          <input
+                            type="text"
+                            value={formEdit.schedule_info || ''}
+                            onChange={(e) => setFormEdit({ ...formEdit, schedule_info: e.target.value })}
+                            className={`w-full px-3 py-2 rounded-xl border outline-none ${inputCls}`}
+                          />
+                        </div>
+                        <div>
+                          <label className="block opacity-70 mb-1">Política Pet-Friendly</label>
+                          <select
+                            value={formEdit.pet_friendly || 'si'}
+                            onChange={(e) => setFormEdit({ ...formEdit, pet_friendly: e.target.value })}
+                            className={`w-full px-3 py-2 rounded-xl border outline-none ${inputCls}`}
+                          >
+                            <option value="si">Pet-Friendly</option>
+                            <option value="solo-humanos">Solo humanos</option>
+                          </select>
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="block opacity-70 mb-1">Menú / Amenidades para mascotas</label>
+                          <input
+                            type="text"
+                            value={formEdit.menu_pet || ''}
+                            onChange={(e) => setFormEdit({ ...formEdit, menu_pet: e.target.value })}
+                            className={`w-full px-3 py-2 rounded-xl border outline-none ${inputCls}`}
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="block opacity-70 mb-1">Descripción</label>
+                          <textarea
+                            rows={2}
+                            value={formEdit.descripcion || ''}
+                            onChange={(e) => setFormEdit({ ...formEdit, descripcion: e.target.value })}
+                            className={`w-full px-3 py-2 rounded-xl border outline-none ${inputCls}`}
+                          />
+                        </div>
+                        <div className="sm:col-span-2 flex justify-end">
+                          <button
+                            type="submit"
+                            disabled={guardando}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
+                          >
+                            <Save className="w-3.5 h-3.5" />
+                            <span>{guardando ? 'Guardando...' : 'Guardar cambios'}</span>
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <div className="space-y-3 text-xs">
+                        {meta.descripcion && <p className="opacity-85 leading-relaxed">{meta.descripcion}</p>}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <p className="flex items-center gap-1.5 opacity-80">
+                            <MapPin className="w-3.5 h-3.5 text-[#F27B91] shrink-0" />
+                            <span>{r.address}</span>
+                          </p>
+                          <p className="flex items-center gap-1.5 opacity-80">
+                            <Clock className="w-3.5 h-3.5 text-[#F27B91] shrink-0" />
+                            <span>{r.schedule_info}</span>
+                          </p>
+                          {r.phone && (
+                            <p className="flex items-center gap-1.5 opacity-80">
+                              <PhoneCall className="w-3.5 h-3.5 text-[#F27B91] shrink-0" />
+                              <span>{r.phone}</span>
+                            </p>
+                          )}
+                          <p className="flex items-center gap-1.5 opacity-80">
+                            <Dog className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            <span>{meta.petFriendly === 'solo-humanos' ? 'Solo humanos' : 'Pet-Friendly activo'} • {r.price_level || '$$'}</span>
+                          </p>
+                          {meta.menuPet && (
+                            <p className="sm:col-span-2 flex items-center gap-1.5 text-emerald-500 font-semibold">
+                              <Utensils className="w-3.5 h-3.5 shrink-0" />
+                              <span>Menú / Amenidades Pet: {meta.menuPet}</span>
+                            </p>
+                          )}
+                          <p className="flex items-center gap-1.5 opacity-75">
+                            <Volume2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                            <span>Acústica estimada: {meta.decibelios || 52} dB</span>
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Galería de fotos del propietario */}
+                    {fotos.length > 0 && (
+                      <div className="pt-3 border-t border-current/10 space-y-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider opacity-70 block">
+                          Galería del propietario ({fotos.length})
+                        </span>
+                        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                          {fotos.map((ph) => (
+                            <div key={ph.id} className="relative aspect-square rounded-xl overflow-hidden border border-current/15">
+                              <img src={ph.photo_url} alt={r.name} className="w-full h-full object-cover" />
+                              <button
+                                type="button"
+                                onClick={() => handleEliminarFoto(r.id, ph.id)}
+                                aria-label="Eliminar foto"
+                                className="absolute top-1 right-1 p-1 rounded-lg bg-black/75 text-white hover:bg-rose-600 cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {lugarPreview && (
+        <ModalDetalleLugar lugar={lugarPreview} onClose={() => setLugarPreview(null)} />
+      )}
+    </PageWrapper>
+  );
+}
+
+export default MiRestaurantePage;

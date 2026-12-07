@@ -5,14 +5,15 @@ import { ExplorarPage } from './ExplorarPage';
 import { MisPlanesPage } from './MisPlanesPage';
 import { FavoritosPage } from './FavoritosPage';
 import { MiMascotaPage } from './MiMascotaPage';
+import { MiRestaurantePage } from './MiRestaurantePage';
 import { Perfil } from './Perfil';
 import { useSesion } from '../hooks/useSesion';
 import { useIdioma } from '../context/IdiomaContext';
 import { obtenerFavoritosIds } from '../servicios/almacenamientoCliente';
 import { getSavedPlanCodes } from '../shared/services/social-plans-service';
-import { Compass, Calendar, Heart, Dog, User } from 'lucide-react';
+import { Compass, Calendar, Heart, Dog, User, Store } from 'lucide-react';
 
-const TABS_VALIDAS = ['cuenta', 'explorar', 'planes', 'favoritos', 'mascota'];
+const TABS_VALIDAS = ['cuenta', 'explorar', 'planes', 'favoritos', 'mascota', 'restaurante'];
 
 /**
  * Página exclusiva para usuarios autenticados (/usuario).
@@ -62,7 +63,8 @@ export function UsuarioPanel() {
     { id: 'explorar', label: t('usuario.explorar'), icon: Compass },
     { id: 'planes', label: t('usuario.planes'), icon: Calendar, badge: planesCount },
     { id: 'favoritos', label: t('usuario.favoritos'), icon: Heart, badge: favoritosCount },
-    { id: 'mascota', label: t('usuario.mascota'), icon: Dog }
+    { id: 'mascota', label: t('usuario.mascota'), icon: Dog },
+    { id: 'restaurante', label: 'Mi Restaurante', icon: Store }
   ];
 
   return (
@@ -72,6 +74,7 @@ export function UsuarioPanel() {
       {tabActiva === 'planes' && <MisPlanesPage />}
       {tabActiva === 'favoritos' && <FavoritosPage />}
       {tabActiva === 'mascota' && <MiMascotaPage />}
+      {tabActiva === 'restaurante' && <MiRestaurantePage />}
     </LayoutUsuario>
   );
 }

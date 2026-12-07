@@ -12,8 +12,14 @@ import { useTelemetria } from '../hooks/useTelemetria';
 import { useTema } from '../context/TemaContext';
 import { useIdioma } from '../context/IdiomaContext';
 import { authService } from '../shared/services/auth-service';
+import { ownerPlacesService } from '../shared/services/owner-places-service';
+import { fileToCompressedDataUrl } from '../shared/services/pet-vision-service';
 import {
   Dog,
+  Store,
+  Camera,
+  ImagePlus,
+  Trash2,
   Mail,
   Lock,
   CheckCircle2,
@@ -86,6 +92,20 @@ export function Acceso() {
   const [microchipPerro, setMicrochipPerro] = useState('');
   const [fotoPerro, setFotoPerro] = useState(null);
 
+  // Estado de Restaurante del Propietario (1 clic en Registro)
+  const [incluirRestaurante, setIncluirRestaurante] = useState(false);
+  const [restNombre, setRestNombre] = useState('');
+  const [restCategoria, setRestCategoria] = useState('Cafetería & Bistro');
+  const [restZona, setRestZona] = useState('Barrio Escalante');
+  const [restDireccion, setRestDireccion] = useState('');
+  const [restTelefono, setRestTelefono] = useState('');
+  const [restHorario, setRestHorario] = useState('Lun - Dom 8:00 a.m. - 9:00 p.m.');
+  const [restPrecio, setRestPrecio] = useState('$$');
+  const [restPetFriendly, setRestPetFriendly] = useState('si');
+  const [restDescripcion, setRestDescripcion] = useState('');
+  const [restFotos, setRestFotos] = useState([]);
+  const restFileInputRef = React.useRef(null);
+
   const [errores, setErrores] = useState({});
   const [errorBackend, setErrorBackend] = useState('');
   const [cuentaYaExiste, setCuentaYaExiste] = useState(false);
@@ -117,6 +137,11 @@ export function Acceso() {
     if (role === 'admin') {
       const destinoAdmin = rutaDestino && rutaDestino !== '/acceso' ? rutaDestino : '/panel';
       navigate(destinoAdmin, { replace: true });
+      return;
+    }
+
+    if (role === 'business_owner') {
+      navigate('/usuario?tab=restaurante', { replace: true });
       return;
     }
 
@@ -154,6 +179,10 @@ export function Acceso() {
       if (!nombrePerro.trim()) err.nombrePerro = t('accesoExt.errNombreMascota');
       if (!razaPerro.trim()) err.razaPerro = t('accesoExt.errRazaReq');
       if (pesoPerro && Number(pesoPerro) <= 0) err.pesoPerro = t('accesoExt.errPesoValido');
+    }
+    if (incluirRestaurante) {
+      if (!restNombre.trim()) err.restNombre = 'Ingresa el nombre de tu restaurante o comercio.';
+      if (!restDireccion.trim()) err.restDireccion = 'Ingresa la dirección exacta del restaurante.';
     }
     if (!aceptaTerminosPrivacidad) {
       err.aceptaTerminosPrivacidad = t('accesoExt.errAceptarTerminos');
@@ -280,15 +309,32 @@ export function Acceso() {
         zone: ubicacionRegistro.trim() || t('accesoExt.zonaDefault'),
         hasPet: incluirMascota,
         pet: petPayload,
+        hasRestaurant: incluirRestaurante,
+        role: incluirRestaurante ? 'business_owner' : 'client',
         acceptTerms: true,
         acceptPrivacy: true,
         termsVersion: '2026.11-CR-8968'
       });
 
+      if (incluirRestaurante) {
+        await ownerPlacesService.createPlace({
+          name: restNombre.trim(),
+          category: restCategoria,
+          district: restZona,
+          address: restDireccion.trim(),
+          phone: restTelefono.trim() || telefonoRegistro.trim() || '',
+          schedule_info: restHorario.trim() || 'Lun - Dom 8:00 a.m. - 9:00 p.m.',
+          price_level: restPrecio,
+          pet_friendly: restPetFriendly,
+          descripcion: restDescripcion.trim(),
+          photos: restFotos
+        });
+      }
+
       setExitoMensaje(t('accesoExt.okRegistro'));
       setTimeout(() => {
         setCargando(false);
-        redirigirSegunRol(data?.user?.role || 'client');
+        redirigirSegunRol(incluirRestaurante ? 'business_owner' : (data?.user?.role || 'client'));
       }, 450);
     } catch (err) {
       setCargando(false);
@@ -796,6 +842,194 @@ export function Acceso() {
                     ) : (
                       <p className="text-xs text-slate-500 dark:text-slate-400">
                         {t('accesoExt.sinMascotaNota')}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* SECCIÓN 3 (OPCIONAL - 1 CLIC): ¿TIENES UN RESTAURANTE O CAFÉ? */}
+                  <div
+                    className={`p-4 sm:p-5 rounded-2xl border space-y-3.5 shadow-2xs ${
+                      esClaro
+                        ? 'bg-white border-slate-200/80'
+                        : esMorado
+                        ? 'bg-[#180A14] border-[#F27B91]/20'
+                        : 'bg-[#111827] border-white/10'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/10">
+                      <div className="flex items-center gap-2 text-xs font-bold text-[#501228] dark:text-[#F27B91]">
+                        <Store className="w-4 h-4" />
+                        <span>3. Portal de Restaurante / Comercio (Opcional)</span>
+                      </div>
+
+                      <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={incluirRestaurante}
+                          onChange={(e) => setIncluirRestaurante(e.target.checked)}
+                          className="w-4 h-4 rounded accent-[#501228]"
+                        />
+                        <span>Tengo un restaurante</span>
+                      </label>
+                    </div>
+
+                    {incluirRestaurante ? (
+                      <div className="space-y-3 animate-in fade-in duration-200 text-xs">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <Input
+                            label="Nombre del restaurante *"
+                            value={restNombre}
+                            onChange={(e) => setRestNombre(e.target.value)}
+                            error={errores.restNombre}
+                            placeholder="Ej. Café Jardín Escalante"
+                          />
+                          <div>
+                            <label className="block font-semibold opacity-75 mb-1">Categoría</label>
+                            <select
+                              value={restCategoria}
+                              onChange={(e) => setRestCategoria(e.target.value)}
+                              className="w-full px-3 py-2.5 rounded-xl border border-current/15 bg-transparent outline-none"
+                            >
+                              <option value="Cafetería & Bistro">Cafetería &amp; Bistro</option>
+                              <option value="Restaurante Familiar">Restaurante Familiar</option>
+                              <option value="Terraza & Bar">Terraza &amp; Bar</option>
+                              <option value="Pastelería & Brunch">Pastelería &amp; Brunch</option>
+                              <option value="Heladería & Café">Heladería &amp; Café</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block font-semibold opacity-75 mb-1">Zona GAM</label>
+                            <select
+                              value={restZona}
+                              onChange={(e) => setRestZona(e.target.value)}
+                              className="w-full px-3 py-2.5 rounded-xl border border-current/15 bg-transparent outline-none"
+                            >
+                              <option value="Barrio Escalante">Barrio Escalante</option>
+                              <option value="San Pedro">San Pedro</option>
+                              <option value="Sabana / Rohrmoser">Sabana / Rohrmoser</option>
+                              <option value="Curridabat">Curridabat</option>
+                              <option value="Escazú">Escazú</option>
+                              <option value="Santa Ana">Santa Ana</option>
+                              <option value="Heredia">Heredia</option>
+                              <option value="Cartago">Cartago</option>
+                              <option value="Alajuela">Alajuela</option>
+                            </select>
+                          </div>
+                          <Input
+                            label="Teléfono del local"
+                            value={restTelefono}
+                            onChange={(e) => setRestTelefono(e.target.value)}
+                            placeholder="+506 2222-0000"
+                          />
+                        </div>
+
+                        <Input
+                          label="Dirección exacta *"
+                          value={restDireccion}
+                          onChange={(e) => setRestDireccion(e.target.value)}
+                          error={errores.restDireccion}
+                          placeholder="Ej. Calle 33, 150m norte del Parque Francia"
+                        />
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <Input
+                            label="Horario"
+                            value={restHorario}
+                            onChange={(e) => setRestHorario(e.target.value)}
+                          />
+                          <div>
+                            <label className="block font-semibold opacity-75 mb-1">Rango de precio</label>
+                            <select
+                              value={restPrecio}
+                              onChange={(e) => setRestPrecio(e.target.value)}
+                              className="w-full px-3 py-2.5 rounded-xl border border-current/15 bg-transparent outline-none"
+                            >
+                              <option value="$">$ Económico</option>
+                              <option value="$$">$$ Moderado</option>
+                              <option value="$$$">$$$ Gourmet</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block font-semibold opacity-75 mb-1">Política Pet-Friendly</label>
+                            <select
+                              value={restPetFriendly}
+                              onChange={(e) => setRestPetFriendly(e.target.value)}
+                              className="w-full px-3 py-2.5 rounded-xl border border-current/15 bg-transparent outline-none"
+                            >
+                              <option value="si">Pet-Friendly</option>
+                              <option value="solo-humanos">Solo humanos</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block font-semibold opacity-75 mb-1">Descripción breve</label>
+                          <textarea
+                            rows={2}
+                            value={restDescripcion}
+                            onChange={(e) => setRestDescripcion(e.target.value)}
+                            placeholder="Ambiente, especialidad de la casa y comodidades para mascotas..."
+                            className="w-full px-3 py-2 rounded-xl border border-current/15 bg-transparent outline-none"
+                          />
+                        </div>
+
+                        {/* Subida de imágenes del restaurante */}
+                        <div className="p-3 rounded-xl border border-dashed border-current/20 space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-semibold flex items-center gap-1.5">
+                              <Camera className="w-3.5 h-3.5 text-[#F27B91]" />
+                              <span>Imágenes del restaurante ({restFotos.length}/6)</span>
+                            </span>
+                            <input
+                              ref={restFileInputRef}
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              multiple
+                              onChange={async (e) => {
+                                const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
+                                if (files.length === 0) return;
+                                const urls = await Promise.all(
+                                  files.slice(0, 6 - restFotos.length).map((f) => fileToCompressedDataUrl(f, 1200, 0.82))
+                                );
+                                setRestFotos((prev) => [...prev, ...urls].slice(0, 6));
+                                if (restFileInputRef.current) restFileInputRef.current.value = '';
+                              }}
+                              className="hidden"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => restFileInputRef.current?.click()}
+                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#501228] text-white font-semibold hover:bg-[#6E1E3A] cursor-pointer"
+                            >
+                              <ImagePlus className="w-3.5 h-3.5" />
+                              <span>Subir fotos</span>
+                            </button>
+                          </div>
+
+                          {restFotos.length > 0 && (
+                            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                              {restFotos.map((src, idx) => (
+                                <div key={idx} className="relative aspect-square rounded-lg overflow-hidden border border-current/15">
+                                  <img src={src} alt={`Restaurante ${idx + 1}`} className="w-full h-full object-cover" />
+                                  <button
+                                    type="button"
+                                    onClick={() => setRestFotos((prev) => prev.filter((_, i) => i !== idx))}
+                                    className="absolute top-1 right-1 p-1 rounded bg-black/75 text-white hover:bg-rose-600 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Si eres dueño de un restaurante o cafetería, activa esta casilla para registrarlo y subir sus fotografías oficiales.
                       </p>
                     )}
                   </div>
