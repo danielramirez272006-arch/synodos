@@ -1348,25 +1348,6 @@ export function RuletaVideos() {
             </button>
           </div>
 
-          {trazaAgente.length > 0 && (
-            <details className="w-full text-left rounded-2xl border border-white/15 bg-black/25 px-3.5 py-2 text-[11px] text-white/85">
-              <summary className="cursor-pointer font-semibold select-none list-none flex items-center justify-between gap-2">
-                <span>🧠 Agente Curador ({trazaAgente.length} pasos ejecutados)</span>
-                <span className="text-[10px] opacity-75">Ver pasos ▾</span>
-              </summary>
-              <ol className="mt-2 pt-2 border-t border-white/10 space-y-1">
-                {trazaAgente.map((tr) => (
-                  <li key={tr.step} className="flex items-start justify-between gap-2">
-                    <span>
-                      <strong className="text-[#F9A8B8]">{tr.step}. [{tr.tool}]</strong> {tr.detail}
-                    </span>
-                    <span className="opacity-60 tabular-nums shrink-0">{tr.ms} ms</span>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
-
           {mensajesChat.length > 0 && (
             <div className="gxw-chat__log" aria-live="polite">
               {mensajesChat.map((m) => (
