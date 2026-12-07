@@ -360,7 +360,7 @@
 :root[data-tema='oscuro'] .bg-slate-900\/60,
 :root[data-tema='oscuro'] .bg-gray-900,
 :root[data-tema='oscuro'] header,
-:root[data-tema='oscuro'] aside {
+:root[data-tema='oscuro'] aside:not(.gxw-info) {
   background-color: #080B12 !important;
 }
 

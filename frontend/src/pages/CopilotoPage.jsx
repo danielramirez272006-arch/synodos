@@ -33,6 +33,7 @@ import {
   Camera
 } from 'lucide-react';
 import { ArgosAvatar } from '../components/avatares/ArgosAvatar';
+import { Argos3D } from '../components/avatares/Argos3D';
 import { DetectorMascotaVision } from '../components/DetectorMascotaVision';
 import { useTelemetria } from '../hooks/useTelemetria';
 import { useSesion } from '../hooks/useSesion';
@@ -1068,25 +1069,21 @@ export function CopilotoPage() {
                       ARGOS — Tu compañero en Synodos
                     </h3>
                     <p className="text-[11px] text-cyan-300/80">
-                      Hoja oficial de diseño: vistas 360°, 12 expresiones, 8 poses dinámicas y accesorios Pet-OS
+                      Modelo 3D interactivo: pasa el cursor encima para ver sus gestos o arrástralo en 360°
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setFichaArgosAbierta(false)}
-                  aria-label="Cerrar hoja de diseño de Argos"
+                  aria-label="Cerrar modelo 3D de Argos"
                   className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="p-3 sm:p-4 max-h-[80vh] overflow-y-auto">
-                <img
-                  src="/imagenes/argos-sheet.jpg"
-                  alt="Hoja oficial de diseño de ARGOS en Synodos Pet OS"
-                  className="w-full h-auto rounded-2xl border border-cyan-400/25"
-                />
+              <div className="p-4 sm:p-5 max-h-[80vh] overflow-y-auto">
+                <Argos3D altura={380} compacto />
               </div>
             </motion.div>
           </motion.div>

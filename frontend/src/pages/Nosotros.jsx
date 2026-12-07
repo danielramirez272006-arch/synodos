@@ -5,6 +5,7 @@ import { RobinCat } from '../components/avatares/RobinCat';
 import { DeadpoolCat } from '../components/avatares/DeadpoolCat';
 import { ChatGptCat } from '../components/avatares/ChatGptCat';
 import { ArgosAvatar } from '../components/avatares/ArgosAvatar';
+import { Argos3D } from '../components/avatares/Argos3D';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
@@ -212,31 +213,8 @@ export function Nosotros() {
                   ARGOS: Tu compañero en Synodos
                 </h2>
                 <p className="text-xs sm:text-sm text-cyan-100/80 leading-relaxed">
-                  Con 28 cm de estatura, antenas bioluminiscentes para detectar riesgos térmicos, alitas iridiscentes y su pañuelo oficial de Synodos, ARGOS conecta mascotas, tutores y veterinarias en toda la GAM.
+                  Con 28 cm de estatura, antenas bioluminiscentes para detectar riesgos térmicos, alitas iridiscentes y su pañuelo oficial de Synodos, ARGOS conecta mascotas, tutores y veterinarias en toda la GAM. Pasa el cursor sobre su modelo 3D para interactuar con sus gestos en vivo.
                 </p>
-
-                {/* Selector interactivo de expresiones */}
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
-                  {[
-                    { id: 'feliz', label: '😊 Feliz' },
-                    { id: 'emocionado', label: '🤩 Emocionado' },
-                    { id: 'curioso', label: '🤔 Curioso' },
-                    { id: 'dormilon', label: '😴 Dormilón' }
-                  ].map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setMoodArgosDemo(item.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        moodArgosDemo === item.id
-                          ? 'bg-cyan-400 text-[#071927] shadow-sm'
-                          : 'bg-white/10 text-cyan-100 hover:bg-white/20'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
               </div>
             </div>
 
@@ -254,14 +232,7 @@ export function Nosotros() {
             </div>
           </div>
 
-          <div className="rounded-2xl overflow-hidden border border-cyan-400/25 bg-[#04101A]">
-            <img
-              src="/imagenes/argos-sheet.jpg"
-              alt="Hoja oficial de diseño de ARGOS — Vistas, expresiones, poses dinámicas y accesorios"
-              className="w-full h-auto block"
-              loading="lazy"
-            />
-          </div>
+          <Argos3D altura={430} moodExterno={moodArgosDemo} onMoodChange={setMoodArgosDemo} />
         </div>
 
         {/* Alianza con el Gran Área Metropolitana */}
