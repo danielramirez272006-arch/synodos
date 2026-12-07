@@ -325,7 +325,7 @@ export function MiRestaurantePage() {
 
       {/* Cabecera Editorial Portal del Propietario */}
       <div
-        className={`p-6 sm:p-8 rounded-3xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5 ${
+        className={`synodos-animated-border p-6 sm:p-8 rounded-3xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5 ${
           esClaro
             ? 'bg-gradient-to-br from-[#FDF2F6] via-white to-[#FAF5F9] border-[#E9D3DD]'
             : esMorado
@@ -643,7 +643,7 @@ export function MiRestaurantePage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25 }}
-                className={`p-5 sm:p-7 rounded-3xl border shadow-md hover:shadow-xl transition-shadow space-y-5 ${cardBg}`}
+                className={`synodos-animated-border p-5 sm:p-7 rounded-3xl border shadow-md hover:shadow-xl transition-shadow space-y-5 ${cardBg}`}
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                   {/* Portada */}

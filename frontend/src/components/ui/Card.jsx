@@ -32,7 +32,7 @@ export function Card({
   children,
   className = '',
   hover = true,
-  beam = false,
+  beam = true,
   onMouseMove,
   onMouseEnter,
   onMouseLeave,
@@ -69,7 +69,7 @@ export function Card({
         <div
           aria-hidden="true"
           className={`synodos-border-beam transition-opacity duration-500 ${
-            beam ? 'opacity-75 group-hover:opacity-100' : 'opacity-0 group-hover:opacity-100'
+            beam ? 'opacity-65 group-hover:opacity-100' : 'opacity-0 group-hover:opacity-100'
           }`}
         />
       )}

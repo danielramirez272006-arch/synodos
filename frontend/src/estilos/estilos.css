@@ -138,7 +138,19 @@
   animation-delay: 1.2s;
 }
 
-/* 1. Border Beam Luminoso Perimetral (inspirado en Magic UI BorderBeam) */
+/* 1. Border Beam Luminoso Perimetral (rotación cónica 60fps para cualquier tarjeta) */
+@property --synodos-border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes synodos-border-spin {
+  to {
+    --synodos-border-angle: 360deg;
+  }
+}
+
 @keyframes synodos-border-beam {
   0% {
     offset-distance: 0%;
@@ -148,39 +160,119 @@
   }
 }
 
+@keyframes synodos-border-pulse {
+  0%, 100% {
+    border-color: rgba(242, 123, 145, 0.25);
+  }
+  50% {
+    border-color: rgba(242, 123, 145, 0.58);
+  }
+}
+
 .synodos-border-beam {
   pointer-events: none;
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border: 1.5px solid transparent;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--synodos-border-angle, 0deg),
+    transparent 0deg,
+    transparent 245deg,
+    var(--beam-from, rgba(242, 123, 145, 0.78)) 295deg,
+    var(--beam-to, rgba(136, 19, 55, 0.92)) 335deg,
+    transparent 360deg
+  );
   -webkit-mask:
-    linear-gradient(transparent, transparent),
-    linear-gradient(#000, #000);
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
   mask:
-    linear-gradient(transparent, transparent),
-    linear-gradient(#000, #000);
-  -webkit-mask-clip: padding-box, border-box;
-  mask-clip: padding-box, border-box;
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: synodos-border-spin var(--beam-duration, 5.5s) linear infinite;
   z-index: 2;
 }
 
-.synodos-border-beam::after {
+/* Borde animado reutilizable para tarjetas y contenedores sin <Card> */
+.synodos-animated-border {
+  position: relative;
+}
+
+.synodos-animated-border::after {
   content: "";
+  pointer-events: none;
   position: absolute;
-  aspect-ratio: 1 / 1;
-  width: var(--beam-size, 95px);
-  background: linear-gradient(
-    to left,
-    var(--beam-from, #fb7185),
-    var(--beam-to, #e11d48),
-    transparent
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--synodos-border-angle, 0deg),
+    transparent 0deg,
+    transparent 235deg,
+    rgba(242, 123, 145, 0.72) 295deg,
+    rgba(80, 18, 40, 0.85) 338deg,
+    transparent 360deg
   );
-  offset-path: rect(0 auto auto 0 round var(--beam-size, 95px));
-  animation: synodos-border-beam var(--beam-duration, 6.5s) linear infinite;
-  animation-delay: var(--beam-delay, 0s);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: synodos-border-spin 6s linear infinite;
+  opacity: 0.72;
+  transition: opacity 280ms ease;
+  z-index: 2;
+}
+
+.synodos-animated-border:hover::after {
+  opacity: 1;
+}
+
+/* Borde dorado-burdeos animado para el Certificado de Dueño de Local */
+.synodos-cert-border {
+  position: relative;
+}
+
+.synodos-cert-border::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--synodos-border-angle, 0deg),
+    rgba(245, 158, 11, 0.25) 0deg,
+    rgba(251, 191, 36, 0.95) 75deg,
+    rgba(80, 18, 40, 0.9) 150deg,
+    rgba(242, 123, 145, 0.85) 215deg,
+    rgba(245, 158, 11, 0.25) 285deg,
+    rgba(251, 191, 36, 0.95) 345deg,
+    rgba(245, 158, 11, 0.25) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: synodos-border-spin 5s linear infinite;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .synodos-border-beam,
+  .synodos-animated-border::after,
+  .synodos-cert-border::after {
+    animation: none;
+  }
 }
 
 /* 2. Spotlight Radial Reactivo al Cursor (inspirado en Magic UI MagicCard) */

@@ -689,7 +689,7 @@ export function Perfil({ embebido = false }) {
             {/* Columna derecha: Accesos rápidos personales */}
             <div className="lg:col-span-5 space-y-6">
               {esDuenoLocal && (
-                <Card className="p-6 border-2 border-amber-300/80 dark:border-amber-600/40 bg-gradient-to-br from-[#FFFDF9] via-white to-[#FDF6EC] dark:from-[#1B1622] dark:via-[#161B26] dark:to-[#1F1824] shadow-md space-y-4 relative overflow-hidden">
+                <Card className="synodos-cert-border p-6 border border-amber-300/60 dark:border-amber-600/35 bg-gradient-to-br from-[#FFFDF9] via-white to-[#FDF6EC] dark:from-[#1B1622] dark:via-[#161B26] dark:to-[#1F1824] shadow-md space-y-4 relative overflow-hidden">
                   <div className="flex items-start justify-between gap-3 pb-3 border-b border-amber-200/70 dark:border-amber-700/30">
                     <div className="flex items-center gap-2.5">
                       <div className="w-10 h-10 rounded-xl bg-[#501228] flex items-center justify-center shrink-0 shadow-sm">
