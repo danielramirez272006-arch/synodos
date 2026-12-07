@@ -171,7 +171,7 @@ router.get('/health/system', requireAdmin, async (req, res, next) => {
 });
 
 // 4. Catálogo Compartido de Lugares (con Paginación Avanzada y Filtro Radial GPS)
-router.get('/places/smart-search', async (req, res, next) => {
+router.get('/places/smart-search', rateLimiter.aiLimiter, async (req, res, next) => {
   try {
     const { q, query: textQuery, lat, lng, limit } = req.query;
     const searchText = q || textQuery;

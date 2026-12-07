@@ -82,6 +82,9 @@ Todas las respuestas del backend siguen estrictamente la estructura envolvente c
 - **`POST /api/auth/logout`**: Cierre de sesión y revocación del Refresh Token.
 - **`GET /api/auth/me`**: Identificación del usuario o invitado activo.
 - **`POST /api/auth/guest-session`**: Generación de token criptográfico temporal para votación sin registro.
+- **`GET /api/client/ai-memory`**: Consulta el resumen de memoria privada y el número de mensajes de Argos del usuario autenticado.
+- **`DELETE /api/client/ai-memory`**: Elimina el resumen y todo el historial conversacional de Argos del usuario autenticado.
+- **Purgador `ai-chat-history-purger`**: Limpieza inicial al arrancar y luego diaria de chats y resúmenes con más de un año.
 
 ### 3.3 Catálogo de Lugares y Eventos (Paginación + GPS)
 - **`GET /api/places`**
@@ -101,7 +104,7 @@ Todas las respuestas del backend siguen estrictamente la estructura envolvente c
 ### 3.5 Copiloto DeepSeek AI (V3 / R1)
 - **`GET /api/concierge/status`**: Estado, modelo activo y métricas del motor DeepSeek.
 - **`POST /api/concierge/voice-intent`**: Clasificación de intenciones por voz/texto en lenguaje coloquial tico.
-- **`POST /api/concierge/chat`**: Conversación multi-turn con memoria de sesión (`session_id`).
+- **`POST /api/concierge/chat`**: Conversación multi-turn; usuarios autenticados tienen historial y resumen de memoria privados por cuenta (resumen cada 10 mensajes y hasta 20 mensajes recientes en contexto). Al retomar el chat, limpia mensajes con más de un año. El límite de IA es de 30 solicitudes por minuto y se comparte entre instancias PostgreSQL tras aplicar la migración 018; en otros motores usa memoria local.
 - **`POST /api/concierge/multi-day-itinerary`**: Generador de itinerarios de 1 a 3 días con desglose de presupuesto en CRC.
 - **`POST /api/concierge/deep-reason`**: Razonamiento analítico con DeepSeek R1 para problemas complejos de optimización de rutas y restricciones.
 

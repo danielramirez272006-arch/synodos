@@ -74,6 +74,11 @@ export function Perfil({ embebido = false }) {
   const [claveBaja, setClaveBaja] = useState('');
   const [eliminandoCuenta, setEliminandoCuenta] = useState(false);
   const [mensajeBaja, setMensajeBaja] = useState('');
+  const [memoriaArgos, setMemoriaArgos] = useState(null);
+  const [cargandoMemoriaArgos, setCargandoMemoriaArgos] = useState(false);
+  const [borrandoMemoriaArgos, setBorrandoMemoriaArgos] = useState(false);
+  const [errorMemoriaArgos, setErrorMemoriaArgos] = useState('');
+  const [exitoMemoriaArgos, setExitoMemoriaArgos] = useState('');
 
   const [favoritosCount, setFavoritosCount] = useState(() => obtenerFavoritosIds().length);
   const [planesCount, setPlanesCount] = useState(() => getSavedPlanCodes().length);
@@ -112,6 +117,34 @@ export function Perfil({ embebido = false }) {
   useEffect(() => {
     cargarBovedaBackend().catch(() => {});
   }, [cargarBovedaBackend]);
+
+  useEffect(() => {
+    if (tabPerfil !== 'privacidad' || !isLoggedIn) return undefined;
+    let activo = true;
+    setCargandoMemoriaArgos(true);
+    setErrorMemoriaArgos('');
+    api.get('/client/ai-memory')
+      .then((data) => { if (activo) setMemoriaArgos(data); })
+      .catch((err) => { if (activo) setErrorMemoriaArgos(err.message || 'No se pudo cargar la memoria de Argos.'); })
+      .finally(() => { if (activo) setCargandoMemoriaArgos(false); });
+    return () => { activo = false; };
+  }, [tabPerfil, isLoggedIn, usuario?.id]);
+
+  const handleBorrarMemoriaArgos = async () => {
+    if (!window.confirm('¿Borrar la memoria y el historial de conversación de Argos de tu cuenta? Esta acción no se puede deshacer.')) return;
+    setBorrandoMemoriaArgos(true);
+    setErrorMemoriaArgos('');
+    setExitoMemoriaArgos('');
+    try {
+      await api.delete('/client/ai-memory');
+      setMemoriaArgos({ summary: '', updated_at: null, messages_saved: 0 });
+      setExitoMemoriaArgos('Se borraron la memoria y el historial de Argos de tu cuenta.');
+    } catch (err) {
+      setErrorMemoriaArgos(err.message || 'No se pudo borrar la memoria de Argos.');
+    } finally {
+      setBorrandoMemoriaArgos(false);
+    }
+  };
 
   // Cargar restaurantes del dueño para insignia y certificado identificativo
   useEffect(() => {
@@ -1416,6 +1449,51 @@ export function Perfil({ embebido = false }) {
         {tabPerfil === 'privacidad' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8 space-y-6">
+              <Card className="p-6 border-slate-200/80 dark:border-white/10 space-y-4">
+                <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-100 dark:border-white/10">
+                  <div>
+                    <h3 className="font-serif font-bold text-lg text-[#111827] dark:text-white">Memoria de Argos</h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                      Argos conserva un resumen de tus preferencias y conversaciones para dar seguimiento. Puedes revisarlo y borrar toda la memoria cuando quieras. Los chats vencidos se eliminan después de un año.
+                    </p>
+                  </div>
+                  <Sparkles className="w-5 h-5 text-[#F27B91] shrink-0 mt-1" />
+                </div>
+
+                {cargandoMemoriaArgos ? (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Cargando memoria…</p>
+                ) : errorMemoriaArgos ? (
+                  <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">{errorMemoriaArgos}</p>
+                ) : memoriaArgos?.summary ? (
+                  <div className="rounded-xl bg-slate-50 dark:bg-[#162032] border border-slate-200/80 dark:border-white/10 p-4 space-y-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Resumen guardado</p>
+                    <p className="text-sm text-slate-800 dark:text-slate-100 whitespace-pre-wrap">{memoriaArgos.summary}</p>
+                    {memoriaArgos.updated_at && (
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Actualizado: {new Date(memoriaArgos.updated_at).toLocaleString(idiomaActual.ttsLang)}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Todavía no hay un resumen guardado. Argos crea uno después de varias conversaciones. Mensajes guardados: {memoriaArgos?.messages_saved || 0}.
+                  </p>
+                )}
+
+                {exitoMemoriaArgos && <p role="status" className="text-xs text-emerald-700 dark:text-emerald-300">{exitoMemoriaArgos}</p>}
+                <div>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    icon={Trash2}
+                    disabled={cargandoMemoriaArgos || borrandoMemoriaArgos || !memoriaArgos?.messages_saved}
+                    onClick={handleBorrarMemoriaArgos}
+                  >
+                    {borrandoMemoriaArgos ? 'Borrando memoria…' : 'Borrar memoria e historial de Argos'}
+                  </Button>
+                </div>
+              </Card>
+
               <Card className="p-6 border-slate-200/80 dark:border-white/10 space-y-4">
                 <h3 className="font-serif font-bold text-lg text-[#111827] dark:text-white pb-2 border-b border-slate-100 dark:border-white/10">
                   {t('perfil.privacidadTitulo')}

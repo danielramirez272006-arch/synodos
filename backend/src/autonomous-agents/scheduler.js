@@ -7,6 +7,7 @@ const dailyBriefingJob = require('./weather-editor-agent/daily-briefing-job');
 const hypeScoreCalculator = require('./maintenance-agent/hype-score-calculator');
 const placesFreshnessJob = require('./maintenance-agent/places-freshness-job');
 const { emailWorker } = require('../modules/notifications');
+const geminiClient = require('../shared/config/gemini-config');
 
 class AgentScheduler {
   constructor() {
@@ -83,6 +84,15 @@ class AgentScheduler {
         lastResult: null,
         runCount: 0,
         handler: async () => placesFreshnessJob.checkExpiringEvidence(),
+      },
+      'ai-chat-history-purger': {
+        name: 'ai-chat-history-purger',
+        description: 'Elimina diariamente conversaciones y memorias Argos con más de un año',
+        intervalMs: 24 * 60 * 60 * 1000,
+        lastRun: null,
+        lastResult: null,
+        runCount: 0,
+        handler: async () => geminiClient.purgeExpiredChatHistories(365),
       }
     };
     this.isRunning = false;
@@ -94,6 +104,12 @@ class AgentScheduler {
     console.log('[Agent Scheduler] Iniciando temporizadores de los agentes autónomos...');
 
     for (const [key, job] of Object.entries(this.jobs)) {
+      if (key === 'ai-chat-history-purger') {
+        this.runJob(key).catch((err) => {
+          console.warn(`[Agent Scheduler] Error en ejecución inicial de ${key}:`, err.message);
+        });
+      }
+
       // Configurar temporizador periódico
       const timer = setInterval(() => {
         this.runJob(key).catch(err => {

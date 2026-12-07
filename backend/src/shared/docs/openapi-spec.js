@@ -379,6 +379,26 @@ module.exports = {
         }
       }
     },
+    "/client/ai-memory": {
+      get: {
+        tags: ["Autenticación y Sesiones"],
+        summary: "Consultar memoria privada de Argos",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": { description: "Resumen personal y cantidad de mensajes guardados" },
+          "401": { description: "Se requiere una sesión autenticada" }
+        }
+      },
+      delete: {
+        tags: ["Autenticación y Sesiones"],
+        summary: "Borrar memoria e historial de Argos",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": { description: "Memoria e historial eliminados" },
+          "401": { description: "Se requiere una sesión autenticada" }
+        }
+      }
+    },
     "/concierge/multi-day-itinerary": {
       post: {
         tags: ["Google Gemini Copiloto (Cliente)"],
