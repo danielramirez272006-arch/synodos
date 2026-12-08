@@ -1,12 +1,19 @@
 const { runMigrations, runSeeds } = require('./database');
+const env = require('./env-config');
 
 async function main() {
   const command = process.argv[2] || 'up';
 
   try {
     if (command === 'up' || command === 'migrate') {
+      if (env.isProd && !env.db.supabaseDbUrl && !['postgres', 'supabase'].includes(env.db.dialect)) {
+        throw new Error('La migración de producción requiere SUPABASE_DB_URL o DB_DIALECT=postgres.');
+      }
       console.log('[DB CLI] Aplicando migraciones...');
       const res = await runMigrations();
+      if (env.isProd && res.dialect !== 'postgres') {
+        throw new Error(`Se esperaba PostgreSQL en producción; se detectó ${res.dialect}.`);
+      }
       console.log('[DB CLI] Migraciones aplicadas con éxito:', res.filesApplied);
     } else if (command === 'seed') {
       console.log('[DB CLI] Aplicando seeds de catálogo...');

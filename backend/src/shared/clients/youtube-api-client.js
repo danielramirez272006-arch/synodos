@@ -87,12 +87,23 @@ class YouTubeApiClient {
   async searchVideos(query = 'cuidado de mascotas', maxResults = 8) {
     if (!this.isConfigured()) {
       const allMocks = this.getMockCatalog();
-      const lower = query.toLowerCase();
-      const filtered = allMocks.filter(m => 
-        m.title.toLowerCase().includes(lower) || 
-        m.species.toLowerCase().includes(lower) ||
-        m.topic.toLowerCase().includes(lower)
-      );
+      const normalize = (value) => String(value || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+      const terms = normalize(query).split(/\s+/).filter(Boolean);
+      const filtered = allMocks.map((video) => {
+        const words = normalize(`${video.title} ${video.species} ${video.topic}`).split(/\s+/);
+        const score = terms.reduce((total, term) => {
+          const stem = term.slice(0, Math.min(3, term.length));
+          return total + (words.some((word) => word === term || word.startsWith(stem)) ? 1 : 0);
+        }, 0);
+        return { video, score };
+      }).filter(({ score }) => terms.length === 0 || score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map(({ video }) => video);
       return {
         videos: filtered.slice(0, maxResults),
         provider: 'mock_fallback',

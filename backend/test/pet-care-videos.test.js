@@ -1,5 +1,7 @@
 process.env.NODE_ENV = 'test';
 process.env.DB_DIALECT = 'sqlite';
+process.env.YOUTUBE_API_KEY = '';
+process.env.GEMINI_API_KEY = '';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -10,6 +12,8 @@ const apiRouter = require('../src/shared/routing/api-router');
 const { generateToken } = require('../src/shared/middlewares/auth-role-guard');
 const { parseAndValidateYouTubeUrl, parseYouTubeIdOrUrl } = require('../src/modules/vet-hub/pet-care-videos/youtube-parser');
 const petCareVideosService = require('../src/modules/vet-hub/pet-care-videos/pet-care-videos-service');
+const youtubeApiClient = require('../src/shared/clients/youtube-api-client');
+const geminiVideoClient = require('../src/shared/clients/gemini-video-client');
 
 function createTestApp() {
   const app = express();
@@ -71,9 +75,32 @@ test('Suite Módulo «Videos para cuidar a tu mascota» y «Pregúntale al video
   let app;
   let adminToken;
   let clientToken;
+  const originalSearchVideos = youtubeApiClient.searchVideos;
+  const originalGetVideoDetails = youtubeApiClient.getVideoDetails;
+  const originalGeminiApiKey = geminiVideoClient.apiKey;
 
   suite.before(async () => {
     process.env.NODE_ENV = 'test';
+    youtubeApiClient.searchVideos = async () => ({
+      videos: [{
+        youtube_id: '4HFHEmtvoRg',
+        title: 'Primeros auxilios para perros y gatos',
+        channel_title: 'Canal veterinario',
+        duration_seconds: 249,
+        thumbnail_url: 'https://i.ytimg.com/vi/4HFHEmtvoRg/hqdefault.jpg'
+      }],
+      provider: 'mock_test',
+      is_live: false
+    });
+    youtubeApiClient.getVideoDetails = async (youtubeId) => ({
+      youtube_id: youtubeId,
+      canonical_url: `https://www.youtube.com/watch?v=${youtubeId}`,
+      title: youtubeId === 'jNQXAC9IVRw' ? 'Primeros auxilios para gatos' : 'CÃ³mo baÃ±ar a tu perro',
+      channel_title: 'Canal veterinario',
+      duration_seconds: 300,
+      thumbnail_url: `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`
+    });
+    geminiVideoClient.apiKey = '';
     await initDatabase();
     await runMigrations();
     await execute("INSERT OR IGNORE INTO users (id, name, email, password_hash, role) VALUES ('usr_admin_vet', 'Admin Vet', 'admin-vet@test.local', 'test-hash', 'admin')");
@@ -86,6 +113,12 @@ test('Suite Módulo «Videos para cuidar a tu mascota» y «Pregúntale al video
     app = createTestApp();
     adminToken = generateToken({ id: 'usr_admin_vet', username: 'admin_vet', role: 'admin' });
     clientToken = generateToken({ id: 'usr_client_vet', username: 'client_vet', role: 'client' });
+  });
+
+  suite.after(() => {
+    youtubeApiClient.searchVideos = originalSearchVideos;
+    youtubeApiClient.getVideoDetails = originalGetVideoDetails;
+    geminiVideoClient.apiKey = originalGeminiApiKey;
   });
 
   await suite.test('1. Validador canónico de YouTube: Rechaza URLs externas y no HTTPS', () => {

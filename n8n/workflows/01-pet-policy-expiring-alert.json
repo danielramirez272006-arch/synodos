@@ -1,38 +1,61 @@
 {
-  "name": "WF-01: Auditoría y Revalidación Omnicanal Pet-Friendly (Google Gemini + Gmail + Sheets + Calendar + Drive)",
+  "name": "WF-01: Revisión y revalidación de políticas Pet-Friendly",
   "nodes": [
     {
       "parameters": {
         "rule": {
-          "interval": [{ "field": "hours", "hoursInterval": 24 }]
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
         }
       },
       "id": "wf1-cron-trigger",
       "name": "1A. Schedule Diario (08:00 CR)",
       "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [140, 180]
+      "typeVersion": 1.4,
+      "position": [
+        140,
+        180
+      ]
     },
     {
       "parameters": {
         "httpMethod": "POST",
         "path": "pet-policy-confirm",
-        "responseMode": "onReceived"
+        "responseMode": "onReceived",
+        "authentication": "headerAuth"
       },
       "id": "wf1-webhook-trigger",
       "name": "1B. Webhook Confirmación Comercio",
       "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
-      "position": [140, 380]
+      "typeVersion": 2.2,
+      "position": [
+        140,
+        380
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "configure-pet-policy-webhook-auth",
+          "name": "Pet policy confirmation webhook auth"
+        }
+      }
     },
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.API_BASE_URL || 'http://localhost:4000' }}/api/admin/pet-automation/events?expiring_within_days=14",
+        "url": "={{ ($env.API_BASE_URL || 'http://localhost:4000') + '/api/admin/pet-automation/events?expiring_within_days=14' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Authorization", "value": "=Bearer {{ $env.ADMIN_JWT_TOKEN }}" }
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.ADMIN_JWT_TOKEN }}"
+            }
           ]
         },
         "options": {
@@ -40,12 +63,15 @@
         }
       },
       "id": "wf1-http-scan",
-      "name": "2. Escanear Políticas Pet-Friendly",
+      "name": "2A. Generar eventos de automatización",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "typeVersion": 4.5,
       "retryOnFail": true,
       "maxTries": 2,
-      "position": [520, 280]
+      "position": [
+        520,
+        280
+      ]
     },
     {
       "parameters": {
@@ -53,10 +79,13 @@
         "options": {}
       },
       "id": "wf1-split-batches",
-      "name": "3. SplitInBatches (Por Comercio)",
+      "name": "4. Iterar eventos pendientes",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
-      "position": [680, 280]
+      "position": [
+        680,
+        280
+      ]
     },
     {
       "parameters": {
@@ -64,12 +93,17 @@
           "values": [
             {
               "conditions": {
-                "options": { "caseSensitive": false },
+                "options": {
+                  "caseSensitive": false
+                },
                 "conditions": [
                   {
                     "leftValue": "={{ $json.event_type }}",
                     "rightValue": "contradiction_detected",
-                    "operator": { "type": "string", "operation": "equals" }
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
                   }
                 ]
               },
@@ -78,12 +112,17 @@
             },
             {
               "conditions": {
-                "options": { "caseSensitive": false },
+                "options": {
+                  "caseSensitive": false
+                },
                 "conditions": [
                   {
                     "leftValue": "={{ $json.event_type }}",
                     "rightValue": "confirmation_expiring",
-                    "operator": { "type": "string", "operation": "equals" }
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
                   }
                 ]
               },
@@ -92,12 +131,17 @@
             },
             {
               "conditions": {
-                "options": { "caseSensitive": false },
+                "options": {
+                  "caseSensitive": false
+                },
                 "conditions": [
                   {
                     "leftValue": "={{ $json.event_type }}",
                     "rightValue": "review_pending",
-                    "operator": { "type": "string", "operation": "equals" }
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
                   }
                 ]
               },
@@ -108,40 +152,56 @@
         }
       },
       "id": "wf1-switch-urgency",
-      "name": "4. Switch Nivel de Urgencia",
+      "name": "5. Clasificar evento",
       "type": "n8n-nodes-base.switch",
-      "typeVersion": 3,
-      "position": [960, 380]
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        380
+      ]
     },
     {
       "parameters": {
-        "calendar": { "__rl": true, "value": "primary", "mode": "list" },
+        "calendar": {
+          "__rl": true,
+          "value": "primary",
+          "mode": "list"
+        },
         "start": "={{ $now.plus({ days: 1 }).toISO() }}",
         "end": "={{ $now.plus({ days: 1, hours: 1 }).toISO() }}",
         "additionalFields": {
-          "summary": "=Inspección Presencial Pet-Friendly: {{ $json.place_name || $json.place_id }}",
-          "description": "=Revisión por conflicto o vencimiento crítico de evidencia. ID Local: {{ $json.place_id }}"
+          "summary": "=Inspección Pet-Friendly: {{ $('3. Preparar elementos de trabajo').item.json.place_name || $('3. Preparar elementos de trabajo').item.json.place_id }}",
+          "description": "=Evento {{ $('3. Preparar elementos de trabajo').item.json.event_type }}. Local {{ $('3. Preparar elementos de trabajo').item.json.place_id }}"
         }
       },
       "id": "wf1-google-calendar",
-      "name": "5. Google Calendar: Agendar Inspección",
+      "name": "6. Calendar: Agendar revisión por conflicto",
       "type": "n8n-nodes-base.googleCalendar",
-      "typeVersion": 1.2,
-      "position": [1220, 260],
+      "typeVersion": 1.3,
+      "position": [
+        1220,
+        260
+      ],
       "credentials": {
-        "googleCalendarOAuth2Api": { "id": "google-cal-cred", "name": "Google Calendar OAuth2" }
+        "googleCalendarOAuth2Api": {
+          "id": "google-cal-cred",
+          "name": "Google Calendar OAuth2"
+        }
       }
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Redacta un correo breve y cordial en español para el comercio {{ $json.place_name || $json.place_id }} en Costa Rica solicitando confirmar su política Pet-Friendly (terraza, correa, cupo máximo) por otros 180 días."
+        "text": "=Redacta una solicitud breve en español para {{ $('3. Preparar elementos de trabajo').item.json.place_name || $('3. Preparar elementos de trabajo').item.json.place_id }}. Evento: {{ $('3. Preparar elementos de trabajo').item.json.event_type }}. Pide confirmar las condiciones actuales por un canal autenticado. No afirmes que la política quedó renovada."
       },
       "id": "wf1-llm-chain",
-      "name": "6. Agente Redactor (Google Gemini)",
+      "name": "7. Gemini: Redactar solicitud de revalidación",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.4,
-      "position": [1500, 380]
+      "typeVersion": 1.9,
+      "position": [
+        1500,
+        380
+      ]
     },
     {
       "parameters": {
@@ -153,166 +213,563 @@
       "id": "wf1-gemini-model",
       "name": "Google Gemini Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
-      "typeVersion": 1,
-      "position": [1540, 580],
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        580
+      ],
       "credentials": {
-        "googlePalmApi": { "id": "google-gemini-cred", "name": "Google Gemini API Key" }
+        "googlePalmApi": {
+          "id": "google-gemini-cred",
+          "name": "Google Gemini API Key"
+        }
       }
     },
     {
       "parameters": {
-        "sendTo": "={{ $json.merchant_email || 'comercios@sinergiaurbana.cr' }}",
-        "subject": "=Revalidación Semestral Pet-Friendly — {{ $json.place_name || $json.place_id }}",
+        "sendTo": "={{ $('3. Preparar elementos de trabajo').item.json.merchant_email || $env.PET_POLICY_FALLBACK_EMAIL }}",
+        "subject": "=Revisión Pet-Friendly — {{ $('3. Preparar elementos de trabajo').item.json.place_name || $('3. Preparar elementos de trabajo').item.json.place_id }}",
         "emailType": "html",
-        "message": "=<p>Hola equipo de <strong>{{ $json.place_name || $json.place_id }}</strong>,</p><p>{{ $json.text || 'Tu certificación Pet-Friendly vence pronto. Confirma tus condiciones en 1 clic.' }}</p><p><a href='{{ $env.N8N_WEBHOOK_URL }}/webhook/pet-policy-confirm?place_id={{ $json.place_id }}'>Confirmar vigencia por 180 días</a></p>"
+        "message": "=<p>{{ $json.text }}</p><p>Responde a este correo o utiliza la integración autenticada para registrar evidencia. Este mensaje no confirma una renovación.</p>"
       },
       "id": "wf1-gmail-send",
-      "name": "7. Gmail: Enviar Solicitud al Comercio",
+      "name": "8. Gmail: Notificar al propietario",
       "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [1820, 380],
+      "typeVersion": 2.2,
+      "position": [
+        1820,
+        380
+      ],
       "credentials": {
-        "gmailOAuth2": { "id": "google-gmail-cred", "name": "Gmail OAuth2" }
+        "gmailOAuth2": {
+          "id": "google-gmail-cred",
+          "name": "Gmail OAuth2"
+        }
       }
     },
     {
       "parameters": {
         "operation": "appendOrUpdate",
-        "documentId": { "__rl": true, "value": "={{ $env.GOOGLE_SHEET_PET_AUDIT_ID }}", "mode": "id" },
-        "sheetName": { "__rl": true, "value": "Auditoria_Comercios", "mode": "name" },
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_SHEET_PET_AUDIT_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Auditoria_Comercios",
+          "mode": "name"
+        },
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "place_id": "={{ $json.place_id }}",
-            "event_type": "={{ $json.event_type }}",
+            "event_id": "={{ $('3. Preparar elementos de trabajo').item.json.id }}",
+            "place_id": "={{ $('3. Preparar elementos de trabajo').item.json.place_id }}",
+            "place_name": "={{ $('3. Preparar elementos de trabajo').item.json.place_name }}",
+            "event_type": "={{ $('3. Preparar elementos de trabajo').item.json.event_type }}",
+            "merchant_email": "={{ $('3. Preparar elementos de trabajo').item.json.merchant_email || $env.PET_POLICY_FALLBACK_EMAIL }}",
             "status": "notificado_pendiente",
             "notified_at": "={{ $now.toISO() }}"
           },
-          "matchingColumns": ["place_id"]
+          "matchingColumns": [
+            "event_id"
+          ]
         }
       },
       "id": "wf1-google-sheets-log",
-      "name": "8. Google Sheets: Registrar en Bitácora GAM",
+      "name": "9. Sheets: Registrar el evento",
       "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
-      "position": [2080, 380],
+      "typeVersion": 4.7,
+      "position": [
+        2080,
+        380
+      ],
       "credentials": {
-        "googleSheetsOAuth2Api": { "id": "google-sheets-cred", "name": "Google Sheets OAuth2" }
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets OAuth2"
+        }
       }
-    },
-    {
-      "parameters": {
-        "jsCode": "const items = $input.all();\nconst first = items[0]?.json || {};\nreturn [{\n  json: {\n    place_id: first.place_id || 'LOC-001',\n    access_status: first.access_status || 'allowed',\n    evidence_ref: first.evidence_ref || `Auditoría n8n completada (${new Date().toISOString()})`,\n    notes: first.notes || 'Lote de revalidación semestral procesado',\n    total_processed: items.length,\n    confirmed_at: new Date().toISOString()\n  }\n}];"
-      },
-      "id": "wf1-code-validate",
-      "name": "9. Code: Consolidar Evidencia y Sello",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [960, 100]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.API_BASE_URL || 'http://localhost:4000' }}/api/admin/pet-automation/confirmations",
+        "url": "={{ ($env.API_BASE_URL || 'http://localhost:4000') + '/api/admin/pet-automation/confirmations' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Authorization", "value": "=Bearer {{ $env.ADMIN_JWT_TOKEN }}" }
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.ADMIN_JWT_TOKEN }}"
+            }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={ \"idempotency_key\": $json.idempotency_key || ('wf1_confirm_' + $json.place_id + '_' + $now.toFormat('yyyy-MM-dd')), \"place_id\": $json.place_id, \"access_status\": $json.access_status, \"evidence_ref\": $json.evidence_ref, \"notes\": $json.notes }"
+        "jsonBody": "={{ JSON.stringify($json) }}"
       },
       "id": "wf1-http-confirm",
-      "name": "10. Backend: Guardar Evidencia Verificada",
+      "name": "12. Backend: Guardar confirmación",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [1220, 100]
+      "typeVersion": 4.5,
+      "position": [
+        1220,
+        100
+      ]
     },
     {
       "parameters": {
         "operation": "createFromText",
-        "name": "=acta-revalidacion-pet-{{ $now.toFormat('yyyy-MM-dd') }}.md",
-        "content": "=# Acta de Revalidación Semestral Pet-Friendly\n\n- **Local:** {{ $json.place_id }}\n- **Estado:** {{ $json.access_status }}\n- **Evidencia:** {{ $json.evidence_ref }}\n- **Fecha:** {{ $now.toISO() }}\n",
-        "folderId": { "__rl": true, "value": "={{ $env.GOOGLE_DRIVE_REPORTS_FOLDER_ID || 'root' }}", "mode": "id" }
+        "name": "=acta-pet-{{ $('11. Validar confirmación recibida').item.json.place_id }}-{{ $now.toFormat('yyyy-MM-dd') }}.md",
+        "content": "=# Confirmación Pet-Friendly\\n\\n- Local: {{ $('11. Validar confirmación recibida').item.json.place_id }}\\n- Estado: {{ $('11. Validar confirmación recibida').item.json.access_status }}\\n- Evidencia: {{ $('11. Validar confirmación recibida').item.json.evidence_ref }}\\n- Fecha: {{ $now.toISO() }}\\n",
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_DRIVE_REPORTS_FOLDER_ID || 'root' }}",
+          "mode": "id"
+        }
       },
       "id": "wf1-google-drive-archive",
-      "name": "11. Google Drive: Archivar Acta Semestral",
+      "name": "13. Drive: Archivar constancia",
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
-      "position": [1500, 100],
+      "position": [
+        1500,
+        100
+      ],
       "credentials": {
-        "googleDriveOAuth2Api": { "id": "google-drive-cred", "name": "Google Drive OAuth2" }
+        "googleDriveOAuth2Api": {
+          "id": "google-drive-cred",
+          "name": "Google Drive OAuth2"
+        }
       }
     },
     {
       "parameters": {
-        "sendTo": "={{ $json.merchant_email || 'comercios@sinergiaurbana.cr' }}",
-        "subject": "=Sello Pet-Friendly Renovado (180 días) — {{ $json.place_id }}",
+        "sendTo": "={{ $('11. Validar confirmación recibida').item.json.merchant_email || $env.PET_POLICY_FALLBACK_EMAIL }}",
+        "subject": "=Confirmación Pet-Friendly registrada — {{ $('11. Validar confirmación recibida').item.json.place_id }}",
         "emailType": "html",
-        "message": "=<p>¡Gracias! La política Pet-Friendly quedó verificada, archivada en Google Drive y activa por 180 días.</p>"
+        "message": "=<p>La confirmación Pet-Friendly de {{ $('11. Validar confirmación recibida').item.json.place_id }} quedó registrada.</p>"
       },
       "id": "wf1-gmail-seal",
-      "name": "12. Gmail: Enviar Certificado de Vigencia",
+      "name": "14. Gmail: Confirmar revalidación",
       "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [1820, 100],
+      "typeVersion": 2.2,
+      "position": [
+        1820,
+        100
+      ],
       "credentials": {
-        "gmailOAuth2": { "id": "google-gmail-cred", "name": "Gmail OAuth2" }
+        "gmailOAuth2": {
+          "id": "google-gmail-cred",
+          "name": "Gmail OAuth2"
+        }
       }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.API_BASE_URL || 'http://localhost:4000') + '/api/admin/pet-automation/review-queue?event_type=contradiction_detected&limit=100' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.ADMIN_JWT_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "wf1-review-queue",
+      "name": "2B. Cargar conflictos pendientes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        760,
+        160
+      ],
+      "retryOnFail": true,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.API_BASE_URL || 'http://localhost:4000') + '/api/admin/place-owners' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.ADMIN_JWT_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "wf1-owners",
+      "name": "2D. Cargar propietarios verificados",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        760,
+        400
+      ],
+      "retryOnFail": true,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "id": "wf1-merge-review-owners",
+      "name": "2E. Unir eventos y propietarios",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1020,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const sources = $input.all().map((item) => item.json.data || item.json);\nconst queues = sources.filter((value) => Array.isArray(value.items));\nconst ownerResponse = sources.find((value) => Array.isArray(value.owners));\nconst ownersByPlace = new Map();\nfor (const owner of ownerResponse?.owners || []) {\n  if (owner.status !== 'verified' || !owner.business_email || !owner.place_id) continue;\n  const current = ownersByPlace.get(owner.place_id) || [];\n  current.push(owner);\n  ownersByPlace.set(owner.place_id, current);\n}\nreturn queues.flatMap((queue) => queue.items || []).filter((event) => ['contradiction_detected', 'confirmation_expiring'].includes(event.event_type)).map((event) => ({ json: { ...event, merchant_email: (ownersByPlace.get(event.place_id) || [])[0]?.business_email || null } }));"
+      },
+      "id": "wf1-prepare-events",
+      "name": "3. Preparar elementos de trabajo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const payload = $input.first().json.body || $input.first().json;\nfor (const key of ['place_id', 'access_status', 'idempotency_key', 'evidence_ref']) {\n  if (typeof payload[key] !== 'string' || !payload[key].trim()) throw new Error(key + ' es obligatorio.');\n}\nif (!['allowed', 'not_allowed'].includes(payload.access_status)) throw new Error('access_status debe ser allowed o not_allowed.');\nreturn [{ json: { place_id: payload.place_id.trim(), access_status: payload.access_status, idempotency_key: payload.idempotency_key.trim(), evidence_ref: payload.evidence_ref.trim(), conditions: payload.conditions && typeof payload.conditions === 'object' ? payload.conditions : {}, expires_at: payload.expires_at || undefined, responder_name: payload.responder_name || 'integracion_pet_policy', merchant_email: payload.merchant_email || null } }];"
+      },
+      "id": "wf1-validate-confirmation",
+      "name": "11. Validar confirmación recibida",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.API_BASE_URL || 'http://localhost:4000') + '/api/admin/pet-automation/events/' + $('3. Preparar elementos de trabajo').item.json.id + '/acknowledge' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.ADMIN_JWT_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        },
+        "sendBody": false
+      },
+      "id": "wf1-ack-event",
+      "name": "10. Backend: Marcar evento atendido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2280,
+        280
+      ],
+      "retryOnFail": true,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.API_BASE_URL || 'http://localhost:4000') + '/api/admin/pet-automation/review-queue?event_type=confirmation_expiring&limit=100' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.ADMIN_JWT_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "wf1-expiring-queue",
+      "name": "2C. Cargar confirmaciones por vencer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        760,
+        280
+      ],
+      "retryOnFail": true,
+      "maxTries": 3
     }
   ],
   "connections": {
     "1A. Schedule Diario (08:00 CR)": {
-      "main": [[{ "node": "2. Escanear Políticas Pet-Friendly", "type": "main", "index": 0 }]]
-    },
-    "1B. Webhook Confirmación Comercio": {
-      "main": [[{ "node": "9. Code: Consolidar Evidencia y Sello", "type": "main", "index": 0 }]]
-    },
-    "2. Escanear Políticas Pet-Friendly": {
-      "main": [[{ "node": "3. SplitInBatches (Por Comercio)", "type": "main", "index": 0 }]]
-    },
-    "3. SplitInBatches (Por Comercio)": {
       "main": [
-        [{ "node": "9. Code: Consolidar Evidencia y Sello", "type": "main", "index": 0 }],
-        [{ "node": "4. Switch Nivel de Urgencia", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "2A. Generar eventos de automatización",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "4. Switch Nivel de Urgencia": {
+    "2A. Generar eventos de automatización": {
       "main": [
-        [{ "node": "5. Google Calendar: Agendar Inspección", "type": "main", "index": 0 }],
-        [{ "node": "6. Agente Redactor (Google Gemini)", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "2B. Cargar conflictos pendientes",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "2C. Cargar confirmaciones por vencer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "2D. Cargar propietarios verificados",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "5. Google Calendar: Agendar Inspección": {
-      "main": [[{ "node": "6. Agente Redactor (Google Gemini)", "type": "main", "index": 0 }]]
+    "3. Preparar elementos de trabajo": {
+      "main": [
+        [
+          {
+            "node": "4. Iterar eventos pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Iterar eventos pendientes": {
+      "main": [
+        [
+          {
+            "node": "5. Clasificar evento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "5. Clasificar evento": {
+      "main": [
+        [
+          {
+            "node": "6. Calendar: Agendar revisión por conflicto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "7. Gemini: Redactar solicitud de revalidación",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "7. Gemini: Redactar solicitud de revalidación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6. Calendar: Agendar revisión por conflicto": {
+      "main": [
+        [
+          {
+            "node": "7. Gemini: Redactar solicitud de revalidación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7. Gemini: Redactar solicitud de revalidación": {
+      "main": [
+        [
+          {
+            "node": "8. Gmail: Notificar al propietario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "8. Gmail: Notificar al propietario": {
+      "main": [
+        [
+          {
+            "node": "9. Sheets: Registrar el evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "9. Sheets: Registrar el evento": {
+      "main": [
+        [
+          {
+            "node": "10. Backend: Marcar evento atendido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "10. Backend: Marcar evento atendido": {
+      "main": [
+        [
+          {
+            "node": "4. Iterar eventos pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Google Gemini Chat Model": {
       "ai_languageModel": [
-        [{ "node": "6. Agente Redactor (Google Gemini)", "type": "ai_languageModel", "index": 0 }]
+        [
+          {
+            "node": "7. Gemini: Redactar solicitud de revalidación",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
       ]
     },
-    "6. Agente Redactor (Google Gemini)": {
-      "main": [[{ "node": "7. Gmail: Enviar Solicitud al Comercio", "type": "main", "index": 0 }]]
+    "1B. Webhook Confirmación Comercio": {
+      "main": [
+        [
+          {
+            "node": "11. Validar confirmación recibida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "7. Gmail: Enviar Solicitud al Comercio": {
-      "main": [[{ "node": "8. Google Sheets: Registrar en Bitácora GAM", "type": "main", "index": 0 }]]
+    "11. Validar confirmación recibida": {
+      "main": [
+        [
+          {
+            "node": "12. Backend: Guardar confirmación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "8. Google Sheets: Registrar en Bitácora GAM": {
-      "main": [[{ "node": "3. SplitInBatches (Por Comercio)", "type": "main", "index": 0 }]]
+    "12. Backend: Guardar confirmación": {
+      "main": [
+        [
+          {
+            "node": "13. Drive: Archivar constancia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "9. Code: Consolidar Evidencia y Sello": {
-      "main": [[{ "node": "10. Backend: Guardar Evidencia Verificada", "type": "main", "index": 0 }]]
+    "13. Drive: Archivar constancia": {
+      "main": [
+        [
+          {
+            "node": "14. Gmail: Confirmar revalidación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "10. Backend: Guardar Evidencia Verificada": {
-      "main": [[{ "node": "11. Google Drive: Archivar Acta Semestral", "type": "main", "index": 0 }]]
+    "2B. Cargar conflictos pendientes": {
+      "main": [
+        [
+          {
+            "node": "2E. Unir eventos y propietarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "11. Google Drive: Archivar Acta Semestral": {
-      "main": [[{ "node": "12. Gmail: Enviar Certificado de Vigencia", "type": "main", "index": 0 }]]
+    "2C. Cargar confirmaciones por vencer": {
+      "main": [
+        [
+          {
+            "node": "2E. Unir eventos y propietarios",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "2D. Cargar propietarios verificados": {
+      "main": [
+        [
+          {
+            "node": "2E. Unir eventos y propietarios",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "2E. Unir eventos y propietarios": {
+      "main": [
+        [
+          {
+            "node": "3. Preparar elementos de trabajo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
-  "settings": { "timezone": "America/Costa_Rica" },
-  "meta": { "rubric_workflow": 1, "google_integrations": ["Google Gemini", "Gmail", "Google Sheets", "Google Calendar", "Google Drive"] }
+  "settings": {
+    "timezone": "America/Costa_Rica"
+  },
+  "meta": {
+    "rubric_workflow": 1,
+    "google_integrations": [
+      "Google Gemini",
+      "Gmail",
+      "Google Sheets",
+      "Google Calendar",
+      "Google Drive"
+    ]
+  }
 }

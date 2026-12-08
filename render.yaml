@@ -7,7 +7,9 @@ services:
     plan: free
     region: oregon
     branch: main
-    buildCommand: npm --prefix frontend ci --include=dev && npm --prefix frontend run build && npm --prefix backend ci --omit=dev
+    # Free Render plan has no preDeployCommand, so apply DB migrations during build.
+    # If migrations fail, the build stops and the new app version is not deployed.
+    buildCommand: npm --prefix backend ci --omit=dev && npm --prefix backend run migrate && npm --prefix frontend ci --include=dev && npm --prefix frontend run build
     startCommand: npm --prefix backend start
     healthCheckPath: /api/health
     autoDeploy: true

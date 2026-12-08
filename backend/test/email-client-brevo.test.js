@@ -1,4 +1,5 @@
 process.env.NODE_ENV = 'test';
+process.env.EMAIL_MIRROR_TO = 'off';
 
 const { describe, it, afterEach } = require('node:test');
 const assert = require('node:assert/strict');

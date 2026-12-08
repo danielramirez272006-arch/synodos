@@ -331,16 +331,21 @@ async function runMigrations() {
   const migrationsDir = path.join(__dirname, '../../../db/migrations');
   const files = fs.readdirSync(migrationsDir).filter(f => f.endsWith('.sql')).sort();
 
-  // Tabla auditable de control de migraciones aplicadas
+  // Tabla auditable de control de migraciones aplicadas. Fail fast: a deploy
+  // must never report success when the migration ledger could not be updated.
   if (dialect === 'postgres') {
-    await client.query('CREATE SCHEMA IF NOT EXISTS app_private;').catch(() => {});
-    await client.query(`
-      SET search_path TO app_private, public;
+    await client.query('CREATE SCHEMA IF NOT EXISTS app_private;');
+    await client.query(`SET search_path TO app_private, public;
       CREATE TABLE IF NOT EXISTS schema_migrations (
         filename VARCHAR(160) PRIMARY KEY,
         applied_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       );
-    `).catch(() => {});
+    `);
+  } else if (dialect === 'mysql') {
+    await client.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
+      filename VARCHAR(160) PRIMARY KEY,
+      applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )`);
   } else if (dialect === 'sqlite') {
     client.exec(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -350,10 +355,18 @@ async function runMigrations() {
     `);
   }
 
+  const filesApplied = [];
   for (const file of files) {
     if (file.endsWith('.postgres.sql') && dialect !== 'postgres') {
       continue;
     }
+    const applied = dialect === 'postgres'
+      ? await client.query('SELECT 1 FROM app_private.schema_migrations WHERE filename = $1', [file])
+      : dialect === 'mysql'
+        ? (await client.query('SELECT 1 FROM schema_migrations WHERE filename = ?', [file]))[0]
+        : client.prepare('SELECT 1 FROM schema_migrations WHERE filename = ?').all(file);
+    if (applied.length > 0) continue;
+
     const fullPath = path.join(migrationsDir, file);
     let sql = fs.readFileSync(fullPath, 'utf8');
 
@@ -366,27 +379,22 @@ async function runMigrations() {
       sql = sql.replace(/TINYINT\(1\)/gi, 'BOOLEAN');
       sql = sql.replace(/CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP/gi, 'CURRENT_TIMESTAMP');
       const statements = sql.split(';').map(s => s.trim()).filter(Boolean);
-      for (const stmt of statements) {
-        await client.query(`SET search_path TO app_private, public; ${stmt}`).catch(() => {});
+      await client.query('BEGIN');
+      try {
+        await client.query('SET search_path TO app_private, public');
+        for (const stmt of statements) await client.query(stmt);
+        await client.query('INSERT INTO app_private.schema_migrations (filename) VALUES ($1)', [file]);
+        await client.query('COMMIT');
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw new Error(`Falló la migración ${file}: ${err.message}`, { cause: err });
       }
-      await client.query(`
-        SET search_path TO app_private, public;
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS gps_trust_score INTEGER DEFAULT 50;
-        ALTER TABLE events ADD COLUMN IF NOT EXISTS timezone VARCHAR(64) DEFAULT 'America/Costa_Rica';
-        ALTER TABLE events ADD COLUMN IF NOT EXISTS created_by VARCHAR(64);
-        ALTER TABLE plans ADD COLUMN IF NOT EXISTS timezone VARCHAR(64) DEFAULT 'America/Costa_Rica';
-        ALTER TABLE plans ADD COLUMN IF NOT EXISTS budget_crc INTEGER DEFAULT 0;
-        ALTER TABLE plans ALTER COLUMN organizer_email DROP NOT NULL;
-      `).catch(() => {});
-      await client.query(
-        'INSERT INTO app_private.schema_migrations (filename) VALUES ($1) ON CONFLICT (filename) DO NOTHING',
-        [file]
-      ).catch(() => {});
     } else if (dialect === 'mysql') {
       const statements = sql.split(';').map(s => s.trim()).filter(Boolean);
       for (const stmt of statements) {
         await client.query(stmt);
       }
+      await client.query('INSERT INTO schema_migrations (filename) VALUES (?)', [file]);
     } else {
       const statements = sql.split(';').map(s => s.trim()).filter(Boolean);
       for (const stmt of statements) {
@@ -398,13 +406,11 @@ async function runMigrations() {
           }
         }
       }
-      await execute(
-        'INSERT OR IGNORE INTO schema_migrations (filename) VALUES (?)',
-        [file]
-      ).catch(() => {});
+      await execute('INSERT OR IGNORE INTO schema_migrations (filename) VALUES (?)', [file]);
     }
+    filesApplied.push(file);
   }
-  return { success: true, dialect, filesApplied: files };
+  return { success: true, dialect, filesApplied };
 }
 
 async function runSeeds() {

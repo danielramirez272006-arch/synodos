@@ -1,0 +1,171 @@
+{
+  "name": "WF-05: Resumen diario de incidentes de seguridad",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "wf5-cron",
+      "name": "1. Schedule diario (08:30 CR)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.API_BASE_URL || 'http://localhost:4000') + '/api/admin/security-incidents?status=pendiente&limit=300' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.ADMIN_JWT_TOKEN }}"
+            }
+          ]
+        }
+      },
+      "id": "wf5-incidents",
+      "name": "2. Consultar incidentes pendientes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const payload = $input.first().json.data || {};\nconst incidents = Array.isArray(payload.incidents) ? payload.incidents.filter((incident) => incident.status === 'pendiente') : [];\nconst escapeHtml = (value) => String(value ?? '').replace(/[&<>\"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[char]));\nconst counts = incidents.reduce((acc, incident) => { const severity = String(incident.severity || 'sin clasificar').toLowerCase(); acc[severity] = (acc[severity] || 0) + 1; return acc; }, {});\nconst rows = incidents.slice(0, 50).map((incident) => '<li><b>' + escapeHtml(incident.severity || 'sin clasificar') + '</b> — ' + escapeHtml(incident.attempt_type || 'evento') + ' en ' + escapeHtml(incident.endpoint || 'endpoint no indicado') + ' — ' + escapeHtml(incident.created_at || '') + ' — ID ' + escapeHtml(incident.id) + '</li>').join('');\nconst severitySummary = Object.entries(counts).map(([severity, count]) => escapeHtml(severity) + ': ' + count).join(' · ');\nconst html = '<h2>Incidentes de seguridad pendientes</h2><p>Total pendiente: ' + incidents.length + (severitySummary ? ' (' + severitySummary + ')' : '') + '.</p>' + (incidents.length ? '<ul>' + rows + '</ul>' : '') + (incidents.length > 50 ? '<p>Se muestran los primeros 50; consulta el panel para el resto.</p>' : '') + '<p>El flujo solo notifica: no cambia el estado de los incidentes. Los correos, IP y otros datos personales se omiten.</p>';\nreturn [{ json: { total: incidents.length, html } }];"
+      },
+      "id": "wf5-digest",
+      "name": "3. Resumir incidentes sin exponer datos personales",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        850,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.total }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "wf5-if-pending",
+      "name": "4. ¿Hay incidentes pendientes?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $env.SECURITY_OFFICER_EMAIL }}",
+        "subject": "=Incidentes de seguridad pendientes — {{ $json.total }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}"
+      },
+      "id": "wf5-email-security",
+      "name": "5. Gmail: Alertar al responsable",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1450,
+        300
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "google-gmail-cred",
+          "name": "Gmail OAuth2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "1. Schedule diario (08:30 CR)": {
+      "main": [
+        [
+          {
+            "node": "2. Consultar incidentes pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Consultar incidentes pendientes": {
+      "main": [
+        [
+          {
+            "node": "3. Resumir incidentes sin exponer datos personales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Resumir incidentes sin exponer datos personales": {
+      "main": [
+        [
+          {
+            "node": "4. ¿Hay incidentes pendientes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. ¿Hay incidentes pendientes?": {
+      "main": [
+        [
+          {
+            "node": "5. Gmail: Alertar al responsable",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "America/Costa_Rica"
+  },
+  "meta": {
+    "rubric_workflow": 5
+  }
+}

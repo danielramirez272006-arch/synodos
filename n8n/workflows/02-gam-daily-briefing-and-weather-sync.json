@@ -1,103 +1,136 @@
 {
-  "name": "WF-02: Telemetría Climática en Paralelo, Boletín Google Gemini y Archivo en Google Drive + Sheets + Gmail",
+  "name": "WF-02: Boletín climático y riesgo para mascotas del GAM",
   "nodes": [
     {
       "parameters": {
         "rule": {
-          "interval": [{ "field": "hours", "hoursInterval": 6 }]
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
         }
       },
       "id": "wf2-cron",
       "name": "1. Schedule Cada 6 Horas (GAM)",
       "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [140, 300]
+      "typeVersion": 1.4,
+      "position": [
+        140,
+        300
+      ]
     },
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.API_BASE_URL || 'http://localhost:4000' }}/api/weather/comfort-index?lat=9.9355&lng=-84.0652"
+        "url": "={{ ($env.API_BASE_URL || 'http://localhost:4000') + '/api/weather/comfort-index?lat=9.9355&lng=-84.0652' }}"
       },
       "id": "wf2-http-comfort",
       "name": "2A. Consultar Confort Térmico y Lluvia",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [420, 120]
+      "typeVersion": 4.5,
+      "position": [
+        420,
+        120
+      ]
     },
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.API_BASE_URL || 'http://localhost:4000' }}/api/weather/air-quality?lat=9.9355&lng=-84.0652"
+        "url": "={{ ($env.API_BASE_URL || 'http://localhost:4000') + '/api/weather/air-quality?lat=9.9355&lng=-84.0652' }}"
       },
       "id": "wf2-http-air",
       "name": "2B. Consultar Calidad del Aire e Índice UV",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [420, 300]
+      "typeVersion": 4.5,
+      "position": [
+        420,
+        300
+      ]
     },
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.API_BASE_URL || 'http://localhost:4000' }}/api/calendar/holidays/status"
+        "url": "={{ ($env.API_BASE_URL || 'http://localhost:4000') + '/api/calendar/holidays/status' }}"
       },
       "id": "wf2-http-holidays",
       "name": "2C. Consultar Feriados y Restricción CR",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [420, 480]
+      "typeVersion": 4.5,
+      "position": [
+        420,
+        480
+      ]
     },
     {
       "parameters": {
-        "mode": "combine",
-        "combineBy": "combineByPosition",
-        "numberInputs": 3
+        "mode": "append",
+        "numberInputs": 3,
+        "options": {}
       },
       "id": "wf2-merge-parallel",
       "name": "3. Merge: Unificar 3 Fuentes del GAM",
       "type": "n8n-nodes-base.merge",
-      "typeVersion": 3,
-      "position": [700, 300]
+      "typeVersion": 3.2,
+      "position": [
+        700,
+        300
+      ]
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all();\nconst snap = items[0]?.json?.data || {};\nconst ambientTemp = Number(snap.temperature_c || 25);\nconst asphaltTemp = Number((ambientTemp * 1.22).toFixed(1));\nconst rainProb = Number(snap.precipitation_probability || 20);\nconst severity = (asphaltTemp >= 30 || rainProb >= 75) ? 'CRITICAL' : (asphaltTemp >= 27 ? 'MODERATE' : 'OPTIMAL');\nreturn [{\n  json: {\n    date: new Date().toISOString().slice(0, 10),\n    timestamp: new Date().toISOString(),\n    ambient_temp_c: ambientTemp,\n    asphalt_temp_c: asphaltTemp,\n    rain_probability_pct: rainProb,\n    severity,\n    safe_walk_recommendation: severity === 'CRITICAL'\n      ? 'Evitar asfalto expuesto entre 10:00 y 15:00; priorizar terrazas techadas.'\n      : 'Ventana óptima para paseo con hidratación regular.'\n  }\n}];"
+        "mode": "runOnceForAllItems",
+        "jsCode": "const responses = $input.all().map((item) => item.json.data || item.json);\nconst comfort = responses.find((value) => value.current_conditions && value.aguacero_alert);\nconst air = responses.find((value) => Number.isFinite(Number(value.aqi_us)));\nconst holiday = responses.find((value) => typeof value.is_holiday === 'boolean');\nif (!comfort) throw new Error('La API de confort no devolvió current_conditions.');\nconst ambient = Number(comfort.current_conditions.temperature_c);\nif (!Number.isFinite(ambient)) throw new Error('Temperatura actual inválida.');\nconst asphalt = Number((ambient * 1.22).toFixed(1));\nconst rain = Number(comfort.aguacero_alert.max_rain_probability_pct ?? 0);\nconst severity = asphalt >= 30 || rain >= 75 ? 'CRITICAL' : asphalt >= 27 ? 'MODERATE' : 'OPTIMAL';\nconst timestamp = new Date().toISOString();\nreturn [{ json: { date: timestamp.slice(0, 10), timestamp, coordinates: comfort.coordinates, ambient_temp_c: ambient, asphalt_temp_c: asphalt, rain_probability_pct: rain, comfort_score: comfort.outdoor_comfort_score, comfort_recommendation: comfort.recommendation, air_quality: air ? { aqi_us: Number(air.aqi_us), category: air.category, health_recommendation: air.health_recommendation, source: air.source } : null, holiday_status: holiday ? { is_holiday: holiday.is_holiday, vehicular_restriction_suspended: holiday.vehicular_restriction_suspended, restriction_status_note: holiday.restriction_status_note } : null, severity, safe_walk_recommendation: severity === 'CRITICAL' ? 'Evita el asfalto expuesto y las zonas inundables; elige horarios frescos y superficies cubiertas.' : 'Pasea con hidratación y revisa la temperatura del pavimento.' } }];"
       },
       "id": "wf2-code-risk",
       "name": "4. Code: Calcular Riesgo Podal y Severidad",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [960, 300]
+      "position": [
+        960,
+        300
+      ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.API_BASE_URL || 'http://localhost:4000' }}/api/agents/daily-briefing/run",
+        "url": "={{ ($env.API_BASE_URL || 'http://localhost:4000') + '/api/admin/agents/daily-briefing/run' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Authorization", "value": "=Bearer {{ $env.ADMIN_JWT_TOKEN }}" }
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.ADMIN_JWT_TOKEN }}"
+            }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={ \"weather_snapshot\": $json }"
+        "jsonBody": "={{ JSON.stringify({ weather_snapshot: $('4. Code: Calcular Riesgo Podal y Severidad').item.json }) }}"
       },
       "id": "wf2-http-agent",
       "name": "5. Ejecutar Agente IA Daily Briefing (Log BD)",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [1220, 300]
+      "typeVersion": 4.5,
+      "position": [
+        1220,
+        300
+      ]
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Sintetiza este reporte ambiental del GAM Costa Rica en un boletín preventivo para tutores de mascotas (Escalante, Sabana, Rohrmoser y Escazú): Asfalto {{ $json.asphalt_temp_c }} °C, Lluvia {{ $json.rain_probability_pct }}%, Severidad {{ $json.severity }}."
+        "text": "=Redacta un boletín preventivo para tutores de mascotas del GAM basado en el snapshot {{ JSON.stringify($('4. Code: Calcular Riesgo Podal y Severidad').item.json) }} y en el informe del agente diario {{ JSON.stringify($('5. Ejecutar Agente IA Daily Briefing (Log BD)').item.json.data || $('5. Ejecutar Agente IA Daily Briefing (Log BD)').item.json) }}. No agregues datos que no aparezcan allí."
       },
       "id": "wf2-llm-chain",
       "name": "6. Agente Editor (Google Gemini)",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.4,
-      "position": [1480, 300]
+      "typeVersion": 1.9,
+      "position": [
+        1480,
+        300
+      ]
     },
     {
       "parameters": {
@@ -109,61 +142,98 @@
       "id": "wf2-gemini-model",
       "name": "Google Gemini Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
-      "typeVersion": 1,
-      "position": [1520, 520],
+      "typeVersion": 1.2,
+      "position": [
+        1520,
+        520
+      ],
       "credentials": {
-        "googlePalmApi": { "id": "google-gemini-cred", "name": "Google Gemini API Key" }
+        "googlePalmApi": {
+          "id": "google-gemini-cred",
+          "name": "Google Gemini API Key"
+        }
       }
     },
     {
       "parameters": {
         "operation": "append",
-        "documentId": { "__rl": true, "value": "={{ $env.GOOGLE_SHEET_TELEMETRY_ID }}", "mode": "id" },
-        "sheetName": { "__rl": true, "value": "Historico_Clima_GAM", "mode": "name" },
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_SHEET_TELEMETRY_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Historico_Clima_GAM",
+          "mode": "name"
+        },
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "timestamp": "={{ $now.toISO() }}",
-            "asphalt_temp_c": "={{ $json.asphalt_temp_c }}",
-            "rain_probability_pct": "={{ $json.rain_probability_pct }}",
-            "severity": "={{ $json.severity }}"
+            "timestamp": "={{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.timestamp }}",
+            "ambient_temp_c": "={{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.ambient_temp_c }}",
+            "asphalt_temp_c": "={{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.asphalt_temp_c }}",
+            "rain_probability_pct": "={{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.rain_probability_pct }}",
+            "aqi_us": "={{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.air_quality?.aqi_us ?? '' }}",
+            "severity": "={{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.severity }}"
           }
         }
       },
       "id": "wf2-google-sheets",
       "name": "7. Google Sheets: Guardar Serie Histórica",
       "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
-      "position": [1820, 120],
+      "typeVersion": 4.7,
+      "position": [
+        1820,
+        120
+      ],
       "credentials": {
-        "googleSheetsOAuth2Api": { "id": "google-sheets-cred", "name": "Google Sheets OAuth2" }
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets OAuth2"
+        }
       }
     },
     {
       "parameters": {
         "operation": "createFromText",
-        "name": "=boletin-ambiental-gam-{{ $now.toFormat('yyyy-MM-dd-HHmm') }}.md",
-        "content": "=# Boletín Ambiental y Podal GAM\n\n- **Fecha:** {{ $now.toISO() }}\n- **Síntesis Gemini:** {{ $json.text }}\n",
-        "folderId": { "__rl": true, "value": "={{ $env.GOOGLE_DRIVE_REPORTS_FOLDER_ID || 'root' }}", "mode": "id" }
+        "name": "=boletin-gam-{{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.date }}.md",
+        "content": "=# Boletín GAM\\n\\n- Fecha: {{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.timestamp }}\\n- Temperatura ambiente: {{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.ambient_temp_c }} °C\\n- Pavimento estimado: {{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.asphalt_temp_c }} °C\\n- Probabilidad máxima de lluvia: {{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.rain_probability_pct }}%\\n- AQI US: {{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.air_quality?.aqi_us ?? 'sin dato' }}\\n- Severidad: {{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.severity }}\\n\\n{{ $('6. Agente Editor (Google Gemini)').item.json.text }}\\n",
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_DRIVE_REPORTS_FOLDER_ID || 'root' }}",
+          "mode": "id"
+        }
       },
       "id": "wf2-google-drive",
       "name": "8. Google Drive: Archivar Reporte Diario",
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
-      "position": [1820, 300],
+      "position": [
+        1820,
+        300
+      ],
       "credentials": {
-        "googleDriveOAuth2Api": { "id": "google-drive-cred", "name": "Google Drive OAuth2" }
+        "googleDriveOAuth2Api": {
+          "id": "google-drive-cred",
+          "name": "Google Drive OAuth2"
+        }
       }
     },
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": false },
+          "options": {
+            "caseSensitive": false
+          },
           "conditions": [
             {
-              "leftValue": "={{ $json.severity }}",
+              "leftValue": "={{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.severity }}",
               "rightValue": "CRITICAL",
-              "operator": { "type": "string", "operation": "equals" }
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
             }
           ]
         }
@@ -171,99 +241,179 @@
       "id": "wf2-if-critical",
       "name": "9. IF: ¿Alerta Térmica o Aguacero Crítico?",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
-      "position": [1820, 480]
+      "typeVersion": 2.3,
+      "position": [
+        1820,
+        480
+      ]
     },
     {
       "parameters": {
-        "sendTo": "={{ $env.ALERT_RECIPIENTS_EMAIL || 'operaciones@sinergiaurbana.cr' }}",
-        "subject": "=⚠️ Alerta Ambiental GAM — Boletín Preventivo",
+        "sendTo": "={{ $env.ALERT_RECIPIENTS_EMAIL }}",
+        "subject": "=Alerta preventiva GAM — {{ $('4. Code: Calcular Riesgo Podal y Severidad').item.json.severity }}",
         "emailType": "html",
-        "message": "=<p>{{ $json.text }}</p>"
+        "message": "=<p>{{ $('6. Agente Editor (Google Gemini)').item.json.text }}</p>"
       },
       "id": "wf2-gmail-alert",
       "name": "10. Gmail: Enviar Alerta Preventiva",
       "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [2080, 420],
+      "typeVersion": 2.2,
+      "position": [
+        2080,
+        420
+      ],
       "credentials": {
-        "gmailOAuth2": { "id": "google-gmail-cred", "name": "Gmail OAuth2" }
+        "gmailOAuth2": {
+          "id": "google-gmail-cred",
+          "name": "Gmail OAuth2"
+        }
       }
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $env.API_BASE_URL || 'http://localhost:4000' }}/api/notifications/outbox/process",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            { "name": "Authorization", "value": "=Bearer {{ $env.ADMIN_JWT_TOKEN }}" }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "{ \"batch_size\": 25 }"
-      },
-      "id": "wf2-http-outbox",
-      "name": "11. Backend: Despachar Cola Outbox",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [2340, 480]
     }
   ],
   "connections": {
     "1. Schedule Cada 6 Horas (GAM)": {
       "main": [
         [
-          { "node": "2A. Consultar Confort Térmico y Lluvia", "type": "main", "index": 0 },
-          { "node": "2B. Consultar Calidad del Aire e Índice UV", "type": "main", "index": 0 },
-          { "node": "2C. Consultar Feriados y Restricción CR", "type": "main", "index": 0 }
+          {
+            "node": "2A. Consultar Confort Térmico y Lluvia",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "2B. Consultar Calidad del Aire e Índice UV",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "2C. Consultar Feriados y Restricción CR",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "2A. Consultar Confort Térmico y Lluvia": {
-      "main": [[{ "node": "3. Merge: Unificar 3 Fuentes del GAM", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "3. Merge: Unificar 3 Fuentes del GAM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "2B. Consultar Calidad del Aire e Índice UV": {
-      "main": [[{ "node": "3. Merge: Unificar 3 Fuentes del GAM", "type": "main", "index": 1 }]]
+      "main": [
+        [
+          {
+            "node": "3. Merge: Unificar 3 Fuentes del GAM",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
     },
     "2C. Consultar Feriados y Restricción CR": {
-      "main": [[{ "node": "3. Merge: Unificar 3 Fuentes del GAM", "type": "main", "index": 2 }]]
+      "main": [
+        [
+          {
+            "node": "3. Merge: Unificar 3 Fuentes del GAM",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
     },
     "3. Merge: Unificar 3 Fuentes del GAM": {
-      "main": [[{ "node": "4. Code: Calcular Riesgo Podal y Severidad", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "4. Code: Calcular Riesgo Podal y Severidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "4. Code: Calcular Riesgo Podal y Severidad": {
-      "main": [[{ "node": "5. Ejecutar Agente IA Daily Briefing (Log BD)", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "5. Ejecutar Agente IA Daily Briefing (Log BD)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "5. Ejecutar Agente IA Daily Briefing (Log BD)": {
-      "main": [[{ "node": "6. Agente Editor (Google Gemini)", "type": "main", "index": 0 }]]
-    },
-    "Google Gemini Chat Model": {
-      "ai_languageModel": [
-        [{ "node": "6. Agente Editor (Google Gemini)", "type": "ai_languageModel", "index": 0 }]
+      "main": [
+        [
+          {
+            "node": "6. Agente Editor (Google Gemini)",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "6. Agente Editor (Google Gemini)": {
       "main": [
         [
-          { "node": "7. Google Sheets: Guardar Serie Histórica", "type": "main", "index": 0 },
-          { "node": "8. Google Drive: Archivar Reporte Diario", "type": "main", "index": 0 },
-          { "node": "9. IF: ¿Alerta Térmica o Aguacero Crítico?", "type": "main", "index": 0 }
+          {
+            "node": "7. Google Sheets: Guardar Serie Histórica",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "8. Google Drive: Archivar Reporte Diario",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "9. IF: ¿Alerta Térmica o Aguacero Crítico?",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "9. IF: ¿Alerta Térmica o Aguacero Crítico?": {
       "main": [
-        [{ "node": "10. Gmail: Enviar Alerta Preventiva", "type": "main", "index": 0 }],
-        [{ "node": "11. Backend: Despachar Cola Outbox", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "10. Gmail: Enviar Alerta Preventiva",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     },
-    "10. Gmail: Enviar Alerta Preventiva": {
-      "main": [[{ "node": "11. Backend: Despachar Cola Outbox", "type": "main", "index": 0 }]]
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "6. Agente Editor (Google Gemini)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
-  "settings": { "timezone": "America/Costa_Rica" },
-  "meta": { "rubric_workflow": 2, "google_integrations": ["Google Gemini", "Google Sheets", "Google Drive", "Gmail"] }
+  "settings": {
+    "timezone": "America/Costa_Rica"
+  },
+  "meta": {
+    "rubric_workflow": 2,
+    "google_integrations": [
+      "Google Gemini",
+      "Google Sheets",
+      "Google Drive",
+      "Gmail"
+    ]
+  }
 }

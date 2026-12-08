@@ -1,0 +1,236 @@
+{
+  "name": "WF-04: Resumen diario de revisión de locales",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "wf4-cron",
+      "name": "1. Schedule diario (09:00 CR)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.API_BASE_URL || 'http://localhost:4000') + '/api/admin/corrections' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.ADMIN_JWT_TOKEN }}"
+            }
+          ]
+        }
+      },
+      "id": "wf4-corrections",
+      "name": "2A. Consultar correcciones pendientes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.API_BASE_URL || 'http://localhost:4000') + '/api/admin/duplicates' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.ADMIN_JWT_TOKEN }}"
+            }
+          ]
+        }
+      },
+      "id": "wf4-duplicates",
+      "name": "2B. Consultar posibles duplicados",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2,
+        "options": {}
+      },
+      "id": "wf4-merge",
+      "name": "3. Unir respuestas administrativas",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const escapeHtml = (value) => String(value ?? '').replace(/[&<>\"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[char]));\nconst rows = $input.all().flatMap((item) => Array.isArray(item.json.data) ? item.json.data : []);\nconst corrections = rows.filter((row) => row.status === 'pending');\nconst duplicates = rows.filter((row) => row.primary && row.duplicate);\nconst correctionRows = corrections.slice(0, 25).map((row) => {\n  let proposed = row.proposed_data;\n  if (typeof proposed === 'string') { try { proposed = JSON.parse(proposed); } catch { proposed = {}; } }\n  const fields = proposed && typeof proposed === 'object' ? Object.keys(proposed).slice(0, 8).join(', ') : '';\n  return '<li><b>' + escapeHtml(row.place_name || row.place_id) + '</b> — campos propuestos: ' + escapeHtml(fields || 'ver solicitud') + ' — solicitud ' + escapeHtml(row.id) + '</li>';\n}).join('');\nconst duplicateRows = duplicates.slice(0, 25).map((pair) => '<li><b>' + escapeHtml(pair.primary?.name || pair.primary?.id) + '</b> / <b>' + escapeHtml(pair.duplicate?.name || pair.duplicate?.id) + '</b> — similitud ' + escapeHtml(Math.round(Number(pair.similarity || 0) * 100)) + '%</li>').join('');\nconst total = corrections.length + duplicates.length;\nconst html = '<h2>Revisión diaria de locales</h2><p>Hay ' + corrections.length + ' correcciones pendientes y ' + duplicates.length + ' pares posibles de duplicados.</p>' + (corrections.length ? '<h3>Correcciones pendientes</h3><ul>' + correctionRows + '</ul>' : '') + (duplicates.length ? '<h3>Posibles duplicados</h3><ul>' + duplicateRows + '</ul>' : '') + '<p>Este resumen no aprueba cambios ni combina locales. Revisa cada caso en el panel administrativo.</p>';\nreturn [{ json: { total, correction_count: corrections.length, duplicate_count: duplicates.length, html } }];"
+      },
+      "id": "wf4-build-digest",
+      "name": "4. Preparar resumen para revisión humana",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        850,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.total }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "wf4-if-pending",
+      "name": "5. ¿Hay casos para revisar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $env.ADMIN_REVIEW_EMAIL }}",
+        "subject": "=Revisión de locales — {{ $json.correction_count }} correcciones, {{ $json.duplicate_count }} posibles duplicados",
+        "emailType": "html",
+        "message": "={{ $json.html }}"
+      },
+      "id": "wf4-email-review",
+      "name": "6. Gmail: Enviar resumen al equipo",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1450,
+        300
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "google-gmail-cred",
+          "name": "Gmail OAuth2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "1. Schedule diario (09:00 CR)": {
+      "main": [
+        [
+          {
+            "node": "2A. Consultar correcciones pendientes",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "2B. Consultar posibles duplicados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2A. Consultar correcciones pendientes": {
+      "main": [
+        [
+          {
+            "node": "3. Unir respuestas administrativas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2B. Consultar posibles duplicados": {
+      "main": [
+        [
+          {
+            "node": "3. Unir respuestas administrativas",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "3. Unir respuestas administrativas": {
+      "main": [
+        [
+          {
+            "node": "4. Preparar resumen para revisión humana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Preparar resumen para revisión humana": {
+      "main": [
+        [
+          {
+            "node": "5. ¿Hay casos para revisar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. ¿Hay casos para revisar?": {
+      "main": [
+        [
+          {
+            "node": "6. Gmail: Enviar resumen al equipo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "America/Costa_Rica"
+  },
+  "meta": {
+    "rubric_workflow": 4
+  }
+}
