@@ -161,6 +161,14 @@ const forgotPasswordEmailLimiter = registry.createLimiter({
   keyFn: (req) => String(req.body?.email || '').trim().toLowerCase()
 });
 
+const publicIncidentLimiter = registry.createLimiter({
+  name: 'public-incident-report',
+  maxRequests: 5,
+  windowMs: 10 * 60 * 1000,
+  sharedPostgres: true,
+  message: 'Ya enviaste varios reportes. Intenta nuevamente en unos minutos.'
+});
+
 const voteLimiter = registry.createLimiter({
   name: 'voting',
   maxRequests: 60,
@@ -179,6 +187,7 @@ rateLimiter.authLimiter = authLimiter;
 rateLimiter.aiLimiter = aiLimiter;
 rateLimiter.loginEmailLimiter = loginEmailLimiter;
 rateLimiter.forgotPasswordEmailLimiter = forgotPasswordEmailLimiter;
+rateLimiter.publicIncidentLimiter = publicIncidentLimiter;
 rateLimiter.voteLimiter = voteLimiter;
 
 module.exports = rateLimiter;

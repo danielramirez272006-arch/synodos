@@ -14,6 +14,7 @@ const TerminosCondiciones = lazy(() => import('../pages/TerminosCondiciones').th
 const Acceso = lazy(() => import('../pages/Acceso').then((m) => ({ default: m.Acceso })));
 const Panel = lazy(() => import('../pages/Panel').then((m) => ({ default: m.Panel })));
 const MinijuegoPage = lazy(() => import('../pages/MinijuegoPage').then((m) => ({ default: m.MinijuegoPage })));
+const ReportarIncidenciaPage = lazy(() => import('../pages/ReportarIncidenciaPage').then((m) => ({ default: m.ReportarIncidenciaPage })));
 
 function CargadorRuta() {
   return (
@@ -58,6 +59,7 @@ export function AnimatedRoutes() {
         <Route path="/copiloto" element={<CopilotoPage />} />
         <Route path="/minijuego" element={<MinijuegoPage />} />
         <Route path="/nosotros" element={<Nosotros />} />
+        <Route path="/reportar-incidencia" element={<ReportarIncidenciaPage />} />
         <Route path="/terminos" element={<TerminosCondiciones />} />
         <Route path="/acceso" element={<Acceso />} />
 

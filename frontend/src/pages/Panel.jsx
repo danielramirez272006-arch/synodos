@@ -1164,6 +1164,7 @@ export function Panel() {
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-current/10">{inc.id}</span>
                             <span className="text-xs font-bold text-[#F27B91]">{inc.type}</span>
+                            <Badge variant={inc.origin === 'public' ? 'success' : 'neutral'}>{inc.origin === 'public' ? 'Comunidad' : 'Admin'}</Badge>
                             <Badge variant={inc.severity === 'critical' || inc.severity === 'high' ? 'danger' : inc.severity === 'medium' ? 'warning' : 'neutral'}>{INCIDENT_SEVERITY_LABELS[inc.severity] || inc.severity}</Badge>
                             <span className="text-[11px] opacity-60">{inc.reported_at ? new Date(inc.reported_at).toLocaleString() : ''}</span>
                           </div>

@@ -21,7 +21,8 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Accessibility,
-  Gamepad2
+  Gamepad2,
+  Flag
 } from 'lucide-react';
 import { useSesion } from '../hooks/useSesion';
 import { useTema } from '../context/TemaContext';
@@ -52,6 +53,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
   const enlacesNavegacion = [
     { nombre: t('nav.inicio'), ruta: '/', icon: Home },
     { nombre: t('nav.mapa'), ruta: '/mapa', icon: Map, badge: 'GAM' },
+    { nombre: 'Reportar incidencia', ruta: '/reportar-incidencia', icon: Flag },
     { nombre: t('nav.terrazas'), ruta: '/terrazas', icon: Coffee },
     { nombre: t('nav.copiloto'), ruta: '/copiloto', icon: Sparkles },
     { nombre: 'Minijuego', ruta: '/minijuego', icon: Gamepad2, badge: 'Arcade' },

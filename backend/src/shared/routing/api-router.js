@@ -19,6 +19,7 @@ const auditService = require('../audit/audit-service');
 const { authenticateOptional, requireAuth, requireAdmin } = require('../middlewares/auth-role-guard');
 const rateLimiter = require('../middlewares/rate-limiter');
 const envConfig = require('../config/env-config');
+const incidentsController = require('../../modules/admin-control/incidents-controller');
 
 // /metrics y /docs son públicos en desarrollo, pero exigen administrador en producción (salvo ENABLE_API_DOCS=true)
 const requireAdminInProd = (req, res, next) => (envConfig.isProd ? requireAdmin(req, res, next) : next());
@@ -1409,6 +1410,12 @@ router.get('/social/share-card/:type/:id', async (req, res, next) => {
 });
 
 router.use('/auth', require('../../modules/auth').authRoutes);
+router.post(
+  '/incidents',
+  rateLimiter.publicIncidentLimiter,
+  authenticateOptional,
+  (req, res, next) => incidentsController.createPublic(req, res, next)
+);
 router.use('/events', require('../../modules/events').eventsRoutes);
 router.use('/rewards', require('../../modules/game-rewards/game-rewards-routes'));
 router.use('/social', require('../../modules/social-dining').socialRoutes);

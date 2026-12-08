@@ -423,6 +423,36 @@ module.exports = {
         }
       }
     },
+    "/incidents": {
+      post: {
+        tags: ["Auditoría y Administración"],
+        summary: "Enviar un reporte público de incidencia urbana",
+        description: "Acepta reportes anónimos o con sesión. Los reportes quedan pendientes y con gravedad media para revisión administrativa. Límite: 5 envíos por IP cada 10 minutos.",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["type", "place_name", "zone", "description"],
+                properties: {
+                  type: { type: "string", maxLength: 100 },
+                  place_name: { type: "string", maxLength: 180 },
+                  zone: { type: "string", maxLength: 120 },
+                  description: { type: "string", maxLength: 3000 },
+                  website: { type: "string", description: "Campo oculto anti-spam; debe permanecer vacío." }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Reporte aceptado para revisión" },
+          "400": { description: "Datos inválidos" },
+          "429": { description: "Se alcanzó el límite de reportes" }
+        }
+      }
+    },
     "/admin/incidents": {
       get: {
         tags: ["Auditoría y Administración"],

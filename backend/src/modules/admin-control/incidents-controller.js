@@ -4,6 +4,7 @@ const { success, created, notFound, badRequest } = require('../../shared/utils/h
 
 const STATUSES = new Set(['pending', 'investigating', 'resolved']);
 const SEVERITIES = new Set(['low', 'medium', 'high', 'critical']);
+const PUBLIC_TYPES = new Set(['daño vial', 'ruido', 'seguridad', 'accesibilidad', 'riesgo para mascotas', 'otro']);
 
 function cleanText(value, maxLength) {
   return String(value || '').trim().slice(0, maxLength);
@@ -51,9 +52,13 @@ class IncidentsController {
       const placeName = cleanText(body.place_name, 180);
       const zone = cleanText(body.zone, 120);
       const description = cleanText(body.description, 3000);
-      const severity = cleanText(body.severity || 'medium', 16);
+      const origin = req.incidentOrigin === 'public' ? 'public' : 'admin';
+      const severity = origin === 'public' ? 'medium' : cleanText(body.severity || 'medium', 16);
       if (!type || !placeName || !zone || !description) {
         return badRequest(res, 'type, place_name, zone y description son obligatorios.');
+      }
+      if (origin === 'public' && !PUBLIC_TYPES.has(type.toLocaleLowerCase())) {
+        return badRequest(res, 'Selecciona un tipo de incidencia válido.');
       }
       if (!SEVERITIES.has(severity)) return badRequest(res, 'severity debe ser low, medium, high o critical.');
 
@@ -61,14 +66,14 @@ class IncidentsController {
       const actorId = req.user?.id || null;
       await transaction(async (tx) => {
         await tx.execute(
-          `INSERT INTO urban_incidents (id, type, place_name, zone, severity, status, description, created_by, updated_by)
-           VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
-          [id, type, placeName, zone, severity, description, actorId, actorId]
+          `INSERT INTO urban_incidents (id, type, place_name, zone, severity, status, description, origin, created_by, updated_by)
+           VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?)`,
+          [id, type, placeName, zone, severity, description, origin, actorId, actorId]
         );
         await tx.execute(
           `INSERT INTO urban_incident_activity (id, incident_id, actor_user_id, action, new_status, note)
            VALUES (?, ?, ?, 'created', 'pending', ?)`,
-          [newId('iact'), id, actorId, 'Incidencia registrada desde el panel administrativo.']
+          [newId('iact'), id, actorId, origin === 'public' ? 'Reporte recibido desde el formulario público.' : 'Incidencia registrada desde el panel administrativo.']
         );
       });
       const rows = await query('SELECT * FROM urban_incidents WHERE id = ?', [id]);
@@ -76,6 +81,15 @@ class IncidentsController {
     } catch (err) {
       next(err);
     }
+  }
+
+  async createPublic(req, res, next) {
+    if (cleanText(req.body?.website, 200)) {
+      return created(res, { accepted: true });
+    }
+    req.incidentOrigin = 'public';
+    req.body = { ...(req.body || {}), severity: 'medium' };
+    return this.create(req, res, next);
   }
 
   async updateStatus(req, res, next) {
