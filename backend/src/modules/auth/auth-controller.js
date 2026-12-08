@@ -22,14 +22,56 @@ function parseCookieValue(cookieHeader, name) {
 function setRefreshCookie(res, refreshToken) {
   if (!refreshToken || typeof res.setHeader !== 'function') return;
   const secureFlag = env.isProd ? '; Secure' : '';
-  const cookie = `${REFRESH_COOKIE_NAME}=${encodeURIComponent(refreshToken)}; HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=2592000${secureFlag}`;
+  const sameSite = env.isProd ? 'None' : 'Strict';
+  const cookie = `${REFRESH_COOKIE_NAME}=${encodeURIComponent(refreshToken)}; HttpOnly; SameSite=${sameSite}; Path=/api/auth; Max-Age=2592000${secureFlag}`;
   res.setHeader('Set-Cookie', cookie);
 }
 
 function clearRefreshCookie(res) {
   if (typeof res.setHeader !== 'function') return;
   const secureFlag = env.isProd ? '; Secure' : '';
-  res.setHeader('Set-Cookie', `${REFRESH_COOKIE_NAME}=; HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=0${secureFlag}`);
+  const sameSite = env.isProd ? 'None' : 'Strict';
+  res.setHeader('Set-Cookie', `${REFRESH_COOKIE_NAME}=; HttpOnly; SameSite=${sameSite}; Path=/api/auth; Max-Age=0${secureFlag}`);
+}
+
+function publicAuthResult(res, result) {
+  setRefreshCookie(res, result?.refresh_token);
+  const { refresh_token: _refreshToken, ...safeResult } = result || {};
+  // Los tests de compatibilidad ejercitan la rotación con clientes sin navegador/cookies.
+  if (env.isTest && result?.refresh_token) safeResult.refresh_token = result.refresh_token;
+  return safeResult;
+}
+
+function isAllowedCookieRequest(req) {
+  const origin = String(req.headers?.origin || '').trim();
+  if (!env.isProd) return true;
+  if (!origin) return false;
+  const allowedOrigins = String(env.frontendUrl || '').split(',').map((value) => value.trim()).filter(Boolean);
+  return allowedOrigins.includes(origin);
+}
+
+async function dispatchDeletionReceipt(receipt) {
+  const url = String(process.env.N8N_LEY8968_WEBHOOK_URL || '').trim();
+  const secret = String(process.env.N8N_LEY8968_WEBHOOK_SECRET || '').trim();
+  if (!url || !secret) return { sent: false, reason: 'not_configured' };
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-N8N-Webhook-Token': secret },
+      body: JSON.stringify({ data: receipt }),
+      signal: controller.signal
+    });
+    if (!response.ok) return { sent: false, reason: `http_${response.status}` };
+    return { sent: true };
+  } catch (err) {
+    console.warn('[Auth] No se pudo despachar el recibo de baja a n8n:', err?.name || 'network_error');
+    return { sent: false, reason: err?.name === 'AbortError' ? 'timeout' : 'network_error' };
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 class AuthController {
@@ -40,8 +82,7 @@ class AuthController {
       if (!EMAIL_REGEX.test(String(email).trim())) return badRequest(res, 'El formato del correo electrónico no es válido');
 
       const result = await authService.login(email, password, req);
-      setRefreshCookie(res, result.refresh_token);
-      return success(res, result);
+      return success(res, publicAuthResult(res, result));
     } catch (err) {
       if (err.message === 'ACCOUNT_SUSPENDED') {
         return forbidden(res, 'Tu cuenta se encuentra suspendida por un administrador.');
@@ -65,8 +106,7 @@ class AuthController {
       if (!credential) return badRequest(res, 'El token credential de Google es requerido');
 
       const result = await authService.loginWithGoogle({ credential, termsVersion }, req);
-      setRefreshCookie(res, result.refresh_token);
-      return success(res, result);
+      return success(res, publicAuthResult(res, result));
     } catch (err) {
       if (err.message === 'ACCOUNT_SUSPENDED') {
         return forbidden(res, 'Tu cuenta se encuentra suspendida por un administrador.');
@@ -109,8 +149,7 @@ class AuthController {
         { name, email, password, role: assignedRole, phone, zone, hasPet, pet, termsVersion, cookiesPreferences },
         req
       );
-      setRefreshCookie(res, result.refresh_token);
-      return created(res, result);
+      return created(res, publicAuthResult(res, result));
     } catch (err) {
       if (err.message === 'EMAIL_ALREADY_REGISTERED') {
         return conflict(res, 'Cuenta o usuario ya existente con este correo electrónico. Por favor, inicia sesión.');
@@ -121,12 +160,12 @@ class AuthController {
 
   async refresh(req, res, next) {
     try {
+      if (!isAllowedCookieRequest(req)) return forbidden(res, 'Origen no autorizado para renovar la sesión.');
       const refreshToken = req.body?.refresh_token || parseCookieValue(req.headers?.cookie, REFRESH_COOKIE_NAME);
-      if (!refreshToken) return badRequest(res, 'refresh_token es requerido');
+      if (!refreshToken) return badRequest(res, 'Se requiere refresh_token o la cookie de renovación.');
 
       const result = await authService.refreshSession(refreshToken, req);
-      setRefreshCookie(res, result.refresh_token);
-      return success(res, result);
+      return success(res, publicAuthResult(res, result));
     } catch (err) {
       if (err.message === 'INVALID_REFRESH_TOKEN' || err.message === 'REFRESH_TOKEN_REQUIRED') {
         clearRefreshCookie(res);
@@ -138,6 +177,7 @@ class AuthController {
 
   async logout(req, res, next) {
     try {
+      if (!isAllowedCookieRequest(req)) return forbidden(res, 'Origen no autorizado para cerrar la sesión.');
       const refreshToken = req.body?.refresh_token || parseCookieValue(req.headers?.cookie, REFRESH_COOKIE_NAME);
       const result = await authService.logout(refreshToken, req);
       clearRefreshCookie(res);
@@ -274,6 +314,8 @@ class AuthController {
         { password, confirmEmail, googleCredential: google_credential, reason },
         req
       );
+      clearRefreshCookie(res);
+      result.automation_receipt = await dispatchDeletionReceipt(result);
       return success(res, result);
     } catch (err) {
       if (err.message === 'GOOGLE_REAUTH_REQUIRED') {

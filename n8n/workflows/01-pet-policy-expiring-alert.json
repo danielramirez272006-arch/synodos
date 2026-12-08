@@ -54,7 +54,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{ $env.ADMIN_JWT_TOKEN }}"
+              "value": "=Bearer {{ $env.N8N_SERVICE_TOKEN }}"
             }
           ]
         },
@@ -300,7 +300,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{ $env.ADMIN_JWT_TOKEN }}"
+              "value": "=Bearer {{ $env.N8N_SERVICE_TOKEN }}"
             }
           ]
         },
@@ -374,7 +374,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "={{ 'Bearer ' + $env.ADMIN_JWT_TOKEN }}"
+              "value": "={{ 'Bearer ' + $env.N8N_SERVICE_TOKEN }}"
             }
           ]
         },
@@ -402,7 +402,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "={{ 'Bearer ' + $env.ADMIN_JWT_TOKEN }}"
+              "value": "={{ 'Bearer ' + $env.N8N_SERVICE_TOKEN }}"
             }
           ]
         },
@@ -473,7 +473,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "={{ 'Bearer ' + $env.ADMIN_JWT_TOKEN }}"
+              "value": "={{ 'Bearer ' + $env.N8N_SERVICE_TOKEN }}"
             }
           ]
         },
@@ -502,7 +502,7 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "={{ 'Bearer ' + $env.ADMIN_JWT_TOKEN }}"
+              "value": "={{ 'Bearer ' + $env.N8N_SERVICE_TOKEN }}"
             }
           ]
         },

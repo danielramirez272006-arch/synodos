@@ -114,7 +114,7 @@ module.exports = {
           }
         },
         responses: {
-          "200": { description: "Sesión iniciada con token JWT y refresh_token" }
+          "200": { description: "Sesión iniciada. Devuelve el access token; el refresh token se establece en una cookie HttpOnly." }
         }
       }
     },
@@ -123,21 +123,20 @@ module.exports = {
         tags: ["Autenticación y Sesiones"],
         summary: "Rotación segura de Refresh Token y renovación de Access Token",
         requestBody: {
-          required: true,
+          required: false,
           content: {
             "application/json": {
               schema: {
                 type: "object",
-                required: ["refresh_token"],
                 properties: {
-                  refresh_token: { type: "string" }
+                  refresh_token: { type: "string", description: "Opcional para clientes que no usan la cookie HttpOnly." }
                 }
               }
             }
           }
         },
         responses: {
-          "200": { description: "Nuevos tokens emitidos y anterior revocado" }
+          "200": { description: "Nuevo access token y refresh token rotado en cookie HttpOnly; el anterior queda revocado." }
         }
       }
     },
@@ -985,7 +984,7 @@ module.exports = {
           content: { "application/json": { schema: { type: "object", required: ["credential"], properties: { credential: { type: "string" } } } } }
         },
         responses: {
-          "200": { description: "Sesión creada (token, refresh_token, is_new_user, auth_provider, has_local_password)" },
+          "200": { description: "Sesión creada (token, is_new_user, auth_provider, has_local_password); el refresh token se entrega solo en cookie HttpOnly." },
           "401": { description: "Token de Google inválido, expirado o reutilizado" }
         }
       }

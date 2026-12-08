@@ -17,6 +17,7 @@ const { ensureOpenApiCoverage } = require('../docs/openapi-route-coverage');
 const placesRepository = require('../../modules/places/places-repository');
 const auditService = require('../audit/audit-service');
 const { authenticateOptional, requireAuth, requireAdmin } = require('../middlewares/auth-role-guard');
+const { requireAdminOrN8nService } = require('../middlewares/n8n-service-auth');
 const rateLimiter = require('../middlewares/rate-limiter');
 const envConfig = require('../config/env-config');
 const incidentsController = require('../../modules/admin-control/incidents-controller');
@@ -948,7 +949,9 @@ router.post('/rescue/match-pet', authenticateOptional, rateLimiter.aiLimiter, as
 // ============================================================================
 const hashChainService = require('../audit/hash-chain-service');
 
-router.get('/audit/verify-chain', requireAdmin, async (req, res, next) => {
+router.get('/audit/verify-chain', requireAdminOrN8nService([
+  { method: 'GET', path: /^\/audit\/verify-chain$/ }
+]), async (req, res, next) => {
   try {
     const verification = await hashChainService.verifyChain();
     return success(res, verification);

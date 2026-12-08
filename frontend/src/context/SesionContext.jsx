@@ -179,16 +179,13 @@ export function SesionProvider({ children }) {
     });
   }, []);
 
-  // Rehidratar sesión real desde el backend al cargar si hay token guardado
+  // Rehidrata desde la cookie HttpOnly; el access token solo se conserva en memoria.
   useEffect(() => {
-    const tokens = authService.getStoredTokens();
-    if (!tokens?.token) return;
-
     let activo = true;
-    authService
-      .getMe()
+    api.restoreSession()
+      .then((token) => (token ? authService.getMe() : null))
       .then((me) => {
-        if (!activo) return;
+        if (!activo || !me) return;
         if (me?.authenticated && me?.type === 'registered_user' && me?.user) {
           aplicarUsuarioBackend(me.user);
         } else if (me && !me.authenticated) {

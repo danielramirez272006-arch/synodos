@@ -7,7 +7,9 @@ Los cinco archivos de `workflows/` son exportaciones para n8n 3.4.5 o posterior.
 Configura estas variables en la instancia n8n:
 
 - `API_BASE_URL`: URL del backend, por ejemplo `https://api.example.cr`.
-- `ADMIN_JWT_TOKEN`: token de acceso de una cuenta administradora. Guárdalo como secreto de n8n.
+- `N8N_SERVICE_TOKEN`: secreto aleatorio de al menos 32 caracteres, compartido con el backend. Su acceso se limita a los endpoints usados por estos workflows; no es un JWT de usuario y no tiene expiración automática. Rótalo periódicamente y si se filtra.
+- `N8N_LEY8968_WEBHOOK_URL`: URL de producción del webhook del workflow 3 (`/webhook/ley8968-deletion-hook`).
+- `N8N_LEY8968_WEBHOOK_SECRET`: secreto aleatorio exclusivo del emisor de recibos Ley 8968. Configúralo en la credencial Header Auth del webhook con el encabezado `X-N8N-Webhook-Token`.
 - `PET_POLICY_FALLBACK_EMAIL`: buzón interno para eventos de locales sin propietario verificado con correo registrado.
 - `ALERT_RECIPIENTS_EMAIL`: destinatario de alertas climáticas críticas.
 - `SECURITY_OFFICER_EMAIL`: destinatario del resumen de incidentes de seguridad y alertas de integridad.
@@ -15,7 +17,7 @@ Configura estas variables en la instancia n8n:
 - `GOOGLE_SHEET_PET_AUDIT_ID`, `GOOGLE_SHEET_TELEMETRY_ID`, `GOOGLE_SHEET_PRODHAB_ID`: identificadores de hojas de cálculo.
 - `GOOGLE_DRIVE_REPORTS_FOLDER_ID`, `GOOGLE_DRIVE_PRODHAB_FOLDER_ID`: identificadores de carpetas de Drive.
 
-Asocia credenciales de Google Calendar, Gmail, Google Sheets, Google Drive y Google Gemini a los nodos importados. Configura credenciales HTTP Header Auth para los webhooks protegidos de los flujos 1 y 3; el sistema que invoque cada webhook debe enviar el mismo encabezado secreto. No pongas tokens ni credenciales en los JSON.
+Asocia credenciales de Google Calendar, Gmail, Google Sheets, Google Drive y Google Gemini a los nodos importados. Configura credenciales HTTP Header Auth para los webhooks protegidos de los flujos 1 y 3; el emisor del webhook 3 es el backend al completar una baja si están configuradas las dos variables de Ley 8968. No pongas secretos en los JSON. Los nodos HTTP Request de backend usan `N8N_SERVICE_TOKEN` desde el entorno de n8n.
 
 Los flujos usan la zona horaria `America/Costa_Rica`. El 1 se programa a las 08:00 cada día; el 2 se ejecuta cada seis horas.
 
@@ -41,7 +43,7 @@ Archivo: [`workflows/03-ley8968-data-deletion-and-sos-monitor.json`](./workflows
 
 Recibe un comprobante de baja completada mediante un webhook autenticado, valida que incluya `request_id`, `status: completed`, `deleted_or_anonymized`, `retained_legal_summary` y `processed_at`, y verifica `GET /api/audit/verify-chain`. Si la cadena es válida, crea el acta en Drive y registra el expediente en Sheets; si no, envía una alerta al oficial de seguridad. El flujo no transporta correos ni otros datos personales a Gemini, Drive o Sheets. El backend ya envía el comprobante de baja al titular.
 
-**Integración pendiente del emisor:** el endpoint `/api/auth/delete-account` no invoca automáticamente este webhook. Un sistema autorizado debe enviar al webhook el resultado exitoso de la baja, con la autenticación configurada en n8n. No lo actives hasta conectar ese emisor.
+Al completar `/api/auth/delete-account`, el backend envía un recibo sin PII al webhook si `N8N_LEY8968_WEBHOOK_URL` y `N8N_LEY8968_WEBHOOK_SECRET` están configuradas. La baja permanece completada aunque n8n no esté disponible; la respuesta indica `automation_receipt.sent` para poder observar el resultado. Activa el workflow en n8n después de importar y asociar sus credenciales.
 
 
 ### 4. Resumen de revisión de locales

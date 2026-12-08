@@ -10,12 +10,14 @@ const BASE_URL = import.meta.env?.VITE_API_BASE_URL || '/api';
  */
 class ApiClient {
   constructor() {
-    this.token = typeof localStorage !== 'undefined' ? localStorage.getItem('sn_auth_token') : null;
+    // El access token solo vive en memoria. Migra y elimina cualquier token antiguo persistido.
+    this.token = null;
     this.guestToken = typeof localStorage !== 'undefined' ? localStorage.getItem('sn_guest_token') : null;
     this.language = typeof localStorage !== 'undefined' ? localStorage.getItem('sn_language') || 'es' : 'es';
     this.refreshPromise = null;
     // El refresh token viaja exclusivamente en cookie HttpOnly (limpiar cualquier remanente previo en localStorage)
     if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('sn_auth_token');
       localStorage.removeItem('sn_refresh_token');
     }
   }
@@ -67,9 +69,12 @@ class ApiClient {
   setToken(token) {
     this.token = token;
     if (typeof localStorage !== 'undefined') {
-      if (token) localStorage.setItem('sn_auth_token', token);
-      else localStorage.removeItem('sn_auth_token');
+      localStorage.removeItem('sn_auth_token');
     }
+  }
+
+  restoreSession() {
+    return this._tryRefreshToken();
   }
 
   setGuestToken(token) {
