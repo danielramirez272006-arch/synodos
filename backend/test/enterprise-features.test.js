@@ -699,7 +699,9 @@ test('Suite Enterprise: Observabilidad, Transacciones, Seguridad y DeepSeek AI',
     assert.equal(genRes.status, 201);
     assert.equal(genRes.body.ok, true);
     assert.ok(genRes.body.data.token);
-    assert.ok(genRes.body.data.svg_preview.includes('<svg'));
+    assert.ok(genRes.body.data.verification_url);
+    assert.equal(genRes.body.data.qr_content, genRes.body.data.verification_url);
+    assert.match(genRes.body.data.verification_url, /^https?:\/\//);
 
     const qrToken = genRes.body.data.token;
 
@@ -720,7 +722,7 @@ test('Suite Enterprise: Observabilidad, Transacciones, Seguridad y DeepSeek AI',
     assert.equal(redeemRes.status, 200);
     assert.equal(redeemRes.body.ok, true);
     assert.equal(redeemRes.body.data.redeemed, true);
-    assert.equal(redeemRes.body.data.redeemed_by, 'caja_restaurante_1');
+    assert.equal(redeemRes.body.data.redeemed_by, 'usr_admin_1');
 
     // 4. Intentar canjear por segunda vez (debe rechazar con 400 por idempotencia/ya canjeado)
     const doubleRedeemRes = await executeMockRequest('POST', '/api/security/qr/redeem', {
