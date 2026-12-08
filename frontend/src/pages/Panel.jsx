@@ -678,7 +678,87 @@ export function Panel() {
                 </div>
               </div>
 
-              {/* Tabla de Locales con Acciones Administrativas */}
+              {/* Vista móvil en tarjetas (sin scroll horizontal) */}
+              <div className="md:hidden space-y-3">
+                {localesProcesados.map((local) => {
+                  const porcentaje = Math.round((local.aforoActual / local.aforoMax) * 100);
+                  return (
+                    <Card key={local.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="font-bold text-sm text-[#111827] dark:text-white block truncate">{local.nombre}</span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400 block">{local.categoria} · {local.zona}</span>
+                        </div>
+                        <Badge
+                          variant={
+                            local.estado === 'Óptimo' ? 'success' : local.estado === 'Alerta Aforo' ? 'warning' : 'danger'
+                          }
+                        >
+                          {traducirEstadoLocal(local.estado)}
+                        </Badge>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3 text-xs pt-1">
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between font-medium">
+                            <span>{t('panelExt.plazasTxt', { actual: local.aforoActual, max: local.aforoMax })}</span>
+                            <span className="text-[10px] opacity-60">{porcentaje}%</span>
+                          </div>
+                          <div className="w-full bg-slate-100 dark:bg-white/10 rounded-full h-1.5 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${porcentaje > 80 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                              style={{ width: `${porcentaje}%` }}
+                            />
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Volume2 className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
+                          <span className="font-bold tabular-nums">{local.decibelios} dB</span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-current/10">
+                        <button
+                          type="button"
+                          onClick={() => cambiarEstadoLocal(local.id, 'Óptimo')}
+                          title={t('panelExt.titleOptimo')}
+                          className="p-2 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/30 transition-colors"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => cambiarEstadoLocal(local.id, 'Alerta Aforo')}
+                          title={t('panelExt.titleAlertaAforo')}
+                          className="p-2 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500/30 transition-colors"
+                        >
+                          <AlertTriangle className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => cambiarEstadoLocal(local.id, 'Ruido Elevado')}
+                          title={t('panelExt.titleRuido')}
+                          className="p-2 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500/30 transition-colors"
+                        >
+                          <XCircle className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLocalEditandoPolitica(local)}
+                          title={t('panelExt.titlePolitica')}
+                          className="ml-auto px-3 py-1.5 rounded-lg bg-[#501228]/20 text-[#F27B91] hover:bg-[#501228]/40 text-xs font-bold transition-colors flex items-center gap-1"
+                        >
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          <span>{t('panelExt.btnPoliticaPet')}</span>
+                        </button>
+                      </div>
+                    </Card>
+                  );
+                })}
+              </div>
+
+              {/* Tabla de Locales con Acciones Administrativas (Escritorio) */}
+              <div className="hidden md:block">
               <Tabla
                 headers={[
                   t('panelExt.thLocalCat'),
@@ -772,6 +852,7 @@ export function Panel() {
                   );
                 })}
               </Tabla>
+              </div>
 
               {localEditandoPolitica && (
                 <ModalPoliticaPetAdmin
@@ -803,6 +884,56 @@ export function Panel() {
                 </div>
               )}
 
+              {/* Vista móvil de Usuarios en tarjetas (sin scroll horizontal) */}
+              <div className="md:hidden space-y-3">
+                {usuarios.map((u) => (
+                  <Card key={u.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="font-bold text-sm block truncate">{u.nombre}</span>
+                        <span className="text-xs opacity-75 block break-all">{u.email}</span>
+                        <span className="text-[10px] opacity-55 font-mono block truncate">{u.id}</span>
+                      </div>
+                      <Badge variant={u.estado === 'Activo' ? 'success' : 'danger'}>
+                        {u.estado === 'Activo' ? t('panelExt.estadoActivo') : t('panelExt.estadoSuspendido')}
+                      </Badge>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-current/10">
+                      <select
+                        value={u.rol}
+                        aria-label={t('panelExt.thRol')}
+                        disabled={u.id === usuario?.id}
+                        onChange={(e) => cambiarRolUsuario(u.id, e.target.value)}
+                        className="text-xs p-1.5 rounded-lg border border-current/20 bg-transparent outline-none font-semibold disabled:opacity-60 flex-1 min-w-[140px]"
+                      >
+                        <option value="Administrador General">{t('panelExt.rolesLista.admin')}</option>
+                        <option value="Usuario GoToX">{t('panelExt.rolesLista.usuario')}</option>
+                        <option value="Organizador">Organizador</option>
+                        <option value="Comercio Aliado">Comercio Aliado</option>
+                        <option value="Inspector Ambiental">{t('panelExt.rolesLista.inspector')}</option>
+                        <option value="Coordinadora Veterinaria">{t('panelExt.rolesLista.vet')}</option>
+                        <option value="Tutor Certificado">{t('panelExt.rolesLista.tutor')}</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        disabled={u.id === usuario?.id}
+                        onClick={() => alternarEstadoUsuario(u.id)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors disabled:opacity-50 ${
+                          u.estado === 'Activo'
+                            ? 'text-rose-400 border-rose-500/30 hover:bg-rose-500/10'
+                            : 'text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10'
+                        }`}
+                      >
+                        {u.estado === 'Activo' ? t('panelExt.btnSuspender') : t('panelExt.btnReactivar')}
+                      </button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+
+              <div className="hidden md:block">
               <Tabla
                 headers={[
                   t('panelExt.thUsuario'),
@@ -872,6 +1003,7 @@ export function Panel() {
                   </Tr>
                 ))}
               </Tabla>
+              </div>
             </div>
           )}
 
@@ -1153,6 +1285,26 @@ export function Panel() {
                   No hay registros en /api/admin/audit-logs todavía.
                 </Card>
               ) : (
+                <>
+                  <div className="md:hidden space-y-3">
+                    {auditoriaBackend.map((a) => (
+                      <Card key={a.id} className="p-4 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-bold text-[#F27B91] break-all">{a.id}</span>
+                          <Badge variant="info">{a.change_type || 'cambio'}</Badge>
+                        </div>
+                        <div className="text-[11px] opacity-80 space-y-0.5">
+                          <p><strong>Fecha:</strong> {a.created_at ? new Date(a.created_at).toLocaleString() : '—'}</p>
+                          <p className="break-all"><strong>Actor:</strong> <span className="font-mono">{a.actor_id || 'sistema'}</span></p>
+                          <p><strong>Plan:</strong> <span className="font-mono">{a.plan_id || '—'} {a.revision != null ? `(rev ${a.revision})` : ''}</span></p>
+                          {a.snapshot && (
+                            <p className="font-mono text-[10px] opacity-70 break-all pt-1">{JSON.stringify(a.snapshot)}</p>
+                          )}
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                  <div className="hidden md:block">
                 <Tabla
                   headers={[
                     t('panelExt.thIdEvento'),
@@ -1186,6 +1338,8 @@ export function Panel() {
                     </Tr>
                   ))}
                 </Tabla>
+                  </div>
+                </>
               )}
 
               {auditoria.length > 0 && (
@@ -1193,6 +1347,20 @@ export function Panel() {
                   <p className="text-xs font-semibold opacity-70">
                     Eventos locales de esta sesión UI (no persistidos en bitácora del servidor)
                   </p>
+                  <div className="md:hidden space-y-3">
+                    {auditoria.map((a) => (
+                      <Card key={a.id} className="p-4 space-y-1.5 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-bold text-[#F27B91]">{a.id}</span>
+                          <span className="text-[11px] opacity-75">{a.fecha}</span>
+                        </div>
+                        <p className="font-bold">{a.accion}</p>
+                        <p className="text-[11px] opacity-80">{a.operador} · {a.entidad}</p>
+                        <p className="font-mono text-[10px] opacity-60 break-all">{a.hash}</p>
+                      </Card>
+                    ))}
+                  </div>
+                  <div className="hidden md:block">
                   <Tabla
                     headers={[
                       t('panelExt.thIdEvento'),
@@ -1214,6 +1382,7 @@ export function Panel() {
                       </Tr>
                     ))}
                   </Tabla>
+                  </div>
                 </div>
               )}
             </div>

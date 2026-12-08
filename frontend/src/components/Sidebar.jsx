@@ -258,7 +258,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
               onClick={() => esMovil && setMenuMovilAbierto(false)}
               title={t('navExt.irInicio')}
               aria-label={`Synodos Pet OS - ${t('nav.inicio')}`}
-              className={`flex items-center justify-start shrink-0 group rounded-xl pl-1.5 ${clasesTema.focusRing}`}
+              className={`flex items-center shrink-0 group rounded-xl ${modoCompacto ? 'justify-center w-full px-0' : 'justify-start pl-1.5'} ${clasesTema.focusRing}`}
             >
               <LogoSynodos size="md" alt="Synodos" />
 
@@ -297,7 +297,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
 
           {/* 2. MENÚ DE ENLACES DE NAVEGACIÓN VERTICAL (DOM ESTABLE, ICONOS ANCLADOS) */}
           <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden gotox-scrollbar py-2">
-            <nav aria-label={t('navExt.navPrincipalAria')} className="px-3 space-y-1">
+            <nav aria-label={t('navExt.navPrincipalAria')} className={`${modoCompacto ? 'px-2' : 'px-3'} space-y-1`}>
               {/* Etiqueta NAVEGACIÓN siempre en el DOM */}
               <div className={clasesColapsoSeccion(modoCompacto, 'max-h-7')}>
                 <span className={`pl-2.5 text-[10px] font-bold uppercase tracking-wider block mb-1.5 whitespace-nowrap overflow-hidden ${clasesTema.subtexto}`}>
@@ -315,7 +315,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
                       aria-current={activa ? 'page' : undefined}
                       aria-label={enlace.nombre}
                       onClick={() => esMovil && setMenuMovilAbierto(false)}
-                      className={`relative w-full flex items-center justify-start pl-1.5 pr-2.5 py-1 rounded-2xl border border-transparent text-[13px] font-medium whitespace-nowrap overflow-hidden transition-all duration-200 group ${clasesTema.focusRing} ${activa ? clasesTema.enlaceActivo : clasesTema.enlaceInactivo
+                      className={`relative w-full flex items-center ${modoCompacto ? 'justify-center px-0 py-0.5' : 'justify-start pl-1.5 pr-2.5 py-1'} rounded-2xl border border-transparent text-[13px] font-medium whitespace-nowrap overflow-hidden transition-all duration-200 group ${clasesTema.focusRing} ${activa ? clasesTema.enlaceActivo : clasesTema.enlaceInactivo
                         }`}
                     >
                       {/* Indicador animado de sección activa */}
@@ -334,8 +334,8 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
                           />
                         ))}
 
-                      {/* Icono dentro de una baldosa redondeada; el eje X permanece inmóvil al colapsar */}
-                      <span className="w-11 h-11 shrink-0 flex items-center justify-center">
+                      {/* Icono dentro de una baldosa redondeada; centrado en modo compacto */}
+                      <span className={`${modoCompacto ? 'w-10 h-10' : 'w-11 h-11'} shrink-0 flex items-center justify-center`}>
                         <span
                           className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 group-hover:scale-105 ${activa ? clasesTema.tileActivo : clasesTema.tileInactivo
                             }`}
@@ -433,7 +433,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
             </div>
 
             <div
-              className={`${modoCompacto ? 'flex flex-col' : 'grid grid-cols-3'} gap-1 p-1 border rounded-2xl ${clasesTema.selectorTonoCaja}`}
+              className={`${modoCompacto ? 'flex flex-col items-center gap-1 p-1' : 'grid grid-cols-3 gap-1 p-1'} border rounded-2xl ${clasesTema.selectorTonoCaja}`}
               role="group"
               aria-label={t('nav.tonoPantalla')}
             >
@@ -478,13 +478,13 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
                     aria-pressed={seleccionado}
                     aria-label={op.label}
                     title={op.label}
-                    className={`group relative flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl border text-[10px] font-semibold whitespace-nowrap transition-all duration-200 ${clasesTema.focusRing} ${seleccionado
+                    className={`group relative flex flex-col items-center justify-center gap-1 ${modoCompacto ? 'p-1 w-9 h-9' : 'py-1.5 px-1'} rounded-xl border text-[10px] font-semibold whitespace-nowrap transition-all duration-200 ${clasesTema.focusRing} ${seleccionado
                       ? `${op.activo} shadow-sm`
                       : `border-transparent ${clasesTema.subtexto} hover:bg-current/5`
                       }`}
                   >
                     <span
-                      className={`relative w-7 h-7 rounded-full flex items-center justify-center border border-black/10 shadow-inner transition-transform duration-200 group-hover:scale-110 ${op.swatch} ${seleccionado ? 'ring-2 ring-offset-1 ring-[#F27B91] ring-offset-transparent' : ''
+                      className={`relative ${modoCompacto ? 'w-6 h-6' : 'w-7 h-7'} rounded-full flex items-center justify-center border border-black/10 shadow-inner transition-transform duration-200 group-hover:scale-110 ${op.swatch} ${seleccionado ? 'ring-2 ring-offset-1 ring-[#F27B91] ring-offset-transparent' : ''
                         }`}
                     >
                       <op.Icon className={`w-3.5 h-3.5 ${op.iconColor}`} aria-hidden="true" />
@@ -504,7 +504,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
                 title={modoCompacto ? t('navExt.perfilDe', { nombre: nombreUsuarioMostrar }) : undefined}
                 aria-label={t('navExt.perfilDe', { nombre: nombreUsuarioMostrar })}
                 onClick={() => esMovil && setMenuMovilAbierto(false)}
-                className={`w-full flex items-center justify-start pl-1.5 pr-2 py-1 rounded-xl border whitespace-nowrap overflow-hidden transition-colors group ${clasesTema.tarjetaUsuario} ${clasesTema.focusRing}`}
+                className={`w-full flex items-center ${modoCompacto ? 'justify-center px-0 py-1' : 'justify-start pl-1.5 pr-2 py-1'} rounded-xl border whitespace-nowrap overflow-hidden transition-colors group ${clasesTema.tarjetaUsuario} ${clasesTema.focusRing}`}
               >
                 <div className="w-10 h-10 shrink-0 flex items-center justify-center">
                   <AvatarUsuario
@@ -539,7 +539,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
                 onClick={handleSolicitarCierre}
                 title={modoCompacto ? t('nav.cerrarSesion') : undefined}
                 aria-label={t('nav.cerrarSesion')}
-                className={`w-full flex items-center justify-start pl-1.5 pr-2.5 py-0.5 rounded-xl text-xs font-semibold border whitespace-nowrap overflow-hidden transition-colors active:scale-[0.98] ${clasesTema.botonCerrarSesion} ${clasesTema.focusRing}`}
+                className={`w-full flex items-center ${modoCompacto ? 'justify-center px-0 py-0.5' : 'justify-start pl-1.5 pr-2.5 py-0.5'} rounded-xl text-xs font-semibold border whitespace-nowrap overflow-hidden transition-colors active:scale-[0.98] ${clasesTema.botonCerrarSesion} ${clasesTema.focusRing}`}
               >
                 <span className="w-10 h-9 shrink-0 flex items-center justify-center">
                   <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -561,7 +561,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
                   title={modoCompacto ? t('nav.entrarPanel') : undefined}
                   aria-label={t('nav.entrarPanel')}
                   onClick={() => esMovil && setMenuMovilAbierto(false)}
-                  className={`w-full flex items-center justify-start pl-1.5 pr-2.5 py-0.5 rounded-xl text-xs font-bold whitespace-nowrap overflow-hidden transition-colors active:scale-[0.98] ${clasesTema.botonPrincipal} ${clasesTema.focusRing}`}
+                  className={`w-full flex items-center ${modoCompacto ? 'justify-center px-0 py-0.5' : 'justify-start pl-1.5 pr-2.5 py-0.5'} rounded-xl text-xs font-bold whitespace-nowrap overflow-hidden transition-colors active:scale-[0.98] ${clasesTema.botonPrincipal} ${clasesTema.focusRing}`}
                 >
                   <span className="w-10 h-9 shrink-0 flex items-center justify-center">
                     <Activity className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -576,7 +576,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
                   title={modoCompacto ? t('nav.entrarMiEspacio') : undefined}
                   aria-label={t('nav.entrarMiEspacio')}
                   onClick={() => esMovil && setMenuMovilAbierto(false)}
-                  className={`w-full flex items-center justify-start pl-1.5 pr-2.5 py-0.5 rounded-xl text-xs font-bold whitespace-nowrap overflow-hidden transition-colors active:scale-[0.98] ${clasesTema.botonPrincipal} ${clasesTema.focusRing}`}
+                  className={`w-full flex items-center ${modoCompacto ? 'justify-center px-0 py-0.5' : 'justify-start pl-1.5 pr-2.5 py-0.5'} rounded-xl text-xs font-bold whitespace-nowrap overflow-hidden transition-colors active:scale-[0.98] ${clasesTema.botonPrincipal} ${clasesTema.focusRing}`}
                 >
                   <span className="w-10 h-9 shrink-0 flex items-center justify-center">
                     <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -593,7 +593,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
               title={modoCompacto ? t('nav.iniciarSesion') : undefined}
               aria-label={t('nav.iniciarSesion')}
               onClick={() => esMovil && setMenuMovilAbierto(false)}
-              className={`w-full flex items-center justify-start pl-1.5 pr-2.5 py-0.5 rounded-xl text-xs font-bold whitespace-nowrap overflow-hidden transition-colors active:scale-[0.98] ${clasesTema.botonPrincipal} ${clasesTema.focusRing}`}
+              className={`w-full flex items-center ${modoCompacto ? 'justify-center px-0 py-0.5' : 'justify-start pl-1.5 pr-2.5 py-0.5'} rounded-xl text-xs font-bold whitespace-nowrap overflow-hidden transition-colors active:scale-[0.98] ${clasesTema.botonPrincipal} ${clasesTema.focusRing}`}
             >
               <span className="w-10 h-9 shrink-0 flex items-center justify-center">
                 <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />

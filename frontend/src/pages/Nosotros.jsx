@@ -225,7 +225,12 @@ export function Nosotros() {
                 </Button>
               </Link>
               <Link to="/minijuego">
-                <Button variant="secondary" icon={Gamepad2}>
+                <Button
+                  variant="outline"
+                  icon={Gamepad2}
+                  className="!bg-[#0E2F47] hover:!bg-[#133D5C] !text-cyan-100 !border-cyan-400/45"
+                  style={{ color: '#E0F2FE' }}
+                >
                   Jugar con ARGOS
                 </Button>
               </Link>

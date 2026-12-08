@@ -228,7 +228,9 @@ export function SelectorIdioma({
         aria-haspopup="listbox"
         aria-label={`${t('nav.idioma')}: ${idiomaActual.nombreNativo}`}
         title={compacto ? `${t('nav.idioma')}: ${idiomaActual.nombreNativo}` : undefined}
-        className={`w-full flex items-center justify-start pl-1.5 pr-2.5 py-0.5 rounded-xl border text-xs font-medium whitespace-nowrap overflow-hidden transition-colors ${
+        className={`w-full flex items-center rounded-xl border text-xs font-medium whitespace-nowrap overflow-hidden transition-colors ${
+          compacto ? 'justify-center px-0 py-0.5' : 'justify-start pl-1.5 pr-2.5 py-0.5'
+        } ${
           esClaro
             ? 'bg-white border-slate-300 text-slate-800 hover:border-[#501228]/50'
             : esMorado
@@ -236,7 +238,7 @@ export function SelectorIdioma({
             : 'bg-[#111827] border-white/15 text-slate-100 hover:border-white/30'
         }`}
       >
-        <span className="w-10 h-8 shrink-0 flex items-center justify-center">
+        <span className={`${compacto ? 'w-10 h-9' : 'w-10 h-8'} shrink-0 flex items-center justify-center`}>
           <Globe className="w-4 h-4 text-[#F27B91] shrink-0" aria-hidden="true" />
         </span>
         <div

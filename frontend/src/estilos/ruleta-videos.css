@@ -1399,13 +1399,14 @@
 
 @media (max-width: 639px) {
   .gxw {
-    --gxw-cw: 152px;
+    --gxw-cw: 220px;
     --gxw-frame: 4px;
   }
 
   .gxw__stage {
-    padding-top: 18px;
-    padding-bottom: 92px;
+    min-height: 430px;
+    padding-top: 16px;
+    padding-bottom: 72px;
   }
 
   .gxw__wheelwrap {
