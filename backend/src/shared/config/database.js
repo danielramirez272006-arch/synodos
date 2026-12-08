@@ -123,11 +123,18 @@ async function initDatabase() {
         console.log(`[DB] Conectado exitosamente a MySQL (${env.db.host}:${env.db.port}/${env.db.database})`);
         return { client: dbClient, dialect: activeDialect };
       } catch (err) {
+        if (env.isProd) {
+          throw new Error(`[DB] MySQL no disponible en producción: ${formatDbError(err)}`);
+        }
         console.warn(`[DB] MySQL no está disponible en ${env.db.host}:${env.db.port} (${err.code || err.message}). Activando motor relacional SQLite integrado.`);
       }
     }
 
-    // 3. Fallback inteligente a SQLite integrado (Node v24 DatabaseSync)
+    // 3. SQLite integrado como respaldo solo para desarrollo y pruebas.
+    if (env.isProd) {
+      throw new Error('[DB] SQLite de respaldo deshabilitado en produccion. Configura PostgreSQL o MySQL.');
+    }
+
     const { DatabaseSync } = require('node:sqlite');
     const dbFile = env.nodeEnv === 'test'
       ? ':memory:'

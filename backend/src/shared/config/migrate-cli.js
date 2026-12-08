@@ -6,8 +6,8 @@ async function main() {
 
   try {
     if (command === 'up' || command === 'migrate') {
-      if (env.isProd && !env.db.supabaseDbUrl && !['postgres', 'supabase'].includes(env.db.dialect)) {
-        throw new Error('La migración de producción requiere SUPABASE_DB_URL o DB_DIALECT=postgres.');
+      if (env.isProd && !env.db.supabaseDbUrl && !['postgres', 'supabase', 'mysql'].includes(env.db.dialect)) {
+        throw new Error('La migración de producción requiere SUPABASE_DB_URL o configurar PostgreSQL/MySQL.');
       }
       console.log('[DB CLI] Aplicando migraciones...');
       const res = await runMigrations();
