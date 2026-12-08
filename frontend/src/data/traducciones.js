@@ -26,7 +26,7 @@ const cargadoresTraducciones = {
 };
 
 export async function cargarTraducciones(codigo) {
-  if (codigo === 'es') return (await import('./locales/translations/es.json')).default;
+  if (codigo === 'es') return TRADUCCIONES_ES;
   const cargar = cargadoresTraducciones[codigo];
   if (!cargar) return TRADUCCIONES_ES;
   return (await cargar()).default;

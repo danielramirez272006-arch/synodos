@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { LayoutUsuario } from '../layouts/LayoutUsuario';
-import { ExplorarPage } from './ExplorarPage';
-import { MisPlanesPage } from './MisPlanesPage';
-import { FavoritosPage } from './FavoritosPage';
-import { MiMascotaPage } from './MiMascotaPage';
-import { MiRestaurantePage } from './MiRestaurantePage';
-import { Perfil } from './Perfil';
+const ExplorarPage = lazy(() => import('./ExplorarPage').then((m) => ({ default: m.ExplorarPage })));
+const MisPlanesPage = lazy(() => import('./MisPlanesPage').then((m) => ({ default: m.MisPlanesPage })));
+const FavoritosPage = lazy(() => import('./FavoritosPage').then((m) => ({ default: m.FavoritosPage })));
+const MiMascotaPage = lazy(() => import('./MiMascotaPage').then((m) => ({ default: m.MiMascotaPage })));
+const MiRestaurantePage = lazy(() => import('./MiRestaurantePage').then((m) => ({ default: m.MiRestaurantePage })));
+const Perfil = lazy(() => import('./Perfil').then((m) => ({ default: m.Perfil })));
 import { useSesion } from '../hooks/useSesion';
 import { useIdioma } from '../context/IdiomaContext';
 import { obtenerFavoritosIds } from '../servicios/almacenamientoCliente';
@@ -83,12 +83,14 @@ export function UsuarioPanel() {
 
   return (
     <LayoutUsuario tabs={tabsConfig} tabActiva={tabActiva} onTabChange={handleTabChange}>
-      {tabActiva === 'cuenta' && <Perfil embebido={true} />}
-      {tabActiva === 'explorar' && <ExplorarPage />}
-      {tabActiva === 'planes' && <MisPlanesPage />}
-      {tabActiva === 'favoritos' && <FavoritosPage />}
-      {tabActiva === 'mascota' && <MiMascotaPage />}
-      {tabActiva === 'restaurante' && esDuenoRestaurante && <MiRestaurantePage />}
+      <Suspense fallback={<div role="status" className="p-6 text-center text-sm opacity-70">Cargando sección…</div>}>
+        {tabActiva === 'cuenta' && <Perfil embebido={true} />}
+        {tabActiva === 'explorar' && <ExplorarPage />}
+        {tabActiva === 'planes' && <MisPlanesPage />}
+        {tabActiva === 'favoritos' && <FavoritosPage />}
+        {tabActiva === 'mascota' && <MiMascotaPage />}
+        {tabActiva === 'restaurante' && esDuenoRestaurante && <MiRestaurantePage />}
+      </Suspense>
     </LayoutUsuario>
   );
 }

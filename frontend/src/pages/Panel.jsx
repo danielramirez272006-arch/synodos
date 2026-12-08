@@ -2,7 +2,6 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LayoutPanel } from '../layouts/LayoutPanel';
 import { PageWrapper } from '../components/PageWrapper';
-import { LOCALES as LOCALES_DATA } from '../data/locales';
 import { UNIDADES_FLOTA } from '../data/flota';
 import { ConsolaIA } from '../components/ConsolaIA';
 import { AdminGobernanzaIA } from '../components/AdminGobernanzaIA';
@@ -14,6 +13,11 @@ import { Tabla, Tr, Td } from '../components/ui/Tabla';
 import { ModeracionFotosPanel } from '../features/admin/ModeracionFotosPanel';
 import { ModeracionReportesPanel } from '../features/admin/ModeracionReportesPanel';
 import { ModalPoliticaPetAdmin } from '../features/admin/ModalPoliticaPetAdmin';
+import {
+  PanelVideosAdmin,
+  PanelCorreccionesYCola,
+  PanelEventosAdmin
+} from '../features/admin/AdminOperacionesExtra';
 import { AnimacionCierreSesion } from '../components/AnimacionCierreSesion';
 import { ModalConfirmarCierre } from '../components/ModalConfirmarCierre';
 import { useTelemetria } from '../hooks/useTelemetria';
@@ -53,58 +57,25 @@ import {
   RefreshCw,
   Bot,
   Bell,
-  Play
+  Play,
+  Video,
+  GitMerge,
+  Calendar,
+  Plus,
+  History
 } from 'lucide-react';
 
-// Datos iniciales mientras se cargan usuarios reales desde el backend
-const USUARIOS_INICIALES = [
-  { id: "usr_admin_gotox", nombre: "Administrador GoToX", email: "admin@gotox.cr", rol: "Administrador General", estado: "Activo", sesion: "En línea" },
-  { id: "usr_client_mariana", nombre: "Mariana Rojas", email: "mariana.rojas@gotox.cr", rol: "Usuario GoToX", estado: "Activo", sesion: "Registrado" },
-  { id: "usr_client_1", nombre: "Carlos Alvarado", email: "carlos@ejemplo.cr", rol: "Usuario GoToX", estado: "Activo", sesion: "Registrado" }
-];
-
-// Incidencias activas del sistema GAM
-const INCIDENCIAS_INICIALES = [
-  {
-    id: "INC-2026-089",
-    tipo: "Sobrecupo Canino",
-    local: "Kalu Café & Galería",
-    zona: "Barrio Escalante",
-    severidad: "Alta",
-    estado: "Pendiente",
-    descripcion: "Aforo canino superó el 85% de capacidad segura (6/7 plazas ocupadas).",
-    reportado: "Hace 15 min"
-  },
-  {
-    id: "INC-2026-088",
-    tipo: "Contaminación Acústica",
-    local: "La Bodega de Chema",
-    zona: "Los Yoses",
-    severidad: "Media",
-    estado: "En investigación",
-    descripcion: "Sensor de ruido registró pico sostenido de 64 dB en terraza exterior.",
-    reportado: "Hace 42 min"
-  },
-  {
-    id: "INC-2026-085",
-    tipo: "Asfalto Elevado",
-    local: "Paso Peatonal Calle 33",
-    zona: "Barrio Escalante",
-    severidad: "Baja",
-    estado: "Resuelta",
-    descripcion: "Temperatura de calzada bajó a 23.6 °C tras nubosidad vespertina.",
-    reportado: "Hace 2 horas"
-  }
-];
-
-// Pista inmutable de auditoría
-const AUDITORIA_INICIAL = [
-  { id: "AUD-9912", fecha: "2026-11-16 23:15:02", operador: "Mariana Rojas", accion: "Verificación Aprobada", entidad: "Franco Café (LOC-001)", hash: "e3b0c44298fc1c149afbf4c8996fb924" },
-  { id: "AUD-9911", fecha: "2026-11-16 22:45:18", operador: "Carlos Brenes", accion: "Inspección Acústica", entidad: "Apotecario (LOC-003)", hash: "ca978112ca1bbdcafac231b39a23dc4b" },
-  { id: "AUD-9910", fecha: "2026-11-16 21:30:00", operador: "Sistema GAM", accion: "Alerta Térmica Disparada", entidad: "Sensor Escalante Este", hash: "4a7d1ed414474e4033ac29ccb8653d9b" },
-  { id: "AUD-9909", fecha: "2026-11-16 20:10:55", operador: "Valeria Mora", accion: "Ajuste de Aforo Máximo", entidad: "El Árbol de Seda (LOC-002)", hash: "b2f5ff47436671b6e533d8dc3614845d" }
-];
-
+const INCIDENT_STATUS_LABELS = {
+  pending: 'Pendiente',
+  investigating: 'En investigación',
+  resolved: 'Resuelta'
+};
+const INCIDENT_SEVERITY_LABELS = {
+  low: 'Baja',
+  medium: 'Media',
+  high: 'Alta',
+  critical: 'Crítica'
+};
 export function Panel() {
   const navigate = useNavigate();
   const { esClaro, esMorado, esOscuro } = useTema();
@@ -116,16 +87,35 @@ export function Panel() {
   const { ajustes, actualizarAjustes, usuario, cerrarSesion, isLoggedIn, esAdmin } = useSesion();
 
   // Estados interactivos administrativos
-  const [locales, setLocales] = useState(LOCALES_DATA);
+  const [locales, setLocales] = useState([]);
+  const [cargandoLocales, setCargandoLocales] = useState(true);
+  const [errorLocales, setErrorLocales] = useState('');
+  const [estadoLocalActualizando, setEstadoLocalActualizando] = useState('');
+  const [mensajeLocales, setMensajeLocales] = useState('');
   const [localEditandoPolitica, setLocalEditandoPolitica] = useState(null);
-  const [usuarios, setUsuarios] = useState(USUARIOS_INICIALES);
-  const [incidencias, setIncidencias] = useState(INCIDENCIAS_INICIALES);
-  const [auditoria, setAuditoria] = useState(AUDITORIA_INICIAL);
+  const [usuarios, setUsuarios] = useState([]);
+  const [cargandoUsuarios, setCargandoUsuarios] = useState(true);
+  const [errorUsuarios, setErrorUsuarios] = useState('');
+  const [incidencias, setIncidencias] = useState([]);
+  const [incidenciasCargando, setIncidenciasCargando] = useState(false);
+  const [incidenciasError, setIncidenciasError] = useState('');
+  const [incidenciasMensaje, setIncidenciasMensaje] = useState('');
+  const [incidenciaCreando, setIncidenciaCreando] = useState(false);
+  const [incidenciaGuardando, setIncidenciaGuardando] = useState('');
+  const [incidenciaFormAbierto, setIncidenciaFormAbierto] = useState(false);
+  const [incidenciaForm, setIncidenciaForm] = useState({ type: '', place_name: '', zone: '', severity: 'medium', description: '' });
+  const [filtroIncidenciaEstado, setFiltroIncidenciaEstado] = useState('');
+  const [filtroIncidenciaSeveridad, setFiltroIncidenciaSeveridad] = useState('');
+  const [filtroIncidenciaZona, setFiltroIncidenciaZona] = useState('');
+  const [busquedaIncidencia, setBusquedaIncidencia] = useState('');
+  const [incidenciaHistorial, setIncidenciaHistorial] = useState({});
+  const [historialAbiertoId, setHistorialAbiertoId] = useState('');
+  const [auditoria, setAuditoria] = useState([]);
 
   // Filtros de locales
   const [busquedaLocal, setBusquedaLocal] = useState('');
   const [filtroEstadoLocal, setFiltroEstadoLocal] = useState('todos');
-  const [ordenCampo, setOrdenCampo] = useState('decibelios');
+  const [ordenCampo, setOrdenCampo] = useState('nombre');
   const [ordenAsc, setOrdenAsc] = useState(true);
 
   // Estado para ajustes
@@ -170,36 +160,75 @@ export function Panel() {
 
   // Cargar usuarios reales del backend si la sesión es administrativa
   React.useEffect(() => {
-    if (!esAdmin) return;
+    if (!esAdmin) return undefined;
     let activo = true;
-    api
-      .get('/admin/users')
+    setCargandoUsuarios(true);
+    setErrorUsuarios('');
+    api.get('/admin/users')
       .then((resp) => {
         const list = Array.isArray(resp) ? resp : Array.isArray(resp?.users) ? resp.users : [];
-        if (!activo || list.length === 0) return;
         const mapRolLabel = (role) => {
           if (role === 'admin') return 'Administrador General';
           if (role === 'organizer') return 'Organizador';
           if (role === 'merchant' || role === 'business_owner') return 'Comercio Aliado';
           return 'Usuario GoToX';
         };
-        setUsuarios(
-          list.map((u) => ({
-            id: u.id,
-            nombre: u.name,
-            email: u.email,
-            rolRaw: u.role,
-            rol: mapRolLabel(u.role),
-            estado: u.suspended ? 'Suspendido' : u.role === 'guest' ? 'Eliminado' : 'Activo',
-            sesion: u.id === usuario?.id ? 'En línea' : 'Registrado'
-          }))
-        );
+        if (!activo) return;
+        setUsuarios(list.map((u) => ({
+          id: u.id,
+          nombre: u.name,
+          email: u.email,
+          rolRaw: u.role,
+          rol: mapRolLabel(u.role),
+          estado: u.suspended ? 'Suspendido' : u.role === 'guest' ? 'Eliminado' : 'Activo',
+          sesion: u.id === usuario?.id ? 'En línea' : 'Registrado'
+        })));
       })
-      .catch(() => {});
-    return () => {
-      activo = false;
-    };
+      .catch((err) => {
+        if (!activo) return;
+        setUsuarios([]);
+        setErrorUsuarios(err?.message || 'No se pudo cargar la lista de usuarios.');
+      })
+      .finally(() => {
+        if (activo) setCargandoUsuarios(false);
+      });
+    return () => { activo = false; };
   }, [esAdmin, usuario?.id]);
+  React.useEffect(() => {
+    if (!esAdmin) return undefined;
+    let activo = true;
+    setCargandoLocales(true);
+    setErrorLocales('');
+    api.get('/admin/places?limit=500')
+      .then((places) => {
+        if (!activo) return;
+        const list = Array.isArray(places) ? places : Array.isArray(places?.items) ? places.items : [];
+        const statusLabels = {
+          optimal: 'Óptimo',
+          moderate: 'Moderado',
+          capacity_alert: 'Alerta Aforo',
+          noise_alert: 'Ruido Elevado',
+        };
+        setLocales(list.map((place) => {
+          const backendStatus = place.attributes_metadata?.operational_status?.status || null;
+          return {
+            id: place.id,
+            nombre: place.name || 'Lugar sin nombre',
+            categoria: place.category || 'Sin categoría',
+            zona: place.district || place.canton || place.address || 'Sin zona registrada',
+            estado: statusLabels[backendStatus] || 'Sin revisar',
+          };
+        }));
+      })
+      .catch((err) => {
+        if (activo) {
+          setLocales([]);
+          setErrorLocales(err?.message || 'No se pudo cargar el catálogo de locales.');
+        }
+      })
+      .finally(() => { if (activo) setCargandoLocales(false); });
+    return () => { activo = false; };
+  }, [esAdmin]);
 
   const cargarAuditoria = useCallback(async () => {
     if (!esAdmin) return;
@@ -272,6 +301,86 @@ export function Panel() {
     }
   }, [esAdmin]);
 
+  const cargarIncidencias = useCallback(async () => {
+    if (!esAdmin) return;
+    setIncidenciasCargando(true);
+    setIncidenciasError('');
+    try {
+      const result = await api.get('/admin/incidents?limit=200');
+      setIncidencias(Array.isArray(result) ? result : Array.isArray(result?.incidents) ? result.incidents : []);
+    } catch (err) {
+      setIncidenciasError(err?.message || 'No se pudieron cargar las incidencias.');
+    } finally {
+      setIncidenciasCargando(false);
+    }
+  }, [esAdmin]);
+
+  const crearIncidencia = async (event) => {
+    event.preventDefault();
+    setIncidenciaCreando(true);
+    setIncidenciasError('');
+    setIncidenciasMensaje('');
+    try {
+      await api.post('/admin/incidents', incidenciaForm);
+      setIncidenciaForm({ type: '', place_name: '', zone: '', severity: 'medium', description: '' });
+      setIncidenciaFormAbierto(false);
+      setIncidenciasMensaje('Incidencia registrada.');
+      await cargarIncidencias();
+    } catch (err) {
+      setIncidenciasError(err?.message || 'No se pudo registrar la incidencia.');
+    } finally {
+      setIncidenciaCreando(false);
+    }
+  };
+
+  const cambiarEstadoIncidencia = async (incidentId, status) => {
+    setIncidenciaGuardando(incidentId);
+    setIncidenciasError('');
+    try {
+      await api.patch(`/admin/incidents/${encodeURIComponent(incidentId)}/status`, { status });
+      await cargarIncidencias();
+      setIncidenciasMensaje('Estado actualizado y agregado al historial.');
+    } catch (err) {
+      setIncidenciasError(err?.message || 'No se pudo actualizar la incidencia.');
+    } finally {
+      setIncidenciaGuardando('');
+    }
+  };
+
+  const alternarHistorialIncidencia = async (incidentId) => {
+    if (historialAbiertoId === incidentId) {
+      setHistorialAbiertoId('');
+      return;
+    }
+    setHistorialAbiertoId(incidentId);
+    if (incidenciaHistorial[incidentId]) return;
+    try {
+      const rows = await api.get(`/admin/incidents/${encodeURIComponent(incidentId)}/history`);
+      setIncidenciaHistorial((prev) => ({ ...prev, [incidentId]: Array.isArray(rows) ? rows : [] }));
+    } catch (err) {
+      setIncidenciasError(err?.message || 'No se pudo cargar el historial de la incidencia.');
+    }
+  };
+
+  const zonasIncidencias = useMemo(
+    () => [...new Set(incidencias.map((item) => item.zone).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [incidencias]
+  );
+  const incidenciasFiltradas = useMemo(() => {
+    const term = busquedaIncidencia.trim().toLocaleLowerCase();
+    return incidencias.filter((item) => {
+      if (filtroIncidenciaEstado && item.status !== filtroIncidenciaEstado) return false;
+      if (filtroIncidenciaSeveridad && item.severity !== filtroIncidenciaSeveridad) return false;
+      if (filtroIncidenciaZona && item.zone !== filtroIncidenciaZona) return false;
+      if (term && ![item.type, item.place_name, item.zone, item.description].some((value) => String(value || '').toLocaleLowerCase().includes(term))) return false;
+      return true;
+    });
+  }, [incidencias, filtroIncidenciaEstado, filtroIncidenciaSeveridad, filtroIncidenciaZona, busquedaIncidencia]);
+
+  useEffect(() => {
+    if (esAdmin) cargarIncidencias();
+  }, [esAdmin, cargarIncidencias]);
+
   useEffect(() => {
     if (!esAdmin) return;
     if (tabActiva === 'auditoria') {
@@ -280,7 +389,7 @@ export function Panel() {
       cargarAgentes();
       cargarNotificaciones();
     }
-  }, [esAdmin, tabActiva, cargarAuditoria, cargarAgentes, cargarNotificaciones]);
+  }, [esAdmin, tabActiva, cargarAuditoria, cargarAgentes, cargarNotificaciones, cargarIncidencias]);
 
   const ejecutarJobAgente = async (jobName) => {
     setEjecutandoJob(jobName);
@@ -328,8 +437,11 @@ export function Panel() {
     { id: 'locales', label: t('panel.locales'), icon: Building2, badge: `${locales.length}` },
     { id: 'fotos', label: t('panel.fotos'), icon: Camera, badge: t('panelExt.moderacionBadge') },
     { id: 'reportes', label: 'Reportes', icon: FileText },
+    { id: 'videos', label: 'Videos Vet IA', icon: Video, badge: 'YT + IA' },
+    { id: 'correcciones', label: 'Correcciones & Cola', icon: GitMerge, badge: 'Revisión' },
+    { id: 'eventos', label: 'Eventos Urbanos', icon: Calendar, badge: 'Plan B' },
     { id: 'usuarios', label: t('panel.usuarios'), icon: Users, badge: `${usuarios.length}` },
-    { id: 'incidencias', label: t('panel.incidencias'), icon: AlertTriangle, badge: `${incidencias.filter(i => i.estado !== 'Resuelta').length}` },
+    { id: 'incidencias', label: t('panel.incidencias'), icon: AlertTriangle, badge: `${incidencias.filter((i) => i.status !== 'resolved').length}` },
     { id: 'auditoria', label: t('panel.auditoria'), icon: ShieldCheck, badge: auditoriaBackend.length ? `${auditoriaBackend.length}` : t('panelExt.inmutableBadge') },
     { id: 'operaciones', label: 'Agentes & Cola', icon: Bot, badge: agentesEstado?.jobs?.length ? `${agentesEstado.jobs.length}` : undefined },
     { id: 'flota', label: t('panel.flota'), icon: Ambulance, badge: t('panelExt.unidadesBadge') },
@@ -348,7 +460,14 @@ export function Panel() {
     setAuditoria((a) => [entrada, ...a]);
   };
 
-  const traducirEstadoLocal = (estado) => t(`panelExt.estadoNombres.${estado}`) || estado;
+  const traducirEstadoLocal = (estado) => estado === 'Sin revisar' ? estado : (t(`panelExt.estadoNombres.${estado}`) || estado);
+  const varianteEstadoLocal = (estado) => estado === 'Óptimo'
+    ? 'success'
+    : estado === 'Alerta Aforo' || estado === 'Moderado'
+      ? 'warning'
+      : estado === 'Ruido Elevado'
+        ? 'danger'
+        : 'neutral';
   const traducirRolUsuario = (rol) => {
     if (rol === 'Administrador General') return t('panelExt.rolesLista.admin');
     if (rol === 'Usuario GoToX') return t('panelExt.rolesLista.usuario');
@@ -357,11 +476,6 @@ export function Panel() {
     if (rol === 'Tutor Certificado') return t('panelExt.rolesLista.tutor');
     return rol;
   };
-
-  // Cálculo de KPIs globales
-  const totalPerrosEnRed = useMemo(() => locales.reduce((acc, l) => acc + l.aforoActual, 0), [locales]);
-  const capacidadMaximaRed = useMemo(() => locales.reduce((acc, l) => acc + l.aforoMax, 0), [locales]);
-  const promedioDecibelios = useMemo(() => Math.round(locales.reduce((acc, l) => acc + l.decibelios, 0) / locales.length), [locales]);
 
   // Filtrado de locales
   const localesProcesados = useMemo(() => {
@@ -391,13 +505,26 @@ export function Panel() {
     }
   };
 
-  // Acciones Administrativas Interactivas
-  const cambiarEstadoLocal = (id, nuevoEstado) => {
-    setLocales(prev => prev.map(l => l.id === id ? { ...l, estado: nuevoEstado } : l));
-    registrarAuditoria(
-      t('panelExt.auditEstadoAccion', { estado: traducirEstadoLocal(nuevoEstado) }),
-      t('panelExt.auditLocalEntidad', { id })
-    );
+  const cambiarEstadoLocal = async (id, estado) => {
+    setEstadoLocalActualizando(id);
+    setErrorLocales('');
+    setMensajeLocales('');
+    try {
+      const result = await api.patch(`/admin/places/${encodeURIComponent(id)}/operational-status`, { status: estado });
+      const savedStatus = result?.operational_status?.status || estado;
+      const labels = { optimal: 'Óptimo', moderate: 'Moderado', capacity_alert: 'Alerta Aforo', noise_alert: 'Ruido Elevado' };
+      setLocales((current) => current.map((place) => place.id === id
+        ? { ...place, estado: labels[savedStatus] || 'Sin revisar' }
+        : place));
+      setMensajeLocales(result?.audit_recorded
+        ? 'Estado operativo guardado y auditado.'
+        : 'Estado operativo guardado; el registro de auditoría no está disponible.');
+      await cargarAuditoria();
+    } catch (err) {
+      setErrorLocales(err?.message || 'No se pudo guardar el estado operativo.');
+    } finally {
+      setEstadoLocalActualizando('');
+    }
   };
 
   const [mensajeRolUsuario, setMensajeRolUsuario] = useState('');
@@ -450,10 +577,6 @@ export function Panel() {
     }
   };
 
-  const cambiarEstadoIncidencia = (incId, nuevoEstado) => {
-    setIncidencias(prev => prev.map(i => i.id === incId ? { ...i, estado: nuevoEstado } : i));
-  };
-
   const handleGuardarAjustes = (e) => {
     e.preventDefault();
     actualizarAjustes(ajustesLocales);
@@ -486,6 +609,9 @@ export function Panel() {
                 {tabActiva === 'locales' && t('panelExt.tabTitulos.locales')}
                 {tabActiva === 'fotos' && t('panelExt.tabTitulos.fotos')}
                 {tabActiva === 'reportes' && 'Reportes y correcciones'}
+                {tabActiva === 'videos' && 'Gestión de Videos Veterinarios (YouTube + IA)'}
+                {tabActiva === 'correcciones' && 'Correcciones, Duplicados & Cola Pet-Friendly'}
+                {tabActiva === 'eventos' && 'Gestión de Eventos Urbanos GAM'}
                 {tabActiva === 'usuarios' && t('panelExt.tabTitulos.usuarios')}
                 {tabActiva === 'incidencias' && t('panelExt.tabTitulos.incidencias')}
                 {tabActiva === 'auditoria' && t('panelExt.tabTitulos.auditoria')}
@@ -506,7 +632,7 @@ export function Panel() {
                       ['Tipo', 'ID', 'Nombre / Acción', 'Detalle / Estado'],
                       ...locales.map((l) => ['Local', l.id, l.nombre, l.zona || 'GAM']),
                       ...usuarios.map((u) => ['Usuario', u.id, u.nombre || u.email, u.rol || 'usuario']),
-                      ...incidencias.map((i) => ['Incidencia', i.id, i.titulo || i.tipo, i.estado]),
+                      ...incidencias.map((i) => ['Incidencia', i.id, i.type, INCIDENT_STATUS_LABELS[i.status] || i.status]),
                       ...auditoriaBackend.map((a) => ['Auditoría', a.id, a.action || a.event_type, a.created_at || '']),
                     ];
                     const csv = filas
@@ -526,9 +652,9 @@ export function Panel() {
                   <span>Exportar CSV</span>
                 </button>
               )}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40 text-xs font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 gotox-radar-dot" />
-                <span>{t('panelExt.sensoresLinea')}</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/40 text-xs font-semibold">
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                <span>Telemetría de locales no conectada</span>
               </div>
             </div>
           </div>
@@ -547,20 +673,11 @@ export function Panel() {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      {totalPerrosEnRed}
+                      —
                     </span>
                     <span className="text-xs text-slate-500 dark:text-slate-400">
-                      {t('panelExt.kpiAforoSub', {
-                        max: capacidadMaximaRed,
-                        pct: Math.round((totalPerrosEnRed / capacidadMaximaRed) * 100)
-                      })}
+                      Sin telemetría de aforo
                     </span>
-                  </div>
-                  <div className="w-full bg-slate-100 dark:bg-white/10 rounded-full h-1.5 overflow-hidden mt-2">
-                    <div
-                      className="bg-[#501228] dark:bg-[#F27B91] h-full rounded-full transition-all duration-500"
-                      style={{ width: `${(totalPerrosEnRed / capacidadMaximaRed) * 100}%` }}
-                    />
                   </div>
                 </Card>
 
@@ -587,14 +704,14 @@ export function Panel() {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      {promedioDecibelios} dB
+                      —
                     </span>
                     <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-medium">
-                      {t('panelExt.kpiConfort')}
+                      Sin mediciones de ruido
                     </span>
                   </div>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-                    {t('panelExt.kpiCeroDet')}
+                    No hay sensores acústicos conectados.
                   </span>
                 </Card>
 
@@ -604,10 +721,8 @@ export function Panel() {
                     <Ambulance className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      3 / 3
-                    </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('panelExt.kpiUnidadesGam')}</span>
+                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">—</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Sin unidades conectadas</span>
                   </div>
                   <span className="text-[11px] text-emerald-600 dark:text-emerald-400 block font-semibold">
                     {t('panelExt.kpiTriageSub')}
@@ -652,10 +767,16 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'locales' && (
             <div className="space-y-4">
+              <div role="status" className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-800 dark:text-sky-200">
+                Catálogo y estados operativos sincronizados con el backend. Aforo y ruido no están disponibles porque no hay sensores conectados.
+              </div>
+              {cargandoLocales && <p role="status" className="text-sm text-slate-500">Cargando locales del servidor…</p>}
+              {errorLocales && <p role="alert" className="text-sm text-rose-600 dark:text-rose-300">{errorLocales}</p>}
+              {mensajeLocales && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{mensajeLocales}</p>}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold opacity-60 mr-1">{t('panelExt.filtrarPorEstado')}</span>
-                  {['todos', 'Óptimo', 'Moderado', 'Alerta Aforo', 'Ruido Elevado'].map(st => (
+                  {['todos', 'Óptimo', 'Moderado', 'Alerta Aforo', 'Ruido Elevado', 'Sin revisar'].map(st => (
                     <button
                       key={st}
                       type="button"
@@ -681,7 +802,88 @@ export function Panel() {
                 </div>
               </div>
 
-              {/* Tabla de Locales con Acciones Administrativas */}
+              {/* Vista móvil en tarjetas (sin scroll horizontal) */}
+              <div className="md:hidden space-y-3">
+                {localesProcesados.map((local) => {
+                  return (
+                    <Card key={local.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="font-bold text-sm text-[#111827] dark:text-white block truncate">{local.nombre}</span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400 block">{local.categoria} · {local.zona}</span>
+                        </div>
+                        <Badge variant={varianteEstadoLocal(local.estado)}>
+                          {traducirEstadoLocal(local.estado)}
+                        </Badge>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3 text-xs pt-1">
+                        <span className="font-medium">Aforo: no disponible</span>
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Volume2 className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
+                          <span className="font-bold tabular-nums">Ruido: —</span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-current/10">
+                        <button
+                          type="button"
+                          onClick={() => cambiarEstadoLocal(local.id, 'optimal')}
+                          disabled={Boolean(estadoLocalActualizando)}
+                          aria-label="Marcar estado óptimo"
+                          title={t('panelExt.titleOptimo')}
+                          className="p-2 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/30 transition-colors"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => cambiarEstadoLocal(local.id, 'moderate')}
+                          disabled={Boolean(estadoLocalActualizando)}
+                          aria-label="Marcar estado moderado"
+                          title="Marcar moderado"
+                          className="p-2 rounded-lg bg-slate-500/15 text-slate-500 hover:bg-slate-500/30 transition-colors"
+                        >
+                          <Radio className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => cambiarEstadoLocal(local.id, 'capacity_alert')}
+                          disabled={Boolean(estadoLocalActualizando)}
+                          title={t('panelExt.titleAlertaAforo')}
+                          className="p-2 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500/30 transition-colors"
+                        >
+                          <AlertTriangle className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => cambiarEstadoLocal(local.id, 'noise_alert')}
+                          disabled={Boolean(estadoLocalActualizando)}
+                          title={t('panelExt.titleRuido')}
+                          className="p-2 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500/30 transition-colors"
+                        >
+                          <XCircle className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLocalEditandoPolitica(local)}
+                          title={t('panelExt.titlePolitica')}
+                          className="ml-auto px-3 py-1.5 rounded-lg bg-[#501228]/20 text-[#F27B91] hover:bg-[#501228]/40 text-xs font-bold transition-colors flex items-center gap-1"
+                        >
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          <span>{t('panelExt.btnPoliticaPet')}</span>
+                        </button>
+                      </div>
+                    </Card>
+                  );
+                })}
+                {!cargandoLocales && !errorLocales && localesProcesados.length === 0 && (
+                  <p className="rounded-lg border border-current/10 p-4 text-sm text-slate-500">No hay locales registrados para mostrar.</p>
+                )}
+              </div>
+
+              {/* Tabla de Locales con Acciones Administrativas (Escritorio) */}
+              <div className="hidden md:block">
               <Tabla
                 headers={[
                   t('panelExt.thLocalCat'),
@@ -693,7 +895,6 @@ export function Panel() {
                 ]}
               >
                 {localesProcesados.map((local) => {
-                  const porcentaje = Math.round((local.aforoActual / local.aforoMax) * 100);
                   return (
                     <Tr key={local.id}>
                       <Td>
@@ -708,29 +909,19 @@ export function Panel() {
                       <Td>
                         <div className="space-y-1">
                           <div className="flex items-center justify-between text-xs font-medium">
-                            <span>{t('panelExt.plazasTxt', { actual: local.aforoActual, max: local.aforoMax })}</span>
-                            <span className="text-[10px] opacity-60">{porcentaje}%</span>
+                            <span>Aforo: no disponible</span>
                           </div>
-                          <div className="w-24 bg-slate-100 dark:bg-white/10 rounded-full h-1.5 overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${porcentaje > 80 ? 'bg-amber-500' : 'bg-emerald-500'}`}
-                              style={{ width: `${porcentaje}%` }}
-                            />
-                          </div>
+                          <span className="text-[10px] text-slate-400">Sin telemetría</span>
                         </div>
                       </Td>
                       <Td>
                         <div className="flex items-center gap-1.5">
                           <Volume2 className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
-                          <span className="font-bold text-xs tabular-nums text-slate-800 dark:text-slate-200">{local.decibelios} dB</span>
+                          <span className="font-bold text-xs tabular-nums text-slate-800 dark:text-slate-200">Ruido: —</span>
                         </div>
                       </Td>
                       <Td>
-                        <Badge
-                          variant={
-                            local.estado === 'Óptimo' ? 'success' : local.estado === 'Alerta Aforo' ? 'warning' : 'danger'
-                          }
-                        >
+                        <Badge variant={varianteEstadoLocal(local.estado)}>
                           {traducirEstadoLocal(local.estado)}
                         </Badge>
                       </Td>
@@ -738,7 +929,9 @@ export function Panel() {
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() => cambiarEstadoLocal(local.id, 'Óptimo')}
+                            onClick={() => cambiarEstadoLocal(local.id, 'optimal')}
+                            disabled={Boolean(estadoLocalActualizando)}
+                            aria-label="Marcar estado óptimo"
                             title={t('panelExt.titleOptimo')}
                             className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/30 transition-colors"
                           >
@@ -746,7 +939,18 @@ export function Panel() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => cambiarEstadoLocal(local.id, 'Alerta Aforo')}
+                            onClick={() => cambiarEstadoLocal(local.id, 'moderate')}
+                            disabled={Boolean(estadoLocalActualizando)}
+                            aria-label="Marcar estado moderado"
+                            title="Marcar moderado"
+                            className="p-1.5 rounded-lg bg-slate-500/15 text-slate-400 hover:bg-slate-500/30 transition-colors"
+                          >
+                            <Radio className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => cambiarEstadoLocal(local.id, 'capacity_alert')}
+                            disabled={Boolean(estadoLocalActualizando)}
                             title={t('panelExt.titleAlertaAforo')}
                             className="p-1.5 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500/30 transition-colors"
                           >
@@ -754,7 +958,8 @@ export function Panel() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => cambiarEstadoLocal(local.id, 'Ruido Elevado')}
+                            onClick={() => cambiarEstadoLocal(local.id, 'noise_alert')}
+                            disabled={Boolean(estadoLocalActualizando)}
                             title={t('panelExt.titleRuido')}
                             className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 transition-colors"
                           >
@@ -774,7 +979,11 @@ export function Panel() {
                     </Tr>
                   );
                 })}
+                {!cargandoLocales && !errorLocales && localesProcesados.length === 0 && (
+                  <Tr><Td>No hay locales registrados para mostrar.</Td></Tr>
+                )}
               </Tabla>
+              </div>
 
               {localEditandoPolitica && (
                 <ModalPoliticaPetAdmin
@@ -795,7 +1004,7 @@ export function Panel() {
             <div className="space-y-4">
               <div className="p-4 rounded-2xl bg-current/5 border border-current/10 text-xs flex items-center justify-between gap-2 flex-wrap">
                 <span>
-                  {t('panelExt.operadoresTotalTxt')} <strong>{t('panelExt.cuentasAutorizadas', { n: usuarios.length })}</strong>.
+                  {t('panelExt.operadoresTotalTxt')} <strong>{cargandoUsuarios ? 'Cargando…' : errorUsuarios ? 'No disponible' : t('panelExt.cuentasAutorizadas', { n: usuarios.length })}</strong>.
                 </span>
                 <span className="text-emerald-500 font-semibold">{t('panelExt.cuentasPbkdf2')}</span>
               </div>
@@ -806,6 +1015,59 @@ export function Panel() {
                 </div>
               )}
 
+              {errorUsuarios && <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-500">{errorUsuarios}</div>}
+              {!cargandoUsuarios && !errorUsuarios && usuarios.length === 0 && <Card className="p-5 text-center text-xs opacity-70">No hay usuarios para mostrar.</Card>}
+
+              {/* Vista móvil de Usuarios en tarjetas (sin scroll horizontal) */}
+              <div className="md:hidden space-y-3">
+                {usuarios.map((u) => (
+                  <Card key={u.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="font-bold text-sm block truncate">{u.nombre}</span>
+                        <span className="text-xs opacity-75 block break-all">{u.email}</span>
+                        <span className="text-[10px] opacity-55 font-mono block truncate">{u.id}</span>
+                      </div>
+                      <Badge variant={u.estado === 'Activo' ? 'success' : 'danger'}>
+                        {u.estado === 'Activo' ? t('panelExt.estadoActivo') : t('panelExt.estadoSuspendido')}
+                      </Badge>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-current/10">
+                      <select
+                        value={u.rol}
+                        aria-label={t('panelExt.thRol')}
+                        disabled={u.id === usuario?.id}
+                        onChange={(e) => cambiarRolUsuario(u.id, e.target.value)}
+                        className="text-xs p-1.5 rounded-lg border border-current/20 bg-transparent outline-none font-semibold disabled:opacity-60 flex-1 min-w-[140px]"
+                      >
+                        <option value="Administrador General">{t('panelExt.rolesLista.admin')}</option>
+                        <option value="Usuario GoToX">{t('panelExt.rolesLista.usuario')}</option>
+                        <option value="Organizador">Organizador</option>
+                        <option value="Comercio Aliado">Comercio Aliado</option>
+                        <option value="Inspector Ambiental">{t('panelExt.rolesLista.inspector')}</option>
+                        <option value="Coordinadora Veterinaria">{t('panelExt.rolesLista.vet')}</option>
+                        <option value="Tutor Certificado">{t('panelExt.rolesLista.tutor')}</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        disabled={u.id === usuario?.id}
+                        onClick={() => alternarEstadoUsuario(u.id)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors disabled:opacity-50 ${
+                          u.estado === 'Activo'
+                            ? 'text-rose-400 border-rose-500/30 hover:bg-rose-500/10'
+                            : 'text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10'
+                        }`}
+                      >
+                        {u.estado === 'Activo' ? t('panelExt.btnSuspender') : t('panelExt.btnReactivar')}
+                      </button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+
+              <div className="hidden md:block">
               <Tabla
                 headers={[
                   t('panelExt.thUsuario'),
@@ -875,6 +1137,7 @@ export function Panel() {
                   </Tr>
                 ))}
               </Tabla>
+              </div>
             </div>
           )}
 
@@ -883,52 +1146,112 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'incidencias' && (
             <div className="space-y-4">
-              <div className="space-y-1">
-                <h2 className="font-serif font-bold text-xl">{t('panelExt.incidenciasTitulo')}</h2>
-                <p className="text-xs opacity-60">{t('panelExt.incidenciasSub')}</p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <h2 className="font-serif font-bold text-xl">{t('panelExt.incidenciasTitulo')}</h2>
+                  <p className="text-xs opacity-60">Reportes urbanos persistentes con seguimiento e historial de atención.</p>
+                </div>
+                <div className="flex gap-2">
+                  <Button type="button" variant="secondary" size="sm" icon={RefreshCw} onClick={cargarIncidencias} disabled={incidenciasCargando}>
+                    {incidenciasCargando ? 'Cargando…' : 'Actualizar'}
+                  </Button>
+                  <Button type="button" variant="primary" size="sm" icon={Plus} onClick={() => setIncidenciaFormAbierto((open) => !open)}>
+                    Registrar incidencia
+                  </Button>
+                </div>
               </div>
 
-              <div className="space-y-3">
-                {incidencias.map(inc => (
-                  <div
-                    key={inc.id}
-                    className={`p-5 rounded-2xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                      esClaro ? 'bg-white border-slate-200' : 'bg-[#111827] border-white/10'
-                    }`}
-                  >
-                    <div className="space-y-1.5 max-w-xl">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-current/10">
-                          {inc.id}
-                        </span>
-                        <span className="text-xs font-bold text-[#F27B91]">{inc.tipo}</span>
-                        <span className="text-[11px] opacity-60">&bull; {inc.reportado}</span>
-                      </div>
-                      <h3 className="font-bold text-sm">{inc.local} ({inc.zona})</h3>
-                      <p className="text-xs opacity-75">{inc.descripcion}</p>
-                    </div>
+              {incidenciasError && <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-500">{incidenciasError}</div>}
+              {incidenciasMensaje && <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-600">{incidenciasMensaje}</div>}
 
-                    <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                      <select
-                        value={inc.estado}
-                        aria-label={inc.id}
-                        onChange={(e) => cambiarEstadoIncidencia(inc.id, e.target.value)}
-                        className={`text-xs p-2 rounded-xl font-bold border outline-none ${
-                          inc.estado === 'Resuelta'
-                            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                            : inc.estado === 'En investigación'
-                            ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
-                            : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-                        }`}
-                      >
-                        <option value="Pendiente">{t('panelExt.incPendiente')}</option>
-                        <option value="En investigación">{t('panelExt.incInvestigacion')}</option>
-                        <option value="Resuelta">{t('panelExt.incResuelta')}</option>
+              {incidenciaFormAbierto && (
+                <Card className="p-4 sm:p-5">
+                  <form className="grid grid-cols-1 sm:grid-cols-2 gap-3" onSubmit={crearIncidencia}>
+                    <label className="space-y-1 text-xs">Tipo de incidencia
+                      <input required maxLength={100} value={incidenciaForm.type} onChange={(e) => setIncidenciaForm((f) => ({ ...f, type: e.target.value }))} placeholder="Ej. Daño vial" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    </label>
+                    <label className="space-y-1 text-xs">Lugar o referencia
+                      <input required maxLength={180} value={incidenciaForm.place_name} onChange={(e) => setIncidenciaForm((f) => ({ ...f, place_name: e.target.value }))} placeholder="Parque, local o dirección" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    </label>
+                    <label className="space-y-1 text-xs">Zona
+                      <input required maxLength={120} value={incidenciaForm.zone} onChange={(e) => setIncidenciaForm((f) => ({ ...f, zone: e.target.value }))} placeholder="Cantón o distrito" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    </label>
+                    <label className="space-y-1 text-xs">Gravedad
+                      <select value={incidenciaForm.severity} onChange={(e) => setIncidenciaForm((f) => ({ ...f, severity: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm">
+                        {Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                       </select>
+                    </label>
+                    <label className="space-y-1 text-xs sm:col-span-2">Descripción
+                      <textarea required maxLength={3000} rows={3} value={incidenciaForm.description} onChange={(e) => setIncidenciaForm((f) => ({ ...f, description: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    </label>
+                    <div className="sm:col-span-2 flex justify-end gap-2">
+                      <Button type="button" variant="secondary" size="sm" onClick={() => setIncidenciaFormAbierto(false)}>Cancelar</Button>
+                      <Button type="submit" variant="primary" size="sm" disabled={incidenciaCreando}>{incidenciaCreando ? 'Guardando…' : 'Guardar reporte'}</Button>
                     </div>
-                  </div>
-                ))}
+                  </form>
+                </Card>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                  ['Pendientes', incidencias.filter((i) => i.status === 'pending').length],
+                  ['En investigación', incidencias.filter((i) => i.status === 'investigating').length],
+                  ['Resueltas', incidencias.filter((i) => i.status === 'resolved').length]
+                ].map(([label, value]) => <Card key={label} className="p-3"><p className="text-[11px] opacity-65">{label}</p><p className="text-xl font-bold">{value}</p></Card>)}
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                <input value={busquedaIncidencia} onChange={(e) => setBusquedaIncidencia(e.target.value)} placeholder="Buscar tipo, lugar o descripción" className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs" />
+                <select value={filtroIncidenciaEstado} onChange={(e) => setFiltroIncidenciaEstado(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
+                  <option value="">Todos los estados</option>{Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+                <select value={filtroIncidenciaSeveridad} onChange={(e) => setFiltroIncidenciaSeveridad(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
+                  <option value="">Todas las gravedades</option>{Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+                <select value={filtroIncidenciaZona} onChange={(e) => setFiltroIncidenciaZona(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
+                  <option value="">Todas las zonas</option>{zonasIncidencias.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
+                </select>
+              </div>
+
+              {incidenciasCargando ? <Card className="p-5 text-center text-xs opacity-70">Cargando incidencias…</Card> : incidenciasFiltradas.length === 0 ? (
+                <Card className="p-5 text-center text-xs opacity-70">{incidencias.length ? 'No hay incidencias que coincidan con estos filtros.' : 'Todavía no hay incidencias registradas.'}</Card>
+              ) : (
+                <div className="space-y-3">
+                  {incidenciasFiltradas.map((inc) => (
+                    <Card key={inc.id} className="p-4 sm:p-5 space-y-3">
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-current/10">{inc.id}</span>
+                            <span className="text-xs font-bold text-[#F27B91]">{inc.type}</span>
+                            <Badge variant={inc.origin === 'public' ? 'success' : 'neutral'}>{inc.origin === 'public' ? 'Comunidad' : 'Admin'}</Badge>
+                            <Badge variant={inc.severity === 'critical' || inc.severity === 'high' ? 'danger' : inc.severity === 'medium' ? 'warning' : 'neutral'}>{INCIDENT_SEVERITY_LABELS[inc.severity] || inc.severity}</Badge>
+                            <span className="text-[11px] opacity-60">{inc.reported_at ? new Date(inc.reported_at).toLocaleString() : ''}</span>
+                          </div>
+                          <h3 className="font-bold text-sm">{inc.place_name} · {inc.zone}</h3>
+                          <p className="text-xs opacity-75 whitespace-pre-wrap">{inc.description}</p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <select value={inc.status} aria-label={`Estado ${inc.id}`} disabled={incidenciaGuardando === inc.id} onChange={(e) => cambiarEstadoIncidencia(inc.id, e.target.value)} className="text-xs p-2 rounded-xl font-bold border border-current/15 bg-transparent">
+                            {Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                          </select>
+                          <Button type="button" variant="secondary" size="sm" icon={History} onClick={() => alternarHistorialIncidencia(inc.id)}>Historial</Button>
+                        </div>
+                      </div>
+                      {historialAbiertoId === inc.id && (
+                        <div className="border-t border-current/10 pt-3 space-y-2">
+                          {(incidenciaHistorial[inc.id] || []).length === 0 ? <p className="text-xs opacity-60">Todavía no hay cambios registrados.</p> : incidenciaHistorial[inc.id].map((entry) => (
+                            <div key={entry.id} className="flex flex-col sm:flex-row sm:justify-between gap-1 text-xs">
+                              <span>{entry.actor_name || entry.actor_user_id || (inc.origin === 'public' ? 'Comunidad' : 'Administrador')} · {entry.action === 'created' ? (inc.origin === 'public' ? 'envió el reporte' : 'registró la incidencia') : `${INCIDENT_STATUS_LABELS[entry.previous_status] || entry.previous_status} → ${INCIDENT_STATUS_LABELS[entry.new_status] || entry.new_status}`}{entry.note ? ` · ${entry.note}` : ''}</span>
+                              <time className="opacity-60">{new Date(entry.created_at).toLocaleString()}</time>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </Card>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -1156,6 +1479,26 @@ export function Panel() {
                   No hay registros en /api/admin/audit-logs todavía.
                 </Card>
               ) : (
+                <>
+                  <div className="md:hidden space-y-3">
+                    {auditoriaBackend.map((a) => (
+                      <Card key={a.id} className="p-4 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-bold text-[#F27B91] break-all">{a.id}</span>
+                          <Badge variant="info">{a.change_type || 'cambio'}</Badge>
+                        </div>
+                        <div className="text-[11px] opacity-80 space-y-0.5">
+                          <p><strong>Fecha:</strong> {a.created_at ? new Date(a.created_at).toLocaleString() : '—'}</p>
+                          <p className="break-all"><strong>Actor:</strong> <span className="font-mono">{a.actor_id || 'sistema'}</span></p>
+                          <p><strong>Plan:</strong> <span className="font-mono">{a.plan_id || '—'} {a.revision != null ? `(rev ${a.revision})` : ''}</span></p>
+                          {a.snapshot && (
+                            <p className="font-mono text-[10px] opacity-70 break-all pt-1">{JSON.stringify(a.snapshot)}</p>
+                          )}
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                  <div className="hidden md:block">
                 <Tabla
                   headers={[
                     t('panelExt.thIdEvento'),
@@ -1189,6 +1532,8 @@ export function Panel() {
                     </Tr>
                   ))}
                 </Tabla>
+                  </div>
+                </>
               )}
 
               {auditoria.length > 0 && (
@@ -1196,6 +1541,20 @@ export function Panel() {
                   <p className="text-xs font-semibold opacity-70">
                     Eventos locales de esta sesión UI (no persistidos en bitácora del servidor)
                   </p>
+                  <div className="md:hidden space-y-3">
+                    {auditoria.map((a) => (
+                      <Card key={a.id} className="p-4 space-y-1.5 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-bold text-[#F27B91]">{a.id}</span>
+                          <span className="text-[11px] opacity-75">{a.fecha}</span>
+                        </div>
+                        <p className="font-bold">{a.accion}</p>
+                        <p className="text-[11px] opacity-80">{a.operador} · {a.entidad}</p>
+                        <p className="font-mono text-[10px] opacity-60 break-all">{a.hash}</p>
+                      </Card>
+                    ))}
+                  </div>
+                  <div className="hidden md:block">
                   <Tabla
                     headers={[
                       t('panelExt.thIdEvento'),
@@ -1217,6 +1576,7 @@ export function Panel() {
                       </Tr>
                     ))}
                   </Tabla>
+                  </div>
                 </div>
               )}
             </div>
@@ -1227,6 +1587,9 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'flota' && (
             <div className="space-y-6">
+              <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
+                Flota de demostración. No hay unidades conectadas al servidor; el despacho está deshabilitado.
+              </div>
               <div className="space-y-1">
                 <h2 className="font-serif font-bold text-2xl text-[#111827] dark:text-white">
                   {t('panelExt.flotaTitulo')}
@@ -1236,7 +1599,7 @@ export function Panel() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
                 {UNIDADES_FLOTA.map((u) => (
                   <Card key={u.id} className="p-6 border-slate-200/80 dark:border-white/10 space-y-4 bg-white dark:bg-[#111827] shadow-sm flex flex-col justify-between">
                     <div className="space-y-3">
@@ -1286,7 +1649,7 @@ export function Panel() {
 
                     <div className="pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between">
                       <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{t('panelExt.flotaMedico')} {u.veterinario}</span>
-                      <Button size="sm" variant="secondary" icon={PhoneCall}>
+                      <Button size="sm" variant="secondary" icon={PhoneCall} disabled>
                         {t('panelExt.flotaDespachar')}
                       </Button>
                     </div>
@@ -1667,6 +2030,10 @@ export function Panel() {
               </Card>
             </div>
           )}
+
+          {tabActiva === 'videos' && <PanelVideosAdmin />}
+          {tabActiva === 'correcciones' && <PanelCorreccionesYCola />}
+          {tabActiva === 'eventos' && <PanelEventosAdmin />}
         </div>
       </PageWrapper>
     </LayoutPanel>

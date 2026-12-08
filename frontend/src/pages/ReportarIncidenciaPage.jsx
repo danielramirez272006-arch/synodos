@@ -1,0 +1,111 @@
+import React, { useState } from 'react';
+import { AlertTriangle, CheckCircle2, MapPin, Send } from 'lucide-react';
+import { PageWrapper } from '../components/PageWrapper';
+import { Card } from '../components/ui/Card';
+import { Button } from '../components/ui/Button';
+import { api } from '../shared/services/api-client';
+
+const INITIAL_FORM = { type: '', place_name: '', zone: '', description: '', website: '' };
+
+export function ReportarIncidenciaPage() {
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState('');
+  const [reporteEnviado, setReporteEnviado] = useState(false);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setEnviando(true);
+    setError('');
+    setReporteEnviado(false);
+    try {
+      await api.post('/incidents', form);
+      setReporteEnviado(true);
+      setForm(INITIAL_FORM);
+    } catch (err) {
+      setError(err?.message || 'No se pudo enviar el reporte. Intenta de nuevo más tarde.');
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
+
+  return (
+    <PageWrapper className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-600 dark:text-rose-300">
+            <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> Reporte comunitario
+          </div>
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold">Reportar una incidencia urbana</h1>
+          <p className="max-w-2xl text-sm opacity-70">
+            Avísanos sobre un problema que afecte a tu comunidad en la GAM. El equipo administrativo revisará cada reporte; por ahora, los reportes no se muestran públicamente.
+          </p>
+        </div>
+
+        {reporteEnviado && (
+          <div role="status" className="flex gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-300">
+            <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="font-bold">Reporte enviado para revisión.</p>
+              <p className="text-xs opacity-80">Gracias por ayudar a mejorar tu comunidad. No hay consulta pública del estado del reporte por ahora.</p>
+            </div>
+          </div>
+        )}
+
+        <Card className="p-5 sm:p-7">
+          <form onSubmit={submit} className="space-y-4">
+            <label className="block space-y-1.5 text-sm font-semibold" htmlFor="incident-type">
+              Tipo de problema
+              <select id="incident-type" required value={form.type} onChange={update('type')} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2.5 text-sm font-normal">
+                <option value="">Selecciona una categoría</option>
+                <option value="Daño vial">Daño vial</option>
+                <option value="Ruido">Ruido excesivo</option>
+                <option value="Seguridad">Seguridad</option>
+                <option value="Accesibilidad">Accesibilidad</option>
+                <option value="Riesgo para mascotas">Riesgo para mascotas</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </label>
+
+            <label className="block space-y-1.5 text-sm font-semibold" htmlFor="incident-place">
+              Lugar o referencia cercana
+              <span className="relative block">
+                <MapPin className="absolute left-3 top-3 h-4 w-4 opacity-45" aria-hidden="true" />
+                <input id="incident-place" required maxLength={180} value={form.place_name} onChange={update('place_name')} placeholder="Parque, calle, local o punto de referencia" className="w-full rounded-xl border border-current/15 bg-transparent py-2.5 pl-9 pr-3 text-sm font-normal" />
+              </span>
+            </label>
+
+            <label className="block space-y-1.5 text-sm font-semibold" htmlFor="incident-zone">
+              Zona, distrito o cantón
+              <input id="incident-zone" required maxLength={120} value={form.zone} onChange={update('zone')} placeholder="Ej. Barrio Escalante, San José" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2.5 text-sm font-normal" />
+            </label>
+
+            <label className="block space-y-1.5 text-sm font-semibold" htmlFor="incident-description">
+              ¿Qué está ocurriendo?
+              <textarea id="incident-description" required minLength={10} maxLength={3000} rows={5} value={form.description} onChange={update('description')} placeholder="Describe el problema y cualquier detalle que ayude a ubicarlo." className="w-full resize-y rounded-xl border border-current/15 bg-transparent px-3 py-2.5 text-sm font-normal" />
+              <span className="block text-right text-[11px] font-normal opacity-55">{form.description.length}/3000</span>
+            </label>
+
+            <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
+              <label htmlFor="incident-website">No completes este campo</label>
+              <input id="incident-website" tabIndex={-1} autoComplete="off" value={form.website} onChange={update('website')} />
+            </div>
+
+            {error && <p role="alert" className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-300">{error}</p>}
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-current/10 pt-4">
+              <p className="text-xs opacity-60">No incluyas información personal. El reporte solo será visible para el equipo administrativo.</p>
+              <Button type="submit" variant="primary" icon={Send} disabled={enviando}>
+                {enviando ? 'Enviando…' : 'Enviar reporte'}
+              </Button>
+            </div>
+          </form>
+        </Card>
+      </div>
+    </PageWrapper>
+  );
+}
+
+export default ReportarIncidenciaPage;

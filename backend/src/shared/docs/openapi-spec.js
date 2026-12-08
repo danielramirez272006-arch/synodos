@@ -423,6 +423,143 @@ module.exports = {
         }
       }
     },
+    "/incidents": {
+      post: {
+        tags: ["Auditoría y Administración"],
+        summary: "Enviar un reporte público de incidencia urbana",
+        description: "Acepta reportes anónimos o con sesión. Los reportes quedan pendientes y con gravedad media para revisión administrativa. Límite: 5 envíos por IP cada 10 minutos.",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["type", "place_name", "zone", "description"],
+                properties: {
+                  type: { type: "string", maxLength: 100 },
+                  place_name: { type: "string", maxLength: 180 },
+                  zone: { type: "string", maxLength: 120 },
+                  description: { type: "string", maxLength: 3000 },
+                  website: { type: "string", description: "Campo oculto anti-spam; debe permanecer vacío." }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Reporte aceptado para revisión" },
+          "400": { description: "Datos inválidos" },
+          "429": { description: "Se alcanzó el límite de reportes" }
+        }
+      }
+    },
+    "/admin/places": {
+      get: {
+        tags: ["Auditoría y Administración"],
+        summary: "Listar locales registrados para gestión administrativa",
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 500, default: 200 } }],
+        responses: {
+          "200": { description: "Locales del catálogo, incluidos sus metadatos operativos" },
+          "401": { description: "Se requiere una sesión autenticada" },
+          "403": { description: "Se requiere rol administrador" }
+        }
+      }
+    },
+    "/admin/places/{id}/operational-status": {
+      patch: {
+        tags: ["Auditoría y Administración"],
+        summary: "Guardar el estado operativo de un local",
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { type: "object", required: ["status"], properties: { status: { type: "string", enum: ["optimal", "moderate", "capacity_alert", "noise_alert"] } } } } }
+        },
+        responses: {
+          "200": { description: "Estado guardado en attributes_metadata y añadido a la cadena de auditoría" },
+          "400": { description: "Estado no permitido" },
+          "404": { description: "Local no encontrado" }
+        }
+      }
+    },
+    "/admin/incidents": {
+      get: {
+        tags: ["Auditoría y Administración"],
+        summary: "Listar y filtrar incidencias urbanas (Admin)",
+        description: "Admite filtros por status, severity, zone y búsqueda de texto.",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "status", in: "query", schema: { type: "string", enum: ["pending", "investigating", "resolved"] } },
+          { name: "severity", in: "query", schema: { type: "string", enum: ["low", "medium", "high", "critical"] } },
+          { name: "zone", in: "query", schema: { type: "string" } },
+          { name: "q", in: "query", schema: { type: "string" } }
+        ],
+        responses: {
+          "200": { description: "Incidencias persistidas y total de resultados" },
+          "401": { description: "Se requiere una sesión autenticada" },
+          "403": { description: "Se requiere rol administrador" }
+        }
+      },
+      post: {
+        tags: ["Auditoría y Administración"],
+        summary: "Registrar incidencia urbana (Admin)",
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["type", "place_name", "zone", "description"],
+                properties: {
+                  type: { type: "string", maxLength: 100 },
+                  place_name: { type: "string", maxLength: 180 },
+                  zone: { type: "string", maxLength: 120 },
+                  severity: { type: "string", enum: ["low", "medium", "high", "critical"] },
+                  description: { type: "string", maxLength: 3000 }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Incidencia creada y registrada en el historial" },
+          "400": { description: "Datos de incidencia inválidos" },
+          "401": { description: "Se requiere una sesión autenticada" },
+          "403": { description: "Se requiere rol administrador" }
+        }
+      }
+    },
+    "/admin/incidents/{id}/status": {
+      patch: {
+        tags: ["Auditoría y Administración"],
+        summary: "Actualizar el estado de una incidencia (Admin)",
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { type: "object", required: ["status"], properties: { status: { type: "string", enum: ["pending", "investigating", "resolved"] }, note: { type: "string", maxLength: 1000 } } } } }
+        },
+        responses: {
+          "200": { description: "Estado actualizado y cambio guardado en el historial" },
+          "400": { description: "Estado inválido" },
+          "404": { description: "Incidencia no encontrada" }
+        }
+      }
+    },
+    "/admin/incidents/{id}/history": {
+      get: {
+        tags: ["Auditoría y Administración"],
+        summary: "Consultar el historial de cambios de una incidencia (Admin)",
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": { description: "Acciones, estados y administradores que atendieron la incidencia" },
+          "404": { description: "Incidencia no encontrada" }
+        }
+      }
+    },
     "/admin/agents/status": {
       get: {
         tags: ["Agentes Autónomos"],
