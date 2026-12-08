@@ -13,7 +13,6 @@ export default defineConfig({
             if (id.includes('leaflet')) return 'vendor-leaflet';
             if (id.includes('lucide-react')) return 'vendor-icons';
           }
-          if (id.includes('src/data/locales/')) return 'app-locales';
         },
       },
     },

@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
-import { TRADUCCIONES } from '../data/traducciones';
+import { TRADUCCIONES_ES } from '../data/traducciones';
 
 export class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -21,11 +21,7 @@ export class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
-      let lang = 'es';
-      try {
-        lang = localStorage.getItem('gotox_idioma') || localStorage.getItem('synodos_idioma') || 'es';
-      } catch {}
-      const dic = TRADUCCIONES[lang]?.errores || TRADUCCIONES.es.errores;
+      const dic = TRADUCCIONES_ES.errores;
 
       return (
         <div className="min-h-[60vh] flex items-center justify-center p-6">

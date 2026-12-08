@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../shared/services/api-client';
-import { IDIOMAS_SOPORTADOS, TRADUCCIONES } from '../data/traducciones';
+import { cargarTraducciones, IDIOMAS_SOPORTADOS, TRADUCCIONES_ES } from '../data/traducciones';
 import { useA11yAnnouncer } from '../shared/hooks/use-a11y-announcer';
 
 const CLAVE_IDIOMA = 'sn_language';
@@ -34,6 +34,7 @@ function obtenerPorRuta(obj, ruta) {
 export function IdiomaProvider({ children }) {
   const [idioma, setIdiomaState] = useState(leerIdiomaInicial);
   const [idiomas, setIdiomas] = useState(IDIOMAS_SOPORTADOS);
+  const [diccionariosLocales, setDiccionariosLocales] = useState({ es: TRADUCCIONES_ES });
   const [diccionariosBackend, setDiccionariosBackend] = useState({});
   const [backendConectado, setBackendConectado] = useState(false);
   const solicitandoRef = useRef(new Set());
@@ -67,6 +68,22 @@ export function IdiomaProvider({ children }) {
       activo = false;
     };
   }, []);
+
+  // Cargar del paquete solo el idioma activo; español queda disponible como respaldo local.
+  useEffect(() => {
+    if (diccionariosLocales[idioma]) return undefined;
+    let activo = true;
+    cargarTraducciones(idioma)
+      .then((dictionary) => {
+        if (activo) {
+          setDiccionariosLocales((prev) => ({ ...prev, [idioma]: dictionary }));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      activo = false;
+    };
+  }, [idioma, diccionariosLocales]);
 
   // Sincronizar diccionario del idioma activo desde /api/i18n/translations/:lang
   useEffect(() => {
@@ -114,7 +131,7 @@ export function IdiomaProvider({ children }) {
       if (!codigosValidos.includes(nuevoCodigo) || nuevoCodigo === idioma) return;
       setIdiomaState(nuevoCodigo);
       const aviso =
-        TRADUCCIONES[nuevoCodigo]?.a11y?.anuncioCambioIdioma || `Language: ${nuevoCodigo}`;
+        `Language: ${nuevoCodigo}`;
       anunciar(aviso, 'polite');
     },
     [codigosValidos, idioma, anunciar]
@@ -136,11 +153,11 @@ export function IdiomaProvider({ children }) {
       }
 
       if (texto === undefined) {
-        const enIdioma = obtenerPorRuta(TRADUCCIONES[idioma], clave);
+        const enIdioma = obtenerPorRuta(diccionariosLocales[idioma], clave);
         if (enIdioma !== undefined) {
           texto = enIdioma;
         } else {
-          const enEspanol = obtenerPorRuta(TRADUCCIONES.es, clave);
+          const enEspanol = obtenerPorRuta(TRADUCCIONES_ES, clave);
           texto = enEspanol !== undefined ? enEspanol : fallback || clave;
         }
       }
@@ -152,7 +169,7 @@ export function IdiomaProvider({ children }) {
       }
       return texto;
     },
-    [idioma, diccionariosBackend]
+    [idioma, diccionariosBackend, diccionariosLocales]
   );
 
   const idiomaActual = useMemo(
