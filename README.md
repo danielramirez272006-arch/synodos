@@ -18,7 +18,7 @@ graph TD
     BE -->|Correo Transaccional + Plantilla V2| BREVO["Brevo REST API v3 (Recuperación & Bienvenida)"]
     SB_CRON["Supabase Cron (pg_cron 08:00 CR)"] -->|x-cron-secret + Vault| SB_EF["Supabase Edge Function (pet-policy-review-batch)"]
     SB_EF -->|RPCs service_role| SB_DB
-    BE <-->|Confirmación Comercio & Alertas| N8N["n8n Workflows (01..03) + Google Workspace"]
+    BE <-->|Confirmación Comercio & Alertas| N8N["n8n Workflows (01..05) + Google Workspace"]
     BE -.->|Fallback Offline / Tests| SQLITE["SQLite Integrado (:memory: / local)"]
 ```
 
@@ -37,9 +37,9 @@ sn/
 │   │   ├── functions/pet-policy-review-batch/index.ts
 │   │   ├── migrations/20261127_pet_policy_review_cron.sql
 │   │   └── schema/
-│   └── test/                  # Suite automatizada (167/167 pruebas con node --test)
+│   └── test/                  # Pruebas automatizadas con node:test
 ├── frontend/                  # Aplicación web React + Vite (3 temas visuales, Mapa GAM, Terrazas, Argos, Admin)
-├── n8n/workflows/             # Workflows 01..03 conectados con Google Workspace
+├── n8n/workflows/             # Workflows 01..05; algunos integran Google Workspace
 ├── docs/                      # Contratos de API, arquitectura, matriz RBAC y diagramas ER
 └── render.yaml                # Blueprint de despliegue unificado (API + SPA) en Render
 ```
@@ -81,7 +81,11 @@ sn/
 ### 7. 🧠 Copiloto Admin con DeepSeek Cloud (`Human-in-the-Loop`) y Hub de 8 Agentes
 - **Consola IA Administrativa (`/api/admin/ai/context`, `/query`, `/execute-action`):** **DeepSeek Cloud** (`deepseek-chat` / `deepseek-reasoner`) recibe un snapshot operativo real de Supabase encapsulado en `<operational_data>` (anti-prompt-injection) y propone acciones dentro de una lista blanca de **6 operaciones seguras** que requieren confirmación humana explícita (`confirmed: true`) y quedan auditadas en `audit_trail`.
 - **8 Agentes de IA (`/api/agents`) con RBAC y redacción PII** en `ai_interaction_logs`: `bruno-concierge`, `video-analyzer`, `auto-tagger`, `propose-alternative`, `daily-briefing`, `lost-pet-matcher`, `invoice-extractor` y `report-consensus`.
-- **3 Workflows en `n8n/workflows/`** integrados con Google Workspace (Calendar, Sheets, Docs, Drive y Gmail), preservando la confirmación directa de comercios (`POST /api/admin/pet-automation/confirmations`).
+- **5 Workflows opcionales en `n8n/workflows/`** para automatización de mascotas, resumen diario GAM, solicitudes de baja Ley 8968, revisión administrativa de comercios y alertas de seguridad. Se importan inactivos y se habilitan después de configurar credenciales; consulta [`n8n/README.md`](n8n/README.md).
+
+### 8. Reportes de incidencias urbanas (`/reportar-incidencia`)
+- El envío requiere una cuenta registrada y una sesión activa. La ruta de frontend y `POST /api/incidents` exigen autenticación; cada reporte queda asociado a la cuenta que lo envía.
+- Los reportes quedan pendientes para revisión administrativa y el endpoint limita los envíos por IP.
 
 ---
 
@@ -97,7 +101,7 @@ npm run dev
 
 ### 2. Comandos Útiles del Backend
 ```bash
-# Ejecutar toda la suite automatizada (167 pruebas)
+# Ejecutar las pruebas automatizadas del backend
 npm --prefix backend test
 
 # Verificar conexión y aplicar esquema en Supabase PostgreSQL
@@ -113,16 +117,6 @@ El repositorio incluye [`render.yaml`](render.yaml) para desplegar **Frontend co
 
 ---
 
-## 🧪 Suite de Pruebas Automatizadas (167 / 167 Passing)
+## 🧪 Pruebas automatizadas
 
-Ejecutada con `node --test`:
-- `backend/test/google-oauth.test.js` — Verificación RS256 local con Google JWKS, `google_sub`, `has_local_password`, anti-replay y baja Ley N.º 8968 con re-autenticación Google.
-- `backend/test/admin-ai-copilot.test.js` — RBAC admin en `/api/admin/ai/*`, snapshot operativo real, lista blanca de acciones, bloqueo de `system_instruction`/modelos no permitidos, confirmación humana (`confirmed: true`) y auditoría.
-- `backend/test/email-client-brevo.test.js` — Modo local de respaldo, envío a Brevo REST API v3, soporte de `templateId` + `params` y manejo de errores HTTP.
-- `backend/test/rag-module.test.js` — Base documental curada de Costa Rica, búsqueda acento-insensible, CRUD de documentos y reconciliación de acceso pet-friendly en el contexto de Argos.
-- `backend/test/pet-policy-hint-detection.test.js` — Reglas estrictas del etiquetador, sugerencias sin sobrescribir políticas confirmadas, verificación de sucursal, contradicciones y deduplicación.
-- `backend/test/pet-policy-cron-edge.test.js` — Autenticación del programador (`x-cron-secret`), corte inmediato ante cuota agotada (`HTTP 429`), bandeja `review-queue` y resiliencia del mapa y Argos (`«admisión por confirmar»`).
-- `backend/test/pet-vision-triage.test.js` — Pre-triaje visual con Gemini Vision, limpieza EXIF y seguimiento evolutivo.
-- `backend/test/photo-storage-pipeline.test.js` — Validación binaria de imágenes, limpieza EXIF, defensa SSRF y doble bucket en Supabase Storage.
-- `backend/test/rubric-100-compliance.test.js` & `backend/test/security-hardening.test.js` — Cumplimiento Ley N.º 8968, RBAC, 8 agentes de IA, ORM 3FN, Firewall SQL y reporte OWASP Top 10.
-- `backend/test/enterprise-features.test.js`, `backend/test/multisource-places.test.js`, `backend/test/pet-friendly-restaurants.test.js`, `backend/test/pet-care-videos.test.js` & `backend/test/full-backend-flow.test.js` — Flujos integrales del ecosistema.
+Las pruebas del backend usan `node:test` y se ejecutan con `npm --prefix backend test`. Cubren autenticación, API y OpenAPI, permisos, límites de solicitudes, IA y RAG, fotos, catálogo, reportes y flujos administrativos. La integración de PostgreSQL se valida por separado con `npm --prefix backend run db:postgres:smoke` y requiere `PG_TEST_URL`.
