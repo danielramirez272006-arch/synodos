@@ -18,11 +18,14 @@ import {
   LogIn,
   Droplets,
   Sun,
-  MessageSquarePlus
+  MessageSquarePlus,
+  Flag,
+  Send
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTema } from '../context/TemaContext';
 import { useSesion } from '../hooks/useSesion';
+import { api } from '../shared/services/api-client';
 import {
   esFavorito,
   alternarFavorito,
@@ -51,7 +54,55 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
   const [chkSombra, setChkSombra] = useState(true);
   const [chkComentario, setChkComentario] = useState('');
 
+  // Estados para reportar corrección de comercio o barrera de accesibilidad al backend
+  const [reporteAbierto, setReporteAbierto] = useState(false);
+  const [tipoReporte, setTipoReporte] = useState('correccion'); // 'correccion' | 'barrera'
+  const [detalleReporte, setDetalleReporte] = useState('');
+  const [enviandoReporte, setEnviandoReporte] = useState(false);
+  const [estadoReporte, setEstadoReporte] = useState({ tipo: '', texto: '' });
+
   if (!lugar) return null;
+
+  const handleEnviarReporte = async (e) => {
+    e.preventDefault();
+    if (!isLoggedIn) {
+      setEstadoReporte({ tipo: 'error', texto: 'Inicia sesión para enviar un reporte o corrección verificada.' });
+      return;
+    }
+    const texto = detalleReporte.trim();
+    if (texto.length < 5) {
+      setEstadoReporte({ tipo: 'error', texto: 'Describe brevemente el detalle (mínimo 5 caracteres).' });
+      return;
+    }
+    setEnviandoReporte(true);
+    setEstadoReporte({ tipo: '', texto: '' });
+    try {
+      if (tipoReporte === 'correccion') {
+        await api.post('/businesses/place-corrections', {
+          place_id: lugar.id,
+          proposed_data: { note: texto, place_name: lugar.nombre, source: 'modal_detalle' }
+        }, { silent: true });
+      } else {
+        await api.post('/a11y/barrier-report', {
+          place_id: lugar.id,
+          barrier_type: 'accessibility_issue',
+          description: texto,
+          lat: lugar.lat ?? 9.9352,
+          lng: lugar.lng ?? -84.0695
+        }, { silent: true });
+      }
+      setDetalleReporte('');
+      setEstadoReporte({ tipo: 'ok', texto: '¡Gracias! Tu reporte fue enviado para revisión administrativa.' });
+    } catch (err) {
+      if (err?.status === 401 || err?.status === 403) {
+        setEstadoReporte({ tipo: 'error', texto: 'Tu sesión expiró o no tiene permisos. Inicia sesión nuevamente.' });
+      } else {
+        setEstadoReporte({ tipo: 'error', texto: err?.message || 'No se pudo enviar el reporte en este momento.' });
+      }
+    } finally {
+      setEnviandoReporte(false);
+    }
+  };
 
   const handlePublicarCheckin = (e) => {
     e.preventDefault();
@@ -498,6 +549,92 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
               </div>
             </div>
           )}
+
+          {/* Reporte de corrección de datos o barrera de accesibilidad */}
+          <div className="pt-2 border-t border-current/10 space-y-2">
+            <button
+              type="button"
+              onClick={() => {
+                setReporteAbierto((prev) => !prev);
+                setEstadoReporte({ tipo: '', texto: '' });
+              }}
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold opacity-70 hover:opacity-100 transition-opacity"
+            >
+              <Flag className="w-3.5 h-3.5 text-[#F27B91]" />
+              <span>{reporteAbierto ? 'Ocultar reporte del local' : '¿Datos desactualizados o barrera de acceso? Repórtalo'}</span>
+            </button>
+
+            {reporteAbierto && (
+              <form onSubmit={handleEnviarReporte} className="p-3.5 rounded-2xl bg-current/5 border border-current/15 space-y-3">
+                <div className="flex flex-wrap gap-2 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setTipoReporte('correccion')}
+                    className={`px-3 py-1 rounded-lg font-semibold border transition-colors ${
+                      tipoReporte === 'correccion'
+                        ? 'bg-[#501228] text-white border-[#F27B91]/40'
+                        : 'border-current/15 opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    Corrección de horario / política pet
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTipoReporte('barrera')}
+                    className={`px-3 py-1 rounded-lg font-semibold border transition-colors ${
+                      tipoReporte === 'barrera'
+                        ? 'bg-[#501228] text-white border-[#F27B91]/40'
+                        : 'border-current/15 opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    Barrera de accesibilidad (Ley 7600)
+                  </button>
+                </div>
+
+                {!isLoggedIn ? (
+                  <div className="flex items-center justify-between gap-2 text-xs p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300">
+                    <span>Inicia sesión para enviar un reporte verificado.</span>
+                    <Link
+                      to="/acceso"
+                      onClick={onClose}
+                      className="px-3 py-1 rounded-lg bg-[#501228] text-white font-semibold shrink-0"
+                    >
+                      Iniciar sesión
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={detalleReporte}
+                      onChange={(e) => setDetalleReporte(e.target.value)}
+                      maxLength={280}
+                      placeholder={
+                        tipoReporte === 'correccion'
+                          ? 'Ej. Cambió el horario o ya no permiten perros en terraza...'
+                          : 'Ej. Hay escalón sin rampa en la entrada principal...'
+                      }
+                      className="flex-1 px-3 py-2 rounded-xl bg-transparent border border-current/20 text-xs focus:outline-none focus:border-[#F27B91]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={enviandoReporte}
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#501228] text-white hover:bg-[#6E1E3A] disabled:opacity-50 transition-colors"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>{enviandoReporte ? 'Enviando...' : 'Enviar'}</span>
+                    </button>
+                  </div>
+                )}
+
+                {estadoReporte.texto && (
+                  <p className={`text-[11px] font-medium ${estadoReporte.tipo === 'ok' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                    {estadoReporte.texto}
+                  </p>
+                )}
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </div>

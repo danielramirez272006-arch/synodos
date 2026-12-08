@@ -400,6 +400,26 @@ export function SesionProvider({ children }) {
     authService.logout().catch(() => {});
   }, []);
 
+  // Sincronizar cierre de sesión local si el refresh token HttpOnly expiró o fue revocado
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onAuthExpired = () => {
+      setSesion((prev) => {
+        if (!prev.isLoggedIn) return prev;
+        try {
+          window.localStorage.removeItem('token');
+          window.localStorage.removeItem('auth_user');
+          window.localStorage.removeItem('sn_auth_token');
+          window.localStorage.removeItem('sn_refresh_token');
+          window.localStorage.setItem(CLAVE_STORAGE, JSON.stringify(SESION_DEFECTO));
+        } catch {}
+        return SESION_DEFECTO;
+      });
+    };
+    window.addEventListener('gotox:auth-expired', onAuthExpired);
+    return () => window.removeEventListener('gotox:auth-expired', onAuthExpired);
+  }, []);
+
   const actualizarMascota = useCallback((datosActualizados) => {
     setSesion((prev) => ({
       ...prev,

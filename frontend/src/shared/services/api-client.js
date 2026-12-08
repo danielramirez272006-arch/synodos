@@ -14,18 +14,19 @@ class ApiClient {
     this.guestToken = typeof localStorage !== 'undefined' ? localStorage.getItem('sn_guest_token') : null;
     this.language = typeof localStorage !== 'undefined' ? localStorage.getItem('sn_language') || 'es' : 'es';
     this.refreshPromise = null;
+    // El refresh token viaja exclusivamente en cookie HttpOnly (limpiar cualquier remanente previo en localStorage)
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('sn_refresh_token');
+    }
   }
 
   async _tryRefreshToken() {
-    if (typeof localStorage === 'undefined') return null;
-    const refreshToken = localStorage.getItem('sn_refresh_token');
-    if (!refreshToken) return null;
-
     if (!this.refreshPromise) {
       this.refreshPromise = fetch(`${BASE_URL}/auth/refresh`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ refresh_token: refreshToken })
+        body: JSON.stringify({})
       })
         .then(async (res) => {
           if (!res.ok) throw new Error('REFRESH_FAILED');
@@ -33,16 +34,18 @@ class ApiClient {
           const payload = json?.data || json;
           if (payload?.token) {
             this.setToken(payload.token);
-            if (payload.refresh_token) {
-              localStorage.setItem('sn_refresh_token', payload.refresh_token);
-            }
             return payload.token;
           }
           throw new Error('REFRESH_FAILED');
         })
         .catch(() => {
           this.setToken(null);
-          localStorage.removeItem('sn_refresh_token');
+          if (typeof localStorage !== 'undefined') {
+            localStorage.removeItem('sn_refresh_token');
+          }
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('gotox:auth-expired'));
+          }
           return null;
         })
         .finally(() => {
@@ -98,6 +101,7 @@ class ApiClient {
 
     const config = {
       method,
+      credentials: 'include',
       headers: defaultHeaders,
       body: body ? JSON.stringify(body) : undefined,
     };

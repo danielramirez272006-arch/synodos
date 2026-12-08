@@ -3,17 +3,14 @@ import { api } from './api-client';
 const REFRESH_TOKEN_KEY = 'sn_refresh_token';
 const CONSENT_STORAGE_KEY = 'synodos_ley8968_consent';
 
-function saveAuthTokens({ token, refresh_token: refreshToken } = {}) {
+function saveAuthTokens({ token } = {}) {
   if (token) {
     api.setToken(token);
     api.setGuestToken(null);
   }
+  // El refresh_token se gestiona vía cookie HttpOnly emitida por el servidor
   if (typeof localStorage !== 'undefined') {
-    if (refreshToken) {
-      localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-    } else if (refreshToken === null) {
-      localStorage.removeItem(REFRESH_TOKEN_KEY);
-    }
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
   }
 }
 
