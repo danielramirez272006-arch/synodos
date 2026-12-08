@@ -9,7 +9,7 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('node_modules')) {
             if (id.includes('react-dom') || id.includes('react-router') || id.includes('/react/')) return 'vendor-react';
-            if (id.includes('motion')) return 'vendor-motion';
+            if (id.includes('motion') || id.includes('framer-motion')) return 'vendor-motion';
             if (id.includes('leaflet')) return 'vendor-leaflet';
             if (id.includes('lucide-react')) return 'vendor-icons';
           }
