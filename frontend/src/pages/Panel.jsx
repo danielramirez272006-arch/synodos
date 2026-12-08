@@ -79,7 +79,7 @@ const INCIDENT_SEVERITY_LABELS = {
 export function Panel() {
   const navigate = useNavigate();
   const { esClaro, esMorado, esOscuro } = useTema();
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const [tabActiva, setTabActiva] = useState('vitals');
   const [modalConfirmacionAbierto, setModalConfirmacionAbierto] = useState(false);
   const [animandoSalida, setAnimandoSalida] = useState(false);
@@ -649,12 +649,12 @@ export function Panel() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#55152D] hover:bg-[#6E1E3A] text-white text-xs font-semibold border border-[#F27B91]/40 transition-colors cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Exportar CSV</span>
+                  <span>{tl("Exportar CSV")}</span>
                 </button>
               )}
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/40 text-xs font-semibold">
                 <span className="w-2 h-2 rounded-full bg-amber-500" />
-                <span>Telemetría de locales no conectada</span>
+                <span>{tl("Telemetría de locales no conectada")}</span>
               </div>
             </div>
           </div>
@@ -675,9 +675,7 @@ export function Panel() {
                     <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
                       —
                     </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      Sin telemetría de aforo
-                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">{" "}{tl("Sin telemetría de aforo")}{" "}</span>
                   </div>
                 </Card>
 
@@ -706,13 +704,9 @@ export function Panel() {
                     <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
                       —
                     </span>
-                    <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-medium">
-                      Sin mediciones de ruido
-                    </span>
+                    <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-medium">{" "}{tl("Sin mediciones de ruido")}{" "}</span>
                   </div>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-                    No hay sensores acústicos conectados.
-                  </span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block">{" "}{tl("No hay sensores acústicos conectados.")}{" "}</span>
                 </Card>
 
                 <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
@@ -722,7 +716,7 @@ export function Panel() {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">—</span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Sin unidades conectadas</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{tl("Sin unidades conectadas")}</span>
                   </div>
                   <span className="text-[11px] text-emerald-600 dark:text-emerald-400 block font-semibold">
                     {t('panelExt.kpiTriageSub')}
@@ -767,10 +761,8 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'locales' && (
             <div className="space-y-4">
-              <div role="status" className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-800 dark:text-sky-200">
-                Catálogo y estados operativos sincronizados con el backend. Aforo y ruido no están disponibles porque no hay sensores conectados.
-              </div>
-              {cargandoLocales && <p role="status" className="text-sm text-slate-500">Cargando locales del servidor…</p>}
+              <div role="status" className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-800 dark:text-sky-200">{" "}{tl("Catálogo y estados operativos sincronizados con el backend. Aforo y ruido no están disponibles porque no hay sensores conectados.")}{" "}</div>
+              {cargandoLocales && <p role="status" className="text-sm text-slate-500">{tl("Cargando locales del servidor…")}</p>}
               {errorLocales && <p role="alert" className="text-sm text-rose-600 dark:text-rose-300">{errorLocales}</p>}
               {mensajeLocales && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{mensajeLocales}</p>}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -818,10 +810,10 @@ export function Panel() {
                       </div>
 
                       <div className="grid grid-cols-2 gap-3 text-xs pt-1">
-                        <span className="font-medium">Aforo: no disponible</span>
+                        <span className="font-medium">{tl("Aforo: no disponible")}</span>
                         <div className="flex items-center justify-end gap-1.5">
                           <Volume2 className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
-                          <span className="font-bold tabular-nums">Ruido: —</span>
+                          <span className="font-bold tabular-nums">{tl("Ruido: —")}</span>
                         </div>
                       </div>
 
@@ -830,7 +822,7 @@ export function Panel() {
                           type="button"
                           onClick={() => cambiarEstadoLocal(local.id, 'optimal')}
                           disabled={Boolean(estadoLocalActualizando)}
-                          aria-label="Marcar estado óptimo"
+                          aria-label={tl("Marcar estado óptimo")}
                           title={t('panelExt.titleOptimo')}
                           className="p-2 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/30 transition-colors"
                         >
@@ -840,8 +832,8 @@ export function Panel() {
                           type="button"
                           onClick={() => cambiarEstadoLocal(local.id, 'moderate')}
                           disabled={Boolean(estadoLocalActualizando)}
-                          aria-label="Marcar estado moderado"
-                          title="Marcar moderado"
+                          aria-label={tl("Marcar estado moderado")}
+                          title={tl("Marcar moderado")}
                           className="p-2 rounded-lg bg-slate-500/15 text-slate-500 hover:bg-slate-500/30 transition-colors"
                         >
                           <Radio className="w-3.5 h-3.5" />
@@ -878,7 +870,7 @@ export function Panel() {
                   );
                 })}
                 {!cargandoLocales && !errorLocales && localesProcesados.length === 0 && (
-                  <p className="rounded-lg border border-current/10 p-4 text-sm text-slate-500">No hay locales registrados para mostrar.</p>
+                  <p className="rounded-lg border border-current/10 p-4 text-sm text-slate-500">{tl("No hay locales registrados para mostrar.")}</p>
                 )}
               </div>
 
@@ -909,15 +901,15 @@ export function Panel() {
                       <Td>
                         <div className="space-y-1">
                           <div className="flex items-center justify-between text-xs font-medium">
-                            <span>Aforo: no disponible</span>
+                            <span>{tl("Aforo: no disponible")}</span>
                           </div>
-                          <span className="text-[10px] text-slate-400">Sin telemetría</span>
+                          <span className="text-[10px] text-slate-400">{tl("Sin telemetría")}</span>
                         </div>
                       </Td>
                       <Td>
                         <div className="flex items-center gap-1.5">
                           <Volume2 className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
-                          <span className="font-bold text-xs tabular-nums text-slate-800 dark:text-slate-200">Ruido: —</span>
+                          <span className="font-bold text-xs tabular-nums text-slate-800 dark:text-slate-200">{tl("Ruido: —")}</span>
                         </div>
                       </Td>
                       <Td>
@@ -931,7 +923,7 @@ export function Panel() {
                             type="button"
                             onClick={() => cambiarEstadoLocal(local.id, 'optimal')}
                             disabled={Boolean(estadoLocalActualizando)}
-                            aria-label="Marcar estado óptimo"
+                            aria-label={tl("Marcar estado óptimo")}
                             title={t('panelExt.titleOptimo')}
                             className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/30 transition-colors"
                           >
@@ -941,8 +933,8 @@ export function Panel() {
                             type="button"
                             onClick={() => cambiarEstadoLocal(local.id, 'moderate')}
                             disabled={Boolean(estadoLocalActualizando)}
-                            aria-label="Marcar estado moderado"
-                            title="Marcar moderado"
+                            aria-label={tl("Marcar estado moderado")}
+                            title={tl("Marcar moderado")}
                             className="p-1.5 rounded-lg bg-slate-500/15 text-slate-400 hover:bg-slate-500/30 transition-colors"
                           >
                             <Radio className="w-3.5 h-3.5" />
@@ -980,7 +972,7 @@ export function Panel() {
                   );
                 })}
                 {!cargandoLocales && !errorLocales && localesProcesados.length === 0 && (
-                  <Tr><Td>No hay locales registrados para mostrar.</Td></Tr>
+                  <Tr><Td>{tl("No hay locales registrados para mostrar.")}</Td></Tr>
                 )}
               </Tabla>
               </div>
@@ -1016,7 +1008,7 @@ export function Panel() {
               )}
 
               {errorUsuarios && <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-500">{errorUsuarios}</div>}
-              {!cargandoUsuarios && !errorUsuarios && usuarios.length === 0 && <Card className="p-5 text-center text-xs opacity-70">No hay usuarios para mostrar.</Card>}
+              {!cargandoUsuarios && !errorUsuarios && usuarios.length === 0 && <Card className="p-5 text-center text-xs opacity-70">{tl("No hay usuarios para mostrar.")}</Card>}
 
               {/* Vista móvil de Usuarios en tarjetas (sin scroll horizontal) */}
               <div className="md:hidden space-y-3">
@@ -1043,8 +1035,8 @@ export function Panel() {
                       >
                         <option value="Administrador General">{t('panelExt.rolesLista.admin')}</option>
                         <option value="Usuario GoToX">{t('panelExt.rolesLista.usuario')}</option>
-                        <option value="Organizador">Organizador</option>
-                        <option value="Comercio Aliado">Comercio Aliado</option>
+                        <option value="Organizador">{tl("Organizador")}</option>
+                        <option value="Comercio Aliado">{tl("Comercio Aliado")}</option>
                         <option value="Inspector Ambiental">{t('panelExt.rolesLista.inspector')}</option>
                         <option value="Coordinadora Veterinaria">{t('panelExt.rolesLista.vet')}</option>
                         <option value="Tutor Certificado">{t('panelExt.rolesLista.tutor')}</option>
@@ -1098,8 +1090,8 @@ export function Panel() {
                       >
                         <option value="Administrador General">{t('panelExt.rolesLista.admin')}</option>
                         <option value="Usuario GoToX">{t('panelExt.rolesLista.usuario')}</option>
-                        <option value="Organizador">Organizador</option>
-                        <option value="Comercio Aliado">Comercio Aliado</option>
+                        <option value="Organizador">{tl("Organizador")}</option>
+                        <option value="Comercio Aliado">{tl("Comercio Aliado")}</option>
                         <option value="Inspector Ambiental">{t('panelExt.rolesLista.inspector')}</option>
                         <option value="Coordinadora Veterinaria">{t('panelExt.rolesLista.vet')}</option>
                         <option value="Tutor Certificado">{t('panelExt.rolesLista.tutor')}</option>
@@ -1155,9 +1147,7 @@ export function Panel() {
                   <Button type="button" variant="secondary" size="sm" icon={RefreshCw} onClick={cargarIncidencias} disabled={incidenciasCargando}>
                     {incidenciasCargando ? 'Cargando…' : 'Actualizar'}
                   </Button>
-                  <Button type="button" variant="primary" size="sm" icon={Plus} onClick={() => setIncidenciaFormAbierto((open) => !open)}>
-                    Registrar incidencia
-                  </Button>
+                  <Button type="button" variant="primary" size="sm" icon={Plus} onClick={() => setIncidenciaFormAbierto((open) => !open)}>{" "}{tl("Registrar incidencia")}{" "}</Button>
                 </div>
               </div>
 
@@ -1167,25 +1157,20 @@ export function Panel() {
               {incidenciaFormAbierto && (
                 <Card className="p-4 sm:p-5">
                   <form className="grid grid-cols-1 sm:grid-cols-2 gap-3" onSubmit={crearIncidencia}>
-                    <label className="space-y-1 text-xs">Tipo de incidencia
-                      <input required maxLength={100} value={incidenciaForm.type} onChange={(e) => setIncidenciaForm((f) => ({ ...f, type: e.target.value }))} placeholder="Ej. Daño vial" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    <label className="space-y-1 text-xs">{tl("Tipo de incidencia")}{" "}<input required maxLength={100} value={incidenciaForm.type} onChange={(e) => setIncidenciaForm((f) => ({ ...f, type: e.target.value }))} placeholder="Ej. Daño vial" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
                     </label>
-                    <label className="space-y-1 text-xs">Lugar o referencia
-                      <input required maxLength={180} value={incidenciaForm.place_name} onChange={(e) => setIncidenciaForm((f) => ({ ...f, place_name: e.target.value }))} placeholder="Parque, local o dirección" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    <label className="space-y-1 text-xs">{tl("Lugar o referencia")}{" "}<input required maxLength={180} value={incidenciaForm.place_name} onChange={(e) => setIncidenciaForm((f) => ({ ...f, place_name: e.target.value }))} placeholder="Parque, local o dirección" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
                     </label>
-                    <label className="space-y-1 text-xs">Zona
-                      <input required maxLength={120} value={incidenciaForm.zone} onChange={(e) => setIncidenciaForm((f) => ({ ...f, zone: e.target.value }))} placeholder="Cantón o distrito" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    <label className="space-y-1 text-xs">{tl("Zona")}{" "}<input required maxLength={120} value={incidenciaForm.zone} onChange={(e) => setIncidenciaForm((f) => ({ ...f, zone: e.target.value }))} placeholder="Cantón o distrito" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
                     </label>
-                    <label className="space-y-1 text-xs">Gravedad
-                      <select value={incidenciaForm.severity} onChange={(e) => setIncidenciaForm((f) => ({ ...f, severity: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm">
+                    <label className="space-y-1 text-xs">{tl("Gravedad")}{" "}<select value={incidenciaForm.severity} onChange={(e) => setIncidenciaForm((f) => ({ ...f, severity: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm">
                         {Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                       </select>
                     </label>
-                    <label className="space-y-1 text-xs sm:col-span-2">Descripción
-                      <textarea required maxLength={3000} rows={3} value={incidenciaForm.description} onChange={(e) => setIncidenciaForm((f) => ({ ...f, description: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    <label className="space-y-1 text-xs sm:col-span-2">{tl("Descripción")}{" "}<textarea required maxLength={3000} rows={3} value={incidenciaForm.description} onChange={(e) => setIncidenciaForm((f) => ({ ...f, description: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
                     </label>
                     <div className="sm:col-span-2 flex justify-end gap-2">
-                      <Button type="button" variant="secondary" size="sm" onClick={() => setIncidenciaFormAbierto(false)}>Cancelar</Button>
+                      <Button type="button" variant="secondary" size="sm" onClick={() => setIncidenciaFormAbierto(false)}>{tl("Cancelar")}</Button>
                       <Button type="submit" variant="primary" size="sm" disabled={incidenciaCreando}>{incidenciaCreando ? 'Guardando…' : 'Guardar reporte'}</Button>
                     </div>
                   </form>
@@ -1201,19 +1186,19 @@ export function Panel() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                <input value={busquedaIncidencia} onChange={(e) => setBusquedaIncidencia(e.target.value)} placeholder="Buscar tipo, lugar o descripción" className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs" />
+                <input value={busquedaIncidencia} onChange={(e) => setBusquedaIncidencia(e.target.value)} placeholder={tl("Buscar tipo, lugar o descripción")} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs" />
                 <select value={filtroIncidenciaEstado} onChange={(e) => setFiltroIncidenciaEstado(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
-                  <option value="">Todos los estados</option>{Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  <option value="">{tl("Todos los estados")}</option>{Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
                 <select value={filtroIncidenciaSeveridad} onChange={(e) => setFiltroIncidenciaSeveridad(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
-                  <option value="">Todas las gravedades</option>{Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  <option value="">{tl("Todas las gravedades")}</option>{Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
                 <select value={filtroIncidenciaZona} onChange={(e) => setFiltroIncidenciaZona(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
-                  <option value="">Todas las zonas</option>{zonasIncidencias.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
+                  <option value="">{tl("Todas las zonas")}</option>{zonasIncidencias.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
                 </select>
               </div>
 
-              {incidenciasCargando ? <Card className="p-5 text-center text-xs opacity-70">Cargando incidencias…</Card> : incidenciasFiltradas.length === 0 ? (
+              {incidenciasCargando ? <Card className="p-5 text-center text-xs opacity-70">{tl("Cargando incidencias…")}</Card> : incidenciasFiltradas.length === 0 ? (
                 <Card className="p-5 text-center text-xs opacity-70">{incidencias.length ? 'No hay incidencias que coincidan con estos filtros.' : 'Todavía no hay incidencias registradas.'}</Card>
               ) : (
                 <div className="space-y-3">
@@ -1235,12 +1220,12 @@ export function Panel() {
                           <select value={inc.status} aria-label={`Estado ${inc.id}`} disabled={incidenciaGuardando === inc.id} onChange={(e) => cambiarEstadoIncidencia(inc.id, e.target.value)} className="text-xs p-2 rounded-xl font-bold border border-current/15 bg-transparent">
                             {Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                           </select>
-                          <Button type="button" variant="secondary" size="sm" icon={History} onClick={() => alternarHistorialIncidencia(inc.id)}>Historial</Button>
+                          <Button type="button" variant="secondary" size="sm" icon={History} onClick={() => alternarHistorialIncidencia(inc.id)}>{tl("Historial")}</Button>
                         </div>
                       </div>
                       {historialAbiertoId === inc.id && (
                         <div className="border-t border-current/10 pt-3 space-y-2">
-                          {(incidenciaHistorial[inc.id] || []).length === 0 ? <p className="text-xs opacity-60">Todavía no hay cambios registrados.</p> : incidenciaHistorial[inc.id].map((entry) => (
+                          {(incidenciaHistorial[inc.id] || []).length === 0 ? <p className="text-xs opacity-60">{tl("Todavía no hay cambios registrados.")}</p> : incidenciaHistorial[inc.id].map((entry) => (
                             <div key={entry.id} className="flex flex-col sm:flex-row sm:justify-between gap-1 text-xs">
                               <span>{entry.actor_name || entry.actor_user_id || (inc.origin === 'public' ? 'Comunidad' : 'Administrador')} · {entry.action === 'created' ? (inc.origin === 'public' ? 'envió el reporte' : 'registró la incidencia') : `${INCIDENT_STATUS_LABELS[entry.previous_status] || entry.previous_status} → ${INCIDENT_STATUS_LABELS[entry.new_status] || entry.new_status}`}{entry.note ? ` · ${entry.note}` : ''}</span>
                               <time className="opacity-60">{new Date(entry.created_at).toLocaleString()}</time>
