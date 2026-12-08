@@ -33,6 +33,10 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
+      - name: Create Supabase service role
+        run: psql "$PG_TEST_URL" --set ON_ERROR_STOP=1 --command="CREATE ROLE service_role NOLOGIN BYPASSRLS;"
+        env:
+          PG_TEST_URL: postgresql://postgres:postgres@localhost:5432/synodos_test
       - run: npm run db:postgres:smoke
         env:
           PG_TEST_URL: postgresql://postgres:postgres@localhost:5432/synodos_test
