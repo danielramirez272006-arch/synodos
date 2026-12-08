@@ -374,7 +374,11 @@ router.get('/places/google-photo', async (req, res, next) => {
   }
 });
 
-router.post('/places/resolve-photos', async (req, res, next) => {
+router.post('/places/resolve-photos', (req, res, next) => {
+  const dbOnly = req.body?.db_only === true || req.query?.source === 'db';
+  if (dbOnly) return next();
+  return requireAdmin(req, res, next);
+}, async (req, res, next) => {
   try {
     const photoResolver = require('../../modules/places/google-place-photo-resolver');
     const dbOnly = req.body?.db_only === true || req.query?.source === 'db';
@@ -1069,6 +1073,7 @@ router.post('/security/qr/generate', requireAuth, async (req, res, next) => {
     });
     return success(res, qr, {}, 201);
   } catch (err) {
+    if (String(err?.code || '').startsWith('INVALID_QR_')) return badRequest(res, err.message);
     next(err);
   }
 });
@@ -1083,11 +1088,11 @@ router.get('/security/qr/inspect/:token', (req, res) => {
 
 router.post('/security/qr/redeem', requireAuth, async (req, res, next) => {
   try {
-    const { token, redeemed_by } = req.body || {};
+    const { token } = req.body || {};
     if (!token) {
       return res.status(400).json({ ok: false, error: { message: 'token es requerido' } });
     }
-    const result = await cryptoQrService.redeemQr(token, redeemed_by || 'system');
+    const result = await cryptoQrService.redeemQr(token, req.user.id);
     if (!result.valid) {
       return res.status(400).json({ ok: false, error: { message: result.error, already_redeemed: result.already_redeemed } });
     }

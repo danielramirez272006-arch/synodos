@@ -793,16 +793,16 @@ module.exports = {
     "/security/qr/generate": {
       post: {
         tags: ["Seguridad QR Criptográfico"],
-        summary: "Generar código QR firmado con HMAC-SHA256, expiración y payload personalizado",
+        summary: "Generar QR firmado. Requiere autenticación; TTL entre 60 segundos y 30 días; metadata hasta 2 KB.",
         responses: {
-          "201": { description: "Token firmado, URL de validación y preview SVG" }
+          "201": { description: "Token firmado y URL lista para codificar en un QR real desde el cliente." }
         }
       }
     },
     "/security/qr/redeem": {
       post: {
         tags: ["Seguridad QR Criptográfico"],
-        summary: "Canjear código QR con validación de un solo uso e idempotencia",
+        summary: "Canjear QR de un solo uso. Requiere autenticación; la identidad canjeadora se toma de la sesión.",
         responses: {
           "200": { description: "Comprobante de canje exitoso" }
         }

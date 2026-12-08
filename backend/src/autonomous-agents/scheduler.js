@@ -1,5 +1,6 @@
 const affectedPlansJob = require('./plan-operations-agent/affected-plans-job');
 const reportConsensusJob = require('./consensus-moderator-agent/report-consensus-job');
+const liveMapService = require('../modules/live-map-waze/live-map-service');
 const expiredRecordsPurger = require('./maintenance-agent/expired-records-purger');
 const autoBackupJson = require('./maintenance-agent/auto-backup-json');
 const holidayFuelSyncJob = require('./weather-editor-agent/holiday-fuel-sync-job');
@@ -29,7 +30,7 @@ class AgentScheduler {
         lastRun: null,
         lastResult: null,
         runCount: 0,
-        handler: async () => reportConsensusJob.evaluateConsensus(),
+        handler: async () => reportConsensusJob.evaluateConsensus(liveMapService.getRecentReports()),
       },
       'expired-records-purger': {
         name: 'expired-records-purger',

@@ -3,18 +3,28 @@ const proposeAlternative = require('./propose-alternative');
 const sseBroadcaster = require('../../shared/realtime/sse-broadcaster');
 
 class AffectedPlansJob {
+  constructor() {
+    this.running = false;
+  }
+
   async checkAndProposeForAffectedPlans() {
-    // Escaneo periódico de eventos no activos
-    const events = await query(`
-      SELECT id, status FROM events WHERE status IN ('cancelled', 'rescheduled')
-    `);
-    let count = 0;
-    if (events && events.length > 0) {
-      for (const ev of events) {
-        count += await this.processEventChange(ev.id, ev.status);
+    if (this.running) return { skipped: true, reason: 'previous_run_in_progress' };
+    this.running = true;
+    try {
+      // Escaneo periódico de eventos no activos
+      const events = await query(`
+        SELECT id, status FROM events WHERE status IN ('cancelled', 'rescheduled')
+      `);
+      let count = 0;
+      if (events && events.length > 0) {
+        for (const ev of events) {
+          count += await this.processEventChange(ev.id, ev.status);
+        }
       }
+      return { scanned_events: events ? events.length : 0, proposals_generated: count };
+    } finally {
+      this.running = false;
     }
-    return { scanned_events: events ? events.length : 0, proposals_generated: count };
   }
 
   async processEventChange(eventId, newStatus) {
@@ -31,6 +41,12 @@ class AffectedPlansJob {
       JOIN plans p ON o.plan_id = p.id
       JOIN events e ON s.event_id = e.id
       WHERE s.event_id = ? AND p.status IN ('active', 'confirmed')
+        AND NOT EXISTS (
+          SELECT 1 FROM plan_proposals pending
+          WHERE pending.plan_id = p.id
+            AND pending.plan_revision = p.revision
+            AND pending.status = 'pending'
+        )
     `, [eventId]);
 
     if (!affectedRows || affectedRows.length === 0) return 0;

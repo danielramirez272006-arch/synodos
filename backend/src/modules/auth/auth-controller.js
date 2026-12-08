@@ -220,9 +220,10 @@ class AuthController {
   }
 
   async guestSync(req, res) {
+    const guestToken = String(req.headers['x-guest-token'] || '').trim();
     return success(res, {
-      synced: true,
-      guest_token: req.headers['x-guest-token'] || 'tok_anonymous_guest',
+      synced: Boolean(guestToken),
+      guest_token: guestToken || null,
       timestamp: new Date().toISOString()
     });
   }

@@ -1,7 +1,11 @@
 const crypto = require('node:crypto');
 const { query, execute } = require('../config/database');
+const env = require('../config/env-config');
 
-const QR_SECRET = process.env.QR_SECRET_KEY || process.env.JWT_SECRET || 'sinergia_cr_secure_qr_secret_salt_2026';
+const QR_SECRET = String(process.env.QR_SECRET_KEY || env.jwtSecret || '').trim();
+if (QR_SECRET.length < 32) {
+  throw new Error('QR_SECRET_KEY o JWT_SECRET debe tener al menos 32 caracteres.');
+}
 
 class CryptoQrService {
   /**
@@ -16,18 +20,34 @@ class CryptoQrService {
    * Genera un token QR firmado con metadatos y tiempo de vida
    */
   async generateQr({ type = 'event_checkin', refId, ttlSeconds = 86400, metadata = {} }) {
-    if (!refId) {
-      throw new Error('refId es obligatorio para generar un código QR');
+    const normalizedType = String(type || '').trim().slice(0, 64);
+    const normalizedRefId = String(refId || '').trim();
+    const ttl = Number(ttlSeconds);
+    if (!normalizedRefId || normalizedRefId.length > 128 || !normalizedType) {
+      const error = new Error('type y ref_id son obligatorios y deben respetar el máximo de longitud.');
+      error.code = 'INVALID_QR_PARAMETERS';
+      throw error;
+    }
+    if (!Number.isInteger(ttl) || ttl < 60 || ttl > 30 * 24 * 60 * 60) {
+      const error = new Error('ttl_seconds debe estar entre 60 y 2592000.');
+      error.code = 'INVALID_QR_TTL';
+      throw error;
+    }
+    if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata) ||
+        Buffer.byteLength(JSON.stringify(metadata)) > 2048) {
+      const error = new Error('metadata debe ser un objeto de hasta 2048 bytes.');
+      error.code = 'INVALID_QR_METADATA';
+      throw error;
     }
 
     const qrId = `qr_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
     const now = Math.floor(Date.now() / 1000);
-    const expiresAt = ttlSeconds ? now + ttlSeconds : null;
+    const expiresAt = now + ttl;
 
     const payload = {
       qr_id: qrId,
-      type,
-      ref_id: refId,
+      type: normalizedType,
+      ref_id: normalizedRefId,
       issued_at: now,
       expires_at: expiresAt,
       metadata
@@ -37,18 +57,20 @@ class CryptoQrService {
     const payloadEncoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
     const token = `${payloadEncoded}.${signature}`;
 
-    // Generar representación visual SVG para el frontend
-    const svgPreview = this.generateSvgPlaceholder(qrId, type);
+    const publicApiUrl = String(
+      process.env.PUBLIC_API_URL || `${process.env.RENDER_EXTERNAL_URL || `http://localhost:${env.port}`}/api`
+    ).replace(/\/+$/, '');
+    const verificationUrl = `${publicApiUrl}/security/qr/inspect/${encodeURIComponent(token)}`;
 
     return {
       qr_id: qrId,
-      type,
-      ref_id: refId,
+      type: normalizedType,
+      ref_id: normalizedRefId,
       token,
       issued_at: new Date(now * 1000).toISOString(),
       expires_at: expiresAt ? new Date(expiresAt * 1000).toISOString() : null,
-      verification_url: `https://sinergia.cr/qr/verify?token=${token}`,
-      svg_preview: svgPreview
+      verification_url: verificationUrl,
+      qr_content: verificationUrl
     };
   }
 
@@ -67,7 +89,10 @@ class CryptoQrService {
       const payload = JSON.parse(payloadJson);
 
       const expectedSignature = this.signPayload(payload);
-      if (signature !== expectedSignature) {
+      const signatureBuffer = Buffer.from(String(signature || ''));
+      const expectedBuffer = Buffer.from(expectedSignature);
+      if (signatureBuffer.length !== expectedBuffer.length ||
+          !crypto.timingSafeEqual(signatureBuffer, expectedBuffer)) {
         return { valid: false, error: 'Firma criptográfica inválida o QR adulterado' };
       }
 
@@ -129,19 +154,6 @@ class CryptoQrService {
     };
   }
 
-  /**
-   * Genera un SVG estructurado como marcador visual
-   */
-  generateSvgPlaceholder(qrId, type) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
-      <rect width="200" height="200" fill="#ffffff" rx="12"/>
-      <rect x="20" y="20" width="50" height="50" fill="#1b5e20"/>
-      <rect x="130" y="20" width="50" height="50" fill="#1b5e20"/>
-      <rect x="20" y="130" width="50" height="50" fill="#1b5e20"/>
-      <circle cx="100" cy="100" r="18" fill="#2e7d32"/>
-      <text x="100" y="185" font-family="sans-serif" font-size="9" text-anchor="middle" fill="#555555">${type}: ${qrId.slice(0, 14)}</text>
-    </svg>`;
-  }
 }
 
 module.exports = new CryptoQrService();
