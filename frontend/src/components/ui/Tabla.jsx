@@ -2,14 +2,14 @@ import React from 'react';
 
 export function Tabla({ headers, children, className = '' }) {
   return (
-    <div className={`overflow-x-auto gotox-scrollbar rounded-xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#080B12] ${className}`}>
-      <table className="w-full text-left border-collapse text-sm">
+    <div className={`w-full max-w-full overflow-x-auto gotox-scrollbar rounded-xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#080B12] ${className}`}>
+      <table className="w-full text-left border-collapse text-xs sm:text-sm">
         <thead>
           <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-[#111621]">
             {headers.map((h, i) => (
               <th
                 key={i}
-                className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-200 whitespace-nowrap"
+                className="px-3 py-2.5 sm:px-4 sm:py-3 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-200 whitespace-nowrap"
               >
                 {h}
               </th>
@@ -37,7 +37,7 @@ export function Tr({ children, className = '', onClick }) {
 
 export function Td({ children, className = '' }) {
   return (
-    <td className={`px-4 py-3.5 text-slate-700 dark:text-slate-200 align-middle ${className}`}>
+    <td className={`px-3 py-3 sm:px-4 sm:py-3.5 text-slate-700 dark:text-slate-200 align-middle ${className}`}>
       {children}
     </td>
   );
