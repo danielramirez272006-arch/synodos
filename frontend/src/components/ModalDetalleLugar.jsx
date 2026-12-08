@@ -57,6 +57,8 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
   // Estados para reportar corrección de comercio o barrera de accesibilidad al backend
   const [reporteAbierto, setReporteAbierto] = useState(false);
   const [tipoReporte, setTipoReporte] = useState('correccion'); // 'correccion' | 'barrera'
+  const [campoCorreccion, setCampoCorreccion] = useState('schedule_info');
+  const [estadoPetFriendly, setEstadoPetFriendly] = useState('unknown');
   const [detalleReporte, setDetalleReporte] = useState('');
   const [enviandoReporte, setEnviandoReporte] = useState(false);
   const [estadoReporte, setEstadoReporte] = useState({ tipo: '', texto: '' });
@@ -70,7 +72,7 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
       return;
     }
     const texto = detalleReporte.trim();
-    if (texto.length < 5) {
+    if ((tipoReporte === 'barrera' || campoCorreccion === 'schedule_info') && texto.length < 5) {
       setEstadoReporte({ tipo: 'error', texto: 'Describe brevemente el detalle (mínimo 5 caracteres).' });
       return;
     }
@@ -80,7 +82,9 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
       if (tipoReporte === 'correccion') {
         await api.post('/businesses/place-corrections', {
           place_id: lugar.id,
-          proposed_data: { note: texto, place_name: lugar.nombre, source: 'modal_detalle' }
+          proposed_data: campoCorreccion === 'schedule_info'
+            ? { schedule_info: texto }
+            : { attributes_metadata: { pet_policy: { access_status: estadoPetFriendly } } }
         }, { silent: true });
       } else {
         await api.post('/a11y/barrier-report', {
@@ -604,18 +608,43 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
                   </div>
                 ) : (
                   <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      value={detalleReporte}
-                      onChange={(e) => setDetalleReporte(e.target.value)}
-                      maxLength={280}
-                      placeholder={
-                        tipoReporte === 'correccion'
-                          ? 'Ej. Cambió el horario o ya no permiten perros en terraza...'
-                          : 'Ej. Hay escalón sin rampa en la entrada principal...'
-                      }
-                      className="flex-1 px-3 py-2 rounded-xl bg-transparent border border-current/20 text-xs focus:outline-none focus:border-[#F27B91]"
-                    />
+                    {tipoReporte === 'correccion' && (
+                      <select
+                        value={campoCorreccion}
+                        onChange={(e) => {
+                          setCampoCorreccion(e.target.value);
+                          setDetalleReporte('');
+                        }}
+                        className="px-3 py-2 rounded-xl bg-transparent border border-current/20 text-xs focus:outline-none focus:border-[#F27B91]"
+                      >
+                        <option value="schedule_info">Horario</option>
+                        <option value="pet_policy_access">Política Pet-Friendly</option>
+                      </select>
+                    )}
+                    {tipoReporte === 'correccion' && campoCorreccion === 'pet_policy_access' ? (
+                      <select
+                        value={estadoPetFriendly}
+                        onChange={(e) => setEstadoPetFriendly(e.target.value)}
+                        className="flex-1 px-3 py-2 rounded-xl bg-transparent border border-current/20 text-xs focus:outline-none focus:border-[#F27B91]"
+                      >
+                        <option value="allowed">Se permiten mascotas</option>
+                        <option value="not_allowed">No se permiten mascotas</option>
+                        <option value="unknown">No está confirmado</option>
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={detalleReporte}
+                        onChange={(e) => setDetalleReporte(e.target.value)}
+                        maxLength={tipoReporte === 'barrera' ? 500 : 200}
+                        placeholder={
+                          tipoReporte === 'correccion'
+                            ? 'Ej. Lun a sáb, 9:00 a. m. a 6:00 p. m.'
+                            : 'Ej. Hay un escalón sin rampa en la entrada principal...'
+                        }
+                        className="flex-1 px-3 py-2 rounded-xl bg-transparent border border-current/20 text-xs focus:outline-none focus:border-[#F27B91]"
+                      />
+                    )}
                     <button
                       type="submit"
                       disabled={enviandoReporte}
