@@ -88,7 +88,7 @@ export function Panel() {
   const { ajustes, actualizarAjustes, usuario, cerrarSesion, isLoggedIn, esAdmin } = useSesion();
 
   // Estados interactivos administrativos
-  const [locales, setLocales] = useState(LOCALES_DATA);
+  const [locales] = useState(LOCALES_DATA);
   const [localEditandoPolitica, setLocalEditandoPolitica] = useState(null);
   const [usuarios, setUsuarios] = useState([]);
   const [cargandoUsuarios, setCargandoUsuarios] = useState(true);
@@ -464,14 +464,7 @@ export function Panel() {
     }
   };
 
-  // Acciones Administrativas Interactivas
-  const cambiarEstadoLocal = (id, nuevoEstado) => {
-    setLocales(prev => prev.map(l => l.id === id ? { ...l, estado: nuevoEstado } : l));
-    registrarAuditoria(
-      t('panelExt.auditEstadoAccion', { estado: traducirEstadoLocal(nuevoEstado) }),
-      t('panelExt.auditLocalEntidad', { id })
-    );
-  };
+  // Los locales y sus mediciones son fixtures de demostración, no datos operativos.
 
   const [mensajeRolUsuario, setMensajeRolUsuario] = useState('');
 
@@ -724,6 +717,9 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'locales' && (
             <div className="space-y-4">
+              <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
+                Datos de demostración: aforo, ruido y calidad ambiental no son lecturas en vivo. Los cambios de estado no se guardan en el servidor.
+              </div>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold opacity-60 mr-1">{t('panelExt.filtrarPorEstado')}</span>
@@ -795,7 +791,7 @@ export function Panel() {
                       <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-current/10">
                         <button
                           type="button"
-                          onClick={() => cambiarEstadoLocal(local.id, 'Óptimo')}
+                          disabled
                           title={t('panelExt.titleOptimo')}
                           className="p-2 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/30 transition-colors"
                         >
@@ -803,7 +799,7 @@ export function Panel() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => cambiarEstadoLocal(local.id, 'Alerta Aforo')}
+                          disabled
                           title={t('panelExt.titleAlertaAforo')}
                           className="p-2 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500/30 transition-colors"
                         >
@@ -811,7 +807,7 @@ export function Panel() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => cambiarEstadoLocal(local.id, 'Ruido Elevado')}
+                          disabled
                           title={t('panelExt.titleRuido')}
                           className="p-2 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500/30 transition-colors"
                         >
@@ -890,7 +886,7 @@ export function Panel() {
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() => cambiarEstadoLocal(local.id, 'Óptimo')}
+                            disabled
                             title={t('panelExt.titleOptimo')}
                             className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/30 transition-colors"
                           >
@@ -898,7 +894,7 @@ export function Panel() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => cambiarEstadoLocal(local.id, 'Alerta Aforo')}
+                            disabled
                             title={t('panelExt.titleAlertaAforo')}
                             className="p-1.5 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500/30 transition-colors"
                           >
@@ -906,7 +902,7 @@ export function Panel() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => cambiarEstadoLocal(local.id, 'Ruido Elevado')}
+                            disabled
                             title={t('panelExt.titleRuido')}
                             className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 transition-colors"
                           >
@@ -1531,6 +1527,9 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'flota' && (
             <div className="space-y-6">
+              <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
+                Flota de demostración. No hay unidades conectadas al servidor; el despacho está deshabilitado.
+              </div>
               <div className="space-y-1">
                 <h2 className="font-serif font-bold text-2xl text-[#111827] dark:text-white">
                   {t('panelExt.flotaTitulo')}
@@ -1590,7 +1589,7 @@ export function Panel() {
 
                     <div className="pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between">
                       <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{t('panelExt.flotaMedico')} {u.veterinario}</span>
-                      <Button size="sm" variant="secondary" icon={PhoneCall}>
+                      <Button size="sm" variant="secondary" icon={PhoneCall} disabled>
                         {t('panelExt.flotaDespachar')}
                       </Button>
                     </div>
