@@ -828,7 +828,7 @@ export function Argos3D({
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
 
-    const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
     if (!gl) {
       setWebglOk(false);
       return undefined;
@@ -898,7 +898,7 @@ export function Argos3D({
 
     const resize = () => {
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.1);
+      const dpr = Math.min(window.devicePixelRatio || 1, 0.9);
       const rect = canvas.getBoundingClientRect();
       const w = Math.max(1, Math.floor(rect.width * dpr));
       const h = Math.max(1, Math.floor(rect.height * dpr));
@@ -915,12 +915,19 @@ export function Argos3D({
     let visible = true;
     const t0 = performance.now();
     let prev = t0;
+    let lastFrameAt = 0;
+    const frameIntervalMs = 1000 / 30;
 
     const frame = (now) => {
       if (!visible || document.hidden) {
         rafId = 0;
         return;
       }
+      if (now - lastFrameAt < frameIntervalMs) {
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+      lastFrameAt = now;
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
       const elapsed = (now - t0) / 1000;

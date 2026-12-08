@@ -1,4 +1,4 @@
-import React, { useState, Suspense, lazy } from 'react';
+import React, { useEffect, useRef, useState, Suspense, lazy } from 'react';
 import { motion } from 'framer-motion';
 import { MIEMBROS_EQUIPO } from '../data/equipo';
 import { RobinCat } from '../components/avatares/RobinCat';
@@ -18,6 +18,26 @@ export function Nosotros() {
   const { idioma, t } = useIdioma();
   const esIngles = idioma !== 'es';
   const [moodArgosDemo, setMoodArgosDemo] = useState('emocionado');
+  const [cargarEscenaArgos, setCargarEscenaArgos] = useState(false);
+  const seccionArgosRef = useRef(null);
+
+  useEffect(() => {
+    const seccion = seccionArgosRef.current;
+    if (!seccion) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      setCargarEscenaArgos(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) {
+        setCargarEscenaArgos(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '280px 0px' });
+    observer.observe(seccion);
+    return () => observer.disconnect();
+  }, []);
   const renderAvatar = (tipoAvatar) => {
     switch (tipoAvatar) {
       case 'robin':
@@ -197,7 +217,7 @@ export function Nosotros() {
         </div>
 
         {/* Mascota Oficial ARGOS — Tu compañero en Synodos */}
-        <div className="rounded-3xl bg-[#071927] border border-cyan-400/35 p-6 sm:p-8 text-white shadow-xl space-y-6">
+        <div ref={seccionArgosRef} className="rounded-3xl bg-[#071927] border border-cyan-400/35 p-6 sm:p-8 text-white shadow-xl space-y-6">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
             <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
               <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-[#0B253A] border-2 border-cyan-400/45 flex items-center justify-center p-2 shrink-0 shadow-[0_0_30px_rgba(34,211,238,0.28)]">
@@ -232,9 +252,13 @@ export function Nosotros() {
             </div>
           </div>
 
-          <Suspense fallback={<div className="h-[430px] rounded-3xl bg-[#082238] animate-pulse" />}>
-            <Argos3D altura={430} moodExterno={moodArgosDemo} onMoodChange={setMoodArgosDemo} />
-          </Suspense>
+          {cargarEscenaArgos ? (
+            <Suspense fallback={<div className="h-[430px] rounded-3xl bg-[#082238] animate-pulse" />}>
+              <Argos3D altura={430} moodExterno={moodArgosDemo} onMoodChange={setMoodArgosDemo} />
+            </Suspense>
+          ) : (
+            <div aria-hidden="true" className="h-[430px] rounded-3xl bg-[#082238]" />
+          )}
         </div>
 
         {/* Alianza con el Gran Área Metropolitana */}
