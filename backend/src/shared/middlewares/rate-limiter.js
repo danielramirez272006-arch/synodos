@@ -116,12 +116,28 @@ const authLimiter = registry.createLimiter({
   message: 'Demasiados intentos de autenticación. Intente nuevamente en 15 minutos.'
 });
 
-const aiLimiter = registry.createLimiter({
-  name: 'ai-copilot',
+const aiIpLimiter = registry.createLimiter({
+  name: 'ai-ip',
+  maxRequests: 120,
+  windowMs: 60 * 1000,
+  message: 'Límite de solicitudes de IA por red alcanzado. Intenta nuevamente en un minuto.',
+  sharedPostgres: true
+});
+
+const aiUserLimiter = registry.createLimiter({
+  name: 'ai-user',
   maxRequests: 30,
   windowMs: 60 * 1000,
-  message: 'Límite de consultas de IA alcanzado. Intenta nuevamente en un minuto.',
+  message: 'Límite de consultas de IA por cuenta alcanzado. Intenta nuevamente en un minuto.',
+  keyFn: (req) => req.user?.id ? `user:${req.user.id}` : `ip:${clientIp(req)}`,
   sharedPostgres: true
+});
+
+// Protege la red contra ráfagas y aplica una cuota independiente por cuenta autenticada.
+// Para visitantes sin sesión, la cuota individual también se calcula por IP.
+const aiLimiter = (req, res, next) => aiIpLimiter(req, res, (err) => {
+  if (err) return next(err);
+  return aiUserLimiter(req, res, next);
 });
 
 // Límite por cuenta (correo) para frenar fuerza bruta aunque cambie la IP

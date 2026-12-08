@@ -16,7 +16,7 @@ const { openApiSpec, renderSwaggerUiHtml } = require('../docs/swagger-ui-handler
 const { ensureOpenApiCoverage } = require('../docs/openapi-route-coverage');
 const placesRepository = require('../../modules/places/places-repository');
 const auditService = require('../audit/audit-service');
-const { requireAuth, requireAdmin } = require('../middlewares/auth-role-guard');
+const { authenticateOptional, requireAuth, requireAdmin } = require('../middlewares/auth-role-guard');
 const rateLimiter = require('../middlewares/rate-limiter');
 const envConfig = require('../config/env-config');
 
@@ -171,7 +171,7 @@ router.get('/health/system', requireAdmin, async (req, res, next) => {
 });
 
 // 4. Catálogo Compartido de Lugares (con Paginación Avanzada y Filtro Radial GPS)
-router.get('/places/smart-search', rateLimiter.aiLimiter, async (req, res, next) => {
+router.get('/places/smart-search', authenticateOptional, rateLimiter.aiLimiter, async (req, res, next) => {
   try {
     const { q, query: textQuery, lat, lng, limit } = req.query;
     const searchText = q || textQuery;
@@ -394,7 +394,7 @@ router.get('/places/photo-providers/policy', (req, res) => {
   });
 });
 
-router.post('/places/ai-search', rateLimiter.aiLimiter, async (req, res, next) => {
+router.post('/places/ai-search', authenticateOptional, rateLimiter.aiLimiter, async (req, res, next) => {
   try {
     const rawQuery = String(req.body?.query || req.body?.q || '').trim();
     if (rawQuery.length > 300) {
@@ -418,7 +418,7 @@ router.post('/places/ai-search', rateLimiter.aiLimiter, async (req, res, next) =
   }
 });
 
-router.post('/places/:id/verify-photo', rateLimiter.aiLimiter, async (req, res, next) => {
+router.post('/places/:id/verify-photo', authenticateOptional, rateLimiter.aiLimiter, async (req, res, next) => {
   try {
     const verifiedPhotoService = require('../../modules/places/verified-place-photo-service');
     const place = await placesRepository.findById(req.params.id);
@@ -915,7 +915,7 @@ router.get('/events/:id/export/ics', async (req, res, next) => {
 });
 
 // Escaneo inteligente de tickets y facturas con DeepSeek AI
-router.post('/social/scan-invoice', rateLimiter.aiLimiter, async (req, res, next) => {
+router.post('/social/scan-invoice', authenticateOptional, rateLimiter.aiLimiter, async (req, res, next) => {
   try {
     const { text, content_base64 } = req.body || {};
     let invoiceText = text;
@@ -931,7 +931,7 @@ router.post('/social/scan-invoice', rateLimiter.aiLimiter, async (req, res, next
 });
 
 // Matcher inteligente de mascotas extraviadas con DeepSeek AI
-router.post('/rescue/match-pet', rateLimiter.aiLimiter, async (req, res, next) => {
+router.post('/rescue/match-pet', authenticateOptional, rateLimiter.aiLimiter, async (req, res, next) => {
   try {
     const { lost_pet, found_pets, max_distance_km } = req.body || {};
     const petMatcher = require('../../autonomous-agents/consensus-moderator-agent/lost-pet-visual-matcher');
