@@ -17,6 +17,7 @@ export function ReportarIncidenciaPage() {
     event.preventDefault();
     setEnviando(true);
     setError('');
+    setReporteId('');
     try {
       const result = await api.post('/incidents', form);
       setReporteId(result?.id || 'recibido');

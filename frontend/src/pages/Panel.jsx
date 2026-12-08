@@ -1182,7 +1182,7 @@ export function Panel() {
                         <div className="border-t border-current/10 pt-3 space-y-2">
                           {(incidenciaHistorial[inc.id] || []).length === 0 ? <p className="text-xs opacity-60">Todavía no hay cambios registrados.</p> : incidenciaHistorial[inc.id].map((entry) => (
                             <div key={entry.id} className="flex flex-col sm:flex-row sm:justify-between gap-1 text-xs">
-                              <span>{entry.actor_name || entry.actor_user_id || 'Administrador'} · {entry.action === 'created' ? 'registró la incidencia' : `${INCIDENT_STATUS_LABELS[entry.previous_status] || entry.previous_status} → ${INCIDENT_STATUS_LABELS[entry.new_status] || entry.new_status}`}{entry.note ? ` · ${entry.note}` : ''}</span>
+                              <span>{entry.actor_name || entry.actor_user_id || (inc.origin === 'public' ? 'Comunidad' : 'Administrador')} · {entry.action === 'created' ? (inc.origin === 'public' ? 'envió el reporte' : 'registró la incidencia') : `${INCIDENT_STATUS_LABELS[entry.previous_status] || entry.previous_status} → ${INCIDENT_STATUS_LABELS[entry.new_status] || entry.new_status}`}{entry.note ? ` · ${entry.note}` : ''}</span>
                               <time className="opacity-60">{new Date(entry.created_at).toLocaleString()}</time>
                             </div>
                           ))}
