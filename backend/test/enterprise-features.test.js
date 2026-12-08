@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 
 process.env.NODE_ENV = 'test';
 process.env.DB_DIALECT = 'sqlite';
+process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'TestAdmin_Only_#2026!';
 
 const app = require('../src/app');
 const { generateToken } = require('../src/shared/middlewares/auth-role-guard');
@@ -13,7 +14,7 @@ const auditService = require('../src/shared/audit/audit-service');
 
 // Rutas operativas que ahora exigen administrador: los tests existentes envían un token admin de prueba
 const TOKEN_ADMIN_PRUEBA = generateToken({ id: 'usr_admin_1', role: 'admin', name: 'Admin Test' });
-const RUTAS_SOLO_ADMIN = /^\/api\/(health\/(deep|system)|cache\/stats|audit\/(chain|verify-chain)|notifications\/(queue|outbox)|merchants\/webhooks)/;
+const RUTAS_SOLO_ADMIN = /^\/api\/(health\/(deep|system)|cache\/stats|audit\/(chain|verify-chain)|notifications\/(subscribe|queue|outbox)|security\/qr\/(generate|redeem)|mobility\/(carbon-footprint|badges)|merchants\/webhooks)/;
 
 function executeMockRequest(method, url, { headers = {}, body = null } = {}) {
   if (!headers.authorization && RUTAS_SOLO_ADMIN.test(url)) {
@@ -758,7 +759,7 @@ test('Suite Enterprise: Observabilidad, Transacciones, Seguridad y DeepSeek AI',
     assert.ok(calcRes.body.data.equivalent_trees > 0);
 
     // 3. Insignias e impacto acumulado del usuario en tiempo real
-    const badgesRes = await executeMockRequest('GET', '/api/mobility/badges/usr_daniel_green');
+    const badgesRes = await executeMockRequest('GET', '/api/mobility/badges/usr_admin_1');
     assert.equal(badgesRes.status, 200);
     assert.equal(badgesRes.body.ok, true);
     assert.ok(badgesRes.body.data.total_co2_saved_kg >= 1.0);
@@ -1054,7 +1055,7 @@ test('Suite Enterprise: Observabilidad, Transacciones, Seguridad y DeepSeek AI',
   await suite.test('43. Cuentas exclusivas Admin vs Usuarios Normales, Mascota vinculada y Bóveda persistente', async () => {
     // 1. Cuenta exclusiva Admin puede iniciar sesión y ver /api/admin/users
     const adminLoginRes = await executeMockRequest('POST', '/api/auth/login', {
-      body: { email: 'admin@gotox.cr', password: process.env.ADMIN_PASSWORD || 'AdminGoToX2026!' }
+      body: { email: 'admin@gotox.cr', password: process.env.ADMIN_PASSWORD }
     });
     assert.equal(adminLoginRes.status, 200);
     assert.equal(adminLoginRes.body.data.user.role, 'admin');

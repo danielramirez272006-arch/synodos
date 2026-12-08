@@ -1,4 +1,5 @@
 const { haversineDistanceKm } = require('../../shared/utils/geo-math');
+const deepSeekClient = require('../../shared/config/deepseek-config');
 
 class ReportConsensusJob {
   calculateConsensus(reports = [], minVotes = 2, maxDistanceKm = 0.5) {
@@ -25,15 +26,32 @@ class ReportConsensusJob {
   }
 
   async evaluateConsensus(reports = []) {
-    const verified = this.calculateConsensus(reports);
+    const safeReports = Array.isArray(reports) ? reports : [];
+    const verified = this.calculateConsensus(safeReports);
+    let aiSummary = null;
+    let provider = 'deterministic_geo';
+
+    if (deepSeekClient.isConfigured() && safeReports.length > 0) {
+      const sample = safeReports.slice(0, 10).map((r) => ({ type: r.type, lat: r.lat, lng: r.lng }));
+      const aiRes = await deepSeekClient.generateJson({
+        prompt: `Reportes urbanos recibidos: ${JSON.stringify(sample)}. Clústeres verificados: ${verified.length}. Resume el consenso en JSON: { "summary": string, "priority": "low"|"medium"|"high" }.`,
+        systemInstruction: 'Eres el moderador de consenso urbano de Synodos. Evalúa si hay convergencia de reportes ciudadanos sin incluir datos personales.'
+      }).catch(() => null);
+      if (aiRes && typeof aiRes === 'object' && typeof aiRes.summary === 'string') {
+        aiSummary = aiRes.summary.trim().slice(0, 300);
+        provider = 'deepseek';
+      }
+    }
+
     return {
       evaluated_at: new Date().toISOString(),
-      reports_analyzed: reports.length,
+      reports_analyzed: safeReports.length,
       verified_clusters: verified.length,
-      alerts: verified
+      alerts: verified,
+      ai_summary: aiSummary,
+      provider
     };
   }
 }
 
 module.exports = new ReportConsensusJob();
-

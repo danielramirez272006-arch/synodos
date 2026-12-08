@@ -17,13 +17,13 @@ const notificationService = require('../notifications/notification-service');
 const { encryptColumnValue, decryptColumnValue } = require('../../models');
 const geminiClient = require('../../shared/config/gemini-config');
 
-// Cuentas exclusivas administrativas y usuarios demo de desarrollo
+// Cuentas iniciales configuradas exclusivamente vía variables de entorno (sin contraseñas literales en código)
 const DEFAULT_ACCOUNTS = [
   {
     id: 'usr_admin_gotox',
     name: 'Administrador Synodos',
     email: process.env.ADMIN_EMAIL || 'admin@gotox.cr',
-    password: process.env.ADMIN_PASSWORD || 'AdminGoToX2026!',
+    password: process.env.ADMIN_PASSWORD || '',
     role: 'admin',
     gpsTrustScore: 100,
     zone: 'Centro de Mando GAM, San José',
@@ -33,7 +33,7 @@ const DEFAULT_ACCOUNTS = [
     id: 'usr_admin_1',
     name: 'Admin Sistema SN',
     email: 'admin@ejemplo.cr',
-    password: process.env.ADMIN_PASSWORD || 'AdminGoToX2026!',
+    password: process.env.ADMIN_PASSWORD || '',
     role: 'admin',
     gpsTrustScore: 100,
     zone: 'San José Centro',
@@ -43,7 +43,7 @@ const DEFAULT_ACCOUNTS = [
     id: 'usr_client_mariana',
     name: 'Mariana Rojas',
     email: 'mariana.rojas@gotox.cr',
-    password: process.env.DEMO_USER_PASSWORD || 'GoToX2026!',
+    password: process.env.DEMO_USER_PASSWORD || '',
     role: 'client',
     gpsTrustScore: 95,
     phone: '+506 8832-9011',
@@ -65,7 +65,7 @@ const DEFAULT_ACCOUNTS = [
     id: 'usr_client_1',
     name: 'Carlos Alvarado',
     email: 'carlos@ejemplo.cr',
-    password: process.env.DEMO_USER_PASSWORD || 'Cliente2026!',
+    password: process.env.DEMO_USER_PASSWORD || '',
     role: 'client',
     gpsTrustScore: 80,
     phone: '+506 8810-4455',
@@ -216,6 +216,7 @@ class AuthService {
 
     let allSucceeded = true;
     for (const acc of accountsToEnsure) {
+      if (!acc.password) continue;
       try {
         const normalizedEmail = acc.email.trim().toLowerCase();
         const existing = await query('SELECT id, password_hash, role FROM users WHERE LOWER(email) = ? OR id = ?', [

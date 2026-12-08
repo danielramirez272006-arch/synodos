@@ -6,7 +6,7 @@ const { checkHealth, query, getDatabaseSecurityStats } = require('../config/data
 const { getOrmSecurityCatalog } = require('../../models');
 const { inspectSupplyChain } = require('../security/supply-chain-audit');
 const { generateOwaspTop10Report } = require('../security/owasp-report-service');
-const { success, badRequest, failure } = require('../utils/http-response');
+const { success, badRequest, failure, forbidden } = require('../utils/http-response');
 const deepSeekClient = require('../config/deepseek-config');
 const geminiClient = require('../config/gemini-config');
 const supabaseClient = require('../config/supabase-config');
@@ -997,11 +997,11 @@ router.get('/notifications/vapid-public-key', (req, res) => {
   return success(res, { public_key: multichannelService.getVapidPublicKey() });
 });
 
-router.post('/notifications/subscribe', requireAuthInProd, async (req, res, next) => {
+router.post('/notifications/subscribe', requireAuth, async (req, res, next) => {
   try {
-    const { user_id, endpoint, keys } = req.body || {};
+    const { endpoint, keys } = req.body || {};
     const sub = await multichannelService.subscribePush({
-      userId: user_id,
+      userId: req.user.id,
       endpoint,
       keys,
       userAgent: req.headers['user-agent']
@@ -1055,7 +1055,7 @@ router.get('/notifications/outbox/status', requireAdmin, async (req, res, next) 
 // ============================================================================
 const cryptoQrService = require('../security/crypto-qr-service');
 
-router.post('/security/qr/generate', requireAuthInProd, async (req, res, next) => {
+router.post('/security/qr/generate', requireAuth, async (req, res, next) => {
   try {
     const { type, ref_id, ttl_seconds, metadata } = req.body || {};
     if (!ref_id) {
@@ -1081,7 +1081,7 @@ router.get('/security/qr/inspect/:token', (req, res) => {
   return success(res, inspection);
 });
 
-router.post('/security/qr/redeem', requireAuthInProd, async (req, res, next) => {
+router.post('/security/qr/redeem', requireAuth, async (req, res, next) => {
   try {
     const { token, redeemed_by } = req.body || {};
     if (!token) {
@@ -1107,7 +1107,7 @@ router.get('/mobility/gam-transit-factors', (req, res) => {
   return success(res, factors);
 });
 
-router.post('/mobility/carbon-footprint', async (req, res, next) => {
+router.post('/mobility/carbon-footprint', requireAuth, async (req, res, next) => {
   try {
     const {
       origin_lat,
@@ -1116,8 +1116,7 @@ router.post('/mobility/carbon-footprint', async (req, res, next) => {
       dest_lng,
       distance_km,
       transport_mode,
-      passengers_count,
-      user_id
+      passengers_count
     } = req.body || {};
 
     const calculation = await carbonFootprintService.calculateFootprint({
@@ -1128,7 +1127,7 @@ router.post('/mobility/carbon-footprint', async (req, res, next) => {
       distanceKm: distance_km ? Number(distance_km) : null,
       transportMode: transport_mode || 'carpool',
       passengersCount: passengers_count ? Number(passengers_count) : 2,
-      userId: user_id || null
+      userId: req.user.id
     });
 
     return success(res, calculation);
@@ -1137,8 +1136,11 @@ router.post('/mobility/carbon-footprint', async (req, res, next) => {
   }
 });
 
-router.get('/mobility/badges/:userId', async (req, res, next) => {
+router.get('/mobility/badges/:userId', requireAuth, async (req, res, next) => {
   try {
+    if (String(req.params.userId) !== String(req.user.id) && req.user.currentRole !== 'admin') {
+      return forbidden(res, 'No tienes permiso para consultar las insignias de otro usuario');
+    }
     const stats = await carbonFootprintService.getUserMobilityStats(req.params.userId);
     return success(res, stats);
   } catch (err) {

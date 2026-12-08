@@ -198,6 +198,7 @@ test('Suite de Endpoints HTTP y Contrato de API en Memoria', async (suite) => {
 
   await suite.test('POST /api/rescue/sos crea una alerta ciudadana y la expone en el feed', async () => {
     const res = await executeMockRequest('POST', '/api/rescue/sos', {
+      headers: { authorization: `Bearer ${TOKEN_ADMIN_PRUEBA}` },
       body: {
         title: 'Llanta desinflada frente a la iglesia',
         type: 'roadside_hazard',
