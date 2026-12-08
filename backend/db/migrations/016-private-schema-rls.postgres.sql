@@ -1,5 +1,19 @@
 -- Protect private application data from direct client roles while preserving
 -- the server-side service_role access used by the Express API.
+CREATE TABLE IF NOT EXISTS app_private.rag_documents (
+    id VARCHAR(100) PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    category VARCHAR(80) NOT NULL DEFAULT 'general',
+    source_type VARCHAR(40) NOT NULL DEFAULT 'admin_upload',
+    source_ref VARCHAR(500) NULL,
+    tags TEXT NULL,
+    content TEXT NOT NULL,
+    content_hash VARCHAR(64) NOT NULL,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 ALTER TABLE app_private.game_reward_daily_claims ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS game_reward_daily_claims_backend_access ON app_private.game_reward_daily_claims;
 CREATE POLICY game_reward_daily_claims_backend_access
