@@ -13,6 +13,11 @@ import { Input } from '../components/ui/Input';
 import { Tabla, Tr, Td } from '../components/ui/Tabla';
 import { ModeracionFotosPanel } from '../features/admin/ModeracionFotosPanel';
 import { ModalPoliticaPetAdmin } from '../features/admin/ModalPoliticaPetAdmin';
+import {
+  PanelVideosAdmin,
+  PanelCorreccionesYCola,
+  PanelEventosAdmin
+} from '../features/admin/AdminOperacionesExtra';
 import { AnimacionCierreSesion } from '../components/AnimacionCierreSesion';
 import { ModalConfirmarCierre } from '../components/ModalConfirmarCierre';
 import { useTelemetria } from '../hooks/useTelemetria';
@@ -52,7 +57,10 @@ import {
   RefreshCw,
   Bot,
   Bell,
-  Play
+  Play,
+  Video,
+  GitMerge,
+  Calendar
 } from 'lucide-react';
 
 // Datos iniciales mientras se cargan usuarios reales desde el backend
@@ -326,6 +334,9 @@ export function Panel() {
     { id: 'vitals', label: t('panel.vitals'), icon: Activity, badge: t('panelExt.enVivo') },
     { id: 'locales', label: t('panel.locales'), icon: Building2, badge: `${locales.length}` },
     { id: 'fotos', label: t('panel.fotos'), icon: Camera, badge: t('panelExt.moderacionBadge') },
+    { id: 'videos', label: 'Videos Vet IA', icon: Video, badge: 'YT + IA' },
+    { id: 'correcciones', label: 'Correcciones & Cola', icon: GitMerge, badge: 'Revisión' },
+    { id: 'eventos', label: 'Eventos Urbanos', icon: Calendar, badge: 'Plan B' },
     { id: 'usuarios', label: t('panel.usuarios'), icon: Users, badge: `${usuarios.length}` },
     { id: 'incidencias', label: t('panel.incidencias'), icon: AlertTriangle, badge: `${incidencias.filter(i => i.estado !== 'Resuelta').length}` },
     { id: 'auditoria', label: t('panel.auditoria'), icon: ShieldCheck, badge: auditoriaBackend.length ? `${auditoriaBackend.length}` : t('panelExt.inmutableBadge') },
@@ -483,6 +494,9 @@ export function Panel() {
                 {tabActiva === 'vitals' && t('panelExt.tabTitulos.vitals')}
                 {tabActiva === 'locales' && t('panelExt.tabTitulos.locales')}
                 {tabActiva === 'fotos' && t('panelExt.tabTitulos.fotos')}
+                {tabActiva === 'videos' && 'Gestión de Videos Veterinarios (YouTube + IA)'}
+                {tabActiva === 'correcciones' && 'Correcciones, Duplicados & Cola Pet-Friendly'}
+                {tabActiva === 'eventos' && 'Gestión de Eventos Urbanos GAM'}
                 {tabActiva === 'usuarios' && t('panelExt.tabTitulos.usuarios')}
                 {tabActiva === 'incidencias' && t('panelExt.tabTitulos.incidencias')}
                 {tabActiva === 'auditoria' && t('panelExt.tabTitulos.auditoria')}
@@ -1832,6 +1846,10 @@ export function Panel() {
               </Card>
             </div>
           )}
+
+          {tabActiva === 'videos' && <PanelVideosAdmin />}
+          {tabActiva === 'correcciones' && <PanelCorreccionesYCola />}
+          {tabActiva === 'eventos' && <PanelEventosAdmin />}
         </div>
       </PageWrapper>
     </LayoutPanel>
