@@ -74,10 +74,25 @@ class AdminController {
 
   async patchEvent(req, res, next) {
     try {
-      const { status, start_time, end_time } = req.body;
-      if (!status) return badRequest(res, 'El campo status es requerido');
+      const { status, start_time, end_time } = req.body || {};
+      const allowedStatuses = ['published', 'rescheduled', 'cancelled'];
+      if (!allowedStatuses.includes(status)) {
+        return badRequest(res, `status debe ser uno de: ${allowedStatuses.join(', ')}`);
+      }
 
-      const result = await adminService.updateEventStatus(req.params.id, status, start_time, end_time);
+      let normalizedStart = null;
+      let normalizedEnd = null;
+      if (status === 'rescheduled') {
+        const start = new Date(start_time);
+        const end = new Date(end_time);
+        if (!start_time || !end_time || !Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) {
+          return badRequest(res, 'Para reprogramar indica fechas válidas y una hora de fin posterior al inicio.');
+        }
+        normalizedStart = start.toISOString();
+        normalizedEnd = end.toISOString();
+      }
+
+      const result = await adminService.updateEventStatus(req.params.id, status, normalizedStart, normalizedEnd);
       return success(res, result);
     } catch (err) {
       if (err.message === 'EVENT_NOT_FOUND') return notFound(res, 'Evento no encontrado');
@@ -125,12 +140,14 @@ class AdminController {
 
   async mergePlaces(req, res, next) {
     try {
-      const { primary_id, duplicate_id } = req.body;
+      const { primary_id, duplicate_id } = req.body || {};
       if (!primary_id || !duplicate_id) return badRequest(res, 'primary_id y duplicate_id son requeridos');
 
       const result = await adminService.mergePlaces(primary_id, duplicate_id);
       return success(res, result);
     } catch (err) {
+      if (err.message === 'PLACE_MERGE_INVALID') return badRequest(res, 'Selecciona dos locales distintos para fusionar.');
+      if (err.message === 'PLACE_NOT_FOUND') return notFound(res, 'Uno de los locales no existe.');
       next(err);
     }
   }

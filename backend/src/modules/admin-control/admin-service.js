@@ -1,4 +1,4 @@
-const { query, execute, transaction } = require('../../shared/config/database');
+const { query, execute, transaction, getDialect } = require('../../shared/config/database');
 const { revokeAllUserAccessTokens } = require('../../shared/middlewares/auth-role-guard');
 const placesRepository = require('../places/places-repository');
 const eventsService = require('../events/events-service');
@@ -49,14 +49,80 @@ class AdminService {
   }
 
   async mergePlaces(primaryId, duplicateId) {
+    if (!primaryId || !duplicateId || String(primaryId) === String(duplicateId)) {
+      const err = new Error('PLACE_MERGE_INVALID');
+      err.status = 400;
+      throw err;
+    }
     const primary = await placesRepository.findById(primaryId);
     const duplicate = await placesRepository.findById(duplicateId);
     if (!primary || !duplicate) throw new Error('PLACE_NOT_FOUND');
 
-    // Redirigir paradas del duplicado al primario
-    await execute('UPDATE plan_stops SET place_id = ? WHERE place_id = ?', [primaryId, duplicateId]);
-    await execute('UPDATE events SET place_id = ? WHERE place_id = ?', [primaryId, duplicateId]);
-    await placesRepository.delete(duplicateId);
+    const mergedMetadata = { ...(duplicate.attributes_metadata || {}) };
+    for (const [key, value] of Object.entries(primary.attributes_metadata || {})) {
+      const duplicateValue = mergedMetadata[key];
+      mergedMetadata[key] = value && duplicateValue && typeof value === 'object' && typeof duplicateValue === 'object'
+        && !Array.isArray(value) && !Array.isArray(duplicateValue)
+        ? { ...duplicateValue, ...value }
+        : value;
+    }
+
+    await transaction(async (tx) => {
+      await tx.execute('UPDATE places SET attributes_metadata = ? WHERE id = ?', [JSON.stringify(mergedMetadata), primaryId]);
+      // Reasignar referencias antes de eliminar el duplicado evita que las
+      // reglas ON DELETE CASCADE borren contenido relacionado.
+      for (const table of [
+        'plan_stops',
+        'events',
+        'place_corrections',
+        'place_pet_evidence',
+        'place_external_links',
+        'automation_events',
+        'accessibility_barrier_reports',
+      ]) {
+        await tx.execute(`UPDATE ${table} SET place_id = ? WHERE place_id = ?`, [primaryId, duplicateId]);
+      }
+
+      // En PostgreSQL, una persona puede estar asociada a ambos locales, pero
+      // place_owners impone UNIQUE(place_id, user_id). Consolidar esos registros.
+      if (getDialect() === 'postgres') {
+        await tx.execute(
+          `UPDATE place_owners AS p SET
+             status = CASE WHEN p.status = 'verified' OR d.status = 'verified' THEN 'verified' ELSE p.status END,
+             business_email = COALESCE(p.business_email, d.business_email),
+             business_phone = COALESCE(p.business_phone, d.business_phone),
+             evidence_notes = COALESCE(p.evidence_notes, d.evidence_notes),
+             verified_by = COALESCE(p.verified_by, d.verified_by),
+             verified_at = COALESCE(p.verified_at, d.verified_at),
+             updated_at = CURRENT_TIMESTAMP
+           FROM place_owners AS d
+           WHERE p.place_id = ? AND d.place_id = ? AND p.user_id = d.user_id`,
+          [primaryId, duplicateId]
+        );
+        await tx.execute(
+          `DELETE FROM place_owners AS d WHERE d.place_id = ? AND EXISTS (
+             SELECT 1 FROM place_owners AS p WHERE p.place_id = ? AND p.user_id = d.user_id
+           )`,
+          [duplicateId, primaryId]
+        );
+        await tx.execute('UPDATE place_owners SET place_id = ? WHERE place_id = ?', [primaryId, duplicateId]);
+      }
+
+      // Retener ambas fichas fotográficas si el mismo contenido ya existe en
+      // el local principal; NULL evita chocar con el índice único place/hash.
+      const collidingPhotos = await tx.query(
+        `SELECT d.id FROM place_photos AS d
+         JOIN place_photos AS p ON p.content_hash = d.content_hash
+         WHERE d.place_id = ? AND p.place_id = ? AND d.content_hash IS NOT NULL`,
+        [duplicateId, primaryId]
+      );
+      for (const photo of collidingPhotos || []) {
+        await tx.execute('UPDATE place_photos SET content_hash = NULL WHERE id = ?', [photo.id]);
+      }
+      await tx.execute('UPDATE place_photos SET place_id = ? WHERE place_id = ?', [primaryId, duplicateId]);
+      await tx.execute('DELETE FROM places WHERE id = ?', [duplicateId]);
+    });
+    placesRepository.invalidateCache();
 
     return { ok: true, merged_into: primaryId, removed: duplicateId };
   }
