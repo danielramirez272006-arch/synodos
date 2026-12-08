@@ -400,8 +400,9 @@ test('Suite Módulo «Videos para cuidar a tu mascota» y «Pregúntale al video
   });
 
   await suite.test('13. Reporte de enlace roto y visualización administrativa', async () => {
-    // 1. Reporte público
+    // 1. Reporte autenticado
     const resReport = await executeMockRequest(app, 'POST', `/api/pet-videos/${video1Id}/report-broken`, {
+      headers: { authorization: `Bearer ${adminToken}` },
       body: { reason: 'El creador puso el video en privado' }
     });
 
