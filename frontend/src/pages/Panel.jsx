@@ -66,21 +66,17 @@ import {
   History
 } from 'lucide-react';
 
-// Datos iniciales mientras se cargan usuarios reales desde el backend
-const USUARIOS_INICIALES = [
-  { id: "usr_admin_gotox", nombre: "Administrador GoToX", email: "admin@gotox.cr", rol: "Administrador General", estado: "Activo", sesion: "En línea" },
-  { id: "usr_client_mariana", nombre: "Mariana Rojas", email: "mariana.rojas@gotox.cr", rol: "Usuario GoToX", estado: "Activo", sesion: "Registrado" },
-  { id: "usr_client_1", nombre: "Carlos Alvarado", email: "carlos@ejemplo.cr", rol: "Usuario GoToX", estado: "Activo", sesion: "Registrado" }
-];
-
-// Pista inmutable de auditoría
-const AUDITORIA_INICIAL = [
-  { id: "AUD-9912", fecha: "2026-11-16 23:15:02", operador: "Mariana Rojas", accion: "Verificación Aprobada", entidad: "Franco Café (LOC-001)", hash: "e3b0c44298fc1c149afbf4c8996fb924" },
-  { id: "AUD-9911", fecha: "2026-11-16 22:45:18", operador: "Carlos Brenes", accion: "Inspección Acústica", entidad: "Apotecario (LOC-003)", hash: "ca978112ca1bbdcafac231b39a23dc4b" },
-  { id: "AUD-9910", fecha: "2026-11-16 21:30:00", operador: "Sistema GAM", accion: "Alerta Térmica Disparada", entidad: "Sensor Escalante Este", hash: "4a7d1ed414474e4033ac29ccb8653d9b" },
-  { id: "AUD-9909", fecha: "2026-11-16 20:10:55", operador: "Valeria Mora", accion: "Ajuste de Aforo Máximo", entidad: "El Árbol de Seda (LOC-002)", hash: "b2f5ff47436671b6e533d8dc3614845d" }
-];
-
+const INCIDENT_STATUS_LABELS = {
+  pending: 'Pendiente',
+  investigating: 'En investigación',
+  resolved: 'Resuelta'
+};
+const INCIDENT_SEVERITY_LABELS = {
+  low: 'Baja',
+  medium: 'Media',
+  high: 'Alta',
+  critical: 'Crítica'
+};
 export function Panel() {
   const navigate = useNavigate();
   const { esClaro, esMorado, esOscuro } = useTema();
@@ -94,7 +90,9 @@ export function Panel() {
   // Estados interactivos administrativos
   const [locales, setLocales] = useState(LOCALES_DATA);
   const [localEditandoPolitica, setLocalEditandoPolitica] = useState(null);
-  const [usuarios, setUsuarios] = useState(USUARIOS_INICIALES);
+  const [usuarios, setUsuarios] = useState([]);
+  const [cargandoUsuarios, setCargandoUsuarios] = useState(true);
+  const [errorUsuarios, setErrorUsuarios] = useState('');
   const [incidencias, setIncidencias] = useState([]);
   const [incidenciasCargando, setIncidenciasCargando] = useState(false);
   const [incidenciasError, setIncidenciasError] = useState('');
@@ -109,7 +107,7 @@ export function Panel() {
   const [busquedaIncidencia, setBusquedaIncidencia] = useState('');
   const [incidenciaHistorial, setIncidenciaHistorial] = useState({});
   const [historialAbiertoId, setHistorialAbiertoId] = useState('');
-  const [auditoria, setAuditoria] = useState(AUDITORIA_INICIAL);
+  const [auditoria, setAuditoria] = useState([]);
 
   // Filtros de locales
   const [busquedaLocal, setBusquedaLocal] = useState('');
@@ -159,37 +157,40 @@ export function Panel() {
 
   // Cargar usuarios reales del backend si la sesión es administrativa
   React.useEffect(() => {
-    if (!esAdmin) return;
+    if (!esAdmin) return undefined;
     let activo = true;
-    api
-      .get('/admin/users')
+    setCargandoUsuarios(true);
+    setErrorUsuarios('');
+    api.get('/admin/users')
       .then((resp) => {
         const list = Array.isArray(resp) ? resp : Array.isArray(resp?.users) ? resp.users : [];
-        if (!activo || list.length === 0) return;
         const mapRolLabel = (role) => {
           if (role === 'admin') return 'Administrador General';
           if (role === 'organizer') return 'Organizador';
           if (role === 'merchant' || role === 'business_owner') return 'Comercio Aliado';
           return 'Usuario GoToX';
         };
-        setUsuarios(
-          list.map((u) => ({
-            id: u.id,
-            nombre: u.name,
-            email: u.email,
-            rolRaw: u.role,
-            rol: mapRolLabel(u.role),
-            estado: u.suspended ? 'Suspendido' : u.role === 'guest' ? 'Eliminado' : 'Activo',
-            sesion: u.id === usuario?.id ? 'En línea' : 'Registrado'
-          }))
-        );
+        if (!activo) return;
+        setUsuarios(list.map((u) => ({
+          id: u.id,
+          nombre: u.name,
+          email: u.email,
+          rolRaw: u.role,
+          rol: mapRolLabel(u.role),
+          estado: u.suspended ? 'Suspendido' : u.role === 'guest' ? 'Eliminado' : 'Activo',
+          sesion: u.id === usuario?.id ? 'En línea' : 'Registrado'
+        })));
       })
-      .catch(() => {});
-    return () => {
-      activo = false;
-    };
+      .catch((err) => {
+        if (!activo) return;
+        setUsuarios([]);
+        setErrorUsuarios(err?.message || 'No se pudo cargar la lista de usuarios.');
+      })
+      .finally(() => {
+        if (activo) setCargandoUsuarios(false);
+      });
+    return () => { activo = false; };
   }, [esAdmin, usuario?.id]);
-
   const cargarAuditoria = useCallback(async () => {
     if (!esAdmin) return;
     setCargandoAuditoria(true);
@@ -947,7 +948,7 @@ export function Panel() {
             <div className="space-y-4">
               <div className="p-4 rounded-2xl bg-current/5 border border-current/10 text-xs flex items-center justify-between gap-2 flex-wrap">
                 <span>
-                  {t('panelExt.operadoresTotalTxt')} <strong>{t('panelExt.cuentasAutorizadas', { n: usuarios.length })}</strong>.
+                  {t('panelExt.operadoresTotalTxt')} <strong>{cargandoUsuarios ? 'Cargando…' : errorUsuarios ? 'No disponible' : t('panelExt.cuentasAutorizadas', { n: usuarios.length })}</strong>.
                 </span>
                 <span className="text-emerald-500 font-semibold">{t('panelExt.cuentasPbkdf2')}</span>
               </div>
@@ -957,6 +958,9 @@ export function Panel() {
                   {mensajeRolUsuario}
                 </div>
               )}
+
+              {errorUsuarios && <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-500">{errorUsuarios}</div>}
+              {!cargandoUsuarios && !errorUsuarios && usuarios.length === 0 && <Card className="p-5 text-center text-xs opacity-70">No hay usuarios para mostrar.</Card>}
 
               {/* Vista móvil de Usuarios en tarjetas (sin scroll horizontal) */}
               <div className="md:hidden space-y-3">
