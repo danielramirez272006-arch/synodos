@@ -49,7 +49,7 @@ const urlEmbed = (id) =>
    Aquí se ajusta el RADIO del arco. */
 function elegirConfig() {
   const w = typeof window === 'undefined' ? 1440 : window.innerWidth;
-  if (w < 640) return { radius: 190, stepDeg: 28, fadeStart: 1.0, maxDelta: 1.7 };
+  if (w < 640) return { radius: 265, stepDeg: 34, fadeStart: 0.75, maxDelta: 1.25 };
   if (w < 1100) return { radius: 260, stepDeg: 22, fadeStart: 1.05, maxDelta: 2.3 };
   if (w >= 1400) return { radius: 360, stepDeg: 20, fadeStart: 1.15, maxDelta: 2.6 };
   return { radius: 280, stepDeg: 18, fadeStart: 1.1, maxDelta: 2.5 };

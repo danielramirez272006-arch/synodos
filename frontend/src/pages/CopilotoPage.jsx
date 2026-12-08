@@ -337,17 +337,17 @@ export function CopilotoPage() {
         <div className="absolute top-0 left-1/3 w-80 h-80 bg-[#F27B91]/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-[1100px] mx-auto px-4 sm:px-6 relative z-10">
-          <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-6 text-center md:text-left">
+          <div className="flex flex-col xl:flex-row items-center xl:items-start justify-between gap-6 text-center xl:text-left">
             {/* Avatar Expresivo de ARGOS con Movimiento Flotante Continuo */}
-            <div className="flex flex-col sm:flex-row items-center gap-5">
+            <div className="flex flex-col sm:flex-row items-center gap-5 w-full xl:w-auto">
               <motion.div
                 animate={{ y: [0, -6, 0] }}
                 transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
-                className="relative group cursor-pointer"
+                className="relative group cursor-pointer shrink-0"
                 onClick={() => setFichaArgosAbierta(true)}
                 title="Haz clic para ver la hoja oficial de diseño de ARGOS"
               >
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden border-2 border-cyan-400/50 shadow-[0_0_28px_rgba(34,211,238,0.28)] bg-[#071927] flex items-center justify-center p-1">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden border-2 border-[#F27B91]/45 shadow-[0_0_24px_rgba(242,123,145,0.22)] bg-[#111827] flex items-center justify-center p-1">
                   <ArgosAvatar
                     mood={escribiendo ? 'pensativo' : hablando ? 'emocionado' : escuchando ? 'curioso' : 'feliz'}
                     className="w-full h-full"
@@ -361,73 +361,73 @@ export function CopilotoPage() {
                 </span>
               </motion.div>
 
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+              <div className="space-y-2 min-w-0">
+                <div className="flex flex-wrap items-center justify-center xl:justify-start gap-2">
                   <div
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#501228] via-[#9F1239] to-[#D97706] text-xs font-bold shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#501228] via-[#6E1E3A] to-[#89284B] text-xs font-bold shadow-sm"
                     style={{ color: '#FFFFFF' }}
                   >
-                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#F27B91]" aria-hidden="true" />
                     <span>{t('copiloto.badge')}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setFichaArgosAbierta(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#071927] hover:bg-[#0E2F47] text-cyan-200 border border-cyan-400/50 text-xs font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111827] hover:bg-[#1E293B] text-[#F27B91] border border-[#F27B91]/35 text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>Conoce a ARGOS</span>
                   </button>
                 </div>
-                <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#E8EDF5] tracking-tight">
+                <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#E8EDF5] tracking-tight">
                   {t('copiloto.titulo')}{' '}
-                  <span className="synodos-gradient-text">IA & Voz</span>
+                  <span className="text-[#F27B91]">IA & Voz</span>
                 </h1>
-                <p className="text-xs sm:text-sm text-[#94A3B8] max-w-xl">
+                <p className="text-xs sm:text-sm text-[#94A3B8] max-w-xl mx-auto xl:mx-0">
                   {t('copiloto.subtitulo')}
                 </p>
               </div>
             </div>
 
             {/* Selector de Modo: Chat vs Calculador vs Detector Visual IA */}
-            <div className="flex flex-wrap items-center gap-1 p-1 bg-[#111827] rounded-2xl border border-white/10 shrink-0 shadow-sm">
+            <div className="w-full xl:w-auto max-w-full overflow-x-auto gotox-scrollbar flex items-center gap-1 p-1 bg-[#111827] rounded-2xl border border-white/10 shrink-0 shadow-sm">
               <button
                 type="button"
                 aria-pressed={modoVista === 'chat'}
                 onClick={() => setModoVista('chat')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                className={`flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0 flex-1 xl:flex-initial ${
                   modoVista === 'chat'
                     ? 'bg-[#55152D] text-white shadow-xs font-bold'
                     : 'text-[#94A3B8] hover:text-[#E8EDF5]'
                 }`}
               >
-                <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
+                <MessageSquare className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{t('copiloto.chat')}</span>
               </button>
               <button
                 type="button"
                 aria-pressed={modoVista === 'calculador'}
                 onClick={() => setModoVista('calculador')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                className={`flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0 flex-1 xl:flex-initial ${
                   modoVista === 'calculador'
                     ? 'bg-[#55152D] text-white shadow-xs font-bold'
                     : 'text-[#94A3B8] hover:text-[#E8EDF5]'
                 }`}
               >
-                <Sliders className="w-3.5 h-3.5" aria-hidden="true" />
+                <Sliders className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{t('copiloto.calculador')}</span>
               </button>
               <button
                 type="button"
                 aria-pressed={modoVista === 'detector'}
                 onClick={() => setModoVista('detector')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                className={`flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0 flex-1 xl:flex-initial ${
                   modoVista === 'detector'
                     ? 'bg-[#55152D] text-white shadow-xs font-bold'
                     : 'text-[#94A3B8] hover:text-[#E8EDF5]'
                 }`}
               >
-                <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                <Camera className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Detector Visual IA</span>
               </button>
             </div>
@@ -444,22 +444,22 @@ export function CopilotoPage() {
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="synodos-animated-border synodos-sheen relative rounded-3xl overflow-hidden border border-white/10 shadow-xl grid grid-cols-1 md:grid-cols-12 bg-[#0F172A]"
+          className="synodos-animated-border synodos-sheen relative rounded-3xl overflow-hidden border border-white/10 shadow-xl grid grid-cols-1 lg:grid-cols-12 bg-[#0F172A]"
         >
-          <div className="md:col-span-5 relative h-44 md:h-auto overflow-hidden synodos-kenburns">
+          <div className="lg:col-span-5 relative h-44 lg:h-auto overflow-hidden synodos-kenburns">
             <img
               src="/imagenes/copiloto-argos-art.svg"
               alt="Copiloto Argos IA y Telemetría"
               className="w-full h-full object-cover"
             />
             <span
-              className="synodos-badge-pulse absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r from-indigo-600 to-rose-500 shadow-md"
+              className="synodos-badge-pulse absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#501228] to-[#89284B] shadow-md"
               style={{ color: '#FFFFFF' }}
             >
               Motor Argos • 10 Idiomas
             </span>
           </div>
-          <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-center space-y-3 text-left">
+          <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-center space-y-3 text-left">
             <motion.h2
               initial={{ opacity: 0, x: 22 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -469,7 +469,7 @@ export function CopilotoPage() {
               style={{ color: '#FFFFFF' }}
             >
               Asistencia inteligente en tiempo real{' '}
-              <span className="synodos-gradient-text">para cada paseo</span>
+              <span className="text-[#F27B91]">para cada paseo</span>
             </motion.h2>
             <motion.p
               initial={{ opacity: 0, x: 22 }}
@@ -483,9 +483,9 @@ export function CopilotoPage() {
             </motion.p>
             <div className="flex flex-wrap gap-2 pt-1">
               {[
-                { id: 'chat', label: 'Chat & Voz', bg: 'from-[#501228] to-[#9F1239]' },
-                { id: 'calculador', label: 'Calculador Térmico', bg: 'from-amber-600 to-orange-500' },
-                { id: 'detector', label: 'Detector Visual IA', bg: 'from-emerald-600 to-teal-500' }
+                { id: 'chat', label: 'Chat & Voz', bg: 'from-[#501228] to-[#89284B]' },
+                { id: 'calculador', label: 'Calculador Térmico', bg: 'from-[#6E1E3A] to-[#B8325E]' },
+                { id: 'detector', label: 'Detector Visual IA', bg: 'from-emerald-700 to-emerald-600' }
               ].map((b, i) => (
                 <motion.button
                   key={b.id}
