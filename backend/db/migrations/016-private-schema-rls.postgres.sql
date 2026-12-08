@@ -14,6 +14,18 @@ CREATE TABLE IF NOT EXISTS app_private.rag_documents (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS app_private.revoked_tokens (
+    jti VARCHAR(128) PRIMARY KEY,
+    expires_at TIMESTAMP NULL,
+    revoked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS app_private.revoked_user_access (
+    user_id VARCHAR(64) PRIMARY KEY,
+    revoked_before_ms BIGINT NOT NULL,
+    revoked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 ALTER TABLE app_private.game_reward_daily_claims ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS game_reward_daily_claims_backend_access ON app_private.game_reward_daily_claims;
 CREATE POLICY game_reward_daily_claims_backend_access
