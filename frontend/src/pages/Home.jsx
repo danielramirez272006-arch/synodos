@@ -161,15 +161,15 @@ export function Home() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 relative z-10">
           <div>
             <span
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#501228] via-[#9F1239] to-[#D97706] shadow-sm mb-2"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#501228] via-[#6E1E3A] to-[#89284B] shadow-sm mb-2"
               style={{ color: '#FFFFFF' }}
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5 text-[#F27B91]" />
               Experiencia Visual Costa Rica
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight">
               Vive la ciudad con{' '}
-              <span className="synodos-gradient-text">energía pet-friendly</span>
+              <span className="text-[#F27B91]">energía pet-friendly</span>
             </h2>
           </div>
           <Link
@@ -187,7 +187,7 @@ export function Home() {
             {
               img: '/imagenes/experiencia-terrazas.svg',
               badge: 'Terrazas & Café',
-              badgeBg: 'from-rose-600 to-amber-500',
+              badgeBg: 'from-[#501228] to-[#89284B]',
               titulo: 'Cafeterías y Patios al Sol',
               desc: 'Descubre espacios con sombra, hidratación y ambiente acústico agradable para disfrutar sin estrés.',
               to: '/explorar'
@@ -195,7 +195,7 @@ export function Home() {
             {
               img: '/imagenes/pasaporte-digital-art.svg',
               badge: 'Identidad Digital',
-              badgeBg: 'from-violet-600 to-pink-500',
+              badgeBg: 'from-[#55152D] to-[#B8325E]',
               titulo: 'Pasaporte & Collar QR',
               desc: 'Lleva el carnet de vacunación, alergias y placa QR inteligente de tu mascota siempre a mano.',
               to: isLoggedIn ? '/usuario?tab=mascota' : '/acceso'
@@ -203,7 +203,7 @@ export function Home() {
             {
               img: '/imagenes/comunidad-gam-vibe.svg',
               badge: 'Ruta Nocturna GAM',
-              badgeBg: 'from-emerald-600 to-orange-500',
+              badgeBg: 'from-[#111827] to-[#501228]',
               titulo: 'Atardeceres en Escalante',
               desc: 'Planes sociales, clima en vivo y locales verificados por sus propios dueños en todo el GAM.',
               to: '/mapa'
@@ -259,40 +259,40 @@ export function Home() {
       </Suspense>
       <CopilotoBruno />
 
-      {/* 5. BANNER CTA COMPACTO */}
-      <section className="py-10 relative overflow-hidden">
+      {/* 5. BANNER CTA COMPACTO Y RESPONSIVO */}
+      <section className="py-8 sm:py-10 relative overflow-hidden">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
-          <div className="gotox-banner-cta relative rounded-3xl p-7 sm:p-10 overflow-hidden shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6 text-left">
+          <div className="gotox-banner-cta relative rounded-3xl p-5 sm:p-8 lg:p-10 overflow-hidden shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-left">
             <div className="max-w-xl space-y-2.5">
               <span className="cta-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                {t('homeExt.ctaBadge')}
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                <span>{t('homeExt.ctaBadge')}</span>
               </span>
-              <h2 className="cta-titulo font-serif text-2xl sm:text-3xl font-bold tracking-tight">
+              <h2 className="cta-titulo font-serif text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight leading-snug">
                 {t('homeExt.ctaTitulo')}
               </h2>
-              <p className="cta-subtitulo text-sm leading-relaxed">
+              <p className="cta-subtitulo text-xs sm:text-sm leading-relaxed">
                 {t('homeExt.ctaSubtitulo')}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Button
-                variant="primary"
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 w-full lg:w-auto">
+              <button
+                type="button"
                 onClick={() => navigate(isLoggedIn ? '/usuario?tab=restaurante' : '/acceso')}
-                className="bg-white/10 hover:bg-white/20 text-white border border-white/25 px-5 py-3 rounded-2xl"
+                className="cta-btn-secondary h-11 px-5 rounded-2xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-all active:scale-[0.98] shadow-sm w-full sm:w-auto"
               >
-                <Store className="w-4 h-4 mr-1.5" />
+                <Store className="w-4 h-4 shrink-0" />
                 <span>{isLoggedIn ? 'Mi Restaurante' : '¿Tienes un restaurante?'}</span>
-              </Button>
-              <Button
-                variant="primary"
+              </button>
+              <button
+                type="button"
                 onClick={() => navigate(isLoggedIn ? '/mi-espacio' : '/acceso')}
-                className="bg-[#55152D] hover:bg-[#6E1E3A] text-white px-6 py-3 rounded-2xl"
+                className="cta-btn-primary h-11 px-6 rounded-2xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-all active:scale-[0.98] shadow-md w-full sm:w-auto"
               >
                 <span>{isLoggedIn ? 'Ir a Mi Espacio' : 'Crear cuenta gratis'}</span>
-                <ArrowRight className="w-4 h-4 ml-1.5" />
-              </Button>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </button>
             </div>
           </div>
         </div>

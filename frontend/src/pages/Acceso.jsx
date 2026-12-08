@@ -163,10 +163,6 @@ export function Acceso() {
       err.claveLogin = t('accesoExt.errIngresaClave');
       faltantes.push('Contraseña');
     }
-    if (!aceptaTerminosPrivacidad) {
-      err.aceptaTerminosPrivacidad = t('accesoExt.errAceptarTerminos');
-      faltantes.push('Aceptar términos y condiciones');
-    }
     setErrores(err);
     if (faltantes.length > 0) {
       setErrorBackend(`Falta información necesaria: ${faltantes.join(', ')}.`);
@@ -387,9 +383,9 @@ export function Acceso() {
   };
 
   const handleGoogleCredential = React.useCallback(async (credential) => {
-    if (!aceptaTerminosPrivacidad) {
+    if (modo === 'registro' && !aceptaTerminosPrivacidad) {
       setErrores((prev) => ({ ...prev, aceptaTerminosPrivacidad: t('accesoExt.errAceptarTerminos') }));
-      setErrorBackend('Debes aceptar los Términos, Condiciones y Política de Privacidad antes de iniciar sesión con Google.');
+      setErrorBackend('Debes aceptar los Términos, Condiciones y Política de Privacidad antes de registrarte con Google.');
       return;
     }
     setErrorBackend('');
@@ -415,7 +411,7 @@ export function Acceso() {
       setCargando(false);
       setErrorBackend(err?.message || 'No se pudo iniciar sesión con Google.');
     }
-  }, [aceptaTerminosPrivacidad, loginConGoogle, t]);
+  }, [aceptaTerminosPrivacidad, loginConGoogle, modo, t]);
 
   const mascotaPreview =
     modo === 'registro'
@@ -540,8 +536,8 @@ export function Acceso() {
               </button>
             </div>
 
-            {/* Aceptación obligatoria de Términos y Condiciones (aplica a Login, Registro y Google) */}
-            {modo !== 'recuperar' && (
+            {/* Aceptación obligatoria de Términos y Condiciones (solo al registrarse) */}
+            {modo === 'registro' && (
               <div
                 className={`p-3.5 rounded-2xl border space-y-1.5 ${
                   errores.aceptaTerminosPrivacidad
@@ -597,14 +593,14 @@ export function Acceso() {
                 esClaro={esClaro}
                 esMorado={esMorado}
                 disabled={cargando}
-                requiresTerms={!aceptaTerminosPrivacidad}
+                requiresTerms={modo === 'registro' && !aceptaTerminosPrivacidad}
                 onRequireTerms={() => {
                   setErrores((prev) => ({
                     ...prev,
                     aceptaTerminosPrivacidad: t('accesoExt.errAceptarTerminos')
                   }));
                   setErrorBackend(
-                    'Debes aceptar los Términos, Condiciones y Política de Privacidad antes de continuar con Google.'
+                    'Debes aceptar los Términos, Condiciones y Política de Privacidad antes de registrarte con Google.'
                   );
                 }}
               />

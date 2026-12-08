@@ -848,7 +848,7 @@ export function MapaPage() {
               {/* Barra superior decorativa con identidad de color */}
               <div
                 aria-hidden="true"
-                className="absolute top-0 inset-x-10 h-1.5 rounded-b-full bg-gradient-to-r from-[#501228] via-[#F27B91] to-amber-500"
+                className="absolute top-0 inset-x-10 h-1 rounded-b-full bg-gradient-to-r from-[#501228] via-[#89284B] to-[#F27B91]"
               />
               {/* Acentos geométricos en las esquinas de la barra lateral */}
               <div
@@ -902,8 +902,8 @@ export function MapaPage() {
               esEscritorio
                 ? `h-full rounded-[2.2rem] p-2 border-2 overflow-hidden shadow-[0_22px_55px_-12px_rgba(80,18,40,0.25)] ${
                     tokens.esClaro
-                      ? 'bg-gradient-to-br from-[#501228]/15 via-[#FDF2F4] to-amber-500/15 border-[#501228]/25'
-                      : 'bg-gradient-to-br from-[#501228]/55 via-[#1A1017] to-emerald-950/50 border-[#F27B91]/40'
+                      ? 'bg-gradient-to-br from-[#501228]/10 via-[#FDF2F4] to-[#F27B91]/15 border-[#501228]/25'
+                      : 'bg-gradient-to-br from-[#501228]/45 via-[#1A1017] to-[#111827] border-[#F27B91]/35'
                   }`
                 : 'w-full overflow-hidden'
             }`}
@@ -927,41 +927,41 @@ export function MapaPage() {
                 className="pointer-events-none absolute top-2 left-2 w-14 h-14 border-t-[3.5px] border-l-[3.5px] border-[#501228] dark:border-[#F27B91] rounded-tl-2xl z-[450] opacity-85"
               />
 
-              {/* 2. Esquina Superior Derecha: Escuadra + Halo Ámbar/Vino */}
+              {/* 2. Esquina Superior Derecha: Escuadra + Halo Rosa/Vino */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute top-0 right-0 w-44 h-44 z-[420]"
                 style={{
                   background:
-                    'radial-gradient(circle at 100% 0%, rgba(245, 158, 11, 0.28) 0%, rgba(138, 35, 72, 0.14) 48%, transparent 72%)'
+                    'radial-gradient(circle at 100% 0%, rgba(242, 123, 145, 0.24) 0%, rgba(85, 21, 45, 0.14) 48%, transparent 72%)'
                 }}
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute top-2 right-2 w-14 h-14 border-t-[3.5px] border-r-[3.5px] border-[#8A2348] dark:border-amber-400 rounded-tr-2xl z-[450] opacity-85"
+                className="pointer-events-none absolute top-2 right-2 w-14 h-14 border-t-[3.5px] border-r-[3.5px] border-[#8A2348] dark:border-[#F27B91] rounded-tr-2xl z-[450] opacity-85"
               />
 
-              {/* 3. Esquina Inferior Izquierda: Escuadra + Halo Esmeralda/Bosque */}
+              {/* 3. Esquina Inferior Izquierda: Escuadra + Halo Vino/Rosa */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute bottom-0 left-0 w-48 h-40 z-[420]"
                 style={{
                   background:
-                    'radial-gradient(circle at 0% 100%, rgba(16, 185, 129, 0.28) 0%, rgba(80, 18, 40, 0.12) 50%, transparent 75%)'
+                    'radial-gradient(circle at 0% 100%, rgba(85, 21, 45, 0.24) 0%, rgba(242, 123, 145, 0.10) 50%, transparent 75%)'
                 }}
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-2 left-2 w-14 h-14 border-b-[3.5px] border-l-[3.5px] border-emerald-600 dark:border-emerald-400 rounded-bl-2xl z-[450] opacity-85"
+                className="pointer-events-none absolute bottom-2 left-2 w-14 h-14 border-b-[3.5px] border-l-[3.5px] border-[#501228] dark:border-[#F27B91] rounded-bl-2xl z-[450] opacity-85"
               />
 
-              {/* 4. Esquina Inferior Derecha: Escuadra + Halo Vino/Cielo */}
+              {/* 4. Esquina Inferior Derecha: Escuadra + Halo Vino */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute bottom-0 right-0 w-48 h-40 z-[420]"
                 style={{
                   background:
-                    'radial-gradient(circle at 100% 100%, rgba(138, 35, 72, 0.34) 0%, rgba(14, 165, 233, 0.14) 48%, transparent 75%)'
+                    'radial-gradient(circle at 100% 100%, rgba(138, 35, 72, 0.28) 0%, rgba(242, 123, 145, 0.12) 48%, transparent 75%)'
                 }}
               />
               <div
@@ -972,11 +972,11 @@ export function MapaPage() {
               {/* Crestón Superior e Inferior de Color Synodos */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1.5 rounded-b-full bg-gradient-to-r from-[#501228] via-[#F27B91] to-amber-500 shadow-md z-[450]"
+                className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1 rounded-b-full bg-gradient-to-r from-[#501228] via-[#89284B] to-[#F27B91] shadow-md z-[450]"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-40 h-1.5 rounded-t-full bg-gradient-to-r from-emerald-500 via-[#F27B91] to-[#501228] shadow-md z-[450]"
+                className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-40 h-1 rounded-t-full bg-gradient-to-r from-[#F27B91] via-[#89284B] to-[#501228] shadow-md z-[450]"
               />
 
               {/* Controles Superiores Izquierda: Navegación GPS + Buscar en esta zona + Capas independientes */}

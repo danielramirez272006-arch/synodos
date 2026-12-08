@@ -148,11 +148,11 @@ export function ScrollCompanion() {
           scaleX: prefersReducedMotion ? scrollYProgress : scaleX,
           transformOrigin: '0%'
         }}
-        className="fixed top-0 left-0 right-0 h-[3px] z-[9999] pointer-events-none bg-gradient-to-r from-[#501228] via-[#22D3EE] to-[#F27B91]"
+        className="fixed top-0 left-0 right-0 h-[3px] z-[9999] pointer-events-none bg-gradient-to-r from-[#501228] via-[#89284B] to-[#F27B91]"
       />
 
-      {/* 2. Dock Flotante Unificado (alineado limpiamente sobre la píldora de Accesibilidad) */}
-      <div className="fixed bottom-[4.35rem] right-4 z-[9980] flex flex-col items-end gap-2">
+      {/* 2. Dock Flotante Unificado (en móvil abajo a la derecha sin tapar la barra; en escritorio sobre Accesibilidad) */}
+      <div className="fixed bottom-3 right-3 md:bottom-[4.35rem] md:right-4 z-[9980] flex flex-col items-end gap-2">
         {/* Burbuja interactiva de ARGOS adaptada al tema activo */}
         <AnimatePresence>
           {!ocultarArgosFlotante && burbujaArgosAbierta && (

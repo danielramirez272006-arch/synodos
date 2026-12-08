@@ -1128,51 +1128,7 @@ export function Argos3D({
     st.gazeX = nx;
     st.gazeY = -ny;
 
-    // Si está hablando activamente desde el botón Hablar o Bailar, mantenemos ese gesto mientras te sigue con la mirada
-    if (
-      !st.spinning &&
-      !st.jumping &&
-      Math.abs(st.mood - 7.0) > 0.4 &&
-      !(Math.abs(st.mood - 6.0) < 0.4 && Date.now() < st.talkUntil)
-    ) {
-      if (ny < -0.35 && Math.abs(nx) < 0.32) {
-        st.mood = 5.0;
-        st.targetTilt = nx * 0.55;
-        st.targetWave = 0.35;
-        if (gestoActivo !== 'carinoso') {
-          setGestoActivo('carinoso');
-          impulsarSquash(0.55);
-          mostrarBurbuja('💖', '¡Mimos!', 1100);
-        }
-      } else if (ny < -0.18 && Math.abs(nx) >= 0.32) {
-        st.mood = 3.0;
-        st.targetTilt = nx >= 0 ? 1.0 : -1.0;
-        st.targetWave = 0.15;
-        if (gestoActivo !== 'curioso') {
-          setGestoActivo('curioso');
-          impulsarSquash(0.5);
-          mostrarBurbuja('🤔', '¿Mmm?', 900);
-        }
-      } else if (Math.abs(nx) > 0.36) {
-        st.mood = 1.0;
-        st.targetWave = 1;
-        st.targetTilt = -nx * 0.4;
-        if (gestoActivo !== 'saludar') {
-          setGestoActivo('saludar');
-          impulsarSquash(0.5);
-          mostrarBurbuja('👋', '¡Hola!', 1100);
-        }
-      } else {
-        st.mood = 2.0;
-        st.targetWave = 1;
-        st.targetTilt = 0;
-        if (gestoActivo !== 'emocionado') {
-          setGestoActivo('emocionado');
-          impulsarSquash(0.65);
-          mostrarBurbuja('✨', '¡Qué alegría!', 1200);
-        }
-      }
-    }
+    // Solo seguimiento visual con la mirada al mover el cursor; los botones de gesto solo se activan al presionarlos
   };
 
   const handlePointerLeave = () => {
@@ -1183,16 +1139,10 @@ export function Argos3D({
     st.targetPitch = 0;
     st.gazeX = 0;
     st.gazeY = 0;
-    st.targetWave = 0;
-    st.targetTilt = 0;
     if (Date.now() >= st.talkUntil) {
       setBurbujaGesto(null);
     }
-    if (Math.abs(st.mood - 4.0) > 0.4 && Math.abs(st.mood - 7.0) > 0.4) {
-      st.mood = 0.0;
-      setGestoActivo('feliz');
-    }
-    setEtiquetaEstado('Pasa el cursor sobre ARGOS • Hazlo hablar o bailar • Arrastra 360°');
+    setEtiquetaEstado('Pasa el cursor sobre ARGOS • Presiona un gesto para interactuar • Arrastra 360°');
   };
 
   return (
