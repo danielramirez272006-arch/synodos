@@ -143,7 +143,10 @@ class PetVerificationService {
   async confirmVerification(placeId, payload = {}, actorUserId = 'usr_admin_1', req = null) {
     const place = await this._requirePlace(placeId);
     const current = petCompatibilityService.extractInternalPolicy(place);
-    const accessStatus = payload.access_status || (current.access_status !== 'unknown' ? current.access_status : 'allowed');
+    const accessStatus = String(payload.access_status || current.access_status || '').trim();
+    if (!['allowed', 'not_allowed'].includes(accessStatus)) {
+      throw makeErr('ACCESS_STATUS_REQUIRED', "access_status debe ser 'allowed' o 'not_allowed' para confirmar la política");
+    }
 
     if (payload.resolve_conflicts) {
       await execute(
@@ -510,6 +513,7 @@ class PetVerificationService {
         place_canton: row.place_canton || null,
         verified_by_admin: Boolean(row.verified_by_admin),
         payload,
+        details: payload,
         evidences: evidenceByPlace.get(row.place_id) || [],
         created_at: row.created_at,
       };
@@ -523,6 +527,8 @@ class PetVerificationService {
         confirmation_expiring: items.filter((i) => i.event_type === 'confirmation_expiring').length,
       },
       items,
+      // Compatibilidad con el panel administrativo, que consume la cola como `events`.
+      events: items,
     };
   }
 
