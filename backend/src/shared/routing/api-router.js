@@ -1423,7 +1423,7 @@ router.use('/auth', require('../../modules/auth').authRoutes);
 router.post(
   '/incidents',
   rateLimiter.publicIncidentLimiter,
-  authenticateOptional,
+  requireAuth,
   (req, res, next) => incidentsController.createPublic(req, res, next)
 );
 router.use('/events', require('../../modules/events').eventsRoutes);

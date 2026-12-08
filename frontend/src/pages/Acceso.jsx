@@ -141,7 +141,11 @@ export function Acceso() {
     }
 
     if (role === 'business_owner') {
-      navigate('/usuario?tab=restaurante', { replace: true });
+      const destinoNegocio =
+        rutaDestino && rutaDestino !== '/acceso'
+          ? rutaDestino
+          : '/usuario?tab=restaurante';
+      navigate(destinoNegocio, { replace: true });
       return;
     }
 

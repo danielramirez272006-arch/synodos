@@ -99,7 +99,7 @@ export function ReportarIncidenciaPage() {
             {error && <p role="alert" className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-300">{error}</p>}
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-current/10 pt-4">
-              <p className="text-xs opacity-60">{tl("No incluyas información personal. El reporte solo será visible para el equipo administrativo.")}</p>
+              <p className="text-xs opacity-60">{tl('Para reportar una incidencia necesitas una cuenta e iniciar sesión. No incluyas datos personales en la descripción.')}</p>
               <Button type="submit" variant="primary" icon={Send} disabled={enviando}>
                 {enviando ? tl('Enviando…') : tl('Enviar reporte')}
               </Button>

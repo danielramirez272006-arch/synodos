@@ -425,8 +425,9 @@ module.exports = {
     "/incidents": {
       post: {
         tags: ["Auditoría y Administración"],
-        summary: "Enviar un reporte público de incidencia urbana",
-        description: "Acepta reportes anónimos o con sesión. Los reportes quedan pendientes y con gravedad media para revisión administrativa. Límite: 5 envíos por IP cada 10 minutos.",
+        summary: "Enviar un reporte de incidencia urbana (requiere cuenta y sesión)",
+        description: "Requiere una cuenta autenticada. Los reportes quedan pendientes, asociados a la cuenta y con gravedad media para revisión administrativa. Límite: 5 envíos por IP cada 10 minutos.",
+        security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
           content: {
@@ -448,6 +449,7 @@ module.exports = {
         responses: {
           "201": { description: "Reporte aceptado para revisión" },
           "400": { description: "Datos inválidos" },
+          "401": { description: "Se requiere una cuenta autenticada" },
           "429": { description: "Se alcanzó el límite de reportes" }
         }
       }
