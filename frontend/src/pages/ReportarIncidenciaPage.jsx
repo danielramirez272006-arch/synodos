@@ -11,16 +11,16 @@ export function ReportarIncidenciaPage() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
-  const [reporteId, setReporteId] = useState('');
+  const [reporteEnviado, setReporteEnviado] = useState(false);
 
   const submit = async (event) => {
     event.preventDefault();
     setEnviando(true);
     setError('');
-    setReporteId('');
+    setReporteEnviado(false);
     try {
-      const result = await api.post('/incidents', form);
-      setReporteId(result?.id || 'recibido');
+      await api.post('/incidents', form);
+      setReporteEnviado(true);
       setForm(INITIAL_FORM);
     } catch (err) {
       setError(err?.message || 'No se pudo enviar el reporte. Intenta de nuevo más tarde.');
@@ -40,16 +40,16 @@ export function ReportarIncidenciaPage() {
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold">Reportar una incidencia urbana</h1>
           <p className="max-w-2xl text-sm opacity-70">
-            Avísanos sobre un problema que afecte a tu comunidad en la GAM. El equipo revisará el reporte antes de publicarlo o marcarlo como atendido.
+            Avísanos sobre un problema que afecte a tu comunidad en la GAM. El equipo administrativo revisará cada reporte; por ahora, los reportes no se muestran públicamente.
           </p>
         </div>
 
-        {reporteId && (
+        {reporteEnviado && (
           <div role="status" className="flex gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-300">
             <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
             <div>
               <p className="font-bold">Reporte enviado para revisión.</p>
-              <p className="text-xs opacity-80">{reporteId !== 'recibido' ? `Número de referencia: ${reporteId}` : 'Gracias por ayudar a mejorar tu comunidad.'}</p>
+              <p className="text-xs opacity-80">Gracias por ayudar a mejorar tu comunidad. No hay consulta pública del estado del reporte por ahora.</p>
             </div>
           </div>
         )}
@@ -96,7 +96,7 @@ export function ReportarIncidenciaPage() {
             {error && <p role="alert" className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-300">{error}</p>}
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-current/10 pt-4">
-              <p className="text-xs opacity-60">No incluyas información personal. Los reportes se revisan antes de mostrarse públicamente.</p>
+              <p className="text-xs opacity-60">No incluyas información personal. El reporte solo será visible para el equipo administrativo.</p>
               <Button type="submit" variant="primary" icon={Send} disabled={enviando}>
                 {enviando ? 'Enviando…' : 'Enviar reporte'}
               </Button>
