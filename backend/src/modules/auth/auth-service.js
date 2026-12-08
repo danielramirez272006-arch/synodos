@@ -1040,7 +1040,7 @@ class AuthService {
 
     const authHeader = req?.headers?.authorization || req?.headers?.Authorization;
     if (authHeader) {
-      revokeAccessToken(authHeader);
+      await revokeAccessToken(authHeader);
     }
 
     if (req?.user?.id) {

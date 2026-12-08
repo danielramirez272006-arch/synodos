@@ -10,41 +10,51 @@ const revokedTokenIds = new Set();
 const revokedUsersCutoffMs = new Map();
 let lastTokenIssuedMs = 0;
 let revokedTableReady = false;
+let revokedTablePromise = null;
 
 async function ensureRevokedTokensTable() {
   if (revokedTableReady) return;
-  await execute(`
-    CREATE TABLE IF NOT EXISTS revoked_tokens (
-      jti VARCHAR(128) PRIMARY KEY,
-      expires_at TIMESTAMP NULL,
-      revoked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )
-  `).catch(() => {});
-  await execute(`
-    CREATE TABLE IF NOT EXISTS revoked_user_access (
-      user_id VARCHAR(64) PRIMARY KEY,
-      revoked_before_ms BIGINT NOT NULL,
-      revoked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )
-  `).catch(() => {});
-  revokedTableReady = true;
+  if (!revokedTablePromise) {
+    revokedTablePromise = (async () => {
+      await execute(`
+        CREATE TABLE IF NOT EXISTS revoked_tokens (
+          jti VARCHAR(128) PRIMARY KEY,
+          expires_at TIMESTAMP NULL,
+          revoked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+      `);
+      await execute(`
+        CREATE TABLE IF NOT EXISTS revoked_user_access (
+          user_id VARCHAR(64) PRIMARY KEY,
+          revoked_before_ms BIGINT NOT NULL,
+          revoked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+      `);
+      revokedTableReady = true;
+    })().catch((err) => {
+      revokedTablePromise = null;
+      throw err;
+    });
+  }
+  await revokedTablePromise;
 }
 
 async function hydrateRevokedTokensFromDb() {
   try {
     await ensureRevokedTokensTable();
     const nowSql = new Date().toISOString().replace('T', ' ').slice(0, 19);
-    await execute('DELETE FROM revoked_tokens WHERE expires_at IS NOT NULL AND expires_at < ?', [nowSql]).catch(() => {});
-    const rows = await query('SELECT jti FROM revoked_tokens').catch(() => []);
+    await execute('DELETE FROM revoked_tokens WHERE expires_at IS NOT NULL AND expires_at < ?', [nowSql]);
+    const rows = await query('SELECT jti FROM revoked_tokens');
     for (const row of rows || []) {
       if (row?.jti) revokedTokenIds.add(String(row.jti));
     }
-    const userRows = await query('SELECT user_id, revoked_before_ms FROM revoked_user_access').catch(() => []);
+    const userRows = await query('SELECT user_id, revoked_before_ms FROM revoked_user_access');
     for (const row of userRows || []) {
       if (row?.user_id) revokedUsersCutoffMs.set(String(row.user_id), Number(row.revoked_before_ms));
     }
     return { hydrated: (rows || []).length, revoked_users: (userRows || []).length };
-  } catch {
+  } catch (err) {
+    if (env.isProd) throw err;
     return { hydrated: 0 };
   }
 }
@@ -55,37 +65,62 @@ function nextMonotonicMs() {
   return lastTokenIssuedMs;
 }
 
-function revokeAccessToken(rawTokenOrJti) {
+function getRevocationData(rawTokenOrJti) {
   if (!rawTokenOrJti) return false;
   const clean = String(rawTokenOrJti).replace(/^Bearer\s+/i, '').trim();
   if (!clean) return false;
 
-  revokedTokenIds.add(clean);
   let jtiKey = clean.length <= 120 ? clean : crypto.createHash('sha256').update(clean).digest('hex');
   let expiresAtSql = null;
+  let tokenId = null;
 
   try {
     const decoded = jwt.decode(clean);
     if (decoded?.jti) {
-      revokedTokenIds.add(decoded.jti);
-      jtiKey = String(decoded.jti);
+      tokenId = String(decoded.jti);
+      jtiKey = tokenId;
     }
     if (decoded?.exp) {
       expiresAtSql = new Date(Number(decoded.exp) * 1000).toISOString().replace('T', ' ').slice(0, 19);
     }
   } catch {}
 
-  // Persistencia asíncrona en BD (no bloquea el flujo de respuesta)
-  ensureRevokedTokensTable()
-    .then(() =>
-      execute(
-        'INSERT INTO revoked_tokens (jti, expires_at) VALUES (?, ?) ON CONFLICT (jti) DO NOTHING',
-        [jtiKey, expiresAtSql]
-      )
-    )
-    .catch(() => {});
+  return { clean, jtiKey, tokenId, expiresAtSql };
+}
 
+async function revokeAccessToken(rawTokenOrJti) {
+  const data = getRevocationData(rawTokenOrJti);
+  if (!data) return false;
+  revokedTokenIds.add(data.clean);
+  if (data.tokenId) revokedTokenIds.add(data.tokenId);
+  try {
+    await ensureRevokedTokensTable();
+    const sql = getDialect() === 'mysql'
+      ? 'INSERT IGNORE INTO revoked_tokens (jti, expires_at) VALUES (?, ?)'
+      : 'INSERT INTO revoked_tokens (jti, expires_at) VALUES (?, ?) ON CONFLICT (jti) DO NOTHING';
+    await execute(sql, [data.jtiKey, data.expiresAtSql]);
+  } catch (err) {
+    if (env.isProd) throw err;
+    console.warn('[Auth] No se pudo persistir la revocación del token:', err.message);
+  }
   return true;
+}
+
+async function isAccessTokenRevoked(rawTokenOrJti) {
+  const data = getRevocationData(rawTokenOrJti);
+  if (!data) return false;
+  if (revokedTokenIds.has(data.clean) || (data.tokenId && revokedTokenIds.has(data.tokenId))) return true;
+  try {
+    await ensureRevokedTokensTable();
+    const rows = await query('SELECT jti FROM revoked_tokens WHERE jti = ?', [data.jtiKey]);
+    if (!rows?.length) return false;
+    revokedTokenIds.add(data.clean);
+    if (data.tokenId) revokedTokenIds.add(data.tokenId);
+    return true;
+  } catch (err) {
+    if (env.isProd) throw err;
+    return false;
+  }
 }
 
 async function isUserAccessTokenRevoked(userId, issuedAtMs) {
@@ -234,7 +269,8 @@ function requireAuth(req, res, next) {
         return unauthorized(res, 'La cuenta ya no está activa');
       }
       const tokenIssuedMs = Number(req.user.issued_at_ms) || (Number(req.user.iat) * 1000) || 0;
-      if (await isUserAccessTokenRevoked(req.user.id, tokenIssuedMs)) {
+      if (await isAccessTokenRevoked(req.headers.authorization || req.headers.Authorization) ||
+          await isUserAccessTokenRevoked(req.user.id, tokenIssuedMs)) {
         recordSecurityIncident({
           req,
           user: req.user,
@@ -307,6 +343,7 @@ module.exports = {
   requirePermission,
   requireAdmin: requireRole(['admin']),
   revokeAccessToken,
+  isAccessTokenRevoked,
   revokeAllUserAccessTokens,
   isUserAccessTokenRevoked,
   hydrateRevokedTokensFromDb,
