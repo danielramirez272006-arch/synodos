@@ -916,13 +916,23 @@ export function Argos3D({
     const t0 = performance.now();
     let prev = t0;
     let lastFrameAt = 0;
-    const frameIntervalMs = 1000 / 30;
+    const frameIntervalActiveMs = 1000 / 30;
+    const frameIntervalIdleMs = 1000 / 12;
+    const activeWindowMs = 2500;
 
     const frame = (now) => {
       if (!visible || document.hidden) {
         rafId = 0;
         return;
       }
+      const st = animRef.current;
+      const nowMs = Date.now();
+      const isSpeakingNow = hablandoPropRef.current || nowMs < st.talkUntil;
+      const recentlyInteracted = nowMs - st.lastInteraction < activeWindowMs;
+      const frameIntervalMs = isSpeakingNow || recentlyInteracted || st.jumping || st.spinning
+        ? frameIntervalActiveMs
+        : frameIntervalIdleMs;
+
       if (now - lastFrameAt < frameIntervalMs) {
         rafId = requestAnimationFrame(frame);
         return;
@@ -931,10 +941,6 @@ export function Argos3D({
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
       const elapsed = (now - t0) / 1000;
-      const st = animRef.current;
-      const nowMs = Date.now();
-
-      const isSpeakingNow = hablandoPropRef.current || nowMs < st.talkUntil;
 
       if (
         !isSpeakingNow &&
