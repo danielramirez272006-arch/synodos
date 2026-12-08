@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, MapPin, Send } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { AlertTriangle, CheckCircle2, LogIn, MapPin, Send, UserPlus } from 'lucide-react';
 import { PageWrapper } from '../components/PageWrapper';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { api } from '../shared/services/api-client';
 import { useIdioma } from '../context/IdiomaContext';
+import { useSesion } from '../hooks/useSesion';
 
 const INITIAL_FORM = { type: '', place_name: '', zone: '', description: '', website: '' };
 
 export function ReportarIncidenciaPage() {
   const { tl } = useIdioma();
+  const { isLoggedIn } = useSesion();
   const [form, setForm] = useState(INITIAL_FORM);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
@@ -32,6 +35,48 @@ export function ReportarIncidenciaPage() {
   };
 
   const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
+
+  if (!isLoggedIn) {
+    const accessState = { from: '/reportar-incidencia' };
+
+    return (
+      <PageWrapper className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div className="space-y-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-600 dark:text-rose-300">
+              <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+              {tl('Reporte comunitario')}
+            </div>
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold">{tl('Reportar una incidencia urbana')}</h1>
+          </div>
+
+          <Card className="p-6 sm:p-8">
+            <div className="mx-auto max-w-xl space-y-5 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-300">
+                <LogIn className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <div className="space-y-2">
+                <h2 className="font-serif text-2xl font-bold">{tl('¿Quieres enviar un reporte?')}</h2>
+                <p className="text-sm opacity-70">{tl('Inicia sesión o crea una cuenta para continuar. Al terminar, volverás aquí para completar y enviar tu reporte.')}</p>
+              </div>
+              <div className="flex flex-col justify-center gap-3 sm:flex-row">
+                <Link to="/acceso" state={accessState}>
+                  <Button type="button" variant="primary" icon={LogIn} className="w-full justify-center sm:w-auto">
+                    {tl('Iniciar sesión')}
+                  </Button>
+                </Link>
+                <Link to="/acceso" state={{ ...accessState, modo: 'registro' }}>
+                  <Button type="button" variant="secondary" icon={UserPlus} className="w-full justify-center sm:w-auto">
+                    {tl('Crear cuenta')}
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </PageWrapper>
+    );
+  }
 
   return (
     <PageWrapper className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
@@ -99,7 +144,7 @@ export function ReportarIncidenciaPage() {
             {error && <p role="alert" className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-300">{error}</p>}
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-current/10 pt-4">
-              <p className="text-xs opacity-60">{tl('Para reportar una incidencia necesitas una cuenta e iniciar sesión. No incluyas datos personales en la descripción.')}</p>
+              <p className="text-xs opacity-60">{tl('No incluyas información personal. El reporte solo será visible para el equipo administrativo.')}</p>
               <Button type="submit" variant="primary" icon={Send} disabled={enviando}>
                 {enviando ? tl('Enviando…') : tl('Enviar reporte')}
               </Button>

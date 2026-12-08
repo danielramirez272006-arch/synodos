@@ -59,7 +59,7 @@ export function AnimatedRoutes() {
         <Route path="/copiloto" element={<CopilotoPage />} />
         <Route path="/minijuego" element={<MinijuegoPage />} />
         <Route path="/nosotros" element={<Nosotros />} />
-        <Route path="/reportar-incidencia" element={<RutaPrivada><ReportarIncidenciaPage /></RutaPrivada>} />
+        <Route path="/reportar-incidencia" element={<ReportarIncidenciaPage />} />
         <Route path="/terminos" element={<TerminosCondiciones />} />
         <Route path="/acceso" element={<Acceso />} />
 
