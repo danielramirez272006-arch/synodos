@@ -12,9 +12,9 @@ import {
   Navigation,
   Store
 } from 'lucide-react';
-import { TelemetriaHero } from '../components/TelemetriaHero';
-import { BuscadorIARestaurantes } from '../components/BuscadorIARestaurantes';
-import { CopilotoBruno } from '../components/CopilotoBruno';
+const TelemetriaHero = lazy(() => import('../components/TelemetriaHero').then((m) => ({ default: m.TelemetriaHero })));
+const BuscadorIARestaurantes = lazy(() => import('../components/BuscadorIARestaurantes').then((m) => ({ default: m.BuscadorIARestaurantes })));
+const CopilotoBruno = lazy(() => import('../components/CopilotoBruno').then((m) => ({ default: m.CopilotoBruno })));
 const RuletaVideos = lazy(() => import('../components/RuletaVideos').then((m) => ({ default: m.RuletaVideos })));
 import { PageWrapper } from '../components/PageWrapper';
 import { Button } from '../components/ui/Button';
@@ -80,11 +80,15 @@ export function Home() {
   return (
     <PageWrapper className="space-y-0 pb-20">
       {/* 1. HERO CON TELEMETRÍA EN VIVO (ASFALTO Y CLIMA GAM) */}
-      <TelemetriaHero />
+      <Suspense fallback={<div className="h-72 animate-pulse rounded-3xl bg-current/5" />}>
+        <TelemetriaHero />
+      </Suspense>
 
       {/* 2. BUSCADOR IA DE RESTAURANTES PROTAGONISTA */}
       <section className="max-w-[1240px] mx-auto px-4 sm:px-6 -mt-4 pb-10 relative z-10">
-        <BuscadorIARestaurantes />
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-current/5" />}>
+          <BuscadorIARestaurantes />
+        </Suspense>
       </section>
 
       {/* 3. BENTO GRID: LAS 4 HERRAMIENTAS ESTRELLA DE SYNODOS */}
@@ -259,7 +263,9 @@ export function Home() {
       <Suspense fallback={<div className="h-80 rounded-3xl bg-white/5 animate-pulse" />}>
         <RuletaVideos />
       </Suspense>
-      <CopilotoBruno />
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-current/5" />}>
+        <CopilotoBruno />
+      </Suspense>
 
       {/* 5. BANNER CTA COMPACTO Y RESPONSIVO */}
       <section className="py-8 sm:py-10 relative overflow-hidden">

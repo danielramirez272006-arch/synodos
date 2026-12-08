@@ -8,14 +8,91 @@ const deepSeekClient = require('../../shared/config/deepseek-config');
 const { scheduler } = require('../../autonomous-agents');
 const { success, created, notFound, badRequest } = require('../../shared/utils/http-response');
 const securityAuditService = require('../../shared/services/security-audit-service');
+const hashChainService = require('../../shared/audit/hash-chain-service');
 
 class AdminController {
+  async listPlaces(req, res, next) {
+    try {
+      const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 200, 1), 500);
+      const rows = await query(
+        'SELECT id, name, category, address, district, canton, attributes_metadata FROM places ORDER BY name ASC LIMIT ?',
+        [limit]
+      );
+      const places = (rows || []).map((place) => {
+        let attributes = place.attributes_metadata || {};
+        if (typeof attributes === 'string') {
+          try { attributes = JSON.parse(attributes); } catch { attributes = {}; }
+        }
+        return { ...place, attributes_metadata: attributes };
+      });
+      return success(res, places);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updatePlaceOperationalStatus(req, res, next) {
+    try {
+      const allowedStatuses = ['optimal', 'capacity_alert', 'noise_alert', 'moderate'];
+      const status = req.body?.status;
+      if (!allowedStatuses.includes(status)) {
+        return badRequest(res, `status debe ser uno de: ${allowedStatuses.join(', ')}`);
+      }
+
+      const place = await placesRepository.findById(req.params.id);
+      if (!place) return notFound(res, 'Lugar no encontrado');
+
+      const operationalStatus = {
+        status,
+        updated_at: new Date().toISOString(),
+        updated_by: req.user?.id || null,
+      };
+      const updated = await placesRepository.update(place.id, {
+        attributes_metadata: {
+          ...(place.attributes_metadata || {}),
+          operational_status: operationalStatus,
+        },
+      });
+      if (!updated) return notFound(res, 'Lugar no encontrado');
+      const audit = await hashChainService.recordBlock({
+        recordId: place.id,
+        entityType: 'place_operational_status',
+        action: 'update',
+        actorId: req.user?.id || null,
+        data: { previous: place.attributes_metadata?.operational_status?.status || null, next: status },
+      });
+
+      return success(res, {
+        ...updated,
+        operational_status: operationalStatus,
+        audit_recorded: audit.verified === true,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async patchEvent(req, res, next) {
     try {
-      const { status, start_time, end_time } = req.body;
-      if (!status) return badRequest(res, 'El campo status es requerido');
+      const { status, start_time, end_time } = req.body || {};
+      const allowedStatuses = ['published', 'rescheduled', 'cancelled'];
+      if (!allowedStatuses.includes(status)) {
+        return badRequest(res, `status debe ser uno de: ${allowedStatuses.join(', ')}`);
+      }
 
-      const result = await adminService.updateEventStatus(req.params.id, status, start_time, end_time);
+      let normalizedStart = null;
+      let normalizedEnd = null;
+      if (status === 'rescheduled') {
+        const start = new Date(start_time);
+        const end = new Date(end_time);
+        if (!start_time || !end_time || !Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) {
+          return badRequest(res, 'Para reprogramar indica fechas válidas y una hora de fin posterior al inicio.');
+        }
+        normalizedStart = start.toISOString();
+        normalizedEnd = end.toISOString();
+      }
+
+      const result = await adminService.updateEventStatus(req.params.id, status, normalizedStart, normalizedEnd);
       return success(res, result);
     } catch (err) {
       if (err.message === 'EVENT_NOT_FOUND') return notFound(res, 'Evento no encontrado');
@@ -63,12 +140,14 @@ class AdminController {
 
   async mergePlaces(req, res, next) {
     try {
-      const { primary_id, duplicate_id } = req.body;
+      const { primary_id, duplicate_id } = req.body || {};
       if (!primary_id || !duplicate_id) return badRequest(res, 'primary_id y duplicate_id son requeridos');
 
       const result = await adminService.mergePlaces(primary_id, duplicate_id);
       return success(res, result);
     } catch (err) {
+      if (err.message === 'PLACE_MERGE_INVALID') return badRequest(res, 'Selecciona dos locales distintos para fusionar.');
+      if (err.message === 'PLACE_NOT_FOUND') return notFound(res, 'Uno de los locales no existe.');
       next(err);
     }
   }

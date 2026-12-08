@@ -2,7 +2,6 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LayoutPanel } from '../layouts/LayoutPanel';
 import { PageWrapper } from '../components/PageWrapper';
-import { LOCALES as LOCALES_DATA } from '../data/locales';
 import { UNIDADES_FLOTA } from '../data/flota';
 import { ConsolaIA } from '../components/ConsolaIA';
 import { AdminGobernanzaIA } from '../components/AdminGobernanzaIA';
@@ -80,7 +79,7 @@ const INCIDENT_SEVERITY_LABELS = {
 export function Panel() {
   const navigate = useNavigate();
   const { esClaro, esMorado, esOscuro } = useTema();
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const [tabActiva, setTabActiva] = useState('vitals');
   const [modalConfirmacionAbierto, setModalConfirmacionAbierto] = useState(false);
   const [animandoSalida, setAnimandoSalida] = useState(false);
@@ -88,7 +87,11 @@ export function Panel() {
   const { ajustes, actualizarAjustes, usuario, cerrarSesion, isLoggedIn, esAdmin } = useSesion();
 
   // Estados interactivos administrativos
-  const [locales] = useState(LOCALES_DATA);
+  const [locales, setLocales] = useState([]);
+  const [cargandoLocales, setCargandoLocales] = useState(true);
+  const [errorLocales, setErrorLocales] = useState('');
+  const [estadoLocalActualizando, setEstadoLocalActualizando] = useState('');
+  const [mensajeLocales, setMensajeLocales] = useState('');
   const [localEditandoPolitica, setLocalEditandoPolitica] = useState(null);
   const [usuarios, setUsuarios] = useState([]);
   const [cargandoUsuarios, setCargandoUsuarios] = useState(true);
@@ -112,7 +115,7 @@ export function Panel() {
   // Filtros de locales
   const [busquedaLocal, setBusquedaLocal] = useState('');
   const [filtroEstadoLocal, setFiltroEstadoLocal] = useState('todos');
-  const [ordenCampo, setOrdenCampo] = useState('decibelios');
+  const [ordenCampo, setOrdenCampo] = useState('nombre');
   const [ordenAsc, setOrdenAsc] = useState(true);
 
   // Estado para ajustes
@@ -191,6 +194,42 @@ export function Panel() {
       });
     return () => { activo = false; };
   }, [esAdmin, usuario?.id]);
+  React.useEffect(() => {
+    if (!esAdmin) return undefined;
+    let activo = true;
+    setCargandoLocales(true);
+    setErrorLocales('');
+    api.get('/admin/places?limit=500')
+      .then((places) => {
+        if (!activo) return;
+        const list = Array.isArray(places) ? places : Array.isArray(places?.items) ? places.items : [];
+        const statusLabels = {
+          optimal: 'Óptimo',
+          moderate: 'Moderado',
+          capacity_alert: 'Alerta Aforo',
+          noise_alert: 'Ruido Elevado',
+        };
+        setLocales(list.map((place) => {
+          const backendStatus = place.attributes_metadata?.operational_status?.status || null;
+          return {
+            id: place.id,
+            nombre: place.name || 'Lugar sin nombre',
+            categoria: place.category || 'Sin categoría',
+            zona: place.district || place.canton || place.address || 'Sin zona registrada',
+            estado: statusLabels[backendStatus] || 'Sin revisar',
+          };
+        }));
+      })
+      .catch((err) => {
+        if (activo) {
+          setLocales([]);
+          setErrorLocales(err?.message || 'No se pudo cargar el catálogo de locales.');
+        }
+      })
+      .finally(() => { if (activo) setCargandoLocales(false); });
+    return () => { activo = false; };
+  }, [esAdmin]);
+
   const cargarAuditoria = useCallback(async () => {
     if (!esAdmin) return;
     setCargandoAuditoria(true);
@@ -421,7 +460,14 @@ export function Panel() {
     setAuditoria((a) => [entrada, ...a]);
   };
 
-  const traducirEstadoLocal = (estado) => t(`panelExt.estadoNombres.${estado}`) || estado;
+  const traducirEstadoLocal = (estado) => estado === 'Sin revisar' ? estado : (t(`panelExt.estadoNombres.${estado}`) || estado);
+  const varianteEstadoLocal = (estado) => estado === 'Óptimo'
+    ? 'success'
+    : estado === 'Alerta Aforo' || estado === 'Moderado'
+      ? 'warning'
+      : estado === 'Ruido Elevado'
+        ? 'danger'
+        : 'neutral';
   const traducirRolUsuario = (rol) => {
     if (rol === 'Administrador General') return t('panelExt.rolesLista.admin');
     if (rol === 'Usuario GoToX') return t('panelExt.rolesLista.usuario');
@@ -430,11 +476,6 @@ export function Panel() {
     if (rol === 'Tutor Certificado') return t('panelExt.rolesLista.tutor');
     return rol;
   };
-
-  // Cálculo de KPIs globales
-  const totalPerrosEnRed = useMemo(() => locales.reduce((acc, l) => acc + l.aforoActual, 0), [locales]);
-  const capacidadMaximaRed = useMemo(() => locales.reduce((acc, l) => acc + l.aforoMax, 0), [locales]);
-  const promedioDecibelios = useMemo(() => Math.round(locales.reduce((acc, l) => acc + l.decibelios, 0) / locales.length), [locales]);
 
   // Filtrado de locales
   const localesProcesados = useMemo(() => {
@@ -464,7 +505,27 @@ export function Panel() {
     }
   };
 
-  // Los locales y sus mediciones son fixtures de demostración, no datos operativos.
+  const cambiarEstadoLocal = async (id, estado) => {
+    setEstadoLocalActualizando(id);
+    setErrorLocales('');
+    setMensajeLocales('');
+    try {
+      const result = await api.patch(`/admin/places/${encodeURIComponent(id)}/operational-status`, { status: estado });
+      const savedStatus = result?.operational_status?.status || estado;
+      const labels = { optimal: 'Óptimo', moderate: 'Moderado', capacity_alert: 'Alerta Aforo', noise_alert: 'Ruido Elevado' };
+      setLocales((current) => current.map((place) => place.id === id
+        ? { ...place, estado: labels[savedStatus] || 'Sin revisar' }
+        : place));
+      setMensajeLocales(result?.audit_recorded
+        ? 'Estado operativo guardado y auditado.'
+        : 'Estado operativo guardado; el registro de auditoría no está disponible.');
+      await cargarAuditoria();
+    } catch (err) {
+      setErrorLocales(err?.message || 'No se pudo guardar el estado operativo.');
+    } finally {
+      setEstadoLocalActualizando('');
+    }
+  };
 
   const [mensajeRolUsuario, setMensajeRolUsuario] = useState('');
 
@@ -588,12 +649,12 @@ export function Panel() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#55152D] hover:bg-[#6E1E3A] text-white text-xs font-semibold border border-[#F27B91]/40 transition-colors cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Exportar CSV</span>
+                  <span>{tl("Exportar CSV")}</span>
                 </button>
               )}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40 text-xs font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 gotox-radar-dot" />
-                <span>{t('panelExt.sensoresLinea')}</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/40 text-xs font-semibold">
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                <span>{tl("Telemetría de locales no conectada")}</span>
               </div>
             </div>
           </div>
@@ -612,20 +673,9 @@ export function Panel() {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      {totalPerrosEnRed}
+                      —
                     </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      {t('panelExt.kpiAforoSub', {
-                        max: capacidadMaximaRed,
-                        pct: Math.round((totalPerrosEnRed / capacidadMaximaRed) * 100)
-                      })}
-                    </span>
-                  </div>
-                  <div className="w-full bg-slate-100 dark:bg-white/10 rounded-full h-1.5 overflow-hidden mt-2">
-                    <div
-                      className="bg-[#501228] dark:bg-[#F27B91] h-full rounded-full transition-all duration-500"
-                      style={{ width: `${(totalPerrosEnRed / capacidadMaximaRed) * 100}%` }}
-                    />
+                    <span className="text-xs text-slate-500 dark:text-slate-400">{" "}{tl("Sin telemetría de aforo")}{" "}</span>
                   </div>
                 </Card>
 
@@ -652,15 +702,11 @@ export function Panel() {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      {promedioDecibelios} dB
+                      —
                     </span>
-                    <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-medium">
-                      {t('panelExt.kpiConfort')}
-                    </span>
+                    <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-medium">{" "}{tl("Sin mediciones de ruido")}{" "}</span>
                   </div>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-                    {t('panelExt.kpiCeroDet')}
-                  </span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block">{" "}{tl("No hay sensores acústicos conectados.")}{" "}</span>
                 </Card>
 
                 <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
@@ -669,10 +715,8 @@ export function Panel() {
                     <Ambulance className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      3 / 3
-                    </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('panelExt.kpiUnidadesGam')}</span>
+                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">—</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{tl("Sin unidades conectadas")}</span>
                   </div>
                   <span className="text-[11px] text-emerald-600 dark:text-emerald-400 block font-semibold">
                     {t('panelExt.kpiTriageSub')}
@@ -717,13 +761,14 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'locales' && (
             <div className="space-y-4">
-              <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
-                Datos de demostración: aforo, ruido y calidad ambiental no son lecturas en vivo. Los cambios de estado no se guardan en el servidor.
-              </div>
+              <div role="status" className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-800 dark:text-sky-200">{" "}{tl("Catálogo y estados operativos sincronizados con el backend. Aforo y ruido no están disponibles porque no hay sensores conectados.")}{" "}</div>
+              {cargandoLocales && <p role="status" className="text-sm text-slate-500">{tl("Cargando locales del servidor…")}</p>}
+              {errorLocales && <p role="alert" className="text-sm text-rose-600 dark:text-rose-300">{errorLocales}</p>}
+              {mensajeLocales && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{mensajeLocales}</p>}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold opacity-60 mr-1">{t('panelExt.filtrarPorEstado')}</span>
-                  {['todos', 'Óptimo', 'Moderado', 'Alerta Aforo', 'Ruido Elevado'].map(st => (
+                  {['todos', 'Óptimo', 'Moderado', 'Alerta Aforo', 'Ruido Elevado', 'Sin revisar'].map(st => (
                     <button
                       key={st}
                       type="button"
@@ -752,7 +797,6 @@ export function Panel() {
               {/* Vista móvil en tarjetas (sin scroll horizontal) */}
               <div className="md:hidden space-y-3">
                 {localesProcesados.map((local) => {
-                  const porcentaje = Math.round((local.aforoActual / local.aforoMax) * 100);
                   return (
                     <Card key={local.id} className="p-4 space-y-3">
                       <div className="flex items-start justify-between gap-2">
@@ -760,38 +804,25 @@ export function Panel() {
                           <span className="font-bold text-sm text-[#111827] dark:text-white block truncate">{local.nombre}</span>
                           <span className="text-[11px] text-slate-500 dark:text-slate-400 block">{local.categoria} · {local.zona}</span>
                         </div>
-                        <Badge
-                          variant={
-                            local.estado === 'Óptimo' ? 'success' : local.estado === 'Alerta Aforo' ? 'warning' : 'danger'
-                          }
-                        >
+                        <Badge variant={varianteEstadoLocal(local.estado)}>
                           {traducirEstadoLocal(local.estado)}
                         </Badge>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3 text-xs pt-1">
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between font-medium">
-                            <span>{t('panelExt.plazasTxt', { actual: local.aforoActual, max: local.aforoMax })}</span>
-                            <span className="text-[10px] opacity-60">{porcentaje}%</span>
-                          </div>
-                          <div className="w-full bg-slate-100 dark:bg-white/10 rounded-full h-1.5 overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${porcentaje > 80 ? 'bg-amber-500' : 'bg-emerald-500'}`}
-                              style={{ width: `${porcentaje}%` }}
-                            />
-                          </div>
-                        </div>
+                        <span className="font-medium">{tl("Aforo: no disponible")}</span>
                         <div className="flex items-center justify-end gap-1.5">
                           <Volume2 className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
-                          <span className="font-bold tabular-nums">{local.decibelios} dB</span>
+                          <span className="font-bold tabular-nums">{tl("Ruido: —")}</span>
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-current/10">
                         <button
                           type="button"
-                          disabled
+                          onClick={() => cambiarEstadoLocal(local.id, 'optimal')}
+                          disabled={Boolean(estadoLocalActualizando)}
+                          aria-label={tl("Marcar estado óptimo")}
                           title={t('panelExt.titleOptimo')}
                           className="p-2 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/30 transition-colors"
                         >
@@ -799,7 +830,18 @@ export function Panel() {
                         </button>
                         <button
                           type="button"
-                          disabled
+                          onClick={() => cambiarEstadoLocal(local.id, 'moderate')}
+                          disabled={Boolean(estadoLocalActualizando)}
+                          aria-label={tl("Marcar estado moderado")}
+                          title={tl("Marcar moderado")}
+                          className="p-2 rounded-lg bg-slate-500/15 text-slate-500 hover:bg-slate-500/30 transition-colors"
+                        >
+                          <Radio className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => cambiarEstadoLocal(local.id, 'capacity_alert')}
+                          disabled={Boolean(estadoLocalActualizando)}
                           title={t('panelExt.titleAlertaAforo')}
                           className="p-2 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500/30 transition-colors"
                         >
@@ -807,7 +849,8 @@ export function Panel() {
                         </button>
                         <button
                           type="button"
-                          disabled
+                          onClick={() => cambiarEstadoLocal(local.id, 'noise_alert')}
+                          disabled={Boolean(estadoLocalActualizando)}
                           title={t('panelExt.titleRuido')}
                           className="p-2 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500/30 transition-colors"
                         >
@@ -826,6 +869,9 @@ export function Panel() {
                     </Card>
                   );
                 })}
+                {!cargandoLocales && !errorLocales && localesProcesados.length === 0 && (
+                  <p className="rounded-lg border border-current/10 p-4 text-sm text-slate-500">{tl("No hay locales registrados para mostrar.")}</p>
+                )}
               </div>
 
               {/* Tabla de Locales con Acciones Administrativas (Escritorio) */}
@@ -841,7 +887,6 @@ export function Panel() {
                 ]}
               >
                 {localesProcesados.map((local) => {
-                  const porcentaje = Math.round((local.aforoActual / local.aforoMax) * 100);
                   return (
                     <Tr key={local.id}>
                       <Td>
@@ -856,29 +901,19 @@ export function Panel() {
                       <Td>
                         <div className="space-y-1">
                           <div className="flex items-center justify-between text-xs font-medium">
-                            <span>{t('panelExt.plazasTxt', { actual: local.aforoActual, max: local.aforoMax })}</span>
-                            <span className="text-[10px] opacity-60">{porcentaje}%</span>
+                            <span>{tl("Aforo: no disponible")}</span>
                           </div>
-                          <div className="w-24 bg-slate-100 dark:bg-white/10 rounded-full h-1.5 overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${porcentaje > 80 ? 'bg-amber-500' : 'bg-emerald-500'}`}
-                              style={{ width: `${porcentaje}%` }}
-                            />
-                          </div>
+                          <span className="text-[10px] text-slate-400">{tl("Sin telemetría")}</span>
                         </div>
                       </Td>
                       <Td>
                         <div className="flex items-center gap-1.5">
                           <Volume2 className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
-                          <span className="font-bold text-xs tabular-nums text-slate-800 dark:text-slate-200">{local.decibelios} dB</span>
+                          <span className="font-bold text-xs tabular-nums text-slate-800 dark:text-slate-200">{tl("Ruido: —")}</span>
                         </div>
                       </Td>
                       <Td>
-                        <Badge
-                          variant={
-                            local.estado === 'Óptimo' ? 'success' : local.estado === 'Alerta Aforo' ? 'warning' : 'danger'
-                          }
-                        >
+                        <Badge variant={varianteEstadoLocal(local.estado)}>
                           {traducirEstadoLocal(local.estado)}
                         </Badge>
                       </Td>
@@ -886,7 +921,9 @@ export function Panel() {
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            disabled
+                            onClick={() => cambiarEstadoLocal(local.id, 'optimal')}
+                            disabled={Boolean(estadoLocalActualizando)}
+                            aria-label={tl("Marcar estado óptimo")}
                             title={t('panelExt.titleOptimo')}
                             className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/30 transition-colors"
                           >
@@ -894,7 +931,18 @@ export function Panel() {
                           </button>
                           <button
                             type="button"
-                            disabled
+                            onClick={() => cambiarEstadoLocal(local.id, 'moderate')}
+                            disabled={Boolean(estadoLocalActualizando)}
+                            aria-label={tl("Marcar estado moderado")}
+                            title={tl("Marcar moderado")}
+                            className="p-1.5 rounded-lg bg-slate-500/15 text-slate-400 hover:bg-slate-500/30 transition-colors"
+                          >
+                            <Radio className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => cambiarEstadoLocal(local.id, 'capacity_alert')}
+                            disabled={Boolean(estadoLocalActualizando)}
                             title={t('panelExt.titleAlertaAforo')}
                             className="p-1.5 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500/30 transition-colors"
                           >
@@ -902,7 +950,8 @@ export function Panel() {
                           </button>
                           <button
                             type="button"
-                            disabled
+                            onClick={() => cambiarEstadoLocal(local.id, 'noise_alert')}
+                            disabled={Boolean(estadoLocalActualizando)}
                             title={t('panelExt.titleRuido')}
                             className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 transition-colors"
                           >
@@ -922,6 +971,9 @@ export function Panel() {
                     </Tr>
                   );
                 })}
+                {!cargandoLocales && !errorLocales && localesProcesados.length === 0 && (
+                  <Tr><Td>{tl("No hay locales registrados para mostrar.")}</Td></Tr>
+                )}
               </Tabla>
               </div>
 
@@ -956,7 +1008,7 @@ export function Panel() {
               )}
 
               {errorUsuarios && <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-500">{errorUsuarios}</div>}
-              {!cargandoUsuarios && !errorUsuarios && usuarios.length === 0 && <Card className="p-5 text-center text-xs opacity-70">No hay usuarios para mostrar.</Card>}
+              {!cargandoUsuarios && !errorUsuarios && usuarios.length === 0 && <Card className="p-5 text-center text-xs opacity-70">{tl("No hay usuarios para mostrar.")}</Card>}
 
               {/* Vista móvil de Usuarios en tarjetas (sin scroll horizontal) */}
               <div className="md:hidden space-y-3">
@@ -983,8 +1035,8 @@ export function Panel() {
                       >
                         <option value="Administrador General">{t('panelExt.rolesLista.admin')}</option>
                         <option value="Usuario GoToX">{t('panelExt.rolesLista.usuario')}</option>
-                        <option value="Organizador">Organizador</option>
-                        <option value="Comercio Aliado">Comercio Aliado</option>
+                        <option value="Organizador">{tl("Organizador")}</option>
+                        <option value="Comercio Aliado">{tl("Comercio Aliado")}</option>
                         <option value="Inspector Ambiental">{t('panelExt.rolesLista.inspector')}</option>
                         <option value="Coordinadora Veterinaria">{t('panelExt.rolesLista.vet')}</option>
                         <option value="Tutor Certificado">{t('panelExt.rolesLista.tutor')}</option>
@@ -1038,8 +1090,8 @@ export function Panel() {
                       >
                         <option value="Administrador General">{t('panelExt.rolesLista.admin')}</option>
                         <option value="Usuario GoToX">{t('panelExt.rolesLista.usuario')}</option>
-                        <option value="Organizador">Organizador</option>
-                        <option value="Comercio Aliado">Comercio Aliado</option>
+                        <option value="Organizador">{tl("Organizador")}</option>
+                        <option value="Comercio Aliado">{tl("Comercio Aliado")}</option>
                         <option value="Inspector Ambiental">{t('panelExt.rolesLista.inspector')}</option>
                         <option value="Coordinadora Veterinaria">{t('panelExt.rolesLista.vet')}</option>
                         <option value="Tutor Certificado">{t('panelExt.rolesLista.tutor')}</option>
@@ -1095,9 +1147,7 @@ export function Panel() {
                   <Button type="button" variant="secondary" size="sm" icon={RefreshCw} onClick={cargarIncidencias} disabled={incidenciasCargando}>
                     {incidenciasCargando ? 'Cargando…' : 'Actualizar'}
                   </Button>
-                  <Button type="button" variant="primary" size="sm" icon={Plus} onClick={() => setIncidenciaFormAbierto((open) => !open)}>
-                    Registrar incidencia
-                  </Button>
+                  <Button type="button" variant="primary" size="sm" icon={Plus} onClick={() => setIncidenciaFormAbierto((open) => !open)}>{" "}{tl("Registrar incidencia")}{" "}</Button>
                 </div>
               </div>
 
@@ -1107,25 +1157,20 @@ export function Panel() {
               {incidenciaFormAbierto && (
                 <Card className="p-4 sm:p-5">
                   <form className="grid grid-cols-1 sm:grid-cols-2 gap-3" onSubmit={crearIncidencia}>
-                    <label className="space-y-1 text-xs">Tipo de incidencia
-                      <input required maxLength={100} value={incidenciaForm.type} onChange={(e) => setIncidenciaForm((f) => ({ ...f, type: e.target.value }))} placeholder="Ej. Daño vial" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    <label className="space-y-1 text-xs">{tl("Tipo de incidencia")}{" "}<input required maxLength={100} value={incidenciaForm.type} onChange={(e) => setIncidenciaForm((f) => ({ ...f, type: e.target.value }))} placeholder="Ej. Daño vial" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
                     </label>
-                    <label className="space-y-1 text-xs">Lugar o referencia
-                      <input required maxLength={180} value={incidenciaForm.place_name} onChange={(e) => setIncidenciaForm((f) => ({ ...f, place_name: e.target.value }))} placeholder="Parque, local o dirección" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    <label className="space-y-1 text-xs">{tl("Lugar o referencia")}{" "}<input required maxLength={180} value={incidenciaForm.place_name} onChange={(e) => setIncidenciaForm((f) => ({ ...f, place_name: e.target.value }))} placeholder="Parque, local o dirección" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
                     </label>
-                    <label className="space-y-1 text-xs">Zona
-                      <input required maxLength={120} value={incidenciaForm.zone} onChange={(e) => setIncidenciaForm((f) => ({ ...f, zone: e.target.value }))} placeholder="Cantón o distrito" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    <label className="space-y-1 text-xs">{tl("Zona")}{" "}<input required maxLength={120} value={incidenciaForm.zone} onChange={(e) => setIncidenciaForm((f) => ({ ...f, zone: e.target.value }))} placeholder="Cantón o distrito" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
                     </label>
-                    <label className="space-y-1 text-xs">Gravedad
-                      <select value={incidenciaForm.severity} onChange={(e) => setIncidenciaForm((f) => ({ ...f, severity: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm">
+                    <label className="space-y-1 text-xs">{tl("Gravedad")}{" "}<select value={incidenciaForm.severity} onChange={(e) => setIncidenciaForm((f) => ({ ...f, severity: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm">
                         {Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                       </select>
                     </label>
-                    <label className="space-y-1 text-xs sm:col-span-2">Descripción
-                      <textarea required maxLength={3000} rows={3} value={incidenciaForm.description} onChange={(e) => setIncidenciaForm((f) => ({ ...f, description: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    <label className="space-y-1 text-xs sm:col-span-2">{tl("Descripción")}{" "}<textarea required maxLength={3000} rows={3} value={incidenciaForm.description} onChange={(e) => setIncidenciaForm((f) => ({ ...f, description: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
                     </label>
                     <div className="sm:col-span-2 flex justify-end gap-2">
-                      <Button type="button" variant="secondary" size="sm" onClick={() => setIncidenciaFormAbierto(false)}>Cancelar</Button>
+                      <Button type="button" variant="secondary" size="sm" onClick={() => setIncidenciaFormAbierto(false)}>{tl("Cancelar")}</Button>
                       <Button type="submit" variant="primary" size="sm" disabled={incidenciaCreando}>{incidenciaCreando ? 'Guardando…' : 'Guardar reporte'}</Button>
                     </div>
                   </form>
@@ -1141,19 +1186,19 @@ export function Panel() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                <input value={busquedaIncidencia} onChange={(e) => setBusquedaIncidencia(e.target.value)} placeholder="Buscar tipo, lugar o descripción" className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs" />
+                <input value={busquedaIncidencia} onChange={(e) => setBusquedaIncidencia(e.target.value)} placeholder={tl("Buscar tipo, lugar o descripción")} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs" />
                 <select value={filtroIncidenciaEstado} onChange={(e) => setFiltroIncidenciaEstado(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
-                  <option value="">Todos los estados</option>{Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  <option value="">{tl("Todos los estados")}</option>{Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
                 <select value={filtroIncidenciaSeveridad} onChange={(e) => setFiltroIncidenciaSeveridad(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
-                  <option value="">Todas las gravedades</option>{Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  <option value="">{tl("Todas las gravedades")}</option>{Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
                 <select value={filtroIncidenciaZona} onChange={(e) => setFiltroIncidenciaZona(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
-                  <option value="">Todas las zonas</option>{zonasIncidencias.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
+                  <option value="">{tl("Todas las zonas")}</option>{zonasIncidencias.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
                 </select>
               </div>
 
-              {incidenciasCargando ? <Card className="p-5 text-center text-xs opacity-70">Cargando incidencias…</Card> : incidenciasFiltradas.length === 0 ? (
+              {incidenciasCargando ? <Card className="p-5 text-center text-xs opacity-70">{tl("Cargando incidencias…")}</Card> : incidenciasFiltradas.length === 0 ? (
                 <Card className="p-5 text-center text-xs opacity-70">{incidencias.length ? 'No hay incidencias que coincidan con estos filtros.' : 'Todavía no hay incidencias registradas.'}</Card>
               ) : (
                 <div className="space-y-3">
@@ -1175,12 +1220,12 @@ export function Panel() {
                           <select value={inc.status} aria-label={`Estado ${inc.id}`} disabled={incidenciaGuardando === inc.id} onChange={(e) => cambiarEstadoIncidencia(inc.id, e.target.value)} className="text-xs p-2 rounded-xl font-bold border border-current/15 bg-transparent">
                             {Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                           </select>
-                          <Button type="button" variant="secondary" size="sm" icon={History} onClick={() => alternarHistorialIncidencia(inc.id)}>Historial</Button>
+                          <Button type="button" variant="secondary" size="sm" icon={History} onClick={() => alternarHistorialIncidencia(inc.id)}>{tl("Historial")}</Button>
                         </div>
                       </div>
                       {historialAbiertoId === inc.id && (
                         <div className="border-t border-current/10 pt-3 space-y-2">
-                          {(incidenciaHistorial[inc.id] || []).length === 0 ? <p className="text-xs opacity-60">Todavía no hay cambios registrados.</p> : incidenciaHistorial[inc.id].map((entry) => (
+                          {(incidenciaHistorial[inc.id] || []).length === 0 ? <p className="text-xs opacity-60">{tl("Todavía no hay cambios registrados.")}</p> : incidenciaHistorial[inc.id].map((entry) => (
                             <div key={entry.id} className="flex flex-col sm:flex-row sm:justify-between gap-1 text-xs">
                               <span>{entry.actor_name || entry.actor_user_id || (inc.origin === 'public' ? 'Comunidad' : 'Administrador')} · {entry.action === 'created' ? (inc.origin === 'public' ? 'envió el reporte' : 'registró la incidencia') : `${INCIDENT_STATUS_LABELS[entry.previous_status] || entry.previous_status} → ${INCIDENT_STATUS_LABELS[entry.new_status] || entry.new_status}`}{entry.note ? ` · ${entry.note}` : ''}</span>
                               <time className="opacity-60">{new Date(entry.created_at).toLocaleString()}</time>

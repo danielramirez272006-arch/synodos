@@ -4,6 +4,7 @@ import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { api } from '../../shared/services/api-client';
+import { useIdioma } from '../../context/IdiomaContext';
 import {
   Video,
   Sparkles,
@@ -31,6 +32,7 @@ import {
    1. GESTIÓN DE VIDEOS VETERINARIOS (YOUTUBE + ANÁLISIS IA)
    ============================================================ */
 export function PanelVideosAdmin() {
+  const { tl } = useIdioma();
   const [videos, setVideos] = useState([]);
   const [rotos, setRotos] = useState([]);
   const [resultadosYt, setResultadosYt] = useState([]);
@@ -125,9 +127,7 @@ export function PanelVideosAdmin() {
             Registra videos verificados, extrae marcas de tiempo con Gemini y modera reportes de enlaces rotos.
           </p>
         </div>
-        <Button variant="secondary" size="sm" icon={RefreshCw} onClick={cargarTodo} disabled={cargando}>
-          Actualizar
-        </Button>
+        <Button variant="secondary" size="sm" icon={RefreshCw} onClick={cargarTodo} disabled={cargando}>{" "}{tl("Actualizar")}{" "}</Button>
       </div>
 
       {mensaje.texto && (
@@ -284,9 +284,7 @@ export function PanelVideosAdmin() {
                         icon={Check}
                         disabled={procesandoId === `${v.id}:approve`}
                         onClick={() => ejecutarAccionVideo(v.id, 'approve')}
-                      >
-                        Aprobar
-                      </Button>
+                      >{" "}{tl("Aprobar")}{" "}</Button>
                     )}
                     {!isRetired && (
                       <Button
@@ -325,6 +323,7 @@ export function PanelVideosAdmin() {
    2. CORRECCIONES, DUPLICADOS Y COLA DE REVISIÓN PET-FRIENDLY
    ============================================================ */
 export function PanelCorreccionesYCola() {
+  const { tl } = useIdioma();
   const [correcciones, setCorrecciones] = useState([]);
   const [duplicados, setDuplicados] = useState([]);
   const [colaPet, setColaPet] = useState([]);
@@ -372,8 +371,10 @@ export function PanelCorreccionesYCola() {
       await api.post('/admin/merge-duplicates', { primary_id: primaryId, duplicate_id: duplicateId });
       setMensaje({ tipo: 'ok', texto: 'Locales duplicados fusionados.' });
       await cargar();
+      return true;
     } catch (err) {
       setMensaje({ tipo: 'error', texto: err?.message || 'Error al fusionar duplicados.' });
+      return false;
     } finally {
       setProcesando(null);
     }
@@ -428,9 +429,7 @@ export function PanelCorreccionesYCola() {
           <Button variant="primary" size="sm" icon={Sparkles} onClick={ejecutarDeteccionPet} disabled={procesando === 'detect-hints'}>
             {procesando === 'detect-hints' ? 'Escaneando...' : 'Escanear políticas Pet'}
           </Button>
-          <Button variant="secondary" size="sm" icon={RefreshCw} onClick={cargar} disabled={cargando}>
-            Actualizar
-          </Button>
+          <Button variant="secondary" size="sm" icon={RefreshCw} onClick={cargar} disabled={cargando}>{" "}{tl("Actualizar")}{" "}</Button>
         </div>
       </div>
 
@@ -484,18 +483,14 @@ export function PanelCorreccionesYCola() {
                         icon={Check}
                         disabled={procesando === `corr:${c.id}`}
                         onClick={() => decidirCorreccion(c.id, 'approved')}
-                      >
-                        Aprobar
-                      </Button>
+                      >{" "}{tl("Aprobar")}{" "}</Button>
                       <Button
                         variant="danger"
                         size="sm"
                         icon={XCircle}
                         disabled={procesando === `corr:${c.id}`}
                         onClick={() => decidirCorreccion(c.id, 'rejected')}
-                      >
-                        Rechazar
-                      </Button>
+                      >{" "}{tl("Rechazar")}{" "}</Button>
                     </div>
                   )}
                 </Card>
@@ -714,8 +709,8 @@ export function PanelCorreccionesYCola() {
                 icon={ArrowLeftRight}
                 disabled={Boolean(procesando)}
                 onClick={async () => {
-                  await fusionarDuplicado(duplicadoEnRevision.duplicateId, duplicadoEnRevision.primaryId);
-                  setDuplicadoEnRevision(null);
+                  const merged = await fusionarDuplicado(duplicadoEnRevision.duplicateId, duplicadoEnRevision.primaryId);
+                  if (merged) setDuplicadoEnRevision(null);
                 }}
               >
                 Conservar el 2.º y fusionar
@@ -726,8 +721,8 @@ export function PanelCorreccionesYCola() {
                 icon={GitMerge}
                 disabled={Boolean(procesando)}
                 onClick={async () => {
-                  await fusionarDuplicado(duplicadoEnRevision.primaryId, duplicadoEnRevision.duplicateId);
-                  setDuplicadoEnRevision(null);
+                  const merged = await fusionarDuplicado(duplicadoEnRevision.primaryId, duplicadoEnRevision.duplicateId);
+                  if (merged) setDuplicadoEnRevision(null);
                 }}
               >
                 Conservar el 1.º y fusionar
@@ -745,16 +740,24 @@ export function PanelCorreccionesYCola() {
    3. GESTIÓN DE EVENTOS URBANOS (REPROGRAMACIÓN / PLAN B)
    ============================================================ */
 export function PanelEventosAdmin() {
+  const { tl } = useIdioma();
   const [eventos, setEventos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [procesandoId, setProcesandoId] = useState(null);
+  const [errorCarga, setErrorCarga] = useState('');
+  const [reprogramandoId, setReprogramandoId] = useState('');
+  const [horarioNuevo, setHorarioNuevo] = useState({ start_time: '', end_time: '' });
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
 
   const cargarEventos = useCallback(async () => {
     setCargando(true);
+    setErrorCarga('');
     try {
-      const lista = await api.get('/events?limit=50', { silent: true }).catch(() => []);
+      const lista = await api.get('/events?limit=50', { silent: true });
       setEventos(Array.isArray(lista) ? lista : []);
+    } catch (err) {
+      setEventos([]);
+      setErrorCarga(err?.message || 'No se pudieron cargar los eventos.');
     } finally {
       setCargando(false);
     }
@@ -764,18 +767,24 @@ export function PanelEventosAdmin() {
     cargarEventos();
   }, [cargarEventos]);
 
-  const cambiarEstadoEvento = async (id, status) => {
+  const cambiarEstadoEvento = async (id, status, schedule = null) => {
     setProcesandoId(`${id}:${status}`);
     setMensaje({ tipo: '', texto: '' });
     try {
-      await api.patch(`/admin/events/${encodeURIComponent(id)}`, { status });
+      await api.patch(`/admin/events/${encodeURIComponent(id)}`, {
+        status,
+        ...(schedule || {}),
+      });
       setMensaje({
         tipo: 'ok',
         texto:
           status === 'cancelled'
             ? 'Evento cancelado. Los planes grupales afectados recibirán propuesta automática de Plan B.'
+            : status === 'rescheduled'
+              ? 'Evento reprogramado con el nuevo horario.'
             : `Estado del evento actualizado a "${status}".`
       });
+      setReprogramandoId('');
       await cargarEventos();
     } catch (err) {
       setMensaje({ tipo: 'error', texto: err?.message || 'No se pudo actualizar el evento.' });
@@ -788,16 +797,12 @@ export function PanelEventosAdmin() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-serif font-bold text-2xl text-[#111827] dark:text-white">
-            Gestión de Eventos Urbanos
-          </h2>
+          <h2 className="font-serif font-bold text-2xl text-[#111827] dark:text-white">{" "}{tl("Gestión de Eventos Urbanos")}{" "}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Publica, reprograma o cancela eventos del GAM. Cancelar un evento activa propuestas automáticas de Plan B.
           </p>
         </div>
-        <Button variant="secondary" size="sm" icon={RefreshCw} onClick={cargarEventos} disabled={cargando}>
-          Actualizar
-        </Button>
+        <Button variant="secondary" size="sm" icon={RefreshCw} onClick={cargarEventos} disabled={cargando}>{" "}{tl("Actualizar")}{" "}</Button>
       </div>
 
       {mensaje.texto && (
@@ -814,9 +819,11 @@ export function PanelEventosAdmin() {
       )}
 
       {cargando ? (
-        <Card className="p-6 text-center text-xs opacity-70">Cargando eventos urbanos...</Card>
+        <Card className="p-6 text-center text-xs opacity-70">{tl("Cargando eventos urbanos...")}</Card>
+      ) : errorCarga ? (
+        <Card role="alert" className="p-6 text-center text-xs text-rose-500">{errorCarga}</Card>
       ) : eventos.length === 0 ? (
-        <Card className="p-6 text-center text-xs opacity-70">No hay eventos registrados en el catálogo.</Card>
+        <Card className="p-6 text-center text-xs opacity-70">{tl("No hay eventos registrados en el catálogo.")}</Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {eventos.map((ev) => {
@@ -837,6 +844,39 @@ export function PanelEventosAdmin() {
                   {ev.category && <p className="text-[11px] opacity-65">Categoría: {ev.category}</p>}
                 </div>
 
+                {reprogramandoId === ev.id && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-current/10 p-3">
+                    <label className="space-y-1 text-xs">
+                      <span className="block font-semibold">{tl("Nuevo inicio")}</span>
+                      <input
+                        type="datetime-local"
+                        value={horarioNuevo.start_time}
+                        onChange={(event) => setHorarioNuevo((current) => ({ ...current, start_time: event.target.value }))}
+                        className="w-full rounded-lg border border-current/15 bg-transparent px-2 py-2"
+                      />
+                    </label>
+                    <label className="space-y-1 text-xs">
+                      <span className="block font-semibold">{tl("Nuevo fin")}</span>
+                      <input
+                        type="datetime-local"
+                        value={horarioNuevo.end_time}
+                        onChange={(event) => setHorarioNuevo((current) => ({ ...current, end_time: event.target.value }))}
+                        className="w-full rounded-lg border border-current/15 bg-transparent px-2 py-2"
+                      />
+                    </label>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      disabled={!horarioNuevo.start_time || !horarioNuevo.end_time || new Date(horarioNuevo.end_time) <= new Date(horarioNuevo.start_time) || Boolean(procesandoId)}
+                      onClick={() => cambiarEstadoEvento(ev.id, 'rescheduled', {
+                        start_time: new Date(horarioNuevo.start_time).toISOString(),
+                        end_time: new Date(horarioNuevo.end_time).toISOString(),
+                      })}
+                    >{" "}{tl("Guardar nuevo horario")}{" "}</Button>
+                    <Button variant="secondary" size="sm" onClick={() => setReprogramandoId('')}>{" "}{tl("Cancelar")}{" "}</Button>
+                  </div>
+                )}
+
                 <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-current/10">
                   {st !== 'published' && (
                     <Button
@@ -845,20 +885,23 @@ export function PanelEventosAdmin() {
                       icon={Check}
                       disabled={procesandoId === `${ev.id}:published`}
                       onClick={() => cambiarEstadoEvento(ev.id, 'published')}
-                    >
-                      Publicar
-                    </Button>
+                    >{" "}{tl("Publicar")}{" "}</Button>
                   )}
-                  {st !== 'rescheduled' && (
+                  {st !== 'cancelled' && (
                     <Button
                       variant="outline"
                       size="sm"
                       icon={Clock}
-                      disabled={procesandoId === `${ev.id}:rescheduled`}
-                      onClick={() => cambiarEstadoEvento(ev.id, 'rescheduled')}
-                    >
-                      Reprogramar
-                    </Button>
+                      disabled={Boolean(procesandoId)}
+                      onClick={() => {
+                        setReprogramandoId(ev.id);
+                        const toLocalInput = (value) => {
+                          const date = new Date(value);
+                          return Number.isNaN(date.getTime()) ? '' : new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                        };
+                        setHorarioNuevo({ start_time: toLocalInput(ev.start_time), end_time: toLocalInput(ev.end_time) });
+                      }}
+                    >{" "}{tl("Reprogramar")}{" "}</Button>
                   )}
                   {st !== 'cancelled' && (
                     <Button
@@ -867,9 +910,7 @@ export function PanelEventosAdmin() {
                       icon={XCircle}
                       disabled={procesandoId === `${ev.id}:cancelled`}
                       onClick={() => cambiarEstadoEvento(ev.id, 'cancelled')}
-                    >
-                      Cancelar (Plan B)
-                    </Button>
+                    >{" "}{tl("Cancelar (Plan B)")}{" "}</Button>
                   )}
                 </div>
               </Card>

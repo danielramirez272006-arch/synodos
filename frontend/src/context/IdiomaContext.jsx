@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../shared/services/api-client';
 import { cargarTraducciones, IDIOMAS_SOPORTADOS, TRADUCCIONES_ES } from '../data/traducciones';
+import { UI_LITERAL_OVERRIDES } from '../data/locales/ui-literal-overrides';
 import { useA11yAnnouncer } from '../shared/hooks/use-a11y-announcer';
 
 const CLAVE_IDIOMA = 'sn_language';
@@ -29,6 +30,19 @@ function obtenerPorRuta(obj, ruta) {
   return String(ruta)
     .split('.')
     .reduce((acc, parte) => (acc && acc[parte] !== undefined ? acc[parte] : undefined), obj);
+}
+
+function indexarTextos(espanol, traducido, ruta = '', indice = new Map()) {
+  if (typeof espanol === 'string') {
+    const valor = ruta.split('.').reduce((acc, parte) => acc?.[parte], traducido);
+    if (typeof valor === 'string' && !indice.has(espanol.trim())) indice.set(espanol.trim(), valor);
+    return indice;
+  }
+  if (!espanol || typeof espanol !== 'object') return indice;
+  for (const [clave, valor] of Object.entries(espanol)) {
+    indexarTextos(valor, traducido, ruta ? `${ruta}.${clave}` : clave, indice);
+  }
+  return indice;
 }
 
 export function IdiomaProvider({ children }) {
@@ -125,6 +139,15 @@ export function IdiomaProvider({ children }) {
   }, [idioma, diccionariosBackend]);
 
   const codigosValidos = useMemo(() => idiomas.map((i) => i.codigo), [idiomas]);
+  const indiceTextos = useMemo(
+    () => indexarTextos(TRADUCCIONES_ES, diccionariosLocales[idioma] || TRADUCCIONES_ES),
+    [idioma, diccionariosLocales]
+  );
+
+  const tl = useCallback((texto) => {
+    const literal = String(texto ?? '').replace(/\s+/g, ' ').trim();
+    return UI_LITERAL_OVERRIDES[literal]?.[idioma] || indiceTextos.get(literal) || literal;
+  }, [idioma, indiceTextos]);
 
   const cambiarIdioma = useCallback(
     (nuevoCodigo) => {
@@ -185,9 +208,10 @@ export function IdiomaProvider({ children }) {
       backendConectado,
       diccionarioBackend: diccionariosBackend[idioma] || {},
       setIdioma: cambiarIdioma,
-      t
+      t,
+      tl
     }),
-    [idioma, idiomaActual, idiomas, backendConectado, diccionariosBackend, cambiarIdioma, t]
+    [idioma, idiomaActual, idiomas, backendConectado, diccionariosBackend, cambiarIdioma, t, tl]
   );
 
   return <IdiomaContext.Provider value={valor}>{children}</IdiomaContext.Provider>;
