@@ -360,12 +360,12 @@ async function runMigrations() {
     if (file.endsWith('.postgres.sql') && dialect !== 'postgres') {
       continue;
     }
-    const applied = dialect === 'postgres'
-      ? await client.query('SELECT 1 FROM app_private.schema_migrations WHERE filename = $1', [file])
-      : dialect === 'mysql'
-        ? (await client.query('SELECT 1 FROM schema_migrations WHERE filename = ?', [file]))[0]
-        : client.prepare('SELECT 1 FROM schema_migrations WHERE filename = ?').all(file);
-    if (applied.length > 0) continue;
+    const applied = dialect === 'mysql'
+      ? (await client.query('SELECT 1 FROM schema_migrations WHERE filename = ?', [file]))[0]
+      : dialect === 'sqlite'
+        ? client.prepare('SELECT 1 FROM schema_migrations WHERE filename = ?').all(file)
+        : null;
+    if (applied?.length > 0) continue;
 
     const fullPath = path.join(migrationsDir, file);
     let sql = fs.readFileSync(fullPath, 'utf8');
@@ -379,14 +379,30 @@ async function runMigrations() {
       sql = sql.replace(/TINYINT\(1\)/gi, 'BOOLEAN');
       sql = sql.replace(/CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP/gi, 'CURRENT_TIMESTAMP');
       const statements = sql.split(';').map(s => s.trim()).filter(Boolean);
-      await client.query('BEGIN');
+      const migrationClient = await client.connect();
       try {
-        await client.query('SET search_path TO app_private, public');
-        for (const stmt of statements) await client.query(stmt);
-        await client.query('INSERT INTO app_private.schema_migrations (filename) VALUES ($1)', [file]);
-        await client.query('COMMIT');
+        await migrationClient.query('BEGIN');
+        await migrationClient.query('SELECT pg_advisory_xact_lock(1279347533, 1)');
+        const alreadyApplied = await migrationClient.query(
+          'SELECT 1 FROM app_private.schema_migrations WHERE filename = $1',
+          [file]
+        );
+        if (alreadyApplied.rows.length > 0) {
+          await migrationClient.query('COMMIT');
+          migrationClient.release();
+          continue;
+        }
+        await migrationClient.query('SET search_path TO app_private, public');
+        for (const stmt of statements) await migrationClient.query(stmt);
+        await migrationClient.query(
+          'INSERT INTO app_private.schema_migrations (filename) VALUES ($1) ON CONFLICT (filename) DO NOTHING',
+          [file]
+        );
+        await migrationClient.query('COMMIT');
+        migrationClient.release();
       } catch (err) {
-        await client.query('ROLLBACK');
+        await migrationClient.query('ROLLBACK').catch(() => {});
+        migrationClient.release();
         throw new Error(`Falló la migración ${file}: ${err.message}`, { cause: err });
       }
     } else if (dialect === 'mysql') {

@@ -18,6 +18,9 @@ async function main() {
     await initDatabase();
     const migrations = await runMigrations();
     assert.equal(migrations.success, true, 'Las migraciones deben terminar');
+    const repeatedMigrations = await runMigrations();
+    assert.equal(repeatedMigrations.success, true, 'Una segunda pasada debe ser segura');
+    assert.equal(repeatedMigrations.filesApplied.length, 0, 'No debe volver a aplicar migraciones registradas');
     await hydrateRevokedTokensFromDb();
 
     const rows = await query(`
