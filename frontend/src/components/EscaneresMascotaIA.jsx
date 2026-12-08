@@ -1,5 +1,32 @@
 import React, { useState } from 'react';
-import { Utensils, FileText, Upload, Sparkles, Loader2, ShieldAlert, CheckCircle2, AlertTriangle, Map, Search, Receipt } from 'lucide-react';
+import { Utensils, FileText, Upload, Sparkles, Loader2, ShieldAlert, CheckCircle2, AlertTriangle, Map, Search, Receipt, CalendarPlus } from 'lucide-react';
+
+function descargarEventoICS({ titulo, descripcion = '', ubicacion = 'Costa Rica', fechaISO = null }) {
+  const base = fechaISO && /^\d{4}-\d{2}-\d{2}/.test(fechaISO) ? new Date(`${fechaISO.slice(0, 10)}T10:00:00`) : new Date(Date.now() + 86400000);
+  const fmt = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  const fin = new Date(base.getTime() + 60 * 60 * 1000);
+  const esc = (s) => String(s || '').replace(/\n/g, '\\n').replace(/,/g, '\\,');
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Synodos Pet OS//ES',
+    'BEGIN:VEVENT',
+    `DTSTART:${fmt(base)}`,
+    `DTEND:${fmt(fin)}`,
+    `SUMMARY:${esc(titulo)}`,
+    `DESCRIPTION:${esc(descripcion)}`,
+    `LOCATION:${esc(ubicacion)}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `synodos-${String(titulo).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}.ics`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 import { api } from '../shared/services/api-client';
 import { useTema } from '../context/TemaContext';
 
@@ -337,6 +364,21 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
               <p><strong>Próxima dosis:</strong> {resultadoVacuna.next_due_date}</p>
               <p><strong>Clínica:</strong> {resultadoVacuna.vet_clinic}</p>
               <p className="opacity-85">{resultadoVacuna.notes}</p>
+              <button
+                type="button"
+                onClick={() =>
+                  descargarEventoICS({
+                    titulo: `Vacuna ${resultadoVacuna.vaccine_name} (Synodos)`,
+                    descripcion: `${resultadoVacuna.notes} • Clínica: ${resultadoVacuna.vet_clinic}`,
+                    ubicacion: resultadoVacuna.vet_clinic || 'Veterinaria Costa Rica',
+                    fechaISO: resultadoVacuna.next_due_date,
+                  })
+                }
+                className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#55152D] hover:bg-[#6E1E3A] text-white text-[11px] font-bold cursor-pointer"
+              >
+                <CalendarPlus className="w-3.5 h-3.5" />
+                Agregar próxima dosis al Calendario (.ics)
+              </button>
             </div>
           )}
         </div>
@@ -396,6 +438,20 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
                   </li>
                 ))}
               </ol>
+              <button
+                type="button"
+                onClick={() =>
+                  descargarEventoICS({
+                    titulo: resultadoPlan.title || `Plan Pet-Friendly en ${zonaPlan}`,
+                    descripcion: (resultadoPlan.steps || []).map((s) => `${s.time} - ${s.place}: ${s.activity}`).join(' | '),
+                    ubicacion: `${zonaPlan}, Costa Rica`,
+                  })
+                }
+                className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#55152D] hover:bg-[#6E1E3A] text-white text-[11px] font-bold cursor-pointer"
+              >
+                <CalendarPlus className="w-3.5 h-3.5" />
+                Guardar Plan en mi Calendario (.ics)
+              </button>
             </div>
           )}
         </form>

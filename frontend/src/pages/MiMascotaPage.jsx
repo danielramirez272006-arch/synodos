@@ -693,6 +693,13 @@ export function MiMascotaPage() {
                   <Compass className="w-3.5 h-3.5 text-[#F27B91]" />
                   <span>{etiquetasTabs.explorar}</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-current/15 hover:border-[#F27B91]/40 transition-all cursor-pointer print:hidden"
+                >
+                  <span>🖨️ Guardar / Imprimir Pasaporte PDF</span>
+                </button>
               </div>
             </div>
           </motion.div>

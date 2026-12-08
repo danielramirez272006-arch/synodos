@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import { motion } from 'framer-motion';
 import { MIEMBROS_EQUIPO } from '../data/equipo';
 import { RobinCat } from '../components/avatares/RobinCat';
 import { DeadpoolCat } from '../components/avatares/DeadpoolCat';
 import { ChatGptCat } from '../components/avatares/ChatGptCat';
 import { ArgosAvatar } from '../components/avatares/ArgosAvatar';
-import { Argos3D } from '../components/avatares/Argos3D';
+const Argos3D = lazy(() => import('../components/avatares/Argos3D').then((m) => ({ default: m.Argos3D })));
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
@@ -232,7 +232,9 @@ export function Nosotros() {
             </div>
           </div>
 
-          <Argos3D altura={430} moodExterno={moodArgosDemo} onMoodChange={setMoodArgosDemo} />
+          <Suspense fallback={<div className="h-[430px] rounded-3xl bg-[#082238] animate-pulse" />}>
+            <Argos3D altura={430} moodExterno={moodArgosDemo} onMoodChange={setMoodArgosDemo} />
+          </Suspense>
         </div>
 
         {/* Alianza con el Gran Área Metropolitana */}
