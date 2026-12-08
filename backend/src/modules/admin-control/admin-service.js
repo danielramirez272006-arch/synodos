@@ -83,12 +83,32 @@ class AdminService {
   }
 
   async getAuditLogs() {
-    const history = await query('SELECT * FROM plan_history ORDER BY created_at DESC LIMIT 50');
-    return history.map(h => {
+    const [historyRows, chainRows] = await Promise.all([
+      query('SELECT * FROM plan_history ORDER BY created_at DESC LIMIT 50'),
+      query(`SELECT id, record_id, sequence_number, entity_type, action, actor_id, data_hash, previous_hash, block_hash, created_at
+             FROM audit_chain_ledger ORDER BY sequence_number DESC LIMIT 50`).catch(() => []),
+    ]);
+    const history = (historyRows || []).map(h => {
       let snap = {};
       try { snap = JSON.parse(h.snapshot); } catch {}
       return { ...h, snapshot: snap };
     });
+    const chain = (chainRows || []).map((block) => ({
+      id: block.id,
+      created_at: block.created_at,
+      actor_id: block.actor_id,
+      change_type: `${block.entity_type}:${block.action}`,
+      plan_id: block.record_id,
+      revision: block.sequence_number,
+      snapshot: {
+        data_hash: block.data_hash,
+        previous_hash: block.previous_hash,
+        block_hash: block.block_hash,
+      },
+    }));
+    return [...history, ...chain]
+      .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
+      .slice(0, 100);
   }
 
   async listUsers({ role, search } = {}) {

@@ -2,7 +2,6 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LayoutPanel } from '../layouts/LayoutPanel';
 import { PageWrapper } from '../components/PageWrapper';
-import { LOCALES as LOCALES_DATA } from '../data/locales';
 import { UNIDADES_FLOTA } from '../data/flota';
 import { ConsolaIA } from '../components/ConsolaIA';
 import { AdminGobernanzaIA } from '../components/AdminGobernanzaIA';
@@ -88,7 +87,11 @@ export function Panel() {
   const { ajustes, actualizarAjustes, usuario, cerrarSesion, isLoggedIn, esAdmin } = useSesion();
 
   // Estados interactivos administrativos
-  const [locales] = useState(LOCALES_DATA);
+  const [locales, setLocales] = useState([]);
+  const [cargandoLocales, setCargandoLocales] = useState(true);
+  const [errorLocales, setErrorLocales] = useState('');
+  const [estadoLocalActualizando, setEstadoLocalActualizando] = useState('');
+  const [mensajeLocales, setMensajeLocales] = useState('');
   const [localEditandoPolitica, setLocalEditandoPolitica] = useState(null);
   const [usuarios, setUsuarios] = useState([]);
   const [cargandoUsuarios, setCargandoUsuarios] = useState(true);
@@ -112,7 +115,7 @@ export function Panel() {
   // Filtros de locales
   const [busquedaLocal, setBusquedaLocal] = useState('');
   const [filtroEstadoLocal, setFiltroEstadoLocal] = useState('todos');
-  const [ordenCampo, setOrdenCampo] = useState('decibelios');
+  const [ordenCampo, setOrdenCampo] = useState('nombre');
   const [ordenAsc, setOrdenAsc] = useState(true);
 
   // Estado para ajustes
@@ -191,6 +194,42 @@ export function Panel() {
       });
     return () => { activo = false; };
   }, [esAdmin, usuario?.id]);
+  React.useEffect(() => {
+    if (!esAdmin) return undefined;
+    let activo = true;
+    setCargandoLocales(true);
+    setErrorLocales('');
+    api.get('/admin/places?limit=500')
+      .then((places) => {
+        if (!activo) return;
+        const list = Array.isArray(places) ? places : Array.isArray(places?.items) ? places.items : [];
+        const statusLabels = {
+          optimal: 'Óptimo',
+          moderate: 'Moderado',
+          capacity_alert: 'Alerta Aforo',
+          noise_alert: 'Ruido Elevado',
+        };
+        setLocales(list.map((place) => {
+          const backendStatus = place.attributes_metadata?.operational_status?.status || null;
+          return {
+            id: place.id,
+            nombre: place.name || 'Lugar sin nombre',
+            categoria: place.category || 'Sin categoría',
+            zona: place.district || place.canton || place.address || 'Sin zona registrada',
+            estado: statusLabels[backendStatus] || 'Sin revisar',
+          };
+        }));
+      })
+      .catch((err) => {
+        if (activo) {
+          setLocales([]);
+          setErrorLocales(err?.message || 'No se pudo cargar el catálogo de locales.');
+        }
+      })
+      .finally(() => { if (activo) setCargandoLocales(false); });
+    return () => { activo = false; };
+  }, [esAdmin]);
+
   const cargarAuditoria = useCallback(async () => {
     if (!esAdmin) return;
     setCargandoAuditoria(true);
@@ -421,7 +460,14 @@ export function Panel() {
     setAuditoria((a) => [entrada, ...a]);
   };
 
-  const traducirEstadoLocal = (estado) => t(`panelExt.estadoNombres.${estado}`) || estado;
+  const traducirEstadoLocal = (estado) => estado === 'Sin revisar' ? estado : (t(`panelExt.estadoNombres.${estado}`) || estado);
+  const varianteEstadoLocal = (estado) => estado === 'Óptimo'
+    ? 'success'
+    : estado === 'Alerta Aforo' || estado === 'Moderado'
+      ? 'warning'
+      : estado === 'Ruido Elevado'
+        ? 'danger'
+        : 'neutral';
   const traducirRolUsuario = (rol) => {
     if (rol === 'Administrador General') return t('panelExt.rolesLista.admin');
     if (rol === 'Usuario GoToX') return t('panelExt.rolesLista.usuario');
@@ -430,11 +476,6 @@ export function Panel() {
     if (rol === 'Tutor Certificado') return t('panelExt.rolesLista.tutor');
     return rol;
   };
-
-  // Cálculo de KPIs globales
-  const totalPerrosEnRed = useMemo(() => locales.reduce((acc, l) => acc + l.aforoActual, 0), [locales]);
-  const capacidadMaximaRed = useMemo(() => locales.reduce((acc, l) => acc + l.aforoMax, 0), [locales]);
-  const promedioDecibelios = useMemo(() => Math.round(locales.reduce((acc, l) => acc + l.decibelios, 0) / locales.length), [locales]);
 
   // Filtrado de locales
   const localesProcesados = useMemo(() => {
@@ -464,7 +505,27 @@ export function Panel() {
     }
   };
 
-  // Los locales y sus mediciones son fixtures de demostración, no datos operativos.
+  const cambiarEstadoLocal = async (id, estado) => {
+    setEstadoLocalActualizando(id);
+    setErrorLocales('');
+    setMensajeLocales('');
+    try {
+      const result = await api.patch(`/admin/places/${encodeURIComponent(id)}/operational-status`, { status: estado });
+      const savedStatus = result?.operational_status?.status || estado;
+      const labels = { optimal: 'Óptimo', moderate: 'Moderado', capacity_alert: 'Alerta Aforo', noise_alert: 'Ruido Elevado' };
+      setLocales((current) => current.map((place) => place.id === id
+        ? { ...place, estado: labels[savedStatus] || 'Sin revisar' }
+        : place));
+      setMensajeLocales(result?.audit_recorded
+        ? 'Estado operativo guardado y auditado.'
+        : 'Estado operativo guardado; el registro de auditoría no está disponible.');
+      await cargarAuditoria();
+    } catch (err) {
+      setErrorLocales(err?.message || 'No se pudo guardar el estado operativo.');
+    } finally {
+      setEstadoLocalActualizando('');
+    }
+  };
 
   const [mensajeRolUsuario, setMensajeRolUsuario] = useState('');
 
@@ -591,9 +652,9 @@ export function Panel() {
                   <span>Exportar CSV</span>
                 </button>
               )}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40 text-xs font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 gotox-radar-dot" />
-                <span>{t('panelExt.sensoresLinea')}</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/40 text-xs font-semibold">
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                <span>Telemetría de locales no conectada</span>
               </div>
             </div>
           </div>
@@ -612,20 +673,11 @@ export function Panel() {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      {totalPerrosEnRed}
+                      —
                     </span>
                     <span className="text-xs text-slate-500 dark:text-slate-400">
-                      {t('panelExt.kpiAforoSub', {
-                        max: capacidadMaximaRed,
-                        pct: Math.round((totalPerrosEnRed / capacidadMaximaRed) * 100)
-                      })}
+                      Sin telemetría de aforo
                     </span>
-                  </div>
-                  <div className="w-full bg-slate-100 dark:bg-white/10 rounded-full h-1.5 overflow-hidden mt-2">
-                    <div
-                      className="bg-[#501228] dark:bg-[#F27B91] h-full rounded-full transition-all duration-500"
-                      style={{ width: `${(totalPerrosEnRed / capacidadMaximaRed) * 100}%` }}
-                    />
                   </div>
                 </Card>
 
@@ -652,14 +704,14 @@ export function Panel() {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      {promedioDecibelios} dB
+                      —
                     </span>
                     <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-medium">
-                      {t('panelExt.kpiConfort')}
+                      Sin mediciones de ruido
                     </span>
                   </div>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-                    {t('panelExt.kpiCeroDet')}
+                    No hay sensores acústicos conectados.
                   </span>
                 </Card>
 
@@ -669,10 +721,8 @@ export function Panel() {
                     <Ambulance className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      3 / 3
-                    </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('panelExt.kpiUnidadesGam')}</span>
+                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">—</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Sin unidades conectadas</span>
                   </div>
                   <span className="text-[11px] text-emerald-600 dark:text-emerald-400 block font-semibold">
                     {t('panelExt.kpiTriageSub')}
@@ -717,13 +767,16 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'locales' && (
             <div className="space-y-4">
-              <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
-                Datos de demostración: aforo, ruido y calidad ambiental no son lecturas en vivo. Los cambios de estado no se guardan en el servidor.
+              <div role="status" className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-800 dark:text-sky-200">
+                Catálogo y estados operativos sincronizados con el backend. Aforo y ruido no están disponibles porque no hay sensores conectados.
               </div>
+              {cargandoLocales && <p role="status" className="text-sm text-slate-500">Cargando locales del servidor…</p>}
+              {errorLocales && <p role="alert" className="text-sm text-rose-600 dark:text-rose-300">{errorLocales}</p>}
+              {mensajeLocales && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{mensajeLocales}</p>}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold opacity-60 mr-1">{t('panelExt.filtrarPorEstado')}</span>
-                  {['todos', 'Óptimo', 'Moderado', 'Alerta Aforo', 'Ruido Elevado'].map(st => (
+                  {['todos', 'Óptimo', 'Moderado', 'Alerta Aforo', 'Ruido Elevado', 'Sin revisar'].map(st => (
                     <button
                       key={st}
                       type="button"
@@ -752,7 +805,6 @@ export function Panel() {
               {/* Vista móvil en tarjetas (sin scroll horizontal) */}
               <div className="md:hidden space-y-3">
                 {localesProcesados.map((local) => {
-                  const porcentaje = Math.round((local.aforoActual / local.aforoMax) * 100);
                   return (
                     <Card key={local.id} className="p-4 space-y-3">
                       <div className="flex items-start justify-between gap-2">
@@ -760,38 +812,25 @@ export function Panel() {
                           <span className="font-bold text-sm text-[#111827] dark:text-white block truncate">{local.nombre}</span>
                           <span className="text-[11px] text-slate-500 dark:text-slate-400 block">{local.categoria} · {local.zona}</span>
                         </div>
-                        <Badge
-                          variant={
-                            local.estado === 'Óptimo' ? 'success' : local.estado === 'Alerta Aforo' ? 'warning' : 'danger'
-                          }
-                        >
+                        <Badge variant={varianteEstadoLocal(local.estado)}>
                           {traducirEstadoLocal(local.estado)}
                         </Badge>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3 text-xs pt-1">
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between font-medium">
-                            <span>{t('panelExt.plazasTxt', { actual: local.aforoActual, max: local.aforoMax })}</span>
-                            <span className="text-[10px] opacity-60">{porcentaje}%</span>
-                          </div>
-                          <div className="w-full bg-slate-100 dark:bg-white/10 rounded-full h-1.5 overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${porcentaje > 80 ? 'bg-amber-500' : 'bg-emerald-500'}`}
-                              style={{ width: `${porcentaje}%` }}
-                            />
-                          </div>
-                        </div>
+                        <span className="font-medium">Aforo: no disponible</span>
                         <div className="flex items-center justify-end gap-1.5">
                           <Volume2 className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
-                          <span className="font-bold tabular-nums">{local.decibelios} dB</span>
+                          <span className="font-bold tabular-nums">Ruido: —</span>
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-current/10">
                         <button
                           type="button"
-                          disabled
+                          onClick={() => cambiarEstadoLocal(local.id, 'optimal')}
+                          disabled={Boolean(estadoLocalActualizando)}
+                          aria-label="Marcar estado óptimo"
                           title={t('panelExt.titleOptimo')}
                           className="p-2 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/30 transition-colors"
                         >
@@ -799,7 +838,18 @@ export function Panel() {
                         </button>
                         <button
                           type="button"
-                          disabled
+                          onClick={() => cambiarEstadoLocal(local.id, 'moderate')}
+                          disabled={Boolean(estadoLocalActualizando)}
+                          aria-label="Marcar estado moderado"
+                          title="Marcar moderado"
+                          className="p-2 rounded-lg bg-slate-500/15 text-slate-500 hover:bg-slate-500/30 transition-colors"
+                        >
+                          <Radio className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => cambiarEstadoLocal(local.id, 'capacity_alert')}
+                          disabled={Boolean(estadoLocalActualizando)}
                           title={t('panelExt.titleAlertaAforo')}
                           className="p-2 rounded-lg bg-amber-500/15 text-amber-500 hover:bg-amber-500/30 transition-colors"
                         >
@@ -807,7 +857,8 @@ export function Panel() {
                         </button>
                         <button
                           type="button"
-                          disabled
+                          onClick={() => cambiarEstadoLocal(local.id, 'noise_alert')}
+                          disabled={Boolean(estadoLocalActualizando)}
                           title={t('panelExt.titleRuido')}
                           className="p-2 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500/30 transition-colors"
                         >
@@ -826,6 +877,9 @@ export function Panel() {
                     </Card>
                   );
                 })}
+                {!cargandoLocales && !errorLocales && localesProcesados.length === 0 && (
+                  <p className="rounded-lg border border-current/10 p-4 text-sm text-slate-500">No hay locales registrados para mostrar.</p>
+                )}
               </div>
 
               {/* Tabla de Locales con Acciones Administrativas (Escritorio) */}
@@ -841,7 +895,6 @@ export function Panel() {
                 ]}
               >
                 {localesProcesados.map((local) => {
-                  const porcentaje = Math.round((local.aforoActual / local.aforoMax) * 100);
                   return (
                     <Tr key={local.id}>
                       <Td>
@@ -856,29 +909,19 @@ export function Panel() {
                       <Td>
                         <div className="space-y-1">
                           <div className="flex items-center justify-between text-xs font-medium">
-                            <span>{t('panelExt.plazasTxt', { actual: local.aforoActual, max: local.aforoMax })}</span>
-                            <span className="text-[10px] opacity-60">{porcentaje}%</span>
+                            <span>Aforo: no disponible</span>
                           </div>
-                          <div className="w-24 bg-slate-100 dark:bg-white/10 rounded-full h-1.5 overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${porcentaje > 80 ? 'bg-amber-500' : 'bg-emerald-500'}`}
-                              style={{ width: `${porcentaje}%` }}
-                            />
-                          </div>
+                          <span className="text-[10px] text-slate-400">Sin telemetría</span>
                         </div>
                       </Td>
                       <Td>
                         <div className="flex items-center gap-1.5">
                           <Volume2 className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
-                          <span className="font-bold text-xs tabular-nums text-slate-800 dark:text-slate-200">{local.decibelios} dB</span>
+                          <span className="font-bold text-xs tabular-nums text-slate-800 dark:text-slate-200">Ruido: —</span>
                         </div>
                       </Td>
                       <Td>
-                        <Badge
-                          variant={
-                            local.estado === 'Óptimo' ? 'success' : local.estado === 'Alerta Aforo' ? 'warning' : 'danger'
-                          }
-                        >
+                        <Badge variant={varianteEstadoLocal(local.estado)}>
                           {traducirEstadoLocal(local.estado)}
                         </Badge>
                       </Td>
@@ -886,7 +929,9 @@ export function Panel() {
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            disabled
+                            onClick={() => cambiarEstadoLocal(local.id, 'optimal')}
+                            disabled={Boolean(estadoLocalActualizando)}
+                            aria-label="Marcar estado óptimo"
                             title={t('panelExt.titleOptimo')}
                             className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/30 transition-colors"
                           >
@@ -894,7 +939,18 @@ export function Panel() {
                           </button>
                           <button
                             type="button"
-                            disabled
+                            onClick={() => cambiarEstadoLocal(local.id, 'moderate')}
+                            disabled={Boolean(estadoLocalActualizando)}
+                            aria-label="Marcar estado moderado"
+                            title="Marcar moderado"
+                            className="p-1.5 rounded-lg bg-slate-500/15 text-slate-400 hover:bg-slate-500/30 transition-colors"
+                          >
+                            <Radio className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => cambiarEstadoLocal(local.id, 'capacity_alert')}
+                            disabled={Boolean(estadoLocalActualizando)}
                             title={t('panelExt.titleAlertaAforo')}
                             className="p-1.5 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500/30 transition-colors"
                           >
@@ -902,7 +958,8 @@ export function Panel() {
                           </button>
                           <button
                             type="button"
-                            disabled
+                            onClick={() => cambiarEstadoLocal(local.id, 'noise_alert')}
+                            disabled={Boolean(estadoLocalActualizando)}
                             title={t('panelExt.titleRuido')}
                             className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 transition-colors"
                           >
@@ -922,6 +979,9 @@ export function Panel() {
                     </Tr>
                   );
                 })}
+                {!cargandoLocales && !errorLocales && localesProcesados.length === 0 && (
+                  <Tr><Td>No hay locales registrados para mostrar.</Td></Tr>
+                )}
               </Tabla>
               </div>
 

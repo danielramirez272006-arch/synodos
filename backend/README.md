@@ -72,4 +72,6 @@ backend/
 | `/api/admin/ai/context` | `GET` | `requireAdmin` | Snapshot operativo en vivo de Supabase y catálogo de acciones permitidas para DeepSeek Admin. |
 | `/api/admin/ai/query` | `POST` | `requireAdmin` + `aiLimiter` | Consulta a DeepSeek Cloud con `<operational_data>` anti-prompt-injection y propuestas filtradas. |
 | `/api/admin/ai/execute-action` | `POST` | `requireAdmin` + `aiLimiter` | Ejecuta 1 de 6 acciones seguras solo con `confirmed: true` y auditoría en `audit_trail`. |
+| `/api/admin/places?limit=200` | `GET` | `requireAdmin` | Lista los locales persistidos, con su estado operativo administrativo. |
+| `/api/admin/places/:id/operational-status` | `PATCH` | `requireAdmin` | Guarda `optimal`, `moderate`, `capacity_alert` o `noise_alert` en `attributes_metadata` y registra el cambio en la cadena de auditoría. |
 ```

@@ -453,6 +453,36 @@ module.exports = {
         }
       }
     },
+    "/admin/places": {
+      get: {
+        tags: ["Auditoría y Administración"],
+        summary: "Listar locales registrados para gestión administrativa",
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 500, default: 200 } }],
+        responses: {
+          "200": { description: "Locales del catálogo, incluidos sus metadatos operativos" },
+          "401": { description: "Se requiere una sesión autenticada" },
+          "403": { description: "Se requiere rol administrador" }
+        }
+      }
+    },
+    "/admin/places/{id}/operational-status": {
+      patch: {
+        tags: ["Auditoría y Administración"],
+        summary: "Guardar el estado operativo de un local",
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { type: "object", required: ["status"], properties: { status: { type: "string", enum: ["optimal", "moderate", "capacity_alert", "noise_alert"] } } } } }
+        },
+        responses: {
+          "200": { description: "Estado guardado en attributes_metadata y añadido a la cadena de auditoría" },
+          "400": { description: "Estado no permitido" },
+          "404": { description: "Local no encontrado" }
+        }
+      }
+    },
     "/admin/incidents": {
       get: {
         tags: ["Auditoría y Administración"],
