@@ -75,11 +75,11 @@ class RateLimiterRegistry {
       const bucketKey = `${name}:${crypto.createHmac('sha256', rateLimitSecret).update(identity).digest('hex')}`;
       const nextReset = now + windowMs;
       database.query(
-        `INSERT INTO ai_rate_limit_buckets (bucket_key, request_count, reset_at, updated_at)
+        `INSERT INTO rate_limit_buckets (bucket_key, request_count, reset_at, updated_at)
          VALUES (?, 1, ?, CURRENT_TIMESTAMP)
          ON CONFLICT (bucket_key) DO UPDATE SET
-           request_count = CASE WHEN ai_rate_limit_buckets.reset_at <= ? THEN 1 ELSE ai_rate_limit_buckets.request_count + 1 END,
-           reset_at = CASE WHEN ai_rate_limit_buckets.reset_at <= ? THEN ? ELSE ai_rate_limit_buckets.reset_at END,
+           request_count = CASE WHEN rate_limit_buckets.reset_at <= ? THEN 1 ELSE rate_limit_buckets.request_count + 1 END,
+           reset_at = CASE WHEN rate_limit_buckets.reset_at <= ? THEN ? ELSE rate_limit_buckets.reset_at END,
            updated_at = CURRENT_TIMESTAMP
          RETURNING request_count, reset_at`,
         [bucketKey, nextReset, now, now, nextReset]
@@ -88,7 +88,7 @@ class RateLimiterRegistry {
         if (!record) return applyLocalLimit(req, res, next, identity, now);
         if (now - lastSharedBucketCleanup > 5 * 60 * 1000) {
           lastSharedBucketCleanup = now;
-          database.query('DELETE FROM ai_rate_limit_buckets WHERE reset_at < ?', [now - 60 * 1000]).catch(() => {});
+          database.query('DELETE FROM rate_limit_buckets WHERE reset_at < ?', [now - 60 * 1000]).catch(() => {});
         }
         return respondWithLimit(req, res, next, Number(record.request_count), Number(record.reset_at), now);
       }).catch(() => applyLocalLimit(req, res, next, identity, now));
@@ -113,6 +113,7 @@ const authLimiter = registry.createLimiter({
   name: 'auth',
   maxRequests: 10,
   windowMs: 15 * 60 * 1000,
+  sharedPostgres: true,
   message: 'Demasiados intentos de autenticación. Intente nuevamente en 15 minutos.'
 });
 
@@ -145,6 +146,7 @@ const loginEmailLimiter = registry.createLimiter({
   name: 'login-email',
   maxRequests: 5,
   windowMs: 15 * 60 * 1000,
+  sharedPostgres: true,
   message: 'Demasiados intentos para esta cuenta. Intenta nuevamente en 15 minutos.',
   keyFn: (req) => String(req.body?.email || '').trim().toLowerCase()
 });
@@ -154,6 +156,7 @@ const forgotPasswordEmailLimiter = registry.createLimiter({
   name: 'forgot-password-email',
   maxRequests: 3,
   windowMs: 15 * 60 * 1000,
+  sharedPostgres: true,
   message: 'Ya enviamos varias solicitudes de recuperación para este correo. Intenta nuevamente en 15 minutos.',
   keyFn: (req) => String(req.body?.email || '').trim().toLowerCase()
 });
