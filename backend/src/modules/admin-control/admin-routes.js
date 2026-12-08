@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const adminController = require('./admin-controller');
+const incidentsController = require('./incidents-controller');
 const placeCorrectionReviewController = require('./place-correction-review-controller');
 const a11yAdminController = require('../accessibility/a11y-admin-controller');
 const { requireAdmin } = require('../../shared/middlewares/auth-role-guard');
@@ -8,6 +9,12 @@ const { aiLimiter } = require('../../shared/middlewares/rate-limiter');
 
 // Proteger todas las rutas de administración
 router.use(requireAdmin);
+
+// Bandeja persistente de incidencias urbanas
+router.get('/incidents', (req, res, next) => incidentsController.list(req, res, next));
+router.post('/incidents', (req, res, next) => incidentsController.create(req, res, next));
+router.patch('/incidents/:id/status', (req, res, next) => incidentsController.updateStatus(req, res, next));
+router.get('/incidents/:id/history', (req, res, next) => incidentsController.history(req, res, next));
 
 // Gestión de usuarios registrados (solo administradores exclusivos)
 router.get('/users', (req, res, next) => adminController.listUsers(req, res, next));

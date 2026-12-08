@@ -61,7 +61,9 @@ import {
   Play,
   Video,
   GitMerge,
-  Calendar
+  Calendar,
+  Plus,
+  History
 } from 'lucide-react';
 
 // Datos iniciales mientras se cargan usuarios reales desde el backend
@@ -69,40 +71,6 @@ const USUARIOS_INICIALES = [
   { id: "usr_admin_gotox", nombre: "Administrador GoToX", email: "admin@gotox.cr", rol: "Administrador General", estado: "Activo", sesion: "En línea" },
   { id: "usr_client_mariana", nombre: "Mariana Rojas", email: "mariana.rojas@gotox.cr", rol: "Usuario GoToX", estado: "Activo", sesion: "Registrado" },
   { id: "usr_client_1", nombre: "Carlos Alvarado", email: "carlos@ejemplo.cr", rol: "Usuario GoToX", estado: "Activo", sesion: "Registrado" }
-];
-
-// Incidencias activas del sistema GAM
-const INCIDENCIAS_INICIALES = [
-  {
-    id: "INC-2026-089",
-    tipo: "Sobrecupo Canino",
-    local: "Kalu Café & Galería",
-    zona: "Barrio Escalante",
-    severidad: "Alta",
-    estado: "Pendiente",
-    descripcion: "Aforo canino superó el 85% de capacidad segura (6/7 plazas ocupadas).",
-    reportado: "Hace 15 min"
-  },
-  {
-    id: "INC-2026-088",
-    tipo: "Contaminación Acústica",
-    local: "La Bodega de Chema",
-    zona: "Los Yoses",
-    severidad: "Media",
-    estado: "En investigación",
-    descripcion: "Sensor de ruido registró pico sostenido de 64 dB en terraza exterior.",
-    reportado: "Hace 42 min"
-  },
-  {
-    id: "INC-2026-085",
-    tipo: "Asfalto Elevado",
-    local: "Paso Peatonal Calle 33",
-    zona: "Barrio Escalante",
-    severidad: "Baja",
-    estado: "Resuelta",
-    descripcion: "Temperatura de calzada bajó a 23.6 °C tras nubosidad vespertina.",
-    reportado: "Hace 2 horas"
-  }
 ];
 
 // Pista inmutable de auditoría
@@ -127,7 +95,20 @@ export function Panel() {
   const [locales, setLocales] = useState(LOCALES_DATA);
   const [localEditandoPolitica, setLocalEditandoPolitica] = useState(null);
   const [usuarios, setUsuarios] = useState(USUARIOS_INICIALES);
-  const [incidencias, setIncidencias] = useState(INCIDENCIAS_INICIALES);
+  const [incidencias, setIncidencias] = useState([]);
+  const [incidenciasCargando, setIncidenciasCargando] = useState(false);
+  const [incidenciasError, setIncidenciasError] = useState('');
+  const [incidenciasMensaje, setIncidenciasMensaje] = useState('');
+  const [incidenciaCreando, setIncidenciaCreando] = useState(false);
+  const [incidenciaGuardando, setIncidenciaGuardando] = useState('');
+  const [incidenciaFormAbierto, setIncidenciaFormAbierto] = useState(false);
+  const [incidenciaForm, setIncidenciaForm] = useState({ type: '', place_name: '', zone: '', severity: 'medium', description: '' });
+  const [filtroIncidenciaEstado, setFiltroIncidenciaEstado] = useState('');
+  const [filtroIncidenciaSeveridad, setFiltroIncidenciaSeveridad] = useState('');
+  const [filtroIncidenciaZona, setFiltroIncidenciaZona] = useState('');
+  const [busquedaIncidencia, setBusquedaIncidencia] = useState('');
+  const [incidenciaHistorial, setIncidenciaHistorial] = useState({});
+  const [historialAbiertoId, setHistorialAbiertoId] = useState('');
   const [auditoria, setAuditoria] = useState(AUDITORIA_INICIAL);
 
   // Filtros de locales
@@ -280,6 +261,86 @@ export function Panel() {
     }
   }, [esAdmin]);
 
+  const cargarIncidencias = useCallback(async () => {
+    if (!esAdmin) return;
+    setIncidenciasCargando(true);
+    setIncidenciasError('');
+    try {
+      const result = await api.get('/admin/incidents?limit=200');
+      setIncidencias(Array.isArray(result) ? result : Array.isArray(result?.incidents) ? result.incidents : []);
+    } catch (err) {
+      setIncidenciasError(err?.message || 'No se pudieron cargar las incidencias.');
+    } finally {
+      setIncidenciasCargando(false);
+    }
+  }, [esAdmin]);
+
+  const crearIncidencia = async (event) => {
+    event.preventDefault();
+    setIncidenciaCreando(true);
+    setIncidenciasError('');
+    setIncidenciasMensaje('');
+    try {
+      await api.post('/admin/incidents', incidenciaForm);
+      setIncidenciaForm({ type: '', place_name: '', zone: '', severity: 'medium', description: '' });
+      setIncidenciaFormAbierto(false);
+      setIncidenciasMensaje('Incidencia registrada.');
+      await cargarIncidencias();
+    } catch (err) {
+      setIncidenciasError(err?.message || 'No se pudo registrar la incidencia.');
+    } finally {
+      setIncidenciaCreando(false);
+    }
+  };
+
+  const cambiarEstadoIncidencia = async (incidentId, status) => {
+    setIncidenciaGuardando(incidentId);
+    setIncidenciasError('');
+    try {
+      await api.patch(`/admin/incidents/${encodeURIComponent(incidentId)}/status`, { status });
+      await cargarIncidencias();
+      setIncidenciasMensaje('Estado actualizado y agregado al historial.');
+    } catch (err) {
+      setIncidenciasError(err?.message || 'No se pudo actualizar la incidencia.');
+    } finally {
+      setIncidenciaGuardando('');
+    }
+  };
+
+  const alternarHistorialIncidencia = async (incidentId) => {
+    if (historialAbiertoId === incidentId) {
+      setHistorialAbiertoId('');
+      return;
+    }
+    setHistorialAbiertoId(incidentId);
+    if (incidenciaHistorial[incidentId]) return;
+    try {
+      const rows = await api.get(`/admin/incidents/${encodeURIComponent(incidentId)}/history`);
+      setIncidenciaHistorial((prev) => ({ ...prev, [incidentId]: Array.isArray(rows) ? rows : [] }));
+    } catch (err) {
+      setIncidenciasError(err?.message || 'No se pudo cargar el historial de la incidencia.');
+    }
+  };
+
+  const zonasIncidencias = useMemo(
+    () => [...new Set(incidencias.map((item) => item.zone).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [incidencias]
+  );
+  const incidenciasFiltradas = useMemo(() => {
+    const term = busquedaIncidencia.trim().toLocaleLowerCase();
+    return incidencias.filter((item) => {
+      if (filtroIncidenciaEstado && item.status !== filtroIncidenciaEstado) return false;
+      if (filtroIncidenciaSeveridad && item.severity !== filtroIncidenciaSeveridad) return false;
+      if (filtroIncidenciaZona && item.zone !== filtroIncidenciaZona) return false;
+      if (term && ![item.type, item.place_name, item.zone, item.description].some((value) => String(value || '').toLocaleLowerCase().includes(term))) return false;
+      return true;
+    });
+  }, [incidencias, filtroIncidenciaEstado, filtroIncidenciaSeveridad, filtroIncidenciaZona, busquedaIncidencia]);
+
+  useEffect(() => {
+    if (esAdmin) cargarIncidencias();
+  }, [esAdmin, cargarIncidencias]);
+
   useEffect(() => {
     if (!esAdmin) return;
     if (tabActiva === 'auditoria') {
@@ -288,7 +349,7 @@ export function Panel() {
       cargarAgentes();
       cargarNotificaciones();
     }
-  }, [esAdmin, tabActiva, cargarAuditoria, cargarAgentes, cargarNotificaciones]);
+  }, [esAdmin, tabActiva, cargarAuditoria, cargarAgentes, cargarNotificaciones, cargarIncidencias]);
 
   const ejecutarJobAgente = async (jobName) => {
     setEjecutandoJob(jobName);
@@ -340,7 +401,7 @@ export function Panel() {
     { id: 'correcciones', label: 'Correcciones & Cola', icon: GitMerge, badge: 'Revisión' },
     { id: 'eventos', label: 'Eventos Urbanos', icon: Calendar, badge: 'Plan B' },
     { id: 'usuarios', label: t('panel.usuarios'), icon: Users, badge: `${usuarios.length}` },
-    { id: 'incidencias', label: t('panel.incidencias'), icon: AlertTriangle, badge: `${incidencias.filter(i => i.estado !== 'Resuelta').length}` },
+    { id: 'incidencias', label: t('panel.incidencias'), icon: AlertTriangle, badge: `${incidencias.filter((i) => i.status !== 'resolved').length}` },
     { id: 'auditoria', label: t('panel.auditoria'), icon: ShieldCheck, badge: auditoriaBackend.length ? `${auditoriaBackend.length}` : t('panelExt.inmutableBadge') },
     { id: 'operaciones', label: 'Agentes & Cola', icon: Bot, badge: agentesEstado?.jobs?.length ? `${agentesEstado.jobs.length}` : undefined },
     { id: 'flota', label: t('panel.flota'), icon: Ambulance, badge: t('panelExt.unidadesBadge') },
@@ -461,10 +522,6 @@ export function Panel() {
     }
   };
 
-  const cambiarEstadoIncidencia = (incId, nuevoEstado) => {
-    setIncidencias(prev => prev.map(i => i.id === incId ? { ...i, estado: nuevoEstado } : i));
-  };
-
   const handleGuardarAjustes = (e) => {
     e.preventDefault();
     actualizarAjustes(ajustesLocales);
@@ -520,7 +577,7 @@ export function Panel() {
                       ['Tipo', 'ID', 'Nombre / Acción', 'Detalle / Estado'],
                       ...locales.map((l) => ['Local', l.id, l.nombre, l.zona || 'GAM']),
                       ...usuarios.map((u) => ['Usuario', u.id, u.nombre || u.email, u.rol || 'usuario']),
-                      ...incidencias.map((i) => ['Incidencia', i.id, i.titulo || i.tipo, i.estado]),
+                      ...incidencias.map((i) => ['Incidencia', i.id, i.type, INCIDENT_STATUS_LABELS[i.status] || i.status]),
                       ...auditoriaBackend.map((a) => ['Auditoría', a.id, a.action || a.event_type, a.created_at || '']),
                     ];
                     const csv = filas
@@ -1029,52 +1086,111 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'incidencias' && (
             <div className="space-y-4">
-              <div className="space-y-1">
-                <h2 className="font-serif font-bold text-xl">{t('panelExt.incidenciasTitulo')}</h2>
-                <p className="text-xs opacity-60">{t('panelExt.incidenciasSub')}</p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <h2 className="font-serif font-bold text-xl">{t('panelExt.incidenciasTitulo')}</h2>
+                  <p className="text-xs opacity-60">Reportes urbanos persistentes con seguimiento e historial de atención.</p>
+                </div>
+                <div className="flex gap-2">
+                  <Button type="button" variant="secondary" size="sm" icon={RefreshCw} onClick={cargarIncidencias} disabled={incidenciasCargando}>
+                    {incidenciasCargando ? 'Cargando…' : 'Actualizar'}
+                  </Button>
+                  <Button type="button" variant="primary" size="sm" icon={Plus} onClick={() => setIncidenciaFormAbierto((open) => !open)}>
+                    Registrar incidencia
+                  </Button>
+                </div>
               </div>
 
-              <div className="space-y-3">
-                {incidencias.map(inc => (
-                  <div
-                    key={inc.id}
-                    className={`p-5 rounded-2xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                      esClaro ? 'bg-white border-slate-200' : 'bg-[#111827] border-white/10'
-                    }`}
-                  >
-                    <div className="space-y-1.5 max-w-xl">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-current/10">
-                          {inc.id}
-                        </span>
-                        <span className="text-xs font-bold text-[#F27B91]">{inc.tipo}</span>
-                        <span className="text-[11px] opacity-60">&bull; {inc.reportado}</span>
-                      </div>
-                      <h3 className="font-bold text-sm">{inc.local} ({inc.zona})</h3>
-                      <p className="text-xs opacity-75">{inc.descripcion}</p>
-                    </div>
+              {incidenciasError && <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-500">{incidenciasError}</div>}
+              {incidenciasMensaje && <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-600">{incidenciasMensaje}</div>}
 
-                    <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                      <select
-                        value={inc.estado}
-                        aria-label={inc.id}
-                        onChange={(e) => cambiarEstadoIncidencia(inc.id, e.target.value)}
-                        className={`text-xs p-2 rounded-xl font-bold border outline-none ${
-                          inc.estado === 'Resuelta'
-                            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                            : inc.estado === 'En investigación'
-                            ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
-                            : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-                        }`}
-                      >
-                        <option value="Pendiente">{t('panelExt.incPendiente')}</option>
-                        <option value="En investigación">{t('panelExt.incInvestigacion')}</option>
-                        <option value="Resuelta">{t('panelExt.incResuelta')}</option>
+              {incidenciaFormAbierto && (
+                <Card className="p-4 sm:p-5">
+                  <form className="grid grid-cols-1 sm:grid-cols-2 gap-3" onSubmit={crearIncidencia}>
+                    <label className="space-y-1 text-xs">Tipo de incidencia
+                      <input required maxLength={100} value={incidenciaForm.type} onChange={(e) => setIncidenciaForm((f) => ({ ...f, type: e.target.value }))} placeholder="Ej. Daño vial" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    </label>
+                    <label className="space-y-1 text-xs">Lugar o referencia
+                      <input required maxLength={180} value={incidenciaForm.place_name} onChange={(e) => setIncidenciaForm((f) => ({ ...f, place_name: e.target.value }))} placeholder="Parque, local o dirección" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    </label>
+                    <label className="space-y-1 text-xs">Zona
+                      <input required maxLength={120} value={incidenciaForm.zone} onChange={(e) => setIncidenciaForm((f) => ({ ...f, zone: e.target.value }))} placeholder="Cantón o distrito" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    </label>
+                    <label className="space-y-1 text-xs">Gravedad
+                      <select value={incidenciaForm.severity} onChange={(e) => setIncidenciaForm((f) => ({ ...f, severity: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm">
+                        {Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                       </select>
+                    </label>
+                    <label className="space-y-1 text-xs sm:col-span-2">Descripción
+                      <textarea required maxLength={3000} rows={3} value={incidenciaForm.description} onChange={(e) => setIncidenciaForm((f) => ({ ...f, description: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    </label>
+                    <div className="sm:col-span-2 flex justify-end gap-2">
+                      <Button type="button" variant="secondary" size="sm" onClick={() => setIncidenciaFormAbierto(false)}>Cancelar</Button>
+                      <Button type="submit" variant="primary" size="sm" disabled={incidenciaCreando}>{incidenciaCreando ? 'Guardando…' : 'Guardar reporte'}</Button>
                     </div>
-                  </div>
-                ))}
+                  </form>
+                </Card>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                  ['Pendientes', incidencias.filter((i) => i.status === 'pending').length],
+                  ['En investigación', incidencias.filter((i) => i.status === 'investigating').length],
+                  ['Resueltas', incidencias.filter((i) => i.status === 'resolved').length]
+                ].map(([label, value]) => <Card key={label} className="p-3"><p className="text-[11px] opacity-65">{label}</p><p className="text-xl font-bold">{value}</p></Card>)}
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                <input value={busquedaIncidencia} onChange={(e) => setBusquedaIncidencia(e.target.value)} placeholder="Buscar tipo, lugar o descripción" className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs" />
+                <select value={filtroIncidenciaEstado} onChange={(e) => setFiltroIncidenciaEstado(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
+                  <option value="">Todos los estados</option>{Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+                <select value={filtroIncidenciaSeveridad} onChange={(e) => setFiltroIncidenciaSeveridad(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
+                  <option value="">Todas las gravedades</option>{Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+                <select value={filtroIncidenciaZona} onChange={(e) => setFiltroIncidenciaZona(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
+                  <option value="">Todas las zonas</option>{zonasIncidencias.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
+                </select>
+              </div>
+
+              {incidenciasCargando ? <Card className="p-5 text-center text-xs opacity-70">Cargando incidencias…</Card> : incidenciasFiltradas.length === 0 ? (
+                <Card className="p-5 text-center text-xs opacity-70">{incidencias.length ? 'No hay incidencias que coincidan con estos filtros.' : 'Todavía no hay incidencias registradas.'}</Card>
+              ) : (
+                <div className="space-y-3">
+                  {incidenciasFiltradas.map((inc) => (
+                    <Card key={inc.id} className="p-4 sm:p-5 space-y-3">
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-current/10">{inc.id}</span>
+                            <span className="text-xs font-bold text-[#F27B91]">{inc.type}</span>
+                            <Badge variant={inc.severity === 'critical' || inc.severity === 'high' ? 'danger' : inc.severity === 'medium' ? 'warning' : 'neutral'}>{INCIDENT_SEVERITY_LABELS[inc.severity] || inc.severity}</Badge>
+                            <span className="text-[11px] opacity-60">{inc.reported_at ? new Date(inc.reported_at).toLocaleString() : ''}</span>
+                          </div>
+                          <h3 className="font-bold text-sm">{inc.place_name} · {inc.zone}</h3>
+                          <p className="text-xs opacity-75 whitespace-pre-wrap">{inc.description}</p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <select value={inc.status} aria-label={`Estado ${inc.id}`} disabled={incidenciaGuardando === inc.id} onChange={(e) => cambiarEstadoIncidencia(inc.id, e.target.value)} className="text-xs p-2 rounded-xl font-bold border border-current/15 bg-transparent">
+                            {Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                          </select>
+                          <Button type="button" variant="secondary" size="sm" icon={History} onClick={() => alternarHistorialIncidencia(inc.id)}>Historial</Button>
+                        </div>
+                      </div>
+                      {historialAbiertoId === inc.id && (
+                        <div className="border-t border-current/10 pt-3 space-y-2">
+                          {(incidenciaHistorial[inc.id] || []).length === 0 ? <p className="text-xs opacity-60">Todavía no hay cambios registrados.</p> : incidenciaHistorial[inc.id].map((entry) => (
+                            <div key={entry.id} className="flex flex-col sm:flex-row sm:justify-between gap-1 text-xs">
+                              <span>{entry.actor_name || entry.actor_user_id || 'Administrador'} · {entry.action === 'created' ? 'registró la incidencia' : `${INCIDENT_STATUS_LABELS[entry.previous_status] || entry.previous_status} → ${INCIDENT_STATUS_LABELS[entry.new_status] || entry.new_status}`}{entry.note ? ` · ${entry.note}` : ''}</span>
+                              <time className="opacity-60">{new Date(entry.created_at).toLocaleString()}</time>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </Card>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
