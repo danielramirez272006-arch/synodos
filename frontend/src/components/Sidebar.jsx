@@ -117,10 +117,10 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
 
   const clasesTema = {
     contenedor: esClaro
-      ? 'bg-white text-slate-900'
+      ? 'bg-gradient-to-b from-white via-white to-[#FDF2F4]/70 text-slate-900'
       : esMorado
-        ? 'bg-[#140810] text-[#FDF2F6]'
-        : 'bg-[#0D131F] text-[#E8EDF5]',
+        ? 'bg-gradient-to-b from-[#1A0A13] via-[#140810] to-[#0E060B] text-[#FDF2F6]'
+        : 'bg-gradient-to-b from-[#111827] via-[#0D131F] to-[#090D14] text-[#E8EDF5]',
 
     bordeCabecera: esClaro
       ? 'border-b border-slate-200'
@@ -149,14 +149,26 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
         : 'text-slate-200 hover:text-white hover:bg-white/10',
 
     enlaceActivo: esClaro
-      ? 'bg-[#501228] text-white font-semibold shadow-sm'
+      ? 'bg-gradient-to-r from-[#FDF2F4] to-white text-[#501228] font-bold border border-[#F27B91]/35 shadow-sm'
       : esMorado
-        ? 'bg-[#55152D] text-white font-semibold border border-[#F27B91]/50 shadow-sm shadow-[#55152D]/30'
-        : 'bg-[#1E293B] text-white font-semibold border border-white/25 shadow-sm',
+        ? 'bg-gradient-to-r from-[#55152D]/70 to-[#55152D]/20 text-white font-bold border border-[#F27B91]/40 shadow-sm'
+        : 'bg-gradient-to-r from-white/15 to-white/5 text-white font-bold border border-white/20 shadow-sm',
 
-    indicadorActivo: esClaro ? 'bg-[#F27B91]' : esMorado ? 'bg-[#F27B91]' : 'bg-[#38BDF8]',
+    indicadorActivo: esClaro ? 'bg-[#501228]' : 'bg-[#F27B91]',
 
-    iconoActivo: esClaro ? 'text-white' : esMorado ? 'text-[#F27B91]' : 'text-white',
+    iconoActivo: 'text-white',
+
+    tileActivo: esClaro
+      ? 'bg-gradient-to-br from-[#501228] to-[#89284B] shadow-md shadow-[#501228]/30'
+      : esMorado
+        ? 'bg-gradient-to-br from-[#B8325E] to-[#55152D] shadow-md shadow-black/40'
+        : 'bg-gradient-to-br from-[#334155] to-[#1E293B] shadow-md shadow-black/40',
+
+    tileInactivo: esClaro
+      ? 'bg-slate-100 group-hover:bg-[#FDF2F4]'
+      : esMorado
+        ? 'bg-[#2A1220] group-hover:bg-[#55152D]/60'
+        : 'bg-white/5 group-hover:bg-white/10',
 
     tarjetaRedGam: esClaro
       ? 'bg-slate-50 border-slate-200 text-slate-700'
@@ -303,7 +315,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
                       aria-current={activa ? 'page' : undefined}
                       aria-label={enlace.nombre}
                       onClick={() => esMovil && setMenuMovilAbierto(false)}
-                      className={`relative w-full flex items-center justify-start pl-1.5 pr-2.5 py-1 rounded-xl text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 group ${clasesTema.focusRing} ${activa ? clasesTema.enlaceActivo : clasesTema.enlaceInactivo
+                      className={`relative w-full flex items-center justify-start pl-1.5 pr-2.5 py-1 rounded-2xl border border-transparent text-[13px] font-medium whitespace-nowrap overflow-hidden transition-all duration-200 group ${clasesTema.focusRing} ${activa ? clasesTema.enlaceActivo : clasesTema.enlaceInactivo
                         }`}
                     >
                       {/* Indicador animado de sección activa */}
@@ -322,19 +334,24 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
                           />
                         ))}
 
-                      {/* Contenedor fijo w-10 h-10 shrink-0 para mantener el eje X del icono inmóvil */}
-                      <span className="w-10 h-10 shrink-0 flex items-center justify-center">
-                        <Icono
-                          className={`w-4 h-4 shrink-0 transition-colors ${activa
-                            ? clasesTema.iconoActivo
-                            : esClaro
-                              ? 'text-slate-600 group-hover:text-[#501228]'
-                              : esMorado
-                                ? 'text-[#D8C3CC] group-hover:text-[#FDF2F6]'
-                                : 'text-slate-300 group-hover:text-white'
+                      {/* Icono dentro de una baldosa redondeada; el eje X permanece inmóvil al colapsar */}
+                      <span className="w-11 h-11 shrink-0 flex items-center justify-center">
+                        <span
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 group-hover:scale-105 ${activa ? clasesTema.tileActivo : clasesTema.tileInactivo
                             }`}
-                          aria-hidden="true"
-                        />
+                        >
+                          <Icono
+                            className={`w-[18px] h-[18px] shrink-0 transition-colors ${activa
+                              ? clasesTema.iconoActivo
+                              : esClaro
+                                ? 'text-slate-600 group-hover:text-[#501228]'
+                                : esMorado
+                                  ? 'text-[#D8C3CC] group-hover:text-[#FDF2F6]'
+                                  : 'text-slate-300 group-hover:text-white'
+                              }`}
+                            aria-hidden="true"
+                          />
+                        </span>
                       </span>
 
                       {/* Texto y badge siempre montados en el DOM */}
@@ -352,7 +369,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
                           <span
                             className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider shrink-0 whitespace-nowrap ${activa
                               ? esClaro
-                                ? 'bg-white/20 text-white'
+                                ? 'bg-[#501228] text-white'
                                 : 'bg-[#F27B91]/25 text-[#FDF2F6] border border-[#F27B91]/40'
                               : esClaro
                                 ? 'bg-slate-100 text-slate-700 border border-slate-300'
@@ -416,54 +433,66 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
             </div>
 
             <div
-              className={`grid grid-cols-3 gap-1 p-1 border rounded-xl overflow-hidden ${clasesTema.selectorTonoCaja}`}
+              className={`${modoCompacto ? 'flex flex-col' : 'grid grid-cols-3'} gap-1 p-1 border rounded-2xl ${clasesTema.selectorTonoCaja}`}
               role="group"
               aria-label={t('nav.tonoPantalla')}
             >
-              <button
-                type="button"
-                onClick={() => setTema('claro')}
-                aria-pressed={tema === 'claro'}
-                aria-label={t('nav.claro')}
-                title={t('nav.claro')}
-                className={`flex items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-medium whitespace-nowrap overflow-hidden transition-colors ${clasesTema.focusRing} ${tema === 'claro'
-                  ? 'bg-amber-100 text-amber-950 border border-amber-400 font-semibold'
-                  : `${clasesTema.subtexto} hover:opacity-100`
-                  }`}
-              >
-                <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true" />
-                <span className={clasesColapsoTexto(modoCompacto, 'max-w-[60px] pl-1')}>{t('nav.claro')}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setTema('oscuro')}
-                aria-pressed={tema === 'oscuro'}
-                aria-label={t('nav.oscuro')}
-                title={t('nav.oscuro')}
-                className={`flex items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-medium whitespace-nowrap overflow-hidden transition-colors ${clasesTema.focusRing} ${tema === 'oscuro'
-                  ? 'bg-slate-800 text-white font-semibold border border-slate-500'
-                  : `${clasesTema.subtexto} hover:opacity-100`
-                  }`}
-              >
-                <Moon className="w-3.5 h-3.5 text-sky-400 shrink-0" aria-hidden="true" />
-                <span className={clasesColapsoTexto(modoCompacto, 'max-w-[60px] pl-1')}>{t('nav.oscuro')}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setTema('morado')}
-                aria-pressed={tema === 'morado'}
-                aria-label={t('nav.vino')}
-                title={t('nav.vino')}
-                className={`flex items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-medium whitespace-nowrap overflow-hidden transition-colors ${clasesTema.focusRing} ${tema === 'morado'
-                  ? 'bg-[#55152D] text-[#FDF2F6] font-semibold border border-[#F27B91]/60'
-                  : `${clasesTema.subtexto} hover:opacity-100`
-                  }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#F27B91] shrink-0" aria-hidden="true" />
-                <span className={clasesColapsoTexto(modoCompacto, 'max-w-[60px] pl-1')}>{t('nav.vino')}</span>
-              </button>
+              {[
+                {
+                  id: 'claro',
+                  label: t('nav.claro'),
+                  Icon: Sun,
+                  swatch: 'bg-gradient-to-br from-white via-amber-100 to-amber-300',
+                  iconColor: 'text-amber-600',
+                  activo: esClaro
+                    ? 'bg-[#FDF2F4] border-[#501228]/45'
+                    : 'bg-white/10 border-amber-300/60'
+                },
+                {
+                  id: 'oscuro',
+                  label: t('nav.oscuro'),
+                  Icon: Moon,
+                  swatch: 'bg-gradient-to-br from-slate-600 via-slate-900 to-black',
+                  iconColor: 'text-sky-300',
+                  activo: esClaro
+                    ? 'bg-slate-100 border-slate-500/60'
+                    : 'bg-white/10 border-sky-300/50'
+                },
+                {
+                  id: 'morado',
+                  label: t('nav.vino'),
+                  Icon: Sparkles,
+                  swatch: 'bg-gradient-to-br from-[#B8325E] via-[#55152D] to-[#2A0A16]',
+                  iconColor: 'text-[#F9A8B8]',
+                  activo: esClaro
+                    ? 'bg-[#FDF2F4] border-[#B8325E]/55'
+                    : 'bg-[#55152D]/50 border-[#F27B91]/60'
+                }
+              ].map((op) => {
+                const seleccionado = tema === op.id;
+                return (
+                  <button
+                    key={op.id}
+                    type="button"
+                    onClick={() => setTema(op.id)}
+                    aria-pressed={seleccionado}
+                    aria-label={op.label}
+                    title={op.label}
+                    className={`group relative flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl border text-[10px] font-semibold whitespace-nowrap transition-all duration-200 ${clasesTema.focusRing} ${seleccionado
+                      ? `${op.activo} shadow-sm`
+                      : `border-transparent ${clasesTema.subtexto} hover:bg-current/5`
+                      }`}
+                  >
+                    <span
+                      className={`relative w-7 h-7 rounded-full flex items-center justify-center border border-black/10 shadow-inner transition-transform duration-200 group-hover:scale-110 ${op.swatch} ${seleccionado ? 'ring-2 ring-offset-1 ring-[#F27B91] ring-offset-transparent' : ''
+                        }`}
+                    >
+                      <op.Icon className={`w-3.5 h-3.5 ${op.iconColor}`} aria-hidden="true" />
+                    </span>
+                    <span className={modoCompacto ? 'hidden' : 'block leading-none'}>{op.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
