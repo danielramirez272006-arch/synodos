@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -17,7 +18,13 @@ import {
   Calendar,
   ExternalLink,
   Check,
-  Clock
+  Clock,
+  Eye,
+  MapPin,
+  Phone,
+  Globe,
+  X,
+  ArrowLeftRight
 } from 'lucide-react';
 
 /* ============================================================
@@ -323,6 +330,7 @@ export function PanelCorreccionesYCola() {
   const [colaPet, setColaPet] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [procesando, setProcesando] = useState(null);
+  const [duplicadoEnRevision, setDuplicadoEnRevision] = useState(null);
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
 
   const cargar = useCallback(async () => {
@@ -547,26 +555,53 @@ export function PanelCorreccionesYCola() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {duplicados.map((d, idx) => {
-              const primaryId = d.primary_id || d.id1 || d.primary?.id;
-              const duplicateId = d.duplicate_id || d.id2 || d.duplicate?.id;
+              const p1 = d.primary || {};
+              const p2 = d.duplicate || {};
+              const primaryId = d.primary_id || d.id1 || p1.id;
+              const duplicateId = d.duplicate_id || d.id2 || p2.id;
+              const simPct = typeof d.similarity === 'number' ? Math.round(d.similarity * 100) : null;
               return (
-                <Card key={`${primaryId}-${duplicateId}-${idx}`} className="p-4 space-y-2.5">
-                  <p className="text-xs font-bold">
-                    {d.primary_name || d.primary?.name || primaryId} ↔ {d.duplicate_name || d.duplicate?.name || duplicateId}
-                  </p>
-                  <p className="text-[11px] opacity-70">
-                    Principal: <span className="font-mono">{primaryId}</span> · Duplicado: <span className="font-mono">{duplicateId}</span>
-                  </p>
+                <Card key={`${primaryId}-${duplicateId}-${idx}`} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-xs font-bold leading-snug">
+                      {d.primary_name || p1.name || primaryId} ↔ {d.duplicate_name || p2.name || duplicateId}
+                    </p>
+                    {simPct !== null && (
+                      <Badge variant={simPct >= 90 ? 'danger' : 'warning'}>{simPct}% similar</Badge>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] opacity-80">
+                    <div className="p-2 rounded-lg bg-current/[0.04]">
+                      <span className="font-bold block truncate">{p1.name || primaryId}</span>
+                      <span className="opacity-75 block truncate">{p1.zone || p1.address || 'Sin dirección'}</span>
+                      <span className="font-mono text-[10px] opacity-60 block truncate">{primaryId}</span>
+                    </div>
+                    <div className="p-2 rounded-lg bg-current/[0.04]">
+                      <span className="font-bold block truncate">{p2.name || duplicateId}</span>
+                      <span className="opacity-75 block truncate">{p2.zone || p2.address || 'Sin dirección'}</span>
+                      <span className="font-mono text-[10px] opacity-60 block truncate">{duplicateId}</span>
+                    </div>
+                  </div>
                   {primaryId && duplicateId && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      icon={GitMerge}
-                      disabled={procesando === `dup:${primaryId}:${duplicateId}`}
-                      onClick={() => fusionarDuplicado(primaryId, duplicateId)}
-                    >
-                      Fusionar en principal
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        icon={Eye}
+                        onClick={() => setDuplicadoEnRevision({ ...d, primaryId, duplicateId, p1, p2, simPct })}
+                      >
+                        Ver y comparar
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        icon={GitMerge}
+                        disabled={procesando === `dup:${primaryId}:${duplicateId}`}
+                        onClick={() => fusionarDuplicado(primaryId, duplicateId)}
+                      >
+                        Fusionar en principal
+                      </Button>
+                    </div>
                   )}
                 </Card>
               );
@@ -574,6 +609,134 @@ export function PanelCorreccionesYCola() {
           </div>
         )}
       </div>
+
+      {/* Modal comparativo lado a lado de posibles duplicados */}
+      {duplicadoEnRevision && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[9995] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Comparar locales duplicados"
+        >
+          <div className="fixed inset-0" onClick={() => setDuplicadoEnRevision(null)} aria-hidden="true" />
+          <div className="relative z-10 w-full max-w-3xl max-h-[90dvh] overflow-y-auto gotox-scrollbar rounded-3xl border border-white/15 bg-[#111827] text-[#E8EDF5] p-5 sm:p-6 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="font-serif text-lg sm:text-xl font-bold">Comparar posibles duplicados</h3>
+                  {duplicadoEnRevision.simPct !== null && (
+                    <Badge variant={duplicadoEnRevision.simPct >= 90 ? 'danger' : 'warning'}>
+                      {duplicadoEnRevision.simPct}% similitud
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Revisa dirección, coordenadas y contacto para confirmar si se trata del mismo establecimiento.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDuplicadoEnRevision(null)}
+                aria-label="Cerrar comparación"
+                className="p-2 rounded-xl border border-white/15 hover:bg-white/10 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                { titulo: 'Local Principal (se conserva)', local: duplicadoEnRevision.p1, id: duplicadoEnRevision.primaryId, tono: 'border-emerald-500/40 bg-emerald-950/15' },
+                { titulo: 'Posible Duplicado (se fusiona)', local: duplicadoEnRevision.p2, id: duplicadoEnRevision.duplicateId, tono: 'border-amber-500/40 bg-amber-950/15' }
+              ].map((lado) => {
+                const l = lado.local || {};
+                const tieneCoords = l.lat != null && l.lng != null;
+                return (
+                  <div key={lado.titulo} className={`rounded-2xl border p-4 space-y-3 ${lado.tono}`}>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#F27B91] block">
+                      {lado.titulo}
+                    </span>
+                    <div>
+                      <h4 className="font-serif font-bold text-base text-white">{l.name || lado.id}</h4>
+                      <p className="text-[11px] font-mono text-slate-400 break-all">ID: {lado.id}</p>
+                    </div>
+
+                    <div className="space-y-1.5 text-xs text-slate-300">
+                      <p><strong>Categoría:</strong> {l.category || 'Sin categoría'}</p>
+                      <p className="flex items-start gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#F27B91] shrink-0 mt-0.5" />
+                        <span>{l.address || l.zone || 'Sin dirección registrada'}</span>
+                      </p>
+                      {l.phone && (
+                        <p className="flex items-center gap-1.5">
+                          <Phone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          <span>{l.phone}</span>
+                        </p>
+                      )}
+                      {l.website && (
+                        <p className="flex items-center gap-1.5 break-all">
+                          <Globe className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                          <a href={l.website} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
+                            {l.website}
+                          </a>
+                        </p>
+                      )}
+                      <p>
+                        <strong>Pet-Friendly:</strong>{' '}
+                        {l.pet_friendly === true || l.pet_friendly === 1 ? 'Sí' : l.pet_friendly === false || l.pet_friendly === 0 ? 'No' : 'Por confirmar'}
+                      </p>
+                      {tieneCoords && (
+                        <div className="pt-1">
+                          <a
+                            href={`https://www.google.com/maps?q=${l.lat},${l.lng}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#F27B91] hover:underline"
+                          >
+                            <span>Ver ubicación en Google Maps ({Number(l.lat).toFixed(4)}, {Number(l.lng).toFixed(4)})</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-white/10">
+              <Button variant="secondary" size="sm" onClick={() => setDuplicadoEnRevision(null)}>
+                No es duplicado / Cerrar
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                icon={ArrowLeftRight}
+                disabled={Boolean(procesando)}
+                onClick={async () => {
+                  await fusionarDuplicado(duplicadoEnRevision.duplicateId, duplicadoEnRevision.primaryId);
+                  setDuplicadoEnRevision(null);
+                }}
+              >
+                Conservar el 2.º y fusionar
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                icon={GitMerge}
+                disabled={Boolean(procesando)}
+                onClick={async () => {
+                  await fusionarDuplicado(duplicadoEnRevision.primaryId, duplicadoEnRevision.duplicateId);
+                  setDuplicadoEnRevision(null);
+                }}
+              >
+                Conservar el 1.º y fusionar
+              </Button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
