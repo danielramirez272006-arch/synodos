@@ -30,7 +30,7 @@ router.get('/analyze-photo/:analysisId', authenticateOptional, (req, res) =>
 );
 
 const petSmartScanners = require('../services/pet-smart-scanners-service');
-const { success } = require('../shared/utils/http-response');
+const { success, badRequest } = require('../shared/utils/http-response');
 
 // POST /api/pets/scan-food — IA sin chat: Semáforo "¿Puede comer esto mi mascota?"
 router.post('/scan-food', authenticateOptional, aiLimiter, async (req, res, next) => {
@@ -42,6 +42,7 @@ router.post('/scan-food', authenticateOptional, aiLimiter, async (req, res, next
     });
     return success(res, result);
   } catch (err) {
+    if (err.status === 400) return badRequest(res, err.message);
     next(err);
   }
 });
@@ -55,6 +56,7 @@ router.post('/scan-vaccine', authenticateOptional, aiLimiter, async (req, res, n
     });
     return success(res, result);
   } catch (err) {
+    if (err.status === 400) return badRequest(res, err.message);
     next(err);
   }
 });
@@ -70,6 +72,7 @@ router.post('/generate-plan', authenticateOptional, aiLimiter, async (req, res, 
     });
     return success(res, result);
   } catch (err) {
+    if (err.status === 400) return badRequest(res, err.message);
     next(err);
   }
 });
@@ -84,6 +87,7 @@ router.post('/match-lost-pet', authenticateOptional, aiLimiter, async (req, res,
     });
     return success(res, result);
   } catch (err) {
+    if (err.status === 400) return badRequest(res, err.message);
     next(err);
   }
 });
@@ -96,6 +100,7 @@ router.post('/scan-receipt', authenticateOptional, aiLimiter, async (req, res, n
     });
     return success(res, result);
   } catch (err) {
+    if (err.status === 400) return badRequest(res, err.message);
     next(err);
   }
 });
