@@ -1738,5 +1738,30 @@
     "tienesRestaurante": "Tem um restaurante?",
     "irMiEspacio": "Ir para Meu Espaço",
     "crearCuentaGratis": "Criar conta grátis"
+  },
+  "perfilKpi": {
+    "favoritos": "Favoritos",
+    "lugaresGuardados": "Lugares salvos",
+    "misPlanes": "Meus Planos",
+    "itinerariosActivos": "Roteiros ativos",
+    "miMascota": "Meu Pet",
+    "sinRegistro": "Sem registro",
+    "pasaporteActivo": "Passaporte ativo",
+    "configurarFicha": "Configurar ficha",
+    "misLocales": "Meus Locais",
+    "explorarGam": "Explorar GAM",
+    "mapaVivo": "Mapa ao Vivo",
+    "portalPropietario": "Portal do proprietário",
+    "terrazasYRutas": "Terraços e rotas",
+    "perfilCompleto": "Perfil {pct}% completo",
+    "avatarTitulo": "Avatar & Foto de Perfil",
+    "fotoPersonal": "Foto Pessoal",
+    "autoPorNombre": "Auto por nome ({especie})",
+    "mascotaEtiqueta": "Pet: {especie}",
+    "avatarDesc": "Muda automaticamente conforme seu nome, escolha entre 8 animais ou envie sua própria foto.",
+    "subirFoto": "Enviar foto",
+    "variarGesto": "Mudar expressão",
+    "quitarFoto": "Remover foto",
+    "eligeAnimal": "Escolha um animal ou deixe automático pelas letras do seu nome:"
   }
 }

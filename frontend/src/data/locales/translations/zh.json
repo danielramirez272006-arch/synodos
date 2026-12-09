@@ -1740,5 +1740,30 @@
     "tienesRestaurante": "您有餐厅吗？",
     "irMiEspacio": "前往我的空间",
     "crearCuentaGratis": "免费创建账户"
+  },
+  "perfilKpi": {
+    "favoritos": "收藏",
+    "lugaresGuardados": "已保存地点",
+    "misPlanes": "我的计划",
+    "itinerariosActivos": "进行中的行程",
+    "miMascota": "我的宠物",
+    "sinRegistro": "未登记",
+    "pasaporteActivo": "护照已激活",
+    "configurarFicha": "设置档案",
+    "misLocales": "我的门店",
+    "explorarGam": "探索 GAM",
+    "mapaVivo": "实时地图",
+    "portalPropietario": "店主门户",
+    "terrazasYRutas": "露台与路线",
+    "perfilCompleto": "资料已完成 {pct}%",
+    "avatarTitulo": "头像与个人照片",
+    "fotoPersonal": "个人照片",
+    "autoPorNombre": "按名字自动 ({especie})",
+    "mascotaEtiqueta": "宠物：{especie}",
+    "avatarDesc": "根据你的名字自动变化，可从 8 种动物中选择或上传自己的照片。",
+    "subirFoto": "上传照片",
+    "variarGesto": "切换表情",
+    "quitarFoto": "移除照片",
+    "eligeAnimal": "选择一种动物，或按名字字母自动生成："
   }
 }

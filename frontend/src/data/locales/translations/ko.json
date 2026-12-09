@@ -1738,5 +1738,30 @@
     "tienesRestaurante": "레스토랑을 운영하시나요?",
     "irMiEspacio": "내 공간으로 이동",
     "crearCuentaGratis": "무료 계정 만들기"
+  },
+  "perfilKpi": {
+    "favoritos": "즐겨찾기",
+    "lugaresGuardados": "저장된 장소",
+    "misPlanes": "내 일정",
+    "itinerariosActivos": "진행 중인 일정",
+    "miMascota": "내 반려동물",
+    "sinRegistro": "미등록",
+    "pasaporteActivo": "여권 활성화됨",
+    "configurarFicha": "프로필 설정",
+    "misLocales": "내 매장",
+    "explorarGam": "GAM 탐색",
+    "mapaVivo": "실시간 지도",
+    "portalPropietario": "업주 포털",
+    "terrazasYRutas": "테라스 & 경로",
+    "perfilCompleto": "프로필 {pct}% 완료",
+    "avatarTitulo": "아바타 & 프로필 사진",
+    "fotoPersonal": "개인 사진",
+    "autoPorNombre": "이름 자동 ({especie})",
+    "mascotaEtiqueta": "동물: {especie}",
+    "avatarDesc": "이름에 따라 자동 변경되며, 8가지 동물 중 선택하거나 직접 사진을 올릴 수 있습니다.",
+    "subirFoto": "사진 업로드",
+    "variarGesto": "표정 바꾸기",
+    "quitarFoto": "사진 삭제",
+    "eligeAnimal": "동물을 선택하거나 이름에 따라 자동으로 설정하세요:"
   }
 }

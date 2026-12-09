@@ -579,33 +579,33 @@ export function Perfil({ embebido = false }) {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           {[
             {
-              titulo: 'Favoritos',
+              titulo: t('perfilKpi.favoritos'),
               valor: `${favoritosCount}`,
-              sub: 'Lugares guardados',
+              sub: t('perfilKpi.lugaresGuardados'),
               icono: Heart,
               grad: 'from-rose-600 to-pink-500',
               onClick: () => navigate('/favoritos')
             },
             {
-              titulo: 'Mis Planes',
+              titulo: t('perfilKpi.misPlanes'),
               valor: `${planesCount}`,
-              sub: 'Itinerarios activos',
+              sub: t('perfilKpi.itinerariosActivos'),
               icono: Calendar,
               grad: 'from-amber-600 to-orange-500',
               onClick: () => navigate('/mis-planes')
             },
             {
-              titulo: 'Mi Mascota',
-              valor: formMascota.nombre || 'Sin registro',
-              sub: perfilUsuario.tieneMascota ? 'Pasaporte activo' : 'Configurar ficha',
+              titulo: t('perfilKpi.miMascota'),
+              valor: formMascota.nombre || t('perfilKpi.sinRegistro'),
+              sub: perfilUsuario.tieneMascota ? t('perfilKpi.pasaporteActivo') : t('perfilKpi.configurarFicha'),
               icono: Dog,
               grad: 'from-emerald-600 to-teal-500',
               onClick: () => setTabPerfil('mascota')
             },
             {
-              titulo: esDuenoLocal ? 'Mis Locales' : 'Explorar GAM',
-              valor: esDuenoLocal ? `${restaurantesDueno.length}` : 'Mapa Vivo',
-              sub: esDuenoLocal ? 'Portal del propietario' : 'Terrazas y rutas',
+              titulo: esDuenoLocal ? t('perfilKpi.misLocales') : t('perfilKpi.explorarGam'),
+              valor: esDuenoLocal ? `${restaurantesDueno.length}` : t('perfilKpi.mapaVivo'),
+              sub: esDuenoLocal ? t('perfilKpi.portalPropietario') : t('perfilKpi.terrazasYRutas'),
               icono: esDuenoLocal ? Store : Compass,
               grad: 'from-violet-600 to-indigo-500',
               onClick: () => navigate(esDuenoLocal ? '/usuario?tab=restaurante' : '/explorar')
@@ -710,7 +710,7 @@ export function Perfil({ embebido = false }) {
                           {t('perfil.infoUsuarioTitulo')}
                         </h3>
                         <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40">
-                          Perfil {pct}% completo
+                          {t('perfilKpi.perfilCompleto', { pct })}
                         </span>
                       </div>
                       <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">

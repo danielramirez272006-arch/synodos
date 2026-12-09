@@ -1738,5 +1738,30 @@
     "tienesRestaurante": "У вас есть ресторан?",
     "irMiEspacio": "В мой профиль",
     "crearCuentaGratis": "Создать бесплатный аккаунт"
+  },
+  "perfilKpi": {
+    "favoritos": "Избранное",
+    "lugaresGuardados": "Сохранённые места",
+    "misPlanes": "Мои планы",
+    "itinerariosActivos": "Активные маршруты",
+    "miMascota": "Мой питомец",
+    "sinRegistro": "Не зарегистрирован",
+    "pasaporteActivo": "Паспорт активен",
+    "configurarFicha": "Настроить профиль",
+    "misLocales": "Мои заведения",
+    "explorarGam": "Обзор GAM",
+    "mapaVivo": "Живая карта",
+    "portalPropietario": "Портал владельца",
+    "terrazasYRutas": "Террасы и маршруты",
+    "perfilCompleto": "Профиль заполнен на {pct}%",
+    "avatarTitulo": "Аватар и фото профиля",
+    "fotoPersonal": "Личное фото",
+    "autoPorNombre": "Авто по имени ({especie})",
+    "mascotaEtiqueta": "Питомец: {especie}",
+    "avatarDesc": "Меняется автоматически по имени, выберите из 8 животных или загрузите своё фото.",
+    "subirFoto": "Загрузить фото",
+    "variarGesto": "Сменить эмоцию",
+    "quitarFoto": "Удалить фото",
+    "eligeAnimal": "Выберите животное или оставьте автоподбор по имени:"
   }
 }

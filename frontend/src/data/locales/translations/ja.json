@@ -1738,5 +1738,30 @@
     "tienesRestaurante": "レストランをお持ちですか？",
     "irMiEspacio": "マイスペースへ",
     "crearCuentaGratis": "無料アカウント作成"
+  },
+  "perfilKpi": {
+    "favoritos": "お気に入り",
+    "lugaresGuardados": "保存した場所",
+    "misPlanes": "マイプラン",
+    "itinerariosActivos": "進行中の予定",
+    "miMascota": "マイペット",
+    "sinRegistro": "未登録",
+    "pasaporteActivo": "パスポート有効",
+    "configurarFicha": "プロフィール設定",
+    "misLocales": "マイ店舗",
+    "explorarGam": "GAMを探索",
+    "mapaVivo": "ライブマップ",
+    "portalPropietario": "オーナーポータル",
+    "terrazasYRutas": "テラス＆ルート",
+    "perfilCompleto": "プロフィール {pct}% 完了",
+    "avatarTitulo": "アバター＆プロフィール写真",
+    "fotoPersonal": "個人写真",
+    "autoPorNombre": "名前で自動 ({especie})",
+    "mascotaEtiqueta": "ペット: {especie}",
+    "avatarDesc": "名前に応じて自動変化します。8種類の動物から選ぶか自分の写真をアップロードできます。",
+    "subirFoto": "写真をアップロード",
+    "variarGesto": "表情を変える",
+    "quitarFoto": "写真を削除",
+    "eligeAnimal": "動物を選ぶか、名前に応じた自動設定にしてください："
   }
 }

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Camera, Sparkles, RefreshCw, Upload, Check, Trash2 } from 'lucide-react';
+import { useIdioma } from '../context/IdiomaContext';
 
 export const CATALOGO_MASCOTAS_AVATAR = [
   { id: 'auto', label: 'Automático (Según Nombre)', emoji: '✨' },
@@ -406,6 +407,7 @@ function comprimirImagenAvatar(file) {
  * - Subir su propia foto de perfil desde su dispositivo
  */
 export function SelectorAvatarUsuario({ nombre = 'Usuario Synodos', valor, onChange }) {
+  const { t } = useIdioma();
   const fileInputRef = useRef(null);
   const [errorFoto, setErrorFoto] = useState('');
 
@@ -464,18 +466,18 @@ export function SelectorAvatarUsuario({ nombre = 'Usuario Synodos', valor, onCha
           <div className="space-y-0.5 text-left">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-serif font-bold text-sm text-[#111827] dark:text-white">
-                Avatar & Foto de Perfil
+                {t('perfilKpi.avatarTitulo')}
               </span>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FDF2F4] dark:bg-[#55152D]/60 text-[#501228] dark:text-[#F27B91] border border-[#F27B91]/30">
                 {configActual.tipo === 'foto'
-                  ? 'Fotografía Personal'
+                  ? t('perfilKpi.fotoPersonal')
                   : configActual.tipo === 'auto'
-                  ? `Auto por nombre (${rasgosActivos.especie.toUpperCase()})`
-                  : `Mascota: ${rasgosActivos.especie.toUpperCase()}`}
+                  ? t('perfilKpi.autoPorNombre', { especie: rasgosActivos.especie.toUpperCase() })
+                  : t('perfilKpi.mascotaEtiqueta', { especie: rasgosActivos.especie.toUpperCase() })}
               </span>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Cambia automáticamente según tu nombre, elige entre 8 animales o sube tu propia foto.
+              {t('perfilKpi.avatarDesc')}
             </p>
           </div>
         </div>
@@ -494,17 +496,17 @@ export function SelectorAvatarUsuario({ nombre = 'Usuario Synodos', valor, onCha
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#501228] hover:bg-[#6E1E3A] text-white border border-[#F27B91]/30 shadow-xs transition-colors"
           >
             <Upload className="w-3.5 h-3.5 text-[#F27B91]" />
-            <span>Subir mi foto</span>
+            <span>{t('perfilKpi.subirFoto')}</span>
           </button>
 
           <button
             type="button"
             onClick={girarVarianteFacciones}
-            title="Cambiar expresión, ojos y manchas manteniendo tu animal"
+            title={t('perfilKpi.variarGesto')}
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#111827] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/15 hover:border-[#F27B91] transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5 text-[#F27B91]" />
-            <span>Variar gesto</span>
+            <span>{t('perfilKpi.variarGesto')}</span>
           </button>
 
           {configActual.tipo === 'foto' && (
@@ -514,7 +516,7 @@ export function SelectorAvatarUsuario({ nombre = 'Usuario Synodos', valor, onCha
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>Quitar foto</span>
+              <span>{t('perfilKpi.quitarFoto')}</span>
             </button>
           )}
         </div>
@@ -527,7 +529,7 @@ export function SelectorAvatarUsuario({ nombre = 'Usuario Synodos', valor, onCha
       {/* Selector visual de las 8 mascotas + modo automático por nombre */}
       <div className="space-y-1.5">
         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block text-left">
-          Elige un animal o déjalo automático según las letras de tu nombre:
+          {t('perfilKpi.eligeAnimal')}
         </span>
         <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2">
           {CATALOGO_MASCOTAS_AVATAR.map((item) => {

@@ -1747,5 +1747,30 @@
     "tienesRestaurante": "Vous avez un restaurant ?",
     "irMiEspacio": "Aller à Mon Espace",
     "crearCuentaGratis": "Créer un compte gratuit"
+  },
+  "perfilKpi": {
+    "favoritos": "Favoris",
+    "lugaresGuardados": "Lieux enregistrés",
+    "misPlanes": "Mes Plans",
+    "itinerariosActivos": "Itinéraires actifs",
+    "miMascota": "Mon Animal",
+    "sinRegistro": "Non enregistré",
+    "pasaporteActivo": "Passeport actif",
+    "configurarFicha": "Configurer la fiche",
+    "misLocales": "Mes Lieux",
+    "explorarGam": "Explorer GAM",
+    "mapaVivo": "Carte en Direct",
+    "portalPropietario": "Portail propriétaire",
+    "terrazasYRutas": "Terrasses et parcours",
+    "perfilCompleto": "Profil complet à {pct}%",
+    "avatarTitulo": "Avatar & Photo de Profil",
+    "fotoPersonal": "Photo Personnelle",
+    "autoPorNombre": "Auto par nom ({especie})",
+    "mascotaEtiqueta": "Animal : {especie}",
+    "avatarDesc": "Change automatiquement selon votre nom, choisissez parmi 8 animaux ou importez votre photo.",
+    "subirFoto": "Importer ma photo",
+    "variarGesto": "Changer d’expression",
+    "quitarFoto": "Supprimer la photo",
+    "eligeAnimal": "Choisissez un animal ou laissez-le automatique selon votre nom :"
   }
 }
