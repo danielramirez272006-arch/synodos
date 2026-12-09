@@ -1167,7 +1167,7 @@ export function MapaPage() {
               {/* Esquina Inferior Derecha: Insignia HUD de Telemetría Cartográfica */}
               <div
                 aria-hidden="true"
-                className={`hidden md:flex items-center gap-2 px-3 py-1.5 rounded-2xl border-2 text-[11px] font-bold absolute bottom-7 right-4 z-[500] backdrop-blur-md pointer-events-none ${
+                className={`hidden md:flex items-center gap-2 px-3 py-1.5 rounded-2xl border-2 text-[11px] font-bold absolute bottom-20 right-4 z-[500] backdrop-blur-md pointer-events-none ${
                   tokens.esClaro
                     ? 'bg-white/95 border-[#501228]/25 text-slate-800 shadow-[0_10px_25px_-5px_rgba(80,18,40,0.22)]'
                     : 'bg-[#1A1017]/95 border-[#F27B91]/40 text-[#FDF2F6] shadow-xl'
@@ -1187,7 +1187,7 @@ export function MapaPage() {
                 <div
                   role="region"
                   aria-label={elementoInfo.data.nombre}
-                  className={`absolute bottom-16 sm:bottom-14 right-4 left-4 sm:left-auto sm:w-80 z-[510] rounded-2xl border-2 p-4 space-y-2 text-left ${tokens.superficieFlotante}`}
+                  className={`absolute bottom-28 sm:bottom-24 right-4 left-4 sm:left-auto sm:w-80 z-[510] rounded-2xl border-2 p-4 space-y-2 text-left ${tokens.superficieFlotante}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
