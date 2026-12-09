@@ -349,6 +349,19 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
 
   const [estadoJuego, setEstadoJuego] = useState('idle'); // 'idle' | 'running' | 'paused' | 'gameover'
   const [personaje, setPersonaje] = useState('argos');
+  const [sombrero, setSombrero] = useState(() => {
+    if (!isLoggedIn) return 'ninguno';
+    try { return localStorage.getItem('synodos_argos_hat') || 'ninguno'; } catch { return 'ninguno'; }
+  });
+  const [disfraz, setDisfraz] = useState(() => {
+    if (!isLoggedIn) return 'clasico';
+    try { return localStorage.getItem('synodos_argos_costume') || 'clasico'; } catch { return 'clasico'; }
+  });
+  const [avisoCuentaArmario, setAvisoCuentaArmario] = useState(false);
+  const sombreroRef = useRef(sombrero);
+  const disfrazRef = useRef(disfraz);
+  sombreroRef.current = isLoggedIn ? sombrero : 'ninguno';
+  disfrazRef.current = isLoggedIn ? disfraz : 'clasico';
   const [silenciado, setSilenciado] = useState(false);
   const [puntajeUI, setPuntajeUI] = useState(0);
   const [logrosResumen, setLogrosResumen] = useState(() => obtenerResumenLogros());
@@ -475,6 +488,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
       y: 0,
       vy: 0,
       jumping: false,
+      jumpsLeft: 2,
       ducking: false,
       animTimer: 0,
       animFrame: 0
@@ -482,6 +496,13 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
     g.obstacles = [];
     g.bonuses = [];
     g.popups = [];
+    g.shield = false;
+    g.doubleTimer = 0;
+    g.combo = 0;
+    g.comboTimer = 0;
+    g.boss = null;
+    g.nextBossScore = 400;
+    g.laserTimer = 0;
     g.bonusesRun = 0;
     g.pterosDodgedRun = 0;
     g.spawnCooldown = 48;
@@ -501,7 +522,15 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
     if (!g.dino.jumping) {
       g.dino.vy = -12.6;
       g.dino.jumping = true;
+      g.dino.jumpsLeft = 1;
       g.dino.ducking = false;
+      playRetroSound(audioCtxRef, 'jump', silenciado);
+    } else if ((g.dino.jumpsLeft ?? 0) > 0) {
+      // Doble salto aéreo con las alitas de ARGOS
+      g.dino.vy = -10.8;
+      g.dino.jumpsLeft = 0;
+      g.dino.ducking = false;
+      g.popups.push({ x: g.dino.x + 8, y: 182 + g.dino.y - 26, life: 24, text: '🪽', color: '#22D3EE' });
       playRetroSound(audioCtxRef, 'jump', silenciado);
     }
   }, [reiniciarPartida, silenciado]);
@@ -648,6 +677,63 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
             d.y = 0;
             d.vy = 0;
             d.jumping = false;
+            d.jumpsLeft = 2;
+          }
+        }
+
+        // Temporizadores de Power-Ups, Combo y Láser contra Boss
+        if (g.doubleTimer > 0) g.doubleTimer -= dt;
+        if (g.laserTimer > 0) g.laserTimer -= dt;
+        if (g.comboTimer > 0) {
+          g.comboTimer -= dt;
+          if (g.comboTimer <= 0) g.combo = 0;
+        }
+
+        // Aparición y lógica de BOSS cada ~400 puntos
+        if (!g.boss && g.score >= (g.nextBossScore || 400)) {
+          const esPresa = ((g.nextBossScore || 400) / 400) % 2 === 0;
+          g.boss = {
+            name: esPresa ? '🚗 PRESA DE LA 27' : '☁️ AGUACERO TICO',
+            x: W - 92,
+            y: esPresa ? groundY - 62 : 42,
+            w: 68,
+            h: 48,
+            hp: esPresa ? 4 : 3,
+            maxHp: esPresa ? 4 : 3,
+            attackTimer: 55,
+            hitFlash: 0,
+            kind: esPresa ? 'presa' : 'nube',
+          };
+          g.popups.push({ x: W / 2 - 70, y: 74, life: 70, text: `⚠️ ¡BOSS: ${g.boss.name}!`, color: '#F43F5E' });
+          playRetroSound(audioCtxRef, 'achievement', silenciado);
+        }
+
+        if (g.boss) {
+          if (g.boss.hitFlash > 0) g.boss.hitFlash -= dt;
+          if (g.boss.kind === 'nube') {
+            g.boss.y = 38 + Math.sin(g.distance * 0.12) * 18;
+          }
+          g.boss.attackTimer -= dt;
+          if (g.boss.attackTimer <= 0) {
+            g.boss.attackTimer = g.boss.kind === 'presa' ? 54 : 62;
+            const ataqueAlto = Math.random() < 0.45;
+            g.obstacles.push({
+              kind: ataqueAlto ? 'ptero' : 'cactus',
+              variant: 'small',
+              x: g.boss.x - 10,
+              y: ataqueAlto ? groundY - 46 : groundY - 30,
+              w: ataqueAlto ? 38 : 20,
+              h: ataqueAlto ? 20 : 30,
+              anim: 0,
+            });
+            // Durante el Boss siempre aparece un hueso dorado para dispararle
+            g.bonuses.push({
+              kind: 'bone',
+              x: g.boss.x - 45,
+              y: groundY - (Math.random() < 0.5 ? 26 : 64),
+              w: 22,
+              h: 16,
+            });
           }
         }
 
@@ -727,10 +813,13 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
               h
             });
 
-            // Hueso amarillo más frecuente y en posición segura/cómoda para recogerlo
-            if (Math.random() < 0.55) {
+            // Hueso amarillo o Power-Up (Escudo / Café x2)
+            if (Math.random() < 0.58) {
               const enSueloSeguro = Math.random() < 0.45;
+              const rollPower = Math.random();
+              const bonusKind = !g.shield && rollPower < 0.14 ? 'shield' : rollPower < 0.28 ? 'coffee' : 'bone';
               g.bonuses.push({
+                kind: bonusKind,
                 x: enSueloSeguro ? W + 115 + w : W + 24 + w * 0.5,
                 y: enSueloSeguro ? groundY - 24 : groundY - 62,
                 w: 22,
@@ -783,6 +872,14 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
             playerY < oy + oh &&
             playerY + playerH - 4 > oy
           ) {
+            // Si ARGOS tiene Escudo Burbuja activo, absorbe el golpe sin perder
+            if (g.shield) {
+              g.shield = false;
+              g.obstacles.splice(i, 1);
+              g.popups.push({ x: playerX, y: playerY - 12, life: 45, text: '🛡️ ¡ESCUDO!', color: '#38BDF8' });
+              playRetroSound(audioCtxRef, 'bonus', silenciado);
+              continue;
+            }
             g.status = 'gameover';
             setEstadoJuego('gameover');
             onGameOverRef.current?.(g.score);
@@ -847,11 +944,45 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
             playerY < bn.y + bn.h + pickupPad &&
             playerY + playerH > bn.y - pickupPad
           ) {
-            g.distance += 25;
-            g.score = Math.floor(g.distance);
-            g.bonusesRun = (g.bonusesRun || 0) + 1;
-            setPuntajeUI(g.score);
-            g.popups.push({ x: bn.x, y: bn.y, life: 36 });
+            if (bn.kind === 'shield') {
+              g.shield = true;
+              g.popups.push({ x: bn.x, y: bn.y, life: 42, text: '🛡️ ESCUDO', color: '#38BDF8' });
+            } else if (bn.kind === 'coffee') {
+              g.doubleTimer = 360;
+              g.popups.push({ x: bn.x, y: bn.y, life: 42, text: '⚡ CAFÉ x2!', color: '#F59E0B' });
+            } else {
+              g.combo = Math.min(5, (g.combo || 0) + 1);
+              g.comboTimer = 240;
+              const mult = (g.doubleTimer > 0 ? 2 : 1) * g.combo;
+              const pts = 25 * mult;
+              g.distance += pts;
+              g.score = Math.floor(g.distance);
+              g.bonusesRun = (g.bonusesRun || 0) + 1;
+              setPuntajeUI(g.score);
+              g.popups.push({
+                x: bn.x,
+                y: bn.y,
+                life: 38,
+                text: mult > 1 ? `+${pts} x${mult}!` : '+25',
+                color: g.doubleTimer > 0 ? '#FDE047' : '#F59E0B'
+              });
+
+              // Si hay un Boss activo, recoger hueso dispara un rayo láser de ARGOS al Boss
+              if (g.boss) {
+                g.laserTimer = 14;
+                g.boss.hp -= 1;
+                g.boss.hitFlash = 14;
+                if (g.boss.hp <= 0) {
+                  g.distance += 200;
+                  g.score = Math.floor(g.distance);
+                  g.shield = true;
+                  g.nextBossScore = (g.nextBossScore || 400) + 450;
+                  g.popups.push({ x: g.boss.x - 40, y: g.boss.y, life: 65, text: '💥 BOSS +200!', color: '#34D399' });
+                  g.boss = null;
+                  playRetroSound(audioCtxRef, 'achievement', silenciado);
+                }
+              }
+            }
             playRetroSound(audioCtxRef, 'bonus', silenciado);
             if (isLoggedIn) {
               const { recienDesbloqueados } = evaluarLogrosEnVivo({
@@ -922,12 +1053,34 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
 
       // Bonificaciones doradas (huesitos / premios)
       g.bonuses.forEach((bn) => {
-        ctx.fillStyle = '#F59E0B';
-        ctx.fillRect(Math.round(bn.x + 3), Math.round(bn.y + 3), 10, 4);
-        ctx.fillRect(Math.round(bn.x), Math.round(bn.y + 1), 4, 3);
-        ctx.fillRect(Math.round(bn.x), Math.round(bn.y + 6), 4, 3);
-        ctx.fillRect(Math.round(bn.x + 12), Math.round(bn.y + 1), 4, 3);
-        ctx.fillRect(Math.round(bn.x + 12), Math.round(bn.y + 6), 4, 3);
+        if (bn.kind === 'shield') {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+          ctx.beginPath();
+          ctx.arc(Math.round(bn.x + 10), Math.round(bn.y + 8), 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.font = '13px sans-serif';
+          ctx.fillText('🛡️', Math.round(bn.x + 2), Math.round(bn.y + 13));
+        } else if (bn.kind === 'coffee') {
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+          ctx.beginPath();
+          ctx.arc(Math.round(bn.x + 10), Math.round(bn.y + 8), 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#F59E0B';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.font = '13px sans-serif';
+          ctx.fillText('⚡', Math.round(bn.x + 3), Math.round(bn.y + 13));
+        } else {
+          ctx.fillStyle = '#F59E0B';
+          ctx.fillRect(Math.round(bn.x + 3), Math.round(bn.y + 3), 10, 4);
+          ctx.fillRect(Math.round(bn.x), Math.round(bn.y + 1), 4, 3);
+          ctx.fillRect(Math.round(bn.x), Math.round(bn.y + 6), 4, 3);
+          ctx.fillRect(Math.round(bn.x + 12), Math.round(bn.y + 1), 4, 3);
+          ctx.fillRect(Math.round(bn.x + 12), Math.round(bn.y + 6), 4, 3);
+        }
       });
 
       // Obstáculos
@@ -976,11 +1129,130 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         drawPixelMap(ctx, spriteDino, d.x, groundY - spriteH + d.y, 3, fg, bg);
       }
 
-      // Popups +25
+      // Dibujar Disfraz / Capa detrás o alrededor de ARGOS (exclusivo con cuenta)
+      const activeCostume = disfrazRef.current;
+      const activeHat = sombreroRef.current;
+      const headTopY = groundY - (isDuck ? 28 : 42) + d.y;
+      if (activeCostume === 'super') {
+        ctx.save();
+        ctx.fillStyle = '#E11D48';
+        ctx.beginPath();
+        ctx.moveTo(d.x + 8, headTopY + 14);
+        ctx.lineTo(d.x - 14, headTopY + 24 + Math.sin(g.distance * 0.4) * 3);
+        ctx.lineTo(d.x - 10, headTopY + 34);
+        ctx.lineTo(d.x + 12, headTopY + 24);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else if (activeCostume === 'ninja') {
+        ctx.save();
+        ctx.strokeStyle = '#A855F7';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(d.x + 22, groundY - 20 + d.y, 23, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (activeCostume === 'dorado') {
+        ctx.save();
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+        ctx.beginPath();
+        ctx.arc(d.x + 22, groundY - 20 + d.y, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Dibujar Sombrero equipado sobre la cabeza de ARGOS
+      if (activeHat && activeHat !== 'ninguno') {
+        const hatIcons = { corona: '👑', copa: '🎩', gorra: '🧢', mago: '🧙', lentes: '🕶️' };
+        const hatEmoji = hatIcons[activeHat];
+        if (hatEmoji) {
+          ctx.save();
+          ctx.font = activeHat === 'lentes' ? '14px sans-serif' : '18px sans-serif';
+          const hatY = activeHat === 'lentes' ? headTopY + 18 : headTopY + 4;
+          const hatX = activeHat === 'lentes' ? d.x + 16 : d.x + 12;
+          ctx.fillText(hatEmoji, Math.round(hatX), Math.round(hatY));
+          ctx.restore();
+        }
+      }
+
+      // Dibujar Escudo Burbuja y Aura Café x2 sobre ARGOS
+      if (g.shield) {
+        ctx.save();
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(d.x + 22, groundY - 20 + d.y, 26, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (g.doubleTimer > 0) {
+        ctx.save();
+        ctx.strokeStyle = '#FACC15';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(d.x + 22, groundY - 20 + d.y, 30, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Dibujar Rayo Láser de ARGOS + Boss activo con barra de vida
+      if (g.boss) {
+        const b = g.boss;
+        if (g.laserTimer > 0) {
+          ctx.save();
+          ctx.strokeStyle = '#22D3EE';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(d.x + 36, groundY - 22 + d.y);
+          ctx.lineTo(b.x + 12, b.y + b.h / 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.fillStyle = b.hitFlash > 0 ? '#FFFFFF' : b.kind === 'presa' ? '#DC2626' : '#475569';
+        ctx.fillRect(Math.round(b.x), Math.round(b.y), b.w, b.h);
+        ctx.fillStyle = '#FDE047';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText(b.kind === 'presa' ? '🚗' : '⛈️', Math.round(b.x + 18), Math.round(b.y + 32));
+        // Barra de vida del Boss en la parte superior central
+        const barW = 140;
+        const barX = W / 2 - barW / 2;
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(barX, 12, barW, 10);
+        ctx.fillStyle = '#F43F5E';
+        ctx.fillRect(barX, 12, Math.max(0, (b.hp / b.maxHp) * barW), 10);
+        ctx.fillStyle = fg;
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${b.name} (${b.hp}/${b.maxHp})`, W / 2, 34);
+        ctx.textAlign = 'left';
+        ctx.restore();
+      }
+
+      // Indicadores HUD de Power-Ups y Combo (esquina superior izquierda)
+      let hudX = 16;
+      ctx.font = 'bold 11px monospace';
+      if (g.shield) {
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillText('🛡️ ESCUDO', hudX, 26);
+        hudX += 78;
+      }
+      if (g.doubleTimer > 0) {
+        ctx.fillStyle = '#F59E0B';
+        ctx.fillText(`⚡ x2 (${Math.ceil(g.doubleTimer / 60)}s)`, hudX, 26);
+        hudX += 78;
+      }
+      if ((g.combo || 0) > 1) {
+        ctx.fillStyle = '#F43F5E';
+        ctx.fillText(`🔥 COMBO x${g.combo}`, hudX, 26);
+      }
+
+      // Popups dinámicos (+25, combos, escudo, boss)
       ctx.font = 'bold 12px monospace';
-      ctx.fillStyle = '#F59E0B';
       g.popups.forEach((pop) => {
-        ctx.fillText('+25', Math.round(pop.x), Math.round(pop.y));
+        ctx.fillStyle = pop.color || '#F59E0B';
+        ctx.fillText(pop.text || '+25', Math.round(pop.x), Math.round(pop.y));
       });
 
       // Marcador superior derecho estilo Chrome: HI 00000  00000
@@ -1208,6 +1480,103 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         <span className="text-[11px] font-mono opacity-75">
           Puntos actuales: <strong>{String(puntajeUI).padStart(5, '0')}</strong>
         </span>
+      </div>
+
+      {/* Armario de Sombreros y Disfraces (exclusivo con cuenta) */}
+      <div className="pt-3 border-t border-slate-200 dark:border-white/10 space-y-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-bold text-[11px] uppercase tracking-wider opacity-80">
+            🎭 Armario de ARGOS {isLoggedIn ? '(Desbloqueado)' : '(🔒 Exclusivo con cuenta)'}
+          </span>
+          {!isLoggedIn && (
+            <a
+              href="#/acceso"
+              className="text-[11px] font-bold text-[#F27B91] hover:underline"
+            >
+              Inicia sesión o crea tu cuenta gratis →
+            </a>
+          )}
+        </div>
+
+        {avisoCuentaArmario && !isLoggedIn && (
+          <div className="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-400 font-semibold">
+            🔒 Los sombreros y disfraces especiales se desbloquean gratis al iniciar sesión con tu cuenta.
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] opacity-65 mr-1">Sombrero:</span>
+          {[
+            { id: 'ninguno', label: 'Sin sombrero', free: true },
+            { id: 'corona', label: '👑 Corona' },
+            { id: 'copa', label: '🎩 Copa' },
+            { id: 'gorra', label: '🧢 Gorra' },
+            { id: 'mago', label: '🧙 Mago' },
+            { id: 'lentes', label: '🕶️ Lentes' },
+          ].map((item) => {
+            const locked = !item.free && !isLoggedIn;
+            const active = (isLoggedIn ? sombrero : 'ninguno') === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (locked) {
+                    setAvisoCuentaArmario(true);
+                    return;
+                  }
+                  setSombrero(item.id);
+                  try { localStorage.setItem('synodos_argos_hat', item.id); } catch {}
+                }}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[#55152D] text-white border-[#F27B91]/60'
+                    : locked
+                      ? 'opacity-55 border-current/15 hover:opacity-80'
+                      : 'border-current/15 hover:border-[#F27B91]/50'
+                }`}
+              >
+                {locked ? `🔒 ${item.label}` : item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] opacity-65 mr-1">Disfraz:</span>
+          {[
+            { id: 'clasico', label: 'Clásico', free: true },
+            { id: 'super', label: '🦸 Capa Super' },
+            { id: 'ninja', label: '🥷 Aura Ninja' },
+            { id: 'dorado', label: '✨ Dorado' },
+          ].map((item) => {
+            const locked = !item.free && !isLoggedIn;
+            const active = (isLoggedIn ? disfraz : 'clasico') === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (locked) {
+                    setAvisoCuentaArmario(true);
+                    return;
+                  }
+                  setDisfraz(item.id);
+                  try { localStorage.setItem('synodos_argos_costume', item.id); } catch {}
+                }}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[#55152D] text-white border-[#F27B91]/60'
+                    : locked
+                      ? 'opacity-55 border-current/15 hover:opacity-80'
+                      : 'border-current/15 hover:border-[#F27B91]/50'
+                }`}
+              >
+                {locked ? `🔒 ${item.label}` : item.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
