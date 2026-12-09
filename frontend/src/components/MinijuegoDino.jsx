@@ -890,6 +890,48 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
+      // Mejora visual: cielo con degradado, resplandor y montañas con paralaje
+      const tVis = performance.now() / 1000;
+      const cielo = ctx.createLinearGradient(0, 0, 0, groundY);
+      if (invertidoNoche) {
+        cielo.addColorStop(0, 'rgba(88, 28, 135, 0.55)');
+        cielo.addColorStop(1, 'rgba(244, 63, 94, 0.18)');
+      } else {
+        cielo.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+        cielo.addColorStop(0.7, 'rgba(251, 207, 232, 0.22)');
+        cielo.addColorStop(1, 'rgba(253, 186, 116, 0.30)');
+      }
+      ctx.fillStyle = cielo;
+      ctx.fillRect(0, 0, W, groundY);
+
+      const astroX = W - 95;
+      const halo = ctx.createRadialGradient(astroX, 42, 2, astroX, 42, 60);
+      halo.addColorStop(0, invertidoNoche ? 'rgba(226, 232, 240, 0.40)' : 'rgba(253, 224, 71, 0.55)');
+      halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(astroX - 62, -20, 124, 124);
+      if (!invertidoNoche) {
+        ctx.fillStyle = '#FDE047';
+        ctx.beginPath();
+        ctx.arc(astroX, 42, 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const desplazamiento = g.status === 'running' ? tVis * 22 : 0;
+      [{ capa: 0.5, alto: 46, color: 'rgba(124, 58, 237, 0.20)', paso: 170 }, { capa: 1, alto: 28, color: 'rgba(225, 29, 72, 0.22)', paso: 120 }].forEach((m) => {
+        ctx.fillStyle = m.color;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        const off = (desplazamiento * m.capa) % m.paso;
+        for (let x = -m.paso; x <= W + m.paso; x += m.paso) {
+          ctx.lineTo(x - off + m.paso / 2, groundY - m.alto);
+          ctx.lineTo(x - off + m.paso, groundY);
+        }
+        ctx.lineTo(W, groundY);
+        ctx.closePath();
+        ctx.fill();
+      });
+
       // Luna y estrellas en ciclo nocturno
       if (invertidoNoche) {
         ctx.fillStyle = mutedLine;
@@ -914,6 +956,11 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
       });
 
       // Suelo y piedritas estilo Chrome Dino
+      const sueloGrad = ctx.createLinearGradient(0, groundY, 0, H);
+      sueloGrad.addColorStop(0, 'rgba(244, 63, 94, 0.28)');
+      sueloGrad.addColorStop(1, 'rgba(124, 58, 237, 0.05)');
+      ctx.fillStyle = sueloGrad;
+      ctx.fillRect(0, groundY, W, H - groundY);
       ctx.fillStyle = mutedLine;
       ctx.fillRect(0, groundY, W, 2);
       g.pebbles.forEach((p) => {
@@ -922,6 +969,12 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
 
       // Bonificaciones doradas (huesitos / premios)
       g.bonuses.forEach((bn) => {
+        const pulso = 0.5 + 0.5 * Math.sin(tVis * 6 + bn.x * 0.05);
+        const brillo = ctx.createRadialGradient(bn.x + 8, bn.y + 5, 1, bn.x + 8, bn.y + 5, 18);
+        brillo.addColorStop(0, `rgba(251, 191, 36, ${0.35 + pulso * 0.3})`);
+        brillo.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = brillo;
+        ctx.fillRect(bn.x - 12, bn.y - 14, 40, 38);
         ctx.fillStyle = '#F59E0B';
         ctx.fillRect(Math.round(bn.x + 3), Math.round(bn.y + 3), 10, 4);
         ctx.fillRect(Math.round(bn.x), Math.round(bn.y + 1), 4, 3);
@@ -943,6 +996,22 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
       // Personaje (Argos, Dino clásico o Perrito GAM)
       const d = g.dino;
       const isDuck = d.ducking && !d.jumping;
+      // Sombra elíptica que se achica al saltar
+      const altura = Math.min(1, Math.abs(d.y) / 90);
+      ctx.fillStyle = `rgba(15, 23, 42, ${0.28 - altura * 0.16})`;
+      ctx.beginPath();
+      ctx.ellipse(d.x + 24, groundY + 4, 24 * (1 - altura * 0.45), 4 * (1 - altura * 0.4), 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Polvo al correr
+      if (g.status === 'running' && !d.jumping) {
+        for (let k = 0; k < 3; k++) {
+          const fase = (tVis * 3 + k / 3) % 1;
+          ctx.fillStyle = `rgba(148, 163, 184, ${0.4 * (1 - fase)})`;
+          ctx.beginPath();
+          ctx.arc(d.x - 4 - fase * 22, groundY - 2 - fase * 8, 1.5 + fase * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
       if (personaje === 'argos') {
         const spriteArgos = isDuck
           ? SPRITE_ARGOS_DUCK

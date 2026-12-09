@@ -1,12 +1,67 @@
-import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, MapPin, Send } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, CheckCircle2, MapPin, Navigation, Send } from 'lucide-react';
 import { PageWrapper } from '../components/PageWrapper';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { api } from '../shared/services/api-client';
 import { useIdioma } from '../context/IdiomaContext';
+import { LUGARES_GOTOX } from '../data/lugaresGoToX';
 
 const INITIAL_FORM = { type: '', place_name: '', zone: '', description: '', website: '' };
+
+const PUNTOS_URBANOS_GAM = [
+  { nombre: 'Parque Metropolitano La Sabana', categoria: 'Parque urbano', zona: 'Mata Redonda, San José', direccion: 'Paseo Colón oeste, San José' },
+  { nombre: 'Paseo Colón', categoria: 'Corredor vial', zona: 'Hospital, San José', direccion: 'Avenida Central - La Sabana, San José' },
+  { nombre: 'Avenida Central (Boulevard)', categoria: 'Vía peatonal', zona: 'San José Centro, San José', direccion: 'Distrito Catedral / Merced, San José' },
+  { nombre: 'Parque Morazán', categoria: 'Parque urbano', zona: 'El Carmen, San José', direccion: 'Avenida 3, Calle 5-9, San José' },
+  { nombre: 'Parque Nacional', categoria: 'Parque urbano', zona: 'Catedral, San José', direccion: 'Avenida 1-3, Calle 15-19, San José' },
+  { nombre: 'Parque Francia', categoria: 'Parque pet-friendly', zona: 'Barrio Escalante, San José', direccion: 'Calle 31, Avenida 3, San José' },
+  { nombre: 'Parque Okayama', categoria: 'Parque urbano', zona: 'San Francisco de Dos Ríos, San José', direccion: 'Ruta 215, San José' },
+  { nombre: 'Parque del Este', categoria: 'Parque recreativo', zona: 'Sabanilla, Montes de Oca', direccion: 'San Rafael, Montes de Oca, San José' },
+  { nombre: 'Plaza Roosevelt', categoria: 'Espacio público', zona: 'San Pedro, Montes de Oca', direccion: 'Frente a Iglesia de San Pedro, San José' },
+  { nombre: 'Parque Central de San José', categoria: 'Plaza pública', zona: 'San José Centro, San José', direccion: 'Avenida 2-4, Calle 0-2, San José' },
+  { nombre: 'Multiplaza Escazú', categoria: 'Centro comercial', zona: 'San Rafael, Escazú', direccion: 'Autopista Próspero Fernández, San José' },
+  { nombre: 'Avenida Escazú', categoria: 'Zona comercial', zona: 'San Rafael, Escazú', direccion: 'Contiguo a Hospital CIMA, San José' },
+  { nombre: 'Momentum Pinares', categoria: 'Centro comercial', zona: 'Curridabat, San José', direccion: 'Carretera Vieja a Tres Ríos, San José' },
+  { nombre: 'Plaza Lincoln', categoria: 'Centro comercial', zona: 'San Vicente, Moravia', direccion: 'Calle principal de Moravia, San José' },
+  { nombre: 'Parque Central de Heredia', categoria: 'Parque urbano', zona: 'Heredia Centro, Heredia', direccion: 'Frente a El Fortín, Heredia' },
+  { nombre: 'Paseo de las Flores', categoria: 'Centro comercial', zona: 'Heredia Centro, Heredia', direccion: 'Ruta 3, Heredia' },
+  { nombre: 'Parque Central de Alajuela', categoria: 'Parque urbano', zona: 'Alajuela Centro, Alajuela', direccion: 'Frente a la Catedral, Alajuela' },
+  { nombre: 'Ruinas de Santiago Apóstol', categoria: 'Plaza histórica', zona: 'Cartago Centro, Cartago', direccion: 'Avenida 2, Cartago' },
+  { nombre: 'Santa Ana Town Center', categoria: 'Zona comercial', zona: 'Santa Ana, San José', direccion: 'Ruta 121, Santa Ana, San José' }
+];
+
+const ZONAS_REFERENCIA_GAM = [
+  'San José Centro, San José',
+  'Barrio Escalante, San José',
+  'Barrio Amón, San José',
+  'Barrio Otoya, San José',
+  'La Sabana, Mata Redonda, San José',
+  'Rohrmoser, Pavas, San José',
+  'Los Yoses, Montes de Oca, San José',
+  'San Pedro, Montes de Oca, San José',
+  'Sabanilla, Montes de Oca, San José',
+  'San Francisco de Dos Ríos, San José',
+  'Curridabat, San José',
+  'San Rafael, Escazú, San José',
+  'Santa Ana, San José',
+  'Desamparados, San José',
+  'San Vicente, Moravia, San José',
+  'Tibás, San José',
+  'Guadalupe, Goicoechea, San José',
+  'Heredia Centro, Heredia',
+  'San Antonio, Belén, Heredia',
+  'Alajuela Centro, Alajuela',
+  'Cartago Centro, Cartago'
+];
+
+function normalizarTexto(valor = '') {
+  return String(valor)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
 
 export function ReportarIncidenciaPage() {
   const { tl } = useIdioma();
@@ -14,6 +69,100 @@ export function ReportarIncidenciaPage() {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
   const [reporteEnviado, setReporteEnviado] = useState(false);
+
+  const [lugaresApi, setLugaresApi] = useState([]);
+  const [abiertoLugar, setAbiertoLugar] = useState(false);
+  const [abiertoZona, setAbiertoZona] = useState(false);
+  const blurTimerLugar = useRef(null);
+  const blurTimerZona = useRef(null);
+
+  useEffect(() => {
+    const q = form.place_name.trim();
+    if (q.length < 2) {
+      setLugaresApi([]);
+      return undefined;
+    }
+    let activo = true;
+    const timer = setTimeout(async () => {
+      try {
+        const resp = await api.get(`/places?search=${encodeURIComponent(q)}&limit=8`);
+        const items = Array.isArray(resp) ? resp : Array.isArray(resp?.places) ? resp.places : Array.isArray(resp?.data) ? resp.data : [];
+        if (!activo) return;
+        setLugaresApi(items.map((item) => ({
+          nombre: item.name || item.nombre || '',
+          categoria: item.category || item.categoria || 'Local registrado',
+          zona: [item.zone || item.zona, item.canton].filter(Boolean).join(', '),
+          direccion: item.address || item.direccion || ''
+        })).filter((item) => item.nombre));
+      } catch {
+        if (activo) setLugaresApi([]);
+      }
+    }, 220);
+    return () => {
+      activo = false;
+      clearTimeout(timer);
+    };
+  }, [form.place_name]);
+
+  const catalogoLugares = useMemo(() => {
+    const baseLocal = LUGARES_GOTOX.map((l) => ({
+      nombre: l.nombre,
+      categoria: l.categoria || 'Comercio',
+      zona: [l.zona, l.canton].filter(Boolean).join(', '),
+      direccion: l.direccion || ''
+    }));
+    const combinados = [...lugaresApi, ...baseLocal, ...PUNTOS_URBANOS_GAM];
+    const vistos = new Set();
+    return combinados.filter((item) => {
+      const clave = normalizarTexto(item.nombre);
+      if (!clave || vistos.has(clave)) return false;
+      vistos.add(clave);
+      return true;
+    });
+  }, [lugaresApi]);
+
+  const sugerenciasLugar = useMemo(() => {
+    const termino = normalizarTexto(form.place_name);
+    if (termino.length < 2) return [];
+    const tokens = termino.split(/\s+/).filter(Boolean);
+    return catalogoLugares
+      .filter((item) => {
+        const texto = normalizarTexto(`${item.nombre} ${item.zona} ${item.direccion} ${item.categoria}`);
+        return tokens.every((tk) => texto.includes(tk));
+      })
+      .slice(0, 6);
+  }, [catalogoLugares, form.place_name]);
+
+  const catalogoZonas = useMemo(() => {
+    const desdeLugares = LUGARES_GOTOX.map((l) => [l.zona, l.canton].filter(Boolean).join(', ')).filter(Boolean);
+    return Array.from(new Set([...ZONAS_REFERENCIA_GAM, ...desdeLugares]));
+  }, []);
+
+  const sugerenciasZona = useMemo(() => {
+    const termino = normalizarTexto(form.zone);
+    if (termino.length < 2) return [];
+    const tokens = termino.split(/\s+/).filter(Boolean);
+    return catalogoZonas
+      .filter((z) => {
+        const texto = normalizarTexto(z);
+        return tokens.every((tk) => texto.includes(tk));
+      })
+      .slice(0, 6);
+  }, [catalogoZonas, form.zone]);
+
+  const seleccionarLugar = (item) => {
+    setForm((current) => ({
+      ...current,
+      place_name: item.nombre,
+      zone: item.zona || current.zone
+    }));
+    setAbiertoLugar(false);
+  };
+
+  const seleccionarZona = (zona) => {
+    setForm((current) => ({ ...current, zone: zona }));
+    setAbiertoZona(false);
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -72,18 +221,126 @@ export function ReportarIncidenciaPage() {
               </select>
             </label>
 
-            <label className="block space-y-1.5 text-sm font-semibold" htmlFor="incident-place">
-              {tl('Lugar o referencia cercana')}
-              <span className="relative block">
-                <MapPin className="absolute left-3 top-3 h-4 w-4 opacity-45" aria-hidden="true" />
-                <input id="incident-place" required maxLength={180} value={form.place_name} onChange={update('place_name')} placeholder={tl("Parque, calle, local o punto de referencia")} className="w-full rounded-xl border border-current/15 bg-transparent py-2.5 pl-9 pr-3 text-sm font-normal" />
-              </span>
-            </label>
+            <div className="relative">
+              <label className="block space-y-1.5 text-sm font-semibold" htmlFor="incident-place">
+                {tl('Lugar o referencia cercana')}
+                <span className="relative block">
+                  <MapPin className="absolute left-3 top-3 h-4 w-4 opacity-45" aria-hidden="true" />
+                  <input
+                    id="incident-place"
+                    required
+                    maxLength={180}
+                    autoComplete="off"
+                    value={form.place_name}
+                    onFocus={() => {
+                      if (blurTimerLugar.current) clearTimeout(blurTimerLugar.current);
+                      setAbiertoLugar(true);
+                    }}
+                    onBlur={() => {
+                      blurTimerLugar.current = setTimeout(() => setAbiertoLugar(false), 150);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') setAbiertoLugar(false);
+                    }}
+                    onChange={(e) => {
+                      update('place_name')(e);
+                      setAbiertoLugar(true);
+                    }}
+                    placeholder={tl("Parque, calle, local o punto de referencia")}
+                    className="w-full rounded-xl border border-current/15 bg-transparent py-2.5 pl-9 pr-3 text-sm font-normal"
+                  />
+                </span>
+              </label>
 
-            <label className="block space-y-1.5 text-sm font-semibold" htmlFor="incident-zone">
-              {tl('Zona, distrito o cantón')}
-              <input id="incident-zone" required maxLength={120} value={form.zone} onChange={update('zone')} placeholder={tl('Ej. Barrio Escalante, San José')} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2.5 text-sm font-normal" />
-            </label>
+              {abiertoLugar && sugerenciasLugar.length > 0 && (
+                <ul
+                  role="listbox"
+                  aria-label={tl('Sugerencias de lugares cercanos')}
+                  className="absolute z-30 mt-1.5 w-full overflow-hidden rounded-xl border border-current/15 bg-white dark:bg-[#1b0e15] shadow-xl divide-y divide-current/10"
+                >
+                  {sugerenciasLugar.map((item) => (
+                    <li key={item.nombre}>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          seleccionarLugar(item);
+                        }}
+                        className="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left text-sm transition-colors hover:bg-rose-500/10"
+                      >
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" aria-hidden="true" />
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="font-semibold truncate">{item.nombre}</span>
+                            <span className="shrink-0 rounded-full bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-300">
+                              {item.categoria}
+                            </span>
+                          </span>
+                          {(item.zona || item.direccion) && (
+                            <span className="block truncate text-xs opacity-65">
+                              {[item.zona, item.direccion].filter(Boolean).join(' · ')}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="relative">
+              <label className="block space-y-1.5 text-sm font-semibold" htmlFor="incident-zone">
+                {tl('Zona, distrito o cantón')}
+                <input
+                  id="incident-zone"
+                  required
+                  maxLength={120}
+                  autoComplete="off"
+                  value={form.zone}
+                  onFocus={() => {
+                    if (blurTimerZona.current) clearTimeout(blurTimerZona.current);
+                    setAbiertoZona(true);
+                  }}
+                  onBlur={() => {
+                    blurTimerZona.current = setTimeout(() => setAbiertoZona(false), 150);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setAbiertoZona(false);
+                  }}
+                  onChange={(e) => {
+                    update('zone')(e);
+                    setAbiertoZona(true);
+                  }}
+                  placeholder={tl('Ej. Barrio Escalante, San José')}
+                  className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2.5 text-sm font-normal"
+                />
+              </label>
+
+              {abiertoZona && sugerenciasZona.length > 0 && (
+                <ul
+                  role="listbox"
+                  aria-label={tl('Sugerencias de zonas y cantones')}
+                  className="absolute z-30 mt-1.5 w-full overflow-hidden rounded-xl border border-current/15 bg-white dark:bg-[#1b0e15] shadow-xl divide-y divide-current/10"
+                >
+                  {sugerenciasZona.map((zona) => (
+                    <li key={zona}>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          seleccionarZona(zona);
+                        }}
+                        className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm transition-colors hover:bg-rose-500/10"
+                      >
+                        <Navigation className="h-3.5 w-3.5 shrink-0 text-rose-500" aria-hidden="true" />
+                        <span className="truncate font-medium">{zona}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
             <label className="block space-y-1.5 text-sm font-semibold" htmlFor="incident-description">
               {tl('¿Qué está ocurriendo?')}
