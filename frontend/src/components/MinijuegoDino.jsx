@@ -391,7 +391,11 @@ const BOSS_CATALOG = [
   { kind: 'vampiro', name: '🦇 MURCIÉLAGO ESPECTRAL', baseHp: 5, baseAttack: 73, floating: true, proj: 'sonic_wave' },
   { kind: 'mecha', name: '🤖 MECHA-TICO MK-IV', baseHp: 6, baseAttack: 71, floating: false, proj: 'plasma_saw' },
   { kind: 'dron', name: '🛸 MEGADRON NEÓN', baseHp: 6, baseAttack: 68, floating: true, proj: 'laser_drone' },
-  { kind: 'dragon', name: '🐉 HIDRA CIBERNÉTICA', baseHp: 7, baseAttack: 65, floating: true, proj: 'void_fire' }
+  { kind: 'dragon', name: '🐉 HIDRA CIBERNÉTICA', baseHp: 7, baseAttack: 65, floating: true, proj: 'void_fire' },
+  { kind: 'tucan', name: '🦜 TUCÁN SÓNICO DEL POÁS', baseHp: 7, baseAttack: 63, floating: true, proj: 'sonic_wave' },
+  { kind: 'kraken', name: '🐙 KRAKEN DEL PACÍFICO', baseHp: 8, baseAttack: 61, floating: false, proj: 'orb_lightning' },
+  { kind: 'jaguar', name: '🐆 JAGUAR DE CORCOVADO', baseHp: 8, baseAttack: 59, floating: false, proj: 'plasma_saw' },
+  { kind: 'titan', name: '👑 TITÁN OMEGA SYNODOS', baseHp: 10, baseAttack: 56, floating: true, proj: 'void_fire' }
 ];
 
 function getCharacterAnchors(personaje, d, groundY, isDuck) {
@@ -929,6 +933,73 @@ function drawBossEntity(ctx, b, W, groundY, fg, tVis) {
     ctx.fillRect(bx + 2, by + 22, 16, 4);
     ctx.fillStyle = '#FEF08A';
     ctx.fillRect(bx + 24, by + 24, 20, 6);
+  } else if (b.kind === 'tucan') {
+    // Jefe #9 pixel-art: Tucán Sónico del Poás
+    const wingY = Math.floor(tVis * 10) % 2 === 0 ? -4 : 4;
+    ctx.fillStyle = flash ? '#FFFFFF' : '#0F172A';
+    ctx.fillRect(bx + 22, by + 12, 40, 26);
+    ctx.fillRect(bx + 36, by + 4 + wingY, 26, 12);
+    // Pecho amarillo vibrante y pico arcoíris enorme
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(bx + 20, by + 18, 14, 16);
+    ctx.fillStyle = '#F97316';
+    ctx.fillRect(bx + 2, by + 14, 20, 10);
+    ctx.fillStyle = '#22C55E';
+    ctx.fillRect(bx + 2, by + 22, 14, 4);
+    ctx.fillStyle = '#38BDF8';
+    ctx.fillRect(bx + 24, by + 15, 5, 5);
+  } else if (b.kind === 'kraken') {
+    // Jefe #10 pixel-art: Kraken del Pacífico
+    const tentShift = Math.floor(tVis * 8) % 2 === 0 ? 0 : 4;
+    ctx.fillStyle = flash ? '#FFFFFF' : b.enraged ? '#BE185D' : '#6D28D9';
+    ctx.fillRect(bx + 14, by + 6, 44, 26);
+    ctx.fillRect(bx + 20, by + 2, 32, 8);
+    // Tentáculos animados
+    ctx.fillStyle = '#06B6D4';
+    ctx.fillRect(bx + 6, by + 32 + tentShift, 10, 14);
+    ctx.fillRect(bx + 22, by + 34 - tentShift, 10, 14);
+    ctx.fillRect(bx + 38, by + 32 + tentShift, 10, 14);
+    ctx.fillRect(bx + 54, by + 34 - tentShift, 10, 14);
+    // Ojos bioluminiscentes
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(bx + 22, by + 16, 7, 7);
+    ctx.fillRect(bx + 42, by + 16, 7, 7);
+  } else if (b.kind === 'jaguar') {
+    // Jefe #11 pixel-art: Jaguar de Corcovado
+    const pounce = Math.floor(tVis * 9) % 2 === 0 ? 0 : 2;
+    ctx.fillStyle = flash ? '#FFFFFF' : '#D97706';
+    ctx.fillRect(bx + 16, by + 16 + pounce, 48, 22);
+    ctx.fillRect(bx + 4, by + 12 + pounce, 22, 18);
+    // Manchas negras y patas
+    ctx.fillStyle = '#1E293B';
+    ctx.fillRect(bx + 26, by + 20 + pounce, 6, 6);
+    ctx.fillRect(bx + 40, by + 24 + pounce, 6, 6);
+    ctx.fillRect(bx + 52, by + 18 + pounce, 6, 6);
+    ctx.fillRect(bx + 18, by + 38, 8, 10);
+    ctx.fillRect(bx + 50, by + 38, 8, 10);
+    // Ojo esmeralda y colmillos
+    ctx.fillStyle = '#10B981';
+    ctx.fillRect(bx + 10, by + 16 + pounce, 6, 4);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(bx + 6, by + 26 + pounce, 4, 5);
+  } else if (b.kind === 'titan') {
+    // Jefe Final #12 pixel-art: Titán Omega Synodos
+    const pulse = Math.floor(tVis * 12) % 2 === 0;
+    ctx.fillStyle = flash ? '#FFFFFF' : '#501228';
+    ctx.fillRect(bx + 12, by + 10, 48, 34);
+    // Corona dorada
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(bx + 18, by + 2, 6, 8);
+    ctx.fillRect(bx + 32, by, 8, 10);
+    ctx.fillRect(bx + 48, by + 2, 6, 8);
+    // Núcleo de energía cian pulsante
+    ctx.fillStyle = pulse ? '#22D3EE' : '#F472B6';
+    ctx.fillRect(bx + 28, by + 20, 16, 14);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(bx + 32, by + 24, 8, 6);
+    // Visor láser
+    ctx.fillStyle = '#F43F5E';
+    ctx.fillRect(bx + 14, by + 14, 44, 4);
   } else {
     // Jefe pixel-art: Megadron Neón
     ctx.fillStyle = flash ? '#FFFFFF' : '#0F172A';
