@@ -245,7 +245,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
       }`;
   };
 
-  const ContenidoSidebar = ({ esMovil = false }) => {
+  const renderContenidoSidebar = (esMovil = false) => {
     const modoCompacto = !esMovil && compacta;
     const nombreUsuarioMostrar = usuario?.nombre || 'Mariana Rojas';
 
@@ -723,7 +723,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
               className={`relative w-72 max-w-[85vw] h-full shadow-2xl z-10 overflow-y-auto gotox-scrollbar border-r ${esClaro ? 'border-slate-300' : esMorado ? 'border-[#F27B91]/25' : 'border-white/15'
                 }`}
             >
-              <ContenidoSidebar esMovil={true} />
+              {renderContenidoSidebar(true)}
             </motion.aside>
           </div>
         )}
@@ -762,7 +762,7 @@ export function Sidebar({ compacta = false, onToggleCompacta }) {
             )}
           </button>
         )}
-        <ContenidoSidebar esMovil={false} />
+        {renderContenidoSidebar(false)}
       </aside>
     </>
   );
