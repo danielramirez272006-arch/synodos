@@ -72,7 +72,12 @@
     "restablecer": "Zurücksetzen",
     "cerrar": "Schließen",
     "anuncioCambioIdioma": "Sprache auf Deutsch geändert",
-    "anuncioRestablecido": "Barrierefreiheit zurückgesetzt"
+    "anuncioRestablecido": "Barrierefreiheit zurückgesetzt",
+    "guiaLectura": "Leselineal",
+    "guiaLecturaDesc": "Horizontale Führungslinie, die dem Cursor für jede Zeile folgt.",
+    "filtroColorTitulo": "Farbfilter / Farbenblindheit",
+    "colorNormal": "Normal",
+    "colorGrises": "Graustufen"
   },
   "home": {
     "badge": "Intelligente GAM-Suche • Menschen & Tiere",

@@ -72,7 +72,12 @@
     "restablecer": "Réinitialiser",
     "cerrar": "Fermer",
     "anuncioCambioIdioma": "Langue changée en Français",
-    "anuncioRestablecido": "Paramètres d’accessibilité réinitialisés"
+    "anuncioRestablecido": "Paramètres d’accessibilité réinitialisés",
+    "guiaLectura": "Règle de lecture",
+    "guiaLecturaDesc": "Barre horizontale qui suit le curseur pour rester sur chaque ligne.",
+    "filtroColorTitulo": "Filtre de couleur / Daltonisme",
+    "colorNormal": "Normal",
+    "colorGrises": "Niveaux de gris"
   },
   "home": {
     "badge": "Découverte Intelligente GAM • Humains & Animaux",

@@ -9,7 +9,9 @@ const PREFS_DEFECTO = {
   altoContraste: false,
   lecturaFacil: false,
   reducirMovimiento: false,
-  resaltarEnlaces: false
+  resaltarEnlaces: false,
+  guiaLectura: false,
+  filtroColor: 'normal' // 'normal' | 'protanopia' | 'deuteranopia' | 'tritanopia' | 'grayscale'
 };
 
 const ESCALAS_PX = {
@@ -34,6 +36,9 @@ function leerPrefsIniciales() {
         ...parsed,
         escalaTexto: ['normal', 'grande', 'extra'].includes(parsed?.escalaTexto)
           ? parsed.escalaTexto
+          : 'normal',
+        filtroColor: ['normal', 'protanopia', 'deuteranopia', 'tritanopia', 'grayscale'].includes(parsed?.filtroColor)
+          ? parsed.filtroColor
           : 'normal'
       };
     }
@@ -60,6 +65,8 @@ export function AccesibilidadProvider({ children }) {
     raiz.dataset.a11yDyslexic = prefs.lecturaFacil ? 'true' : 'false';
     raiz.dataset.a11yMotion = prefs.reducirMovimiento ? 'reduced' : 'normal';
     raiz.dataset.a11yLinks = prefs.resaltarEnlaces ? 'true' : 'false';
+    raiz.dataset.a11yRuler = prefs.guiaLectura ? 'true' : 'false';
+    raiz.dataset.a11yColor = prefs.filtroColor || 'normal';
 
     try {
       window.localStorage.setItem(CLAVE_A11Y, JSON.stringify(prefs));
@@ -148,7 +155,9 @@ export function AccesibilidadProvider({ children }) {
       prefs.altoContraste ||
       prefs.lecturaFacil ||
       prefs.reducirMovimiento ||
-      prefs.resaltarEnlaces,
+      prefs.resaltarEnlaces ||
+      prefs.guiaLectura ||
+      (prefs.filtroColor && prefs.filtroColor !== 'normal'),
     [prefs]
   );
 
@@ -165,6 +174,10 @@ export function AccesibilidadProvider({ children }) {
         actualizarPref('reducirMovimiento', !prefs.reducirMovimiento, aviso),
       toggleResaltarEnlaces: (aviso) =>
         actualizarPref('resaltarEnlaces', !prefs.resaltarEnlaces, aviso),
+      toggleGuiaLectura: (aviso) =>
+        actualizarPref('guiaLectura', !prefs.guiaLectura, aviso),
+      setFiltroColor: (filtro, aviso) => actualizarPref('filtroColor', filtro, aviso),
+      anunciar,
       alternarLecturaVoz,
       detenerLecturaVoz,
       restablecer
@@ -174,6 +187,7 @@ export function AccesibilidadProvider({ children }) {
       leyendoVoz,
       hayAjustesActivos,
       actualizarPref,
+      anunciar,
       alternarLecturaVoz,
       detenerLecturaVoz,
       restablecer

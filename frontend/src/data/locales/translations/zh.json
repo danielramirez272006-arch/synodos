@@ -72,7 +72,12 @@
     "restablecer": "恢复默认设置",
     "cerrar": "关闭面板",
     "anuncioCambioIdioma": "已切换为简体中文",
-    "anuncioRestablecido": "已恢复无障碍默认设置"
+    "anuncioRestablecido": "已恢复无障碍默认设置",
+    "guiaLectura": "阅读标尺",
+    "guiaLecturaDesc": "跟随光标的水平引导条，帮助聚焦每一行文字。",
+    "filtroColorTitulo": "色彩滤镜 / 色盲辅助",
+    "colorNormal": "正常",
+    "colorGrises": "灰度模式"
   },
   "home": {
     "badge": "GAM 智能发现 • 人与宠物友好",

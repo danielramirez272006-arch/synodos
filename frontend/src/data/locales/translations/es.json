@@ -72,7 +72,12 @@
     "restablecer": "Restablecer Ajustes",
     "cerrar": "Cerrar panel",
     "anuncioCambioIdioma": "Idioma cambiado a Español",
-    "anuncioRestablecido": "Ajustes de accesibilidad restablecidos"
+    "anuncioRestablecido": "Ajustes de accesibilidad restablecidos",
+    "guiaLectura": "Guía de lectura",
+    "guiaLecturaDesc": "Barra horizontal que sigue el cursor para enfocar cada renglón.",
+    "filtroColorTitulo": "Filtro de color / Daltonismo",
+    "colorNormal": "Normal",
+    "colorGrises": "Escala de grises"
   },
   "home": {
     "badge": "Descubrimiento Inteligente GAM • Personas & Mascotas",

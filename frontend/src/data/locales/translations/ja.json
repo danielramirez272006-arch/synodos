@@ -72,7 +72,12 @@
     "restablecer": "設定をリセット",
     "cerrar": "閉じる",
     "anuncioCambioIdioma": "言語を日本語に変更しました",
-    "anuncioRestablecido": "アクセシビリティ設定をリセットしました"
+    "anuncioRestablecido": "アクセシビリティ設定をリセットしました",
+    "guiaLectura": "読書ガイド",
+    "guiaLecturaDesc": "カーソルに追従する水平バーで行に集中しやすくします。",
+    "filtroColorTitulo": "カラーフィルター / 色覚サポート",
+    "colorNormal": "標準",
+    "colorGrises": "グレースケール"
   },
   "home": {
     "badge": "GAM スマート検索 • 人とペットに優しく",

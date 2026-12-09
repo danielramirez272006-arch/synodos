@@ -2,3 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+
+/* Filtros de accesibilidad visual para daltonismo y escala de grises (aplicados a #root) */
+html[data-a11y-color="protanopia"] #root { filter: url(#synodos-protanopia); }
+html[data-a11y-color="deuteranopia"] #root { filter: url(#synodos-deuteranopia); }
+html[data-a11y-color="tritanopia"] #root { filter: url(#synodos-tritanopia); }
+html[data-a11y-color="grayscale"] #root { filter: grayscale(1); }

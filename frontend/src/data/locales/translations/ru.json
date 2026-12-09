@@ -72,7 +72,12 @@
     "restablecer": "Сбросить настройки",
     "cerrar": "Закрыть",
     "anuncioCambioIdioma": "Язык изменён на русский",
-    "anuncioRestablecido": "Настройки доступности сброшены"
+    "anuncioRestablecido": "Настройки доступности сброшены",
+    "guiaLectura": "Линейка для чтения",
+    "guiaLecturaDesc": "Горизонтальная полоса за курсором помогает удерживать фокус на строке.",
+    "filtroColorTitulo": "Цветовой фильтр / Дальтонизм",
+    "colorNormal": "Обычный",
+    "colorGrises": "Оттенки серого"
   },
   "home": {
     "badge": "Умный поиск GAM • Люди и питомцы",

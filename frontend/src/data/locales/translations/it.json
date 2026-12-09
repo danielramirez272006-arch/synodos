@@ -72,7 +72,12 @@
     "restablecer": "Ripristina",
     "cerrar": "Chiudi pannello",
     "anuncioCambioIdioma": "Lingua cambiata in Italiano",
-    "anuncioRestablecido": "Impostazioni di accessibilità ripristinate"
+    "anuncioRestablecido": "Impostazioni di accessibilità ripristinate",
+    "guiaLectura": "Guida alla lettura",
+    "guiaLecturaDesc": "Barra orizzontale che segue il cursore per concentrarsi su ogni riga.",
+    "filtroColorTitulo": "Filtro colore / Daltonismo",
+    "colorNormal": "Normale",
+    "colorGrises": "Scala di grigi"
   },
   "home": {
     "badge": "Scoperta Intelligente GAM • Persone e Pet",

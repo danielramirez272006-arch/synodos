@@ -72,7 +72,12 @@
     "restablecer": "Reset Accessibility",
     "cerrar": "Close panel",
     "anuncioCambioIdioma": "Language switched to English",
-    "anuncioRestablecido": "Accessibility settings reset"
+    "anuncioRestablecido": "Accessibility settings reset",
+    "guiaLectura": "Reading ruler",
+    "guiaLecturaDesc": "Horizontal guide bar following the cursor to focus on each line.",
+    "filtroColorTitulo": "Color filter / Color blindness",
+    "colorNormal": "Normal",
+    "colorGrises": "Grayscale"
   },
   "home": {
     "badge": "Smart GAM Discovery • People & Pets",

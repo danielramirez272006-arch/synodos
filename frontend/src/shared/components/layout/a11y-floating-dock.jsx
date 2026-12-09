@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation } from 'react-router-dom';
 import {
   Accessibility,
   X,
@@ -11,7 +12,9 @@ import {
   Volume2,
   Square,
   RotateCcw,
-  Globe
+  Globe,
+  AlignJustify,
+  Palette
 } from 'lucide-react';
 import { useAccesibilidad } from '../../../context/AccesibilidadContext';
 import { useIdioma } from '../../../context/IdiomaContext';
@@ -41,16 +44,43 @@ export function A11yFloatingDock() {
     toggleLecturaFacil,
     toggleReducirMovimiento,
     toggleResaltarEnlaces,
+    toggleGuiaLectura,
+    setFiltroColor,
+    anunciar,
     alternarLecturaVoz,
     restablecer
   } = useAccesibilidad();
   const { idioma, idiomaActual, t } = useIdioma();
   const { esClaro, esMorado } = useTema();
+  const location = useLocation();
 
   const [abierto, setAbierto] = useState(false);
+  const [rulerY, setRulerY] = useState(240);
   const triggerRef = useRef(null);
   const closeRef = useRef(null);
+  const panelRef = useRef(null);
   const wasOpenRef = useRef(false);
+  const prevPathRef = useRef(location.pathname);
+
+  // Anunciador aria-live automático al cambiar de ruta
+  useEffect(() => {
+    if (prevPathRef.current === location.pathname) return;
+    prevPathRef.current = location.pathname;
+    const timer = window.setTimeout(() => {
+      const h1 = document.querySelector('main h1, h1')?.textContent?.trim();
+      const titulo = h1 || document.title || location.pathname;
+      anunciar(titulo, 'polite');
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [location.pathname, anunciar]);
+
+  // Guía de lectura (Reading Ruler) que sigue el cursor
+  useEffect(() => {
+    if (!prefs.guiaLectura) return undefined;
+    const onMove = (e) => setRulerY(e.clientY);
+    window.addEventListener('mousemove', onMove, { passive: true });
+    return () => window.removeEventListener('mousemove', onMove);
+  }, [prefs.guiaLectura]);
 
   useEffect(() => {
     const onOpen = () => setAbierto(true);
@@ -61,6 +91,21 @@ export function A11yFloatingDock() {
       } else if (e.key === 'Escape' && abierto) {
         e.preventDefault();
         setAbierto(false);
+      } else if (e.key === 'Tab' && abierto && panelRef.current) {
+        const focusables = panelRef.current.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
       }
     };
 
@@ -129,7 +174,23 @@ export function A11yFloatingDock() {
       titulo: t('a11y.resaltarEnlaces'),
       desc: t('a11y.resaltarEnlacesDesc'),
       icon: Link2
+    },
+    {
+      id: 'guiaLectura',
+      activo: prefs.guiaLectura,
+      onToggle: () => toggleGuiaLectura(t('a11y.guiaLectura')),
+      titulo: t('a11y.guiaLectura'),
+      desc: t('a11y.guiaLecturaDesc'),
+      icon: AlignJustify
     }
+  ];
+
+  const filtrosColor = [
+    { id: 'normal', label: t('a11y.colorNormal') },
+    { id: 'protanopia', label: 'Protanopia' },
+    { id: 'deuteranopia', label: 'Deuteranopia' },
+    { id: 'tritanopia', label: 'Tritanopia' },
+    { id: 'grayscale', label: t('a11y.colorGrises') }
   ];
 
   const escalas = [
@@ -140,6 +201,30 @@ export function A11yFloatingDock() {
 
   const dockContent = (
     <>
+      {/* Filtros SVG para daltonismo (Protanopia / Deuteranopia / Tritanopia) */}
+      <svg className="sr-only" aria-hidden="true" width="0" height="0">
+        <defs>
+          <filter id="synodos-protanopia">
+            <feColorMatrix type="matrix" values="0.567,0.433,0,0,0 0.558,0.442,0,0,0 0,0.242,0.758,0,0 0,0,0,1,0" />
+          </filter>
+          <filter id="synodos-deuteranopia">
+            <feColorMatrix type="matrix" values="0.625,0.375,0,0,0 0.7,0.3,0,0,0 0,0.3,0.7,0,0 0,0,0,1,0" />
+          </filter>
+          <filter id="synodos-tritanopia">
+            <feColorMatrix type="matrix" values="0.95,0.05,0,0,0 0,0.433,0.567,0,0 0,0.475,0.525,0,0 0,0,0,1,0" />
+          </filter>
+        </defs>
+      </svg>
+
+      {/* Guía de Lectura (Reading Ruler) */}
+      {prefs.guiaLectura && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-x-0 pointer-events-none z-[9990] h-10 border-y-2 border-[#F27B91]/70 bg-[#F27B91]/10 transition-[top] duration-75"
+          style={{ top: Math.max(0, rulerY - 20) }}
+        />
+      )}
+
       {/* Botón Flotante Universal (escritorio bottom-right; en móvil vive en la cabecera superior) */}
       <button
         ref={triggerRef}
@@ -186,6 +271,7 @@ export function A11yFloatingDock() {
             aria-hidden="true"
           />
           <div
+            ref={panelRef}
             className={`synodos-a11y-panel ${esClaro ? 'synodos-a11y-panel--light' : ''} relative z-10 w-full max-w-2xl max-h-[90dvh] overflow-y-auto gotox-scrollbar rounded-3xl border p-6 sm:p-7 shadow-2xl space-y-6 ${panelTema}`}
           >
             {/* Cabecera */}
@@ -250,6 +336,34 @@ export function A11yFloatingDock() {
                       }`}
                     >
                       {esc.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* 2.5 Filtros de Daltonismo / Escala de Grises */}
+            <section className="space-y-2.5" aria-labelledby="a11y-color-heading">
+              <h3 id="a11y-color-heading" className="synodos-a11y-section-heading text-xs font-bold uppercase tracking-wider flex items-center gap-2" style={esClaro ? { color: '#111827', opacity: 1, WebkitTextFillColor: '#111827' } : undefined}>
+                <Palette className="w-4 h-4 text-[#F27B91]" aria-hidden="true" />
+                <span>{t('a11y.filtroColorTitulo')}</span>
+              </h3>
+              <div className="flex flex-wrap gap-2" role="group" aria-labelledby="a11y-color-heading">
+                {filtrosColor.map((f) => {
+                  const activo = (prefs.filtroColor || 'normal') === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      aria-pressed={activo}
+                      onClick={() => setFiltroColor(f.id, `${t('a11y.filtroColorTitulo')}: ${f.label}`)}
+                      className={`py-2 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                        activo
+                          ? 'bg-[#501228] text-white border-[#F27B91]/60 shadow-sm font-bold'
+                          : `${tarjetaItem}`
+                      }`}
+                    >
+                      {f.label}
                     </button>
                   );
                 })}

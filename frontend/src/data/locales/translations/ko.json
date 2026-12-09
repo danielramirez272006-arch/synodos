@@ -72,7 +72,12 @@
     "restablecer": "설정 초기화",
     "cerrar": "패널 닫기",
     "anuncioCambioIdioma": "언어가 한국어로 변경되었습니다",
-    "anuncioRestablecido": "접근성 설정이 초기화되었습니다"
+    "anuncioRestablecido": "접근성 설정이 초기화되었습니다",
+    "guiaLectura": "읽기 가이드",
+    "guiaLecturaDesc": "커서를 따라가는 가로 막대로 각 줄에 집중하도록 돕습니다.",
+    "filtroColorTitulo": "색상 필터 / 색각 보조",
+    "colorNormal": "기본",
+    "colorGrises": "흑백 모드"
   },
   "home": {
     "badge": "스마트 GAM 탐색 • 사람과 반려동물",
