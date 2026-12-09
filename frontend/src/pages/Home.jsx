@@ -39,9 +39,9 @@ export function Home() {
       id: 'copiloto',
       to: '/copiloto',
       icono: Bot,
-      etiqueta: 'Gemini + ElevenLabs',
-      titulo: 'Copiloto Argos con Voz',
-      descripcion: 'Pregunta sobre cuidados, paseos, clima y restaurantes pet-friendly en 10 idiomas con voz natural.',
+      etiqueta: t('homeBento.copilotoTag'),
+      titulo: t('homeBento.copilotoTitulo'),
+      descripcion: t('homeBento.copilotoDesc'),
       pastel: 'syn-pastel-vino',
       iconoBg: 'bg-gradient-to-br from-[#55152D] to-[#89284B]'
     },
@@ -49,9 +49,9 @@ export function Home() {
       id: 'vision',
       to: '/copiloto',
       icono: Camera,
-      etiqueta: 'Gemini Vision IA',
-      titulo: 'Detector Visual de Mascotas',
-      descripcion: 'Sube 1 a 3 fotos para identificar especie/raza, recibir orientación rápida y ubicar veterinarias 24/7.',
+      etiqueta: t('homeBento.visionTag'),
+      titulo: t('homeBento.visionTitulo'),
+      descripcion: t('homeBento.visionDesc'),
       pastel: 'syn-pastel-menta',
       iconoBg: 'bg-gradient-to-br from-emerald-600 to-teal-700'
     },
@@ -59,9 +59,9 @@ export function Home() {
       id: 'mapa',
       to: '/mapa',
       icono: MapPin,
-      etiqueta: 'Clima & Rutas GAM',
-      titulo: 'Mapa Interactivo en Vivo',
-      descripcion: 'Explora el Gran Área Metropolitana con radar climático, temperatura del asfalto y modo nocturno.',
+      etiqueta: t('homeBento.mapaTag'),
+      titulo: t('homeBento.mapaTitulo'),
+      descripcion: t('homeBento.mapaDesc'),
       pastel: 'syn-pastel-cielo',
       iconoBg: 'bg-gradient-to-br from-sky-600 to-indigo-700'
     },
@@ -69,9 +69,9 @@ export function Home() {
       id: 'minijuego',
       to: '/minijuego',
       icono: Gamepad2,
-      etiqueta: '8 Logros en Vivo',
-      titulo: 'ARGOS Runner',
-      descripcion: 'Juega con Argos, esquiva obstáculos urbanos y desbloquea los 8 logros oficiales en tu perfil.',
+      etiqueta: t('homeBento.minijuegoTag'),
+      titulo: t('homeBento.minijuegoTitulo'),
+      descripcion: t('homeBento.minijuegoDesc'),
       pastel: 'syn-pastel-ambar',
       iconoBg: 'bg-gradient-to-br from-amber-600 to-rose-700'
     }
@@ -97,10 +97,10 @@ export function Home() {
           <div>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#F27B91]">
               <Sparkles className="w-3.5 h-3.5" />
-              Ecosistema Synodos Pet OS
+              {t('homeBento.ecosistema')}
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight">
-              Todo lo que necesitas para salir con tu mascota
+              {t('homeBento.tituloBento')}
             </h2>
           </div>
           <Link
@@ -108,7 +108,7 @@ export function Home() {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F27B91] hover:underline"
           >
             <Navigation className="w-3.5 h-3.5" />
-            Explorar mapa completo
+            {t('homeBento.explorarMapa')}
           </Link>
         </div>
 
@@ -146,7 +146,7 @@ export function Home() {
                   </div>
 
                   <div className="relative flex items-center gap-1.5 text-xs font-bold text-[#F27B91]">
-                    <span>Abrir herramienta</span>
+                    <span>{t('homeBento.abrirHerramienta')}</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </Link>
@@ -169,11 +169,11 @@ export function Home() {
               style={{ color: '#FFFFFF' }}
             >
               <Sparkles className="w-3.5 h-3.5 text-[#F27B91]" />
-              Experiencia Visual Costa Rica
+              {t('homeBento.expBadge')}
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight">
-              Vive la ciudad con{' '}
-              <span className="text-[#F27B91]">energía pet-friendly</span>
+              {t('homeBento.expTitulo1')}{' '}
+              <span className="text-[#F27B91]">{t('homeBento.expTitulo2')}</span>
             </h2>
           </div>
           <Link
@@ -181,7 +181,7 @@ export function Home() {
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#501228] hover:bg-[#6E1E3A] transition-colors shadow-sm self-start sm:self-auto"
             style={{ color: '#FFFFFF' }}
           >
-            <span>Explorar catálogo</span>
+            <span>{t('homeBento.explorarCatalogo')}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -190,26 +190,26 @@ export function Home() {
           {[
             {
               img: '/imagenes/experiencia-terrazas.svg',
-              badge: 'Terrazas & Café',
+              badge: t('homeBento.terrazasBadge'),
               badgeBg: 'from-[#501228] to-[#89284B]',
-              titulo: 'Cafeterías y Patios al Sol',
-              desc: 'Descubre espacios con sombra, hidratación y ambiente acústico agradable para disfrutar sin estrés.',
+              titulo: t('homeBento.terrazasTitulo'),
+              desc: t('homeBento.terrazasDesc'),
               to: '/explorar'
             },
             {
               img: '/imagenes/pasaporte-digital-art.svg',
-              badge: 'Identidad Digital',
+              badge: t('homeBento.pasaporteBadge'),
               badgeBg: 'from-[#55152D] to-[#B8325E]',
-              titulo: 'Pasaporte & Collar QR',
-              desc: 'Lleva el carnet de vacunación, alergias y placa QR inteligente de tu mascota siempre a mano.',
+              titulo: t('homeBento.pasaporteTitulo'),
+              desc: t('homeBento.pasaporteDesc'),
               to: isLoggedIn ? '/usuario?tab=mascota' : '/acceso'
             },
             {
               img: '/imagenes/comunidad-gam-vibe.svg',
-              badge: 'Ruta Nocturna GAM',
+              badge: t('homeBento.rutaBadge'),
               badgeBg: 'from-[#111827] to-[#501228]',
-              titulo: 'Atardeceres en Escalante',
-              desc: 'Planes sociales, clima en vivo y locales verificados por sus propios dueños en todo el GAM.',
+              titulo: t('homeBento.rutaTitulo'),
+              desc: t('homeBento.rutaDesc'),
               to: '/mapa'
             }
           ].map((card, i) => (
@@ -249,7 +249,7 @@ export function Home() {
                     <p className="text-xs opacity-80 leading-relaxed">{card.desc}</p>
                   </div>
                   <div className="pt-2 flex items-center gap-1.5 text-xs font-bold text-[#F27B91]">
-                    <span>Descubrir ahora</span>
+                    <span>{t('homeBento.descubrirAhora')}</span>
                     <ArrowRight className="synodos-arrow-nudge w-3.5 h-3.5" />
                   </div>
                 </div>
@@ -291,14 +291,14 @@ export function Home() {
                 className="cta-btn-secondary h-11 px-5 rounded-2xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-all active:scale-[0.98] shadow-sm w-full sm:w-auto"
               >
                 <Store className="w-4 h-4 shrink-0" />
-                <span>{isLoggedIn ? 'Mi Restaurante' : '¿Tienes un restaurante?'}</span>
+                <span>{isLoggedIn ? t('homeBento.miRestaurante') : t('homeBento.tienesRestaurante')}</span>
               </button>
               <button
                 type="button"
-                onClick={() => navigate(isLoggedIn ? '/mi-espacio' : '/acceso')}
+                onClick={() => navigate(isLoggedIn ? '/usuario' : '/acceso')}
                 className="cta-btn-primary h-11 px-6 rounded-2xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-all active:scale-[0.98] shadow-md w-full sm:w-auto"
               >
-                <span>{isLoggedIn ? 'Ir a Mi Espacio' : 'Crear cuenta gratis'}</span>
+                <span>{isLoggedIn ? t('homeBento.irMiEspacio') : t('homeBento.crearCuentaGratis')}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
             </div>
