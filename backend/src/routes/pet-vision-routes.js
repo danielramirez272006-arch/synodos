@@ -32,6 +32,12 @@ router.get('/analyze-photo/:analysisId', authenticateOptional, (req, res) =>
 const petSmartScanners = require('../services/pet-smart-scanners-service');
 const { success, badRequest } = require('../shared/utils/http-response');
 
+function resolveLang(req) {
+  const raw = String(req.body?.lang || req.headers?.['accept-language'] || 'es').trim().toLowerCase();
+  const code = raw.split(/[-,;]/)[0].trim();
+  return ['es', 'en', 'pt', 'fr', 'de', 'it', 'ja', 'ko', 'zh', 'ru'].includes(code) ? code : 'es';
+}
+
 // POST /api/pets/scan-food — IA sin chat: Semáforo "¿Puede comer esto mi mascota?"
 router.post('/scan-food', authenticateOptional, aiLimiter, async (req, res, next) => {
   try {
@@ -39,6 +45,7 @@ router.post('/scan-food', authenticateOptional, aiLimiter, async (req, res, next
       imageBase64: req.body?.image_base64 || '',
       foodText: req.body?.food_text || '',
       species: req.body?.species || 'perro',
+      lang: resolveLang(req),
     });
     return success(res, result);
   } catch (err) {
@@ -53,6 +60,7 @@ router.post('/scan-vaccine', authenticateOptional, aiLimiter, async (req, res, n
     const result = await petSmartScanners.scanVaccineCard({
       imageBase64: req.body?.image_base64 || '',
       species: req.body?.species || 'perro',
+      lang: resolveLang(req),
     });
     return success(res, result);
   } catch (err) {
@@ -69,6 +77,7 @@ router.post('/generate-plan', authenticateOptional, aiLimiter, async (req, res, 
       timeSlot: req.body?.time_slot || 'Tarde (3:30 PM)',
       budgetCrc: req.body?.budget_crc || '₡15.000',
       species: req.body?.species || 'perro',
+      lang: resolveLang(req),
     });
     return success(res, result);
   } catch (err) {
@@ -84,6 +93,7 @@ router.post('/match-lost-pet', authenticateOptional, aiLimiter, async (req, res,
       imageBase64: req.body?.image_base64 || '',
       description: req.body?.description || '',
       zone: req.body?.zone || 'GAM',
+      lang: resolveLang(req),
     });
     return success(res, result);
   } catch (err) {
@@ -97,6 +107,7 @@ router.post('/scan-receipt', authenticateOptional, aiLimiter, async (req, res, n
   try {
     const result = await petSmartScanners.scanReceipt({
       imageBase64: req.body?.image_base64 || '',
+      lang: resolveLang(req),
     });
     return success(res, result);
   } catch (err) {

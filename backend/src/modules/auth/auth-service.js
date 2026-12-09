@@ -702,6 +702,48 @@ class AuthService {
     } catch (_) {}
   }
 
+  _sanitizeAccessibilityPrefs(raw = {}) {
+    const validScales = ['normal', 'grande', 'extra'];
+    const validColors = ['normal', 'protanopia', 'deuteranopia', 'tritanopia', 'grayscale'];
+    return {
+      escalaTexto: validScales.includes(raw?.escalaTexto) ? raw.escalaTexto : 'normal',
+      altoContraste: Boolean(raw?.altoContraste),
+      lecturaFacil: Boolean(raw?.lecturaFacil),
+      reducirMovimiento: Boolean(raw?.reducirMovimiento),
+      resaltarEnlaces: Boolean(raw?.resaltarEnlaces),
+      guiaLectura: Boolean(raw?.guiaLectura),
+      cursorGrande: Boolean(raw?.cursorGrande),
+      filtroColor: validColors.includes(raw?.filtroColor) ? raw.filtroColor : 'normal',
+    };
+  }
+
+  async getAccessibilityPreferences(userId) {
+    const { prefs } = await this._loadVaultPreferences(userId);
+    if (!prefs?.accessibility || typeof prefs.accessibility !== 'object') {
+      return null;
+    }
+    return this._sanitizeAccessibilityPrefs(prefs.accessibility);
+  }
+
+  async saveAccessibilityPreferences(userId, accessibility = {}) {
+    const clean = this._sanitizeAccessibilityPrefs(accessibility);
+    await this._ensurePetPhotoColumn();
+    const { exists, prefs } = await this._loadVaultPreferences(userId);
+    const merged = { ...(prefs || {}), accessibility: clean };
+    if (exists) {
+      await execute(
+        'UPDATE user_vaults SET preferences_json = ? WHERE user_id = ?',
+        [JSON.stringify(merged), userId]
+      );
+    } else {
+      await execute(
+        'INSERT INTO user_vaults (user_id, preferences_json) VALUES (?, ?)',
+        [userId, JSON.stringify(merged)]
+      );
+    }
+    return clean;
+  }
+
   async _markLocalPasswordSet(userId) {
     try {
       const { exists, prefs } = await this._loadVaultPreferences(userId);

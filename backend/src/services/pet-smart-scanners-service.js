@@ -6,12 +6,30 @@ const TOXIC_KEYWORDS = [
   'xilitol', 'xylitol', 'aguacate', 'alcohol', 'cafe', 'café', 'cafeina', 'macadamia'
 ];
 
+const LANG_NAMES = {
+  es: 'español',
+  en: 'English',
+  pt: 'Português',
+  fr: 'Français',
+  de: 'Deutsch',
+  it: 'Italiano',
+  ja: '日本語 (Japanese)',
+  ko: '한국어 (Korean)',
+  zh: '中文 (Chinese)',
+  ru: 'Русский (Russian)',
+};
+
 class PetSmartScannersService {
+  _langDirective(lang = 'es') {
+    const name = LANG_NAMES[lang] || 'español';
+    return `\nIDIOMA OBLIGATORIO DE RESPUESTA: escribe todos los textos descriptivos del JSON en ${name} (mantén las claves JSON exactas en inglés).`;
+  }
+
   /**
    * IA #1 (sin chat): Semáforo "¿Puede comer esto mi mascota?"
    * Acepta foto (base64) y/o texto del alimento/etiqueta + especie (perro | gato).
    */
-  async scanFoodSafety({ imageBase64 = '', foodText = '', species = 'perro' } = {}) {
+  async scanFoodSafety({ imageBase64 = '', foodText = '', species = 'perro', lang = 'es' } = {}) {
     const cleanSpecies = /gato|felino/i.test(String(species)) ? 'gato' : 'perro';
     const cleanText = String(foodText || '').trim();
     const hasImage = Boolean(imageBase64 && String(imageBase64).length > 40);
@@ -32,7 +50,7 @@ Analiza la imagen o el alimento descrito y devuelve EXCLUSIVAMENTE JSON válido:
   "risks": ["Riesgo o precaución concreta"],
   "species": "${cleanSpecies}"
 }
-Si detectas chocolate, uvas, pasas, cebolla, ajo, xilitol, alcohol o cafeína, SIEMPRE marca "verdict": "toxico".`;
+Si detectas chocolate, uvas, pasas, cebolla, ajo, xilitol, alcohol o cafeína, SIEMPRE marca "verdict": "toxico".${this._langDirective(lang)}`;
 
     const prompt = hasImage
       ? `Analiza esta foto de alimento o etiqueta de ingredientes para un ${cleanSpecies}.${cleanText ? ` Nota del usuario: "${cleanText}".` : ''}`
@@ -103,14 +121,14 @@ Si detectas chocolate, uvas, pasas, cebolla, ajo, xilitol, alcohol o cafeína, S
   /**
    * IA #2 (sin chat): Escáner OCR de Carnet de Vacunas / Receta Veterinaria
    */
-  async scanVaccineCard({ imageBase64 = '', species = 'perro' } = {}) {
+  async scanVaccineCard({ imageBase64 = '', species = 'perro', lang = 'es' } = {}) {
     if (!imageBase64 || String(imageBase64).length < 40) {
       const err = new Error('Sube una foto nítida del carnet de vacunas o receta veterinaria.');
       err.status = 400;
       throw err;
     }
 
-    const systemInstruction = `Eres un extractor OCR veterinario para Synodos Pet OS.
+    const systemInstruction = `Eres un extractor OCR veterinario para Synodos Pet OS.${this._langDirective(lang)}
 Lee la fotografía de un carnet de vacunación o receta veterinaria y devuelve EXCLUSIVAMENTE JSON válido:
 {
   "vaccine_name": "Nombre de la vacuna o medicamento principal",
@@ -157,9 +175,9 @@ Lee la fotografía de un carnet de vacunación o receta veterinaria y devuelve E
   /**
    * IA #3 (sin chat): Generador Automático de Plan de Salida (1 clic)
    */
-  async generateOutingPlan({ zone = 'Barrio Escalante', timeSlot = 'Tarde (3:30 PM)', budgetCrc = '₡15.000', species = 'perro' } = {}) {
+  async generateOutingPlan({ zone = 'Barrio Escalante', timeSlot = 'Tarde (3:30 PM)', budgetCrc = '₡15.000', species = 'perro', lang = 'es' } = {}) {
     const cleanZone = String(zone || 'Barrio Escalante').trim();
-    const systemInstruction = `Eres el planificador automático de salidas pet-friendly de Synodos Pet OS en Costa Rica.
+    const systemInstruction = `Eres el planificador automático de salidas pet-friendly de Synodos Pet OS en Costa Rica.${this._langDirective(lang)}
 Devuelve EXCLUSIVAMENTE JSON válido:
 {
   "title": "Título atractivo del plan",
@@ -198,7 +216,7 @@ Devuelve EXCLUSIVAMENTE JSON válido:
   /**
    * IA #4 (sin chat): Emparejador Visual IA de Mascotas Perdidas
    */
-  async matchLostPet({ imageBase64 = '', description = '', zone = 'GAM' } = {}) {
+  async matchLostPet({ imageBase64 = '', description = '', zone = 'GAM', lang = 'es' } = {}) {
     const hasImage = Boolean(imageBase64 && String(imageBase64).length > 40);
     const cleanDesc = String(description || '').trim();
     if (!hasImage && cleanDesc.length < 3) {
@@ -207,7 +225,7 @@ Devuelve EXCLUSIVAMENTE JSON válido:
       throw err;
     }
 
-    const systemInstruction = `Eres el Emparejador Visual de Mascotas Perdidas de Synodos Pet OS en Costa Rica.
+    const systemInstruction = `Eres el Emparejador Visual de Mascotas Perdidas de Synodos Pet OS en Costa Rica.${this._langDirective(lang)}
 Extrae los rasgos visuales clave para comparar contra alertas activas y devuelve EXCLUSIVAMENTE JSON válido:
 {
   "species": "perro | gato | otro",
@@ -257,14 +275,14 @@ Extrae los rasgos visuales clave para comparar contra alertas activas y devuelve
   /**
    * IA #5 (sin chat): Escáner OCR de Facturas Veterinarias / Restaurantes
    */
-  async scanReceipt({ imageBase64 = '' } = {}) {
+  async scanReceipt({ imageBase64 = '', lang = 'es' } = {}) {
     if (!imageBase64 || String(imageBase64).length < 40) {
       const err = new Error('Sube una foto de la factura o recibo en colones.');
       err.status = 400;
       throw err;
     }
 
-    const systemInstruction = `Eres un extractor OCR de facturas de mascotas (veterinarias, restaurantes pet-friendly y pet shops) en Costa Rica.
+    const systemInstruction = `Eres un extractor OCR de facturas de mascotas (veterinarias, restaurantes pet-friendly y pet shops) en Costa Rica.${this._langDirective(lang)}
 Devuelve EXCLUSIVAMENTE JSON válido:
 {
   "merchant": "Nombre del comercio o veterinaria",

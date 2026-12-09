@@ -42,7 +42,7 @@ function leerArchivoBase64(file) {
 
 export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
   const { esClaro, esMorado } = useTema();
-  const { t } = useIdioma();
+  const { idioma, t } = useIdioma();
   const [modo, setModo] = useState('comida'); // 'comida' | 'vacuna'
   const [especie, setEspecie] = useState(/gato/i.test(String(especieInicial)) ? 'gato' : 'perro');
 
@@ -86,6 +86,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
         image_base64: fotoComida,
         food_text: textoComida,
         species: especie,
+        lang: idioma,
       });
       setResultadoComida(data);
     } catch (err) {
@@ -102,6 +103,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
       const data = await api.post('/pets/scan-vaccine', {
         image_base64: fotoVacuna,
         species: especie,
+        lang: idioma,
       });
       setResultadoVacuna(data);
     } catch (err) {
@@ -121,6 +123,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
         time_slot: horaPlan,
         budget_crc: presupuestoPlan,
         species: especie,
+        lang: idioma,
       });
       setResultadoPlan(data);
     } catch (err) {

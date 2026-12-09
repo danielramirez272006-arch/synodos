@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useA11yAnnouncer } from '../shared/hooks/use-a11y-announcer';
 import { IDIOMAS_SOPORTADOS } from '../data/traducciones';
+import { api } from '../shared/services/api-client';
 
 const CLAVE_A11Y = 'synodos_accesibilidad_v1';
 
@@ -56,6 +57,25 @@ export function AccesibilidadProvider({ children }) {
   const [prefs, setPrefs] = useState(leerPrefsIniciales);
   const [leyendoVoz, setLeyendoVoz] = useState(false);
   const { anunciar } = useA11yAnnouncer();
+  const syncedOnceRef = useRef(false);
+
+  // Sincronización silenciosa con la bóveda del usuario si tiene sesión activa
+  useEffect(() => {
+    const token = typeof window !== 'undefined' ? window.localStorage.getItem('gotox_token') : null;
+    if (!token) return undefined;
+    let active = true;
+    api.get('/auth/accessibility', { silent: true })
+      .then((res) => {
+        if (!active) return;
+        const remote = res?.accessibility;
+        if (remote && typeof remote === 'object') {
+          setPrefs((prev) => ({ ...prev, ...remote }));
+        }
+        syncedOnceRef.current = true;
+      })
+      .catch(() => { syncedOnceRef.current = true; });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -75,6 +95,15 @@ export function AccesibilidadProvider({ children }) {
     } catch {
       /* sin persistencia */
     }
+
+    const token = window.localStorage.getItem('gotox_token');
+    if (token && syncedOnceRef.current) {
+      const timer = window.setTimeout(() => {
+        api.patch('/auth/accessibility', prefs, { silent: true }).catch(() => {});
+      }, 450);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
   }, [prefs]);
 
   useEffect(() => {
