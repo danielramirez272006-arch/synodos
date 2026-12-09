@@ -94,9 +94,8 @@ router.post('/logout', (req, res, next) => authController.logout(req, res, next)
 router.post('/guest-session', (req, res, next) => authController.createGuestSession(req, res, next));
 router.post('/webauthn-verify', (req, res) => authController.webauthnVerify(req, res));
 const authService = require('./auth-service');
-const { authenticateRequired } = require('../../shared/middlewares/auth-role-guard');
 
-router.get('/accessibility', authenticateRequired, async (req, res, next) => {
+router.get('/accessibility', requireAuth, async (req, res, next) => {
   try {
     const accessibility = await authService.getAccessibilityPreferences(req.user.id);
     return res.json({ status: 'ok', data: { accessibility } });
@@ -105,7 +104,7 @@ router.get('/accessibility', authenticateRequired, async (req, res, next) => {
   }
 });
 
-router.patch('/accessibility', authenticateRequired, async (req, res, next) => {
+router.patch('/accessibility', requireAuth, async (req, res, next) => {
   try {
     const saved = await authService.saveAccessibilityPreferences(req.user.id, req.body || {});
     return res.json({ status: 'ok', data: { accessibility: saved } });
