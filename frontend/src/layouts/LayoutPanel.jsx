@@ -626,11 +626,11 @@ export function LayoutPanel({ children, tabs, tabActiva, onTabChange }) {
       <main
         id="contenido-principal"
         tabIndex={-1}
-        className={`flex-1 min-w-0 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 overflow-x-clip min-h-screen outline-none transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[padding] ${
+        className={`flex-1 min-w-0 overflow-x-clip min-h-screen outline-none transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[padding] ${
           compacta ? 'md:pl-20' : 'md:pl-64 lg:pl-72'
         }`}
       >
-        <div className="w-full min-w-0 max-w-[1280px] mx-auto space-y-6">
+        <div className="w-full min-w-0 max-w-[1280px] mx-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 space-y-6">
           {children || <Outlet />}
         </div>
       </main>
