@@ -281,16 +281,30 @@ export function LayoutPanel({ children, tabs, tabActiva, onTabChange }) {
                       aria-current={activa ? 'page' : undefined}
                       title={compacta ? tab.label : undefined}
                       onClick={() => onTabChange && onTabChange(tab.id)}
-                      className={`w-full flex items-center justify-start pl-1.5 pr-2.5 py-1 rounded-xl text-xs font-medium whitespace-nowrap overflow-hidden transition-colors duration-150 group ${
-                        activa ? clasesTema.tabActiva : clasesTema.tabInactiva
+                      className={`relative w-full flex items-center justify-start pl-1.5 pr-2.5 py-1.5 rounded-2xl text-xs font-semibold whitespace-nowrap overflow-hidden transition-all duration-200 group ${
+                        activa
+                          ? esClaro
+                            ? 'bg-[#FDF2F6] text-[#55152D] shadow-sm border border-[#F27B91]/35'
+                            : 'bg-[#55152D]/35 text-white shadow-sm border border-[#F27B91]/35'
+                          : clasesTema.tabInactiva
                       } ${clasesTema.focusRing}`}
                     >
-                      <span className="w-10 h-10 shrink-0 flex items-center justify-center">
-                        <Icono
-                          className={`w-4 h-4 shrink-0 transition-colors ${
-                            activa ? 'text-white' : 'opacity-70 group-hover:opacity-100'
-                          }`}
+                      {activa && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#55152D] dark:bg-[#F27B91]"
                         />
+                      )}
+                      <span
+                        className={`w-9 h-9 rounded-xl shrink-0 flex items-center justify-center mr-2 transition-colors ${
+                          activa
+                            ? 'bg-[#55152D] text-white shadow-sm'
+                            : esClaro
+                              ? 'bg-slate-100 text-slate-600 group-hover:bg-slate-200/80'
+                              : 'bg-white/5 text-slate-300 group-hover:bg-white/10'
+                        }`}
+                      >
+                        <Icono className="w-4 h-4 shrink-0" />
                       </span>
 
                       <div className={`flex items-center justify-between flex-1 min-w-0 ${clasesColapsoTexto(compacta, 'max-w-[190px]')}`}>
@@ -298,7 +312,11 @@ export function LayoutPanel({ children, tabs, tabActiva, onTabChange }) {
                         {tab.badge && (
                           <span
                             className={`text-[10px] px-2 py-0.5 rounded-full font-semibold shrink-0 whitespace-nowrap ${
-                              activa ? 'bg-white/20 text-white' : clasesTema.badgeInactiva
+                              activa
+                                ? esClaro
+                                  ? 'bg-[#55152D]/10 text-[#55152D]'
+                                  : 'bg-white/15 text-white'
+                                : clasesTema.badgeInactiva
                             }`}
                           >
                             {tab.badge}
@@ -342,52 +360,62 @@ export function LayoutPanel({ children, tabs, tabActiva, onTabChange }) {
                 </span>
               </div>
               <div
-                className={`grid grid-cols-3 gap-1 p-1 border rounded-xl overflow-hidden ${clasesTema.selectorTonoCaja}`}
+                className={`${compacta ? 'flex flex-col items-center gap-1 p-1' : 'grid grid-cols-3 gap-1 p-1'} border rounded-2xl ${clasesTema.selectorTonoCaja}`}
                 role="group"
                 aria-label={t('nav.tonoPantalla')}
               >
-                <button
-                  type="button"
-                  onClick={() => setTema('claro')}
-                  aria-pressed={tema === 'claro'}
-                  title={t('nav.claro')}
-                  className={`flex items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-medium whitespace-nowrap overflow-hidden transition-colors ${
-                    tema === 'claro'
-                      ? 'bg-amber-100 text-amber-900 border border-amber-300 font-semibold'
-                      : 'text-slate-400 hover:text-slate-600'
-                  }`}
-                >
-                  <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true" />
-                  <span className={clasesColapsoTexto(compacta, 'max-w-[60px] pl-1')}>{t('nav.claro')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTema('oscuro')}
-                  aria-pressed={tema === 'oscuro'}
-                  title={t('nav.oscuro')}
-                  className={`flex items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-medium whitespace-nowrap overflow-hidden transition-colors ${
-                    tema === 'oscuro'
-                      ? 'bg-slate-800 text-white font-semibold border border-white/20'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <Moon className="w-3.5 h-3.5 text-blue-400 shrink-0" aria-hidden="true" />
-                  <span className={clasesColapsoTexto(compacta, 'max-w-[60px] pl-1')}>{t('nav.oscuro')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTema('morado')}
-                  aria-pressed={tema === 'morado'}
-                  title={t('nav.vino')}
-                  className={`flex items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-medium whitespace-nowrap overflow-hidden transition-colors ${
-                    tema === 'morado'
-                      ? 'bg-[#501228] text-white font-semibold border border-[#F27B91]/40'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[#f0a6be] shrink-0" aria-hidden="true" />
-                  <span className={clasesColapsoTexto(compacta, 'max-w-[60px] pl-1')}>{t('nav.vino')}</span>
-                </button>
+                {[
+                  {
+                    id: 'claro',
+                    label: t('nav.claro'),
+                    Icon: Sun,
+                    swatch: 'bg-gradient-to-br from-white via-amber-100 to-amber-300',
+                    iconColor: 'text-amber-600',
+                    activo: esClaro ? 'bg-[#FDF2F4] border-[#501228]/45' : 'bg-white/10 border-amber-300/60'
+                  },
+                  {
+                    id: 'oscuro',
+                    label: t('nav.oscuro'),
+                    Icon: Moon,
+                    swatch: 'bg-gradient-to-br from-slate-600 via-slate-900 to-black',
+                    iconColor: 'text-sky-300',
+                    activo: esClaro ? 'bg-slate-100 border-slate-500/60' : 'bg-white/10 border-sky-300/50'
+                  },
+                  {
+                    id: 'morado',
+                    label: t('nav.vino'),
+                    Icon: Sparkles,
+                    swatch: 'bg-gradient-to-br from-[#B8325E] via-[#55152D] to-[#2A0A16]',
+                    iconColor: 'text-[#F9A8B8]',
+                    activo: esClaro ? 'bg-[#FDF2F4] border-[#B8325E]/55' : 'bg-[#55152D]/50 border-[#F27B91]/60'
+                  }
+                ].map((op) => {
+                  const seleccionado = tema === op.id;
+                  return (
+                    <button
+                      key={op.id}
+                      type="button"
+                      onClick={() => setTema(op.id)}
+                      aria-pressed={seleccionado}
+                      aria-label={op.label}
+                      title={op.label}
+                      className={`group relative flex flex-col items-center justify-center gap-1 ${compacta ? 'p-1 w-9 h-9' : 'py-1.5 px-1'} rounded-xl border text-[10px] font-semibold whitespace-nowrap transition-all duration-200 ${clasesTema.focusRing} ${
+                        seleccionado
+                          ? `${op.activo} shadow-sm`
+                          : 'border-transparent text-slate-500 dark:text-slate-400 hover:bg-current/5'
+                      }`}
+                    >
+                      <span
+                        className={`relative ${compacta ? 'w-6 h-6' : 'w-7 h-7'} rounded-full flex items-center justify-center border border-black/10 shadow-inner transition-transform duration-200 group-hover:scale-110 ${op.swatch} ${
+                          seleccionado ? 'ring-2 ring-offset-1 ring-[#F27B91] ring-offset-transparent' : ''
+                        }`}
+                      >
+                        <op.Icon className={`w-3.5 h-3.5 ${op.iconColor}`} aria-hidden="true" />
+                      </span>
+                      <span className={compacta ? 'hidden' : 'block leading-none'}>{op.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
