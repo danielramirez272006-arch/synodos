@@ -205,7 +205,7 @@ export function LugarFoto({
               style={{ color: colorTextoInline }}
             >
               <ExternalLink className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
-              <span>Ver fotos en Google Maps</span>
+              <span>{t('fotoLugar.verFotosMaps')}</span>
             </a>
           </div>
         )}

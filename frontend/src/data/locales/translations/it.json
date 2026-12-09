@@ -332,7 +332,8 @@
     "establecimientoDefault": "Locale",
     "creditoFoto": "Foto: {proveedor}",
     "verFuente": "Vedi fonte su {proveedor}",
-    "verEn": "Vedi su {proveedor}"
+    "verEn": "Vedi su {proveedor}",
+    "verFotosMaps": "Vedi foto su Google Maps"
   },
   "telemetriaHero": {
     "ubicacionHeader": "San José, Costa Rica",

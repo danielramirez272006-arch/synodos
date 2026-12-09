@@ -332,7 +332,8 @@
     "establecimientoDefault": "施設",
     "creditoFoto": "写真: {proveedor}",
     "verFuente": "{proveedor} で元情報を見る",
-    "verEn": "{proveedor} で見る"
+    "verEn": "{proveedor} で見る",
+    "verFotosMaps": "Googleマップで写真を見る"
   },
   "telemetriaHero": {
     "ubicacionHeader": "サンホセ、コスタリカ",

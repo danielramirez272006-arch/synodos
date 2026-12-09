@@ -332,7 +332,8 @@
     "establecimientoDefault": "商户",
     "creditoFoto": "照片来源：{proveedor}",
     "verFuente": "在 {proveedor} 查看来源",
-    "verEn": "在 {proveedor} 查看"
+    "verEn": "在 {proveedor} 查看",
+    "verFotosMaps": "在 Google 地图查看照片"
   },
   "telemetriaHero": {
     "ubicacionHeader": "圣何塞，哥斯达黎加",

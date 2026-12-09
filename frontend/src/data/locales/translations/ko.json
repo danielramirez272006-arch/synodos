@@ -332,7 +332,8 @@
     "establecimientoDefault": "장소",
     "creditoFoto": "사진: {proveedor}",
     "verFuente": "{proveedor}에서 출처 보기",
-    "verEn": "{proveedor}에서 보기"
+    "verEn": "{proveedor}에서 보기",
+    "verFotosMaps": "Google 지도에서 사진 보기"
   },
   "telemetriaHero": {
     "ubicacionHeader": "산호세, 코스타리카",

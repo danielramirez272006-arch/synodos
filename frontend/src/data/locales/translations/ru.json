@@ -332,7 +332,8 @@
     "establecimientoDefault": "Заведение",
     "creditoFoto": "Фото: {proveedor}",
     "verFuente": "Источник на {proveedor}",
-    "verEn": "Открыть в {proveedor}"
+    "verEn": "Открыть в {proveedor}",
+    "verFotosMaps": "Смотреть фото в Google Картах"
   },
   "telemetriaHero": {
     "ubicacionHeader": "Сан-Хосе, Коста-Рика",
