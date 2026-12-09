@@ -6,11 +6,11 @@ class ProposeAlternative {
   async generateAndRegisterProposal(planId, currentRevision, reason) {
     // Consultar lugares alternativos en el catálogo compartido
     const backupPlaces = await placesRepository.findAll({ category: 'cafe', limit: 3 });
-    const selectedPlace = backupPlaces[0] || {
-      id: 'plc_cafe_1',
-      name: 'Café Montaña Verde Specialty',
-      address: '150m Oeste del Mercado Municipal'
-    };
+    const selectedPlace = (Array.isArray(backupPlaces) ? backupPlaces : [])
+      .find((place) => place?.id && (place.name || place.nombre));
+    if (!selectedPlace) return null;
+    const selectedPlaceName = String(selectedPlace.name || selectedPlace.nombre).trim();
+    const selectedPlaceAddress = String(selectedPlace.address || selectedPlace.direccion || 'GAM').trim();
 
     let title = 'Plan B: Recorrido Gastronómico Resguardado';
     let notes = 'Refugio bajo techo con menú de repostería artesanal';
@@ -18,21 +18,23 @@ class ProposeAlternative {
 
     if (deepSeekClient.isConfigured()) {
       const aiProposal = await deepSeekClient.generateJson({
-        prompt: `Motivo de afectación del plan: "${String(reason || 'Cambio de clima o evento cancelado')}". Lugar alternativo disponible: "${selectedPlace.name}" (${selectedPlace.address || 'GAM'}). Devuelve JSON con { "title": string, "notes": string, "estimated_cost_crc": number }.`,
+        prompt: `Motivo de afectación del plan: "${String(reason || 'Cambio de clima o evento cancelado')}". Lugar alternativo disponible: "${selectedPlaceName}" (${selectedPlaceAddress}). Devuelve JSON con { "title": string, "notes": string, "estimated_cost_crc": number }.`,
         systemInstruction: 'Eres el agente de operaciones de Synodos Costa Rica. Propón un Plan B breve, realista y bajo techo en español.'
       }).catch(() => null);
 
       if (aiProposal && typeof aiProposal === 'object') {
         if (typeof aiProposal.title === 'string' && aiProposal.title.trim()) title = aiProposal.title.trim().slice(0, 120);
         if (typeof aiProposal.notes === 'string' && aiProposal.notes.trim()) notes = aiProposal.notes.trim().slice(0, 240);
-        if (Number.isFinite(Number(aiProposal.estimated_cost_crc)) && Number(aiProposal.estimated_cost_crc) > 0) {
+        if (Number.isFinite(Number(aiProposal.estimated_cost_crc)) &&
+            Number(aiProposal.estimated_cost_crc) > 0 && Number(aiProposal.estimated_cost_crc) <= 500000) {
           estimatedCostCrc = Math.round(Number(aiProposal.estimated_cost_crc));
         }
       }
     }
 
     const proposalId = `prp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    const rev = Number.isFinite(Number(currentRevision)) ? Number(currentRevision) : 1;
+    const parsedRevision = Number(currentRevision);
+    const rev = Number.isSafeInteger(parsedRevision) && parsedRevision >= 0 ? parsedRevision : 1;
     const alternativeData = {
       title,
       estimated_cost_crc: estimatedCostCrc,

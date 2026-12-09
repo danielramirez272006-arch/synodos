@@ -63,7 +63,7 @@ export function Acceso() {
   const { t } = useIdioma();
   const moduloSolicitado = moduloSolicitadoRaw ? t(moduloSolicitadoRaw, moduloSolicitadoRaw) : null;
 
-  const [modo, setModo] = useState('login'); // 'login' | 'registro' | 'recuperar'
+  const [modo, setModo] = useState(location.state?.modo === 'registro' ? 'registro' : 'login'); // 'login' | 'registro' | 'recuperar'
 
   // Estado de Inicio de Sesión
   const [correoLogin, setCorreoLogin] = useState('');
@@ -141,7 +141,11 @@ export function Acceso() {
     }
 
     if (role === 'business_owner') {
-      navigate('/usuario?tab=restaurante', { replace: true });
+      const destinoNegocio =
+        rutaDestino && rutaDestino !== '/acceso'
+          ? rutaDestino
+          : '/usuario?tab=restaurante';
+      navigate(destinoNegocio, { replace: true });
       return;
     }
 

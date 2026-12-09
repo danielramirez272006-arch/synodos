@@ -4,11 +4,21 @@ const adminController = require('./admin-controller');
 const incidentsController = require('./incidents-controller');
 const placeCorrectionReviewController = require('./place-correction-review-controller');
 const a11yAdminController = require('../accessibility/a11y-admin-controller');
-const { requireAdmin } = require('../../shared/middlewares/auth-role-guard');
+const { requireAdminOrN8nService } = require('../../shared/middlewares/n8n-service-auth');
 const { aiLimiter } = require('../../shared/middlewares/rate-limiter');
 
-// Proteger todas las rutas de administración
-router.use(requireAdmin);
+// La credencial de n8n solo admite las operaciones concretas usadas por los workflows.
+router.use(requireAdminOrN8nService([
+  { method: 'GET', path: /^\/pet-automation\/events$/ },
+  { method: 'GET', path: /^\/pet-automation\/review-queue$/ },
+  { method: 'GET', path: /^\/place-owners$/ },
+  { method: 'POST', path: /^\/pet-automation\/confirmations$/ },
+  { method: 'POST', path: /^\/pet-automation\/events\/[^/]+\/acknowledge$/ },
+  { method: 'POST', path: /^\/agents\/daily-briefing\/run$/ },
+  { method: 'GET', path: /^\/corrections$/ },
+  { method: 'GET', path: /^\/duplicates$/ },
+  { method: 'GET', path: /^\/security-incidents$/ },
+]));
 
 // Bandeja persistente de incidencias urbanas
 router.get('/incidents', (req, res, next) => incidentsController.list(req, res, next));

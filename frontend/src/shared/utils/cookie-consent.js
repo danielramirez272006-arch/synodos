@@ -20,7 +20,7 @@ export const DEFAULT_PREFERENCES = {
 
 /** Claves reales de localStorage que usa la aplicación, por categoría. */
 export const CLAVES_ALMACENAMIENTO = {
-  necessary: ['sn_auth_token', 'sn_guest_token', 'gotox_sesion_activa'],
+  necessary: ['sn_guest_token', 'gotox_sesion_activa'],
   functional: ['gotox_tema', 'gotox_sidebar_compacta', 'sn_language', 'gotox_favoritos_v1', 'gotox_planes_v1'],
   consent: [STORAGE_KEY, 'gotox_terminos_aceptados_v1'],
 };

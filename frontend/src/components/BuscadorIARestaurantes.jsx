@@ -618,7 +618,7 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
                         </button>
                         {isLoggedIn ? (
                           <Link
-                            to="/mi-espacio?tab=planes"
+                            to="/usuario?tab=planes"
                             title={tx.crearPlan}
                             className="px-2.5 py-2 rounded-xl border border-white/15 hover:bg-white/10 text-xs font-semibold transition-colors"
                           >
