@@ -3,8 +3,10 @@ import { Database, Brain, Plus, CheckCircle2, XCircle, Building2, RefreshCw, Tra
 import { api } from '../shared/services/api-client';
 import { Card } from './ui/Card';
 import { Button } from './ui/Button';
+import { useIdioma } from '../context/IdiomaContext';
 
 export function AdminGobernanzaIA() {
+  const { t } = useIdioma();
   const [docs, setDocs] = useState([]);
   const [memoryStats, setMemoryStats] = useState([]);
   const [owners, setOwners] = useState([]);
@@ -117,7 +119,7 @@ export function AdminGobernanzaIA() {
               <Brain className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-serif font-bold text-lg">Base de Conocimiento RAG &amp; Memoria IA</h3>
+              <h3 className="font-serif font-bold text-lg">{t('modulosExt.admRagTitulo')}</h3>
               <p className="text-xs opacity-75">
                 Documentos activos en Supabase ({docs.filter((d) => Number(d.is_active) === 1).length}/{docs.length}) y memoria persistente de agentes
               </p>
@@ -254,7 +256,7 @@ export function AdminGobernanzaIA() {
                           }
                           className="w-3.5 h-3.5 rounded accent-rose-600"
                         />
-                        <span>Confirmo que esta eliminación es permanente (2/2)</span>
+                        <span>{t('modulosExt.admConfirmar2')}</span>
                       </label>
                     )}
 

@@ -29,6 +29,7 @@ function descargarEventoICS({ titulo, descripcion = '', ubicacion = 'Costa Rica'
 }
 import { api } from '../shared/services/api-client';
 import { useTema } from '../context/TemaContext';
+import { useIdioma } from '../context/IdiomaContext';
 
 function leerArchivoBase64(file) {
   return new Promise((resolve, reject) => {
@@ -41,6 +42,7 @@ function leerArchivoBase64(file) {
 
 export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
   const { esClaro, esMorado } = useTema();
+  const { t } = useIdioma();
   const [modo, setModo] = useState('comida'); // 'comida' | 'vacuna'
   const [especie, setEspecie] = useState(/gato/i.test(String(especieInicial)) ? 'gato' : 'perro');
 
@@ -182,7 +184,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
             Herramientas IA sin Chat • 1 Clic
           </span>
           <h3 className="font-serif font-bold text-lg sm:text-xl">
-            Suite de 5 Herramientas IA (Sin Chat)
+            {t('modulosExt.iaTitulo')}
           </h3>
         </div>
 
@@ -216,7 +218,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
           }`}
         >
           <Utensils className="w-3.5 h-3.5" />
-          ¿Puede comer esto?
+          {t('modulosExt.iaTabAlimento')}
         </button>
         <button
           type="button"
@@ -228,7 +230,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
           }`}
         >
           <FileText className="w-3.5 h-3.5" />
-          Carnet Vacunas
+          {t('modulosExt.iaTabVacuna')}
         </button>
         <button
           type="button"
@@ -240,7 +242,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
           }`}
         >
           <Map className="w-3.5 h-3.5" />
-          Plan de Salida
+          {t('modulosExt.iaTabPlan')}
         </button>
         <button
           type="button"
@@ -252,7 +254,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
           }`}
         >
           <Search className="w-3.5 h-3.5" />
-          Mascota Perdida
+          {t('modulosExt.iaTabPerdida')}
         </button>
         <button
           type="button"
@@ -264,7 +266,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
           }`}
         >
           <Receipt className="w-3.5 h-3.5" />
-          Escáner Facturas
+          {t('modulosExt.iaTabRecibo')}
         </button>
       </div>
 

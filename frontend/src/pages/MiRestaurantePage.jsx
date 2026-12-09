@@ -29,6 +29,7 @@ import { PageWrapper } from '../components/PageWrapper';
 import { LugarFoto } from '../components/LugarFoto';
 import { ModalDetalleLugar } from '../components/ModalDetalleLugar';
 import { useTema } from '../context/TemaContext';
+import { useIdioma } from '../context/IdiomaContext';
 import { useSesion } from '../hooks/useSesion';
 import { ownerPlacesService } from '../shared/services/owner-places-service';
 import { fileToCompressedDataUrl } from '../shared/services/pet-vision-service';
@@ -65,6 +66,7 @@ const AMENIDADES_SUGERIDAS = [
 
 export function MiRestaurantePage() {
   const { esClaro, esMorado } = useTema();
+  const { t } = useIdioma();
   const { usuario } = useSesion();
   const fileInputNewRef = useRef(null);
   const fileInputAddPhotoRef = useRef(null);
@@ -336,7 +338,7 @@ export function MiRestaurantePage() {
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#501228] text-white border border-[#F27B91]/35 shadow-xs">
             <Store className="w-3.5 h-3.5 text-[#F27B91]" />
-            <span>Portal del Propietario • Synodos</span>
+            <span>{t('modulosExt.restPortalBadge')}</span>
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight">
             Mi Restaurante &amp; Galería Oficial
@@ -424,7 +426,7 @@ export function MiRestaurantePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
             <div>
-              <label className="block font-semibold opacity-75 mb-1">Nombre del restaurante *</label>
+              <label className="block font-semibold opacity-75 mb-1">{t('modulosExt.restNombreLbl')}</label>
               <input
                 type="text"
                 required

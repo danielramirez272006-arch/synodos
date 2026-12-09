@@ -5,12 +5,14 @@ import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { MinijuegoDino } from '../components/MinijuegoDino';
 import { useTema } from '../context/TemaContext';
+import { useIdioma } from '../context/IdiomaContext';
 import { useSesion } from '../context/SesionContext';
 import { api } from '../shared/services/api-client';
 import { obtenerResumenLogros } from '../shared/services/dino-achievements';
 
 export function MinijuegoPage() {
   const { esClaro, esMorado } = useTema();
+  const { t } = useIdioma();
   const { isLoggedIn } = useSesion();
   const runTokenRef = useRef(null);
   const [balance, setBalance] = useState(null);
@@ -98,7 +100,7 @@ export function MinijuegoPage() {
               </Badge>
               <span className="inline-flex items-center gap-1 text-xs font-medium opacity-75">
                 <WifiOff className="w-3.5 h-3.5" />
-                Funciona 100% sin conexión
+                {t('modulosExt.mjOffline')}
               </span>
             </div>
             <h1
@@ -109,7 +111,7 @@ export function MinijuegoPage() {
               ARGOS Runner
             </h1>
             <p className="text-sm opacity-75 max-w-2xl">
-              Corre y planea con ARGOS, la mascota oficial de Synodos. Esquiva obstáculos, supera tu récord y gana Huellitas para desbloquear premios.
+              {t('modulosExt.mjDesc')}
             </p>
           </div>
         </div>
@@ -127,10 +129,10 @@ export function MinijuegoPage() {
           <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <Coins className="h-4 w-4 text-amber-500" />
-              <span>{'Huellitas ' + (balance === null ? (isLoggedIn ? '—' : '• inicia sesión para acumular') : '• ' + balance)}</span>
+              <span>{'Huellitas ' + (balance === null ? (isLoggedIn ? '—' : t('modulosExt.mjIniciaSesion')) : '• ' + balance)}</span>
             </div>
             <p className="text-xs opacity-70">
-              {rewardMessage || (isLoggedIn ? 'Gana 10 Huellitas una vez al día con una partida de 100 puntos.' : 'Juega sin cuenta; inicia sesión para recibir recompensas.')}
+              {rewardMessage || (isLoggedIn ? t('modulosExt.mjInfoLogueado') : t('modulosExt.mjInfoAnonimo'))}
             </p>
           </div>
           {isLoggedIn && rewards.map((reward) => (
@@ -148,7 +150,7 @@ export function MinijuegoPage() {
                 disabled={reward.unlocked || balance < reward.cost}
                 className="rounded-xl bg-[#501228] px-4 py-2 text-xs font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {reward.unlocked ? 'Desbloqueada' : balance < reward.cost ? 'Aún no alcanza' : 'Canjear'}
+                {reward.unlocked ? t('modulosExt.mjDesbloqueada') : balance < reward.cost ? t('modulosExt.mjNoAlcanza') : t('modulosExt.mjCanjear')}
               </button>
             </div>
           ))}
@@ -170,7 +172,7 @@ export function MinijuegoPage() {
               <div className="flex items-center gap-2">
                 <Award className="w-5 h-5 text-cyan-500" />
                 <h2 className="font-serif text-xl sm:text-2xl font-bold">
-                  Logros de ARGOS Runner
+                  {t('modulosExt.mjLogrosTitulo')}
                 </h2>
                 <Badge variant="info">
                   {resumenLogros.desbloqueadosCount}/{resumenLogros.totalCount}
@@ -185,9 +187,9 @@ export function MinijuegoPage() {
 
             <div className="inline-flex rounded-xl p-1 border border-slate-200/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/5 text-xs self-start sm:self-auto">
               {[
-                { id: 'todos', label: 'Todos' },
-                { id: 'desbloqueados', label: 'Desbloqueados' },
-                { id: 'pendientes', label: 'Pendientes' }
+                { id: 'todos', label: t('modulosExt.mjTodos') },
+                { id: 'desbloqueados', label: t('modulosExt.mjDesbloqueados') },
+                { id: 'pendientes', label: t('modulosExt.mjPendientes') }
               ].map((f) => (
                 <button
                   key={f.id}
@@ -208,7 +210,7 @@ export function MinijuegoPage() {
           {/* Barra global de completitud */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs font-semibold">
-              <span>Progreso general de vitrina</span>
+              <span>{t('modulosExt.mjProgresoVitrina')}</span>
               <span className="font-mono">
                 {Math.round((resumenLogros.desbloqueadosCount / resumenLogros.totalCount) * 100)}%
               </span>

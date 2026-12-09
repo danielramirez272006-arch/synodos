@@ -4,9 +4,11 @@ import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
 import { api } from '../shared/services/api-client';
 import { useSesion } from '../context/SesionContext';
+import { useIdioma } from '../context/IdiomaContext';
 
 export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
   const { usuario } = useSesion();
+  const { t } = useIdioma();
   const estaAutenticado = Boolean(usuario);
   const [tab, setTab] = useState('foto'); // 'foto' | 'dueno'
   const [photoType, setPhotoType] = useState('terraza');
@@ -168,16 +170,16 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
         {tab === 'foto' ? (
           <form onSubmit={handleUploadPhoto} className="space-y-3">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#CBD5E1]">Tipo de fotografía</label>
+              <label className="text-xs font-semibold text-[#CBD5E1]">{t('modulosExt.fotoTipoLbl')}</label>
               <select
                 value={photoType}
                 onChange={(e) => setPhotoType(e.target.value)}
                 className="w-full rounded-xl bg-[#0F172A] border border-white/10 px-3 py-2 text-xs text-white"
               >
                 <option value="terraza">Terraza pet-friendly</option>
-                <option value="fachada">Fachada del local</option>
+                <option value="fachada">{t('modulosExt.fotoFachada')}</option>
                 <option value="interior">Interior</option>
-                <option value="plato">Platillo / Café</option>
+                <option value="plato">{t('modulosExt.fotoPlatillo')}</option>
               </select>
             </div>
 
