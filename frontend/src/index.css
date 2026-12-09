@@ -3,11 +3,11 @@
 @tailwind utilities;
 
 
-/* Filtros de accesibilidad visual para daltonismo y escala de grises (aplicados a #root) */
-html[data-a11y-color="protanopia"] #root { filter: url(#synodos-protanopia); }
-html[data-a11y-color="deuteranopia"] #root { filter: url(#synodos-deuteranopia); }
-html[data-a11y-color="tritanopia"] #root { filter: url(#synodos-tritanopia); }
-html[data-a11y-color="grayscale"] #root { filter: grayscale(1); }
+/* Filtros de accesibilidad visual para daltonismo y escala de grises (aplicados en html para no romper position: fixed) */
+html[data-a11y-color="protanopia"] { filter: url(#synodos-protanopia); }
+html[data-a11y-color="deuteranopia"] { filter: url(#synodos-deuteranopia); }
+html[data-a11y-color="tritanopia"] { filter: url(#synodos-tritanopia); }
+html[data-a11y-color="grayscale"] { filter: grayscale(1); }
 
 /* Cursor ampliado de alto contraste para baja visión / motricidad */
 html[data-a11y-cursor="large"],

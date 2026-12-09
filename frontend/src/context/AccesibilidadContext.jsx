@@ -61,8 +61,10 @@ export function AccesibilidadProvider({ children }) {
 
   // Sincronización silenciosa con la bóveda del usuario si tiene sesión activa
   useEffect(() => {
-    const token = typeof window !== 'undefined' ? window.localStorage.getItem('gotox_token') : null;
-    if (!token) return undefined;
+    if (!api.token) {
+      syncedOnceRef.current = true;
+      return undefined;
+    }
     let active = true;
     api.get('/auth/accessibility', { silent: true })
       .then((res) => {
@@ -96,8 +98,7 @@ export function AccesibilidadProvider({ children }) {
       /* sin persistencia */
     }
 
-    const token = window.localStorage.getItem('gotox_token');
-    if (token && syncedOnceRef.current) {
+    if (api.token && syncedOnceRef.current) {
       const timer = window.setTimeout(() => {
         api.patch('/auth/accessibility', prefs, { silent: true }).catch(() => {});
       }, 450);
@@ -212,7 +213,7 @@ export function AccesibilidadProvider({ children }) {
         actualizarPref('cursorGrande', !prefs.cursorGrande, aviso),
       setFiltroColor: (filtro, aviso) => actualizarPref('filtroColor', filtro, aviso),
       aplicarPerfil: (perfilPrefs, aviso) => {
-        setPrefs((prev) => ({ ...prev, ...perfilPrefs }));
+        setPrefs({ ...PREFS_DEFECTO, ...perfilPrefs });
         if (aviso) anunciar(aviso, 'polite');
       },
       anunciar,
