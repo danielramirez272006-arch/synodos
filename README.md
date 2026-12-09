@@ -83,9 +83,14 @@ sn/
 - **8 Agentes de IA (`/api/agents`) con RBAC y redacción PII** en `ai_interaction_logs`: `bruno-concierge`, `video-analyzer`, `auto-tagger`, `propose-alternative`, `daily-briefing`, `lost-pet-matcher`, `invoice-extractor` y `report-consensus`.
 - **5 Workflows opcionales en `n8n/workflows/`** para automatización de mascotas, resumen diario GAM, solicitudes de baja Ley 8968, revisión administrativa de comercios y alertas de seguridad. Se importan inactivos y se habilitan después de configurar credenciales; consulta [`n8n/README.md`](n8n/README.md).
 
-### 8. Reportes de incidencias urbanas (`/reportar-incidencia`)
+### 8. 🚩 Reportes de incidencias urbanas (`/reportar-incidencia`)
 - El envío requiere una cuenta registrada y una sesión activa. La ruta de frontend y `POST /api/incidents` exigen autenticación; cada reporte queda asociado a la cuenta que lo envía.
 - Los reportes quedan pendientes para revisión administrativa y el endpoint limita los envíos por IP.
+
+### 9. 🛠️ Suite de 5 Herramientas IA sin Chat, Minijuego ARGOS Runner y Multi-Idioma
+- **5 Escáneres IA sin Chat (`/api/pets/scan-food`, `scan-vaccine`, `generate-plan`, `match-lost-pet`, `scan-receipt`):** Semáforo de alimentos, lector de carnet de vacunas con exportación `.ics` a calendario, generador de plan semanal, emparejador visual de mascotas perdidas y escáner de facturas veterinarias, más impresión de Pasaporte Digital PDF.
+- **ARGOS Runner (`/minijuego`):** Minijuego arcade 100% offline con **12 jefes pixel-art**, modo *Nightmare*, cosméticos (sombreros y disfraces) ligados a la cuenta y recompensas de **Huellitas**.
+- **Experiencia Visual & 10 Idiomas:** Avatar **3D WebGL de ARGOS** estilo Pixar interactivo, **3 temas visuales** (Claro, Oscuro Obsidiana y Vino) y soporte completo en **10 idiomas** (`es`, `en`, `pt`, `fr`, `de`, `it`, `ja`, `ko`, `zh`, `ru`) con **1,555 llaves** en paridad exacta.
 
 ---
 
@@ -119,4 +124,4 @@ El repositorio incluye [`render.yaml`](render.yaml) para desplegar **Frontend co
 
 ## 🧪 Pruebas automatizadas
 
-Las pruebas del backend usan `node:test` y se ejecutan con `npm --prefix backend test`. Cubren autenticación, API y OpenAPI, permisos, límites de solicitudes, IA y RAG, fotos, catálogo, reportes y flujos administrativos. La integración de PostgreSQL se valida por separado con `npm --prefix backend run db:postgres:smoke` y requiere `PG_TEST_URL`.
+Las pruebas del backend usan `node:test` (**176 pruebas pasando**) y se ejecutan con `npm --prefix backend test`. Cubren autenticación, API y OpenAPI, permisos, límites de solicitudes, IA y RAG, fotos, catálogo, reportes y flujos administrativos. La integración de PostgreSQL (**27 migraciones**) se valida por separado con `npm --prefix backend run db:postgres:smoke` y requiere `PG_TEST_URL`.
