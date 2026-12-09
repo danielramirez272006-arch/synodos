@@ -180,7 +180,23 @@ const PALETA_ARGOS = {
   '7': '#38BDF8'
 };
 
-function drawArgosSprite(ctx, map, x, y, scale) {
+function drawArgosSprite(ctx, map, x, y, scale, outlineColor) {
+  if (outlineColor) {
+    ctx.fillStyle = outlineColor;
+    for (let row = 0; row < map.length; row++) {
+      const line = map[row];
+      for (let col = 0; col < line.length; col++) {
+        if (PALETA_ARGOS[line[col]]) {
+          ctx.fillRect(
+            Math.round(x + col * scale) - 1,
+            Math.round(y + row * scale) - 1,
+            scale + 2,
+            scale + 2
+          );
+        }
+      }
+    }
+  }
   for (let row = 0; row < map.length; row++) {
     const line = map[row];
     for (let col = 0; col < line.length; col++) {
@@ -213,7 +229,24 @@ const SPRITE_PTERO_2 = [
   '.......11.......'
 ];
 
-function drawPixelMap(ctx, map, x, y, scale, primaryColor, eyeBgColor) {
+function drawPixelMap(ctx, map, x, y, scale, primaryColor, eyeBgColor, outlineColor) {
+  if (outlineColor) {
+    ctx.fillStyle = outlineColor;
+    for (let row = 0; row < map.length; row++) {
+      const line = map[row];
+      for (let col = 0; col < line.length; col++) {
+        const ch = line[col];
+        if (ch === '1' || ch === '0') {
+          ctx.fillRect(
+            Math.round(x + col * scale) - 1,
+            Math.round(y + row * scale) - 1,
+            scale + 2,
+            scale + 2
+          );
+        }
+      }
+    }
+  }
   for (let row = 0; row < map.length; row++) {
     const line = map[row];
     for (let col = 0; col < line.length; col++) {
@@ -229,31 +262,713 @@ function drawPixelMap(ctx, map, x, y, scale, primaryColor, eyeBgColor) {
   }
 }
 
-function drawCactus(ctx, x, groundY, variant, color) {
-  ctx.fillStyle = color;
+function drawCactus(ctx, x, groundY, variant, color, outlineColor = '#EF4444') {
   if (variant === 'small') {
-    // Un cactus pequeño con brazos
+    // Contorno rojo de peligro
+    ctx.fillStyle = outlineColor;
+    ctx.fillRect(x + 5, groundY - 31, 8, 31);
+    ctx.fillRect(x - 1, groundY - 23, 6, 12);
+    ctx.fillRect(x - 1, groundY - 15, 8, 6);
+    ctx.fillRect(x + 13, groundY - 26, 6, 13);
+    ctx.fillRect(x + 11, groundY - 17, 8, 6);
+    // Cuerpo del cactus
+    ctx.fillStyle = color;
     ctx.fillRect(x + 6, groundY - 30, 6, 30);
+    ctx.fillRect(x + 7, groundY - 31, 4, 1);
     ctx.fillRect(x, groundY - 22, 4, 10);
     ctx.fillRect(x, groundY - 14, 6, 4);
     ctx.fillRect(x + 14, groundY - 25, 4, 11);
     ctx.fillRect(x + 12, groundY - 16, 6, 4);
+    // Espinas y relieve pixel-art
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.fillRect(x + 7, groundY - 28, 2, 24);
+    ctx.fillRect(x + 1, groundY - 21, 1, 7);
+    ctx.fillRect(x + 15, groundY - 24, 1, 8);
   } else if (variant === 'tall') {
-    // Cactus alto clásico
+    // Contorno rojo de peligro
+    ctx.fillStyle = outlineColor;
+    ctx.fillRect(x + 7, groundY - 45, 10, 45);
+    ctx.fillRect(x - 1, groundY - 33, 7, 16);
+    ctx.fillRect(x - 1, groundY - 21, 10, 7);
+    ctx.fillRect(x + 18, groundY - 37, 7, 17);
+    ctx.fillRect(x + 15, groundY - 24, 10, 7);
+    // Cuerpo del cactus
+    ctx.fillStyle = color;
     ctx.fillRect(x + 8, groundY - 44, 8, 44);
+    ctx.fillRect(x + 9, groundY - 45, 6, 1);
     ctx.fillRect(x, groundY - 32, 5, 14);
     ctx.fillRect(x, groundY - 20, 8, 5);
     ctx.fillRect(x + 19, groundY - 36, 5, 15);
     ctx.fillRect(x + 16, groundY - 23, 8, 5);
+    // Espinas y relieve pixel-art
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.fillRect(x + 10, groundY - 42, 2, 38);
+    ctx.fillRect(x + 1, groundY - 30, 2, 10);
+    ctx.fillRect(x + 20, groundY - 34, 2, 11);
   } else if (variant === 'double') {
-    drawCactus(ctx, x, groundY, 'small', color);
-    drawCactus(ctx, x + 20, groundY, 'tall', color);
+    drawCactus(ctx, x, groundY, 'small', color, outlineColor);
+    drawCactus(ctx, x + 20, groundY, 'tall', color, outlineColor);
   } else {
-    // Triple cactus
-    drawCactus(ctx, x, groundY, 'small', color);
-    drawCactus(ctx, x + 18, groundY, 'tall', color);
-    drawCactus(ctx, x + 40, groundY, 'small', color);
+    drawCactus(ctx, x, groundY, 'small', color, outlineColor);
+    drawCactus(ctx, x + 18, groundY, 'tall', color, outlineColor);
+    drawCactus(ctx, x + 40, groundY, 'small', color, outlineColor);
   }
+}
+
+const DIFFICULTY_PRESETS = {
+  normal: {
+    id: 'normal',
+    label: 'Normal',
+    badge: 'x1',
+    desc: 'Curva suave, ideal para disfrutar',
+    baseSpeed: 4.9,
+    maxSpeed: 9.2,
+    rampScale: 950,
+    bossInterval: 340,
+    bossHpBonus: 0,
+    mult: 1,
+    baseGapPx: 375,
+    speedGapScale: 42,
+    pteroOscProb: 0.14
+  },
+  veterano: {
+    id: 'veterano',
+    label: '🔥 Veterano',
+    badge: 'x1.5',
+    desc: 'Reto equilibrado y progresivo',
+    baseSpeed: 5.5,
+    maxSpeed: 10.6,
+    rampScale: 820,
+    bossInterval: 290,
+    bossHpBonus: 1,
+    mult: 1.5,
+    baseGapPx: 355,
+    speedGapScale: 38,
+    pteroOscProb: 0.32
+  },
+  pesadilla: {
+    id: 'pesadilla',
+    label: '💀 Pesadilla',
+    badge: 'x2.5',
+    desc: 'Velocidad brutal, ráfagas dobles y jefes implacables',
+    baseSpeed: 7.5,
+    maxSpeed: 16.0,
+    rampScale: 460,
+    bossInterval: 185,
+    bossHpBonus: 4,
+    mult: 2.5,
+    baseGapPx: 280,
+    speedGapScale: 24,
+    pteroOscProb: 0.82
+  }
+};
+
+const HAT_CATALOG = [
+  { id: 'ninguno', label: 'Sin sombrero', free: true },
+  { id: 'gorra', label: '🧢 Gorra Urbana', free: true },
+  { id: 'corona', label: '👑 Corona Real' },
+  { id: 'halo', label: '😇 Halo Celestial' },
+  { id: 'vikingo', label: '⚔️ Casco Valquiria' },
+  { id: 'mago', label: '🧙 Mago Arcano' },
+  { id: 'lentes', label: '🕶️ Visor Cyber' },
+  { id: 'copa', label: '🎩 Gala Imperial' }
+];
+
+const COSTUME_CATALOG = [
+  { id: 'clasico', label: 'Clásico', free: true },
+  { id: 'super', label: '🦸 Capa Heroica', free: true },
+  { id: 'cyber', label: '⚡ Cyber-Neón' },
+  { id: 'fuego', label: '🔥 Manto Volcánico' },
+  { id: 'ninja', label: '🥷 Sombra Ninja' },
+  { id: 'dorado', label: '✨ Armadura Solar' }
+];
+
+const BOSS_CATALOG = [
+  { kind: 'nube', name: '⛈️ AGUACERO TICO', baseHp: 3, baseAttack: 86, floating: true, proj: 'orb_lightning' },
+  { kind: 'presa', name: '🚗 PRESA DE LA 27', baseHp: 4, baseAttack: 80, floating: false, proj: 'traffic_cone' },
+  { kind: 'croc', name: '🐊 LAGARTO DEL TÁRCOLES', baseHp: 4, baseAttack: 78, floating: false, proj: 'croc_fang' },
+  { kind: 'volcan', name: '🌋 COLOSO DEL IRAZÚ', baseHp: 5, baseAttack: 76, floating: false, proj: 'magma_rock' },
+  { kind: 'vampiro', name: '🦇 MURCIÉLAGO ESPECTRAL', baseHp: 5, baseAttack: 73, floating: true, proj: 'sonic_wave' },
+  { kind: 'mecha', name: '🤖 MECHA-TICO MK-IV', baseHp: 6, baseAttack: 71, floating: false, proj: 'plasma_saw' },
+  { kind: 'dron', name: '🛸 MEGADRON NEÓN', baseHp: 6, baseAttack: 68, floating: true, proj: 'laser_drone' },
+  { kind: 'dragon', name: '🐉 HIDRA CIBERNÉTICA', baseHp: 7, baseAttack: 65, floating: true, proj: 'void_fire' }
+];
+
+function getCharacterAnchors(personaje, d, groundY, isDuck) {
+  const bob = !d.jumping && !isDuck && d.animFrame === 1 ? 1 : 0;
+  const x = Math.round(d.x);
+  const dy = Math.round(d.y) + bob;
+
+  if (personaje === 'perrito') {
+    if (isDuck) {
+      return {
+        headX: x + 36,
+        craniumY: groundY - 12 + dy,
+        eyesY: groundY - 9 + dy,
+        neckBackX: x + 24,
+        neckFrontX: x + 39,
+        neckY: groundY - 9 + dy,
+        bodyX: x + 28,
+        bodyY: groundY - 10 + dy
+      };
+    }
+    return {
+      headX: x + 33,
+      craniumY: groundY - 27 + dy,
+      eyesY: groundY - 24 + dy,
+      neckBackX: x + 21,
+      neckFrontX: x + 36,
+      neckY: groundY - 15 + dy,
+      bodyX: x + 27,
+      bodyY: groundY - 15 + dy
+    };
+  }
+
+  if (personaje === 'dino') {
+    if (isDuck) {
+      return {
+        headX: x + 34,
+        craniumY: groundY - 27 + dy,
+        eyesY: groundY - 24 + dy,
+        neckBackX: x + 21,
+        neckFrontX: x + 35,
+        neckY: groundY - 21 + dy,
+        bodyX: x + 26,
+        bodyY: groundY - 18 + dy
+      };
+    }
+    return {
+      headX: x + 34,
+      craniumY: groundY - 42 + dy,
+      eyesY: groundY - 39 + dy,
+      neckBackX: x + 18,
+      neckFrontX: x + 31,
+      neckY: groundY - 24 + dy,
+      bodyX: x + 25,
+      bodyY: groundY - 21 + dy
+    };
+  }
+
+  // Argos (cols cabeza: 6..13 => x+18..x+42, centro exacto x+30; cráneo fila 2 => groundY-27)
+  if (isDuck) {
+    return {
+      headX: x + 36,
+      craniumY: groundY - 12 + dy,
+      eyesY: groundY - 9 + dy,
+      neckBackX: x + 24,
+      neckFrontX: x + 42,
+      neckY: groundY - 6 + dy,
+      bodyX: x + 30,
+      bodyY: groundY - 11 + dy
+    };
+  }
+  return {
+    headX: x + 30,
+    craniumY: groundY - 27 + dy,
+    eyesY: groundY - 24 + dy,
+    neckBackX: x + 21,
+    neckFrontX: x + 39,
+    neckY: groundY - 15 + dy,
+    bodyX: x + 29,
+    bodyY: groundY - 16 + dy
+  };
+}
+
+function drawCosmeticCostumeBack(ctx, costume, anchor, distance, tVis) {
+  if (!costume || costume === 'clasico') return;
+  ctx.save();
+  const sx = anchor.neckBackX;
+  const sy = anchor.neckY;
+
+  if (costume === 'super') {
+    // Capa pixel-art escalonada pegada directamente a la espalda/cuello
+    const flap = Math.round(Math.sin(distance * 0.35 + tVis * 8) * 2);
+    ctx.fillStyle = '#9F1239';
+    ctx.fillRect(sx - 6, sy, 9, 8);
+    ctx.fillRect(sx - 13, sy + 2 + flap, 8, 9);
+    ctx.fillRect(sx - 19, sy + 5 - flap, 7, 8);
+    ctx.fillStyle = '#F43F5E';
+    ctx.fillRect(sx - 5, sy - 1, 8, 6);
+    ctx.fillRect(sx - 12, sy + 1 + flap, 8, 7);
+    ctx.fillRect(sx - 18, sy + 3 - flap, 7, 6);
+  } else if (costume === 'cyber') {
+    // Estela holográfica pixel-art pegada a la silueta trasera
+    ctx.fillStyle = 'rgba(34, 211, 238, 0.34)';
+    ctx.fillRect(sx - 6, anchor.craniumY + 3, 10, 20);
+    ctx.fillStyle = 'rgba(232, 121, 249, 0.24)';
+    ctx.fillRect(sx - 12, anchor.craniumY + 5, 7, 17);
+    ctx.fillStyle = '#22D3EE';
+    const pulseY = Math.round(sy + Math.sin(tVis * 12) * 3);
+    ctx.fillRect(sx - 15, pulseY, 10, 2);
+    ctx.fillRect(sx - 11, pulseY + 5, 8, 2);
+  } else if (costume === 'fuego') {
+    // Llamas pixel-art brotando directamente de la espalda
+    for (let k = 0; k < 5; k++) {
+      const fase = (tVis * 4 + k * 0.2) % 1;
+      const fx = Math.round(sx + 2 - fase * 16);
+      const fy = Math.round(sy + 4 - fase * 12 + Math.sin(tVis * 10 + k) * 2);
+      const sz = fase < 0.5 ? 4 : 3;
+      ctx.fillStyle = fase < 0.35 ? '#FEF08A' : fase < 0.7 ? '#F97316' : '#EF4444';
+      ctx.fillRect(fx, fy, sz, sz);
+    }
+  } else if (costume === 'ninja') {
+    // Sombra clon pegada + cintas pixel-art desde la nuca
+    const wave = Math.round(Math.sin(tVis * 12) * 2);
+    ctx.fillStyle = 'rgba(126, 34, 206, 0.28)';
+    ctx.fillRect(sx - 6, anchor.craniumY + 2, 12, 20);
+    ctx.fillStyle = '#9333EA';
+    ctx.fillRect(anchor.headX - 16, anchor.craniumY + 2, 6, 3);
+    ctx.fillRect(anchor.headX - 22, anchor.craniumY + 1 + wave, 7, 3);
+    ctx.fillStyle = '#C084FC';
+    ctx.fillRect(anchor.headX - 18, anchor.craniumY + 6 - wave, 8, 2);
+  } else if (costume === 'dorado') {
+    // Alas solares pixel-art pegadas al dorso
+    const wingY = Math.round(sy - 3 + Math.sin(tVis * 7) * 1.5);
+    ctx.fillStyle = '#F59E0B';
+    ctx.fillRect(sx - 7, wingY, 9, 8);
+    ctx.fillRect(sx - 13, wingY - 2, 7, 6);
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(sx - 6, wingY + 1, 7, 4);
+    ctx.fillRect(sx - 12, wingY - 1, 5, 3);
+  }
+  ctx.restore();
+}
+
+function drawCosmeticCostumeFront(ctx, costume, anchor, tVis) {
+  if (!costume || costume === 'clasico') return;
+  ctx.save();
+  const { headX, craniumY, neckBackX, neckFrontX, neckY, bodyX, bodyY } = anchor;
+  const torsoW = Math.max(12, neckFrontX - neckBackX);
+
+  if (costume === 'super') {
+    // Cuello heroico y broche dorado pegado al pecho
+    ctx.fillStyle = '#E11D48';
+    ctx.fillRect(neckBackX, neckY - 1, torsoW, 4);
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(neckFrontX - 7, neckY - 1, 5, 4);
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(neckFrontX - 6, neckY, 3, 2);
+  } else if (costume === 'dorado') {
+    // Peto y hombreras solares pegadas al torso + destellos cercanos
+    ctx.fillStyle = '#EAB308';
+    ctx.fillRect(neckBackX, neckY - 1, torsoW, 6);
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(neckBackX + 2, neckY, torsoW - 4, 3);
+    ctx.fillStyle = '#22D3EE';
+    ctx.fillRect(neckFrontX - 7, neckY, 3, 3);
+    for (let i = 0; i < 2; i++) {
+      const ang = tVis * 3.5 + i * Math.PI;
+      const px = Math.round(bodyX + Math.cos(ang) * 17);
+      const py = Math.round(bodyY + Math.sin(ang) * 11);
+      ctx.fillStyle = '#FEF08A';
+      ctx.fillRect(px - 2, py, 5, 1);
+      ctx.fillRect(px, py - 2, 1, 5);
+    }
+  } else if (costume === 'ninja') {
+    // Cinta shinobi en la frente + placa metálica y fajín cruzado
+    ctx.fillStyle = '#6B21A8';
+    ctx.fillRect(headX - 12, craniumY + 1, 24, 3);
+    ctx.fillStyle = '#E2E8F0';
+    ctx.fillRect(headX - 2, craniumY + 1, 6, 3);
+    ctx.fillStyle = '#581C87';
+    ctx.fillRect(neckBackX, neckY, torsoW, 4);
+  } else if (costume === 'cyber') {
+    // Hombrera neón y reactor de pecho pegado al cuerpo
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(neckBackX, neckY - 1, torsoW, 5);
+    ctx.fillStyle = '#22D3EE';
+    ctx.fillRect(neckBackX + 1, neckY, 5, 3);
+    ctx.fillStyle = Math.floor(tVis * 8) % 2 === 0 ? '#E879F9' : '#FFFFFF';
+    ctx.fillRect(neckFrontX - 6, neckY, 4, 3);
+  } else if (costume === 'fuego') {
+    // Peto volcánico incandescente pegado a los hombros
+    ctx.fillStyle = '#9A3412';
+    ctx.fillRect(neckBackX, neckY - 1, torsoW, 5);
+    ctx.fillStyle = '#F97316';
+    ctx.fillRect(neckBackX + 2, neckY, torsoW - 3, 3);
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(neckFrontX - 7, neckY, 4, 2);
+  }
+  ctx.restore();
+}
+
+function drawCosmeticHat(ctx, hat, anchor, tVis) {
+  if (!hat || hat === 'ninguno') return;
+  ctx.save();
+  const cx = anchor.headX;
+  const cy = anchor.craniumY;
+
+  if (hat === 'gorra') {
+    // Gorra urbana pixel-art perfectamente centrada y ajustada a la cabeza
+    ctx.fillStyle = '#BE123C';
+    ctx.fillRect(cx - 12, cy - 3, 24, 5);
+    ctx.fillStyle = '#F43F5E';
+    ctx.fillRect(cx - 10, cy - 6, 20, 4);
+    ctx.fillStyle = '#FDA4AF';
+    ctx.fillRect(cx - 2, cy - 8, 4, 2);
+    // Logo pixel frontal
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(cx + 1, cy - 4, 3, 3);
+    // Visera pegada a la frente hacia adelante
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(cx + 2, cy - 1, 16, 3);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(cx + 2, cy - 1, 14, 1);
+  } else if (hat === 'corona') {
+    // Corona real pixel-art apoyada directamente sobre el cráneo
+    ctx.fillStyle = '#CA8A04';
+    ctx.fillRect(cx - 12, cy - 1, 24, 3);
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(cx - 12, cy - 4, 24, 3);
+    // 3 puntas simétricas
+    ctx.fillRect(cx - 12, cy - 8, 4, 4);
+    ctx.fillRect(cx - 2, cy - 10, 4, 6);
+    ctx.fillRect(cx + 8, cy - 8, 4, 4);
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(cx - 11, cy - 9, 2, 2);
+    ctx.fillRect(cx - 1, cy - 11, 2, 2);
+    ctx.fillRect(cx + 9, cy - 9, 2, 2);
+    // Gemas incrustadas
+    ctx.fillStyle = '#F43F5E';
+    ctx.fillRect(cx - 1, cy - 4, 3, 3);
+    ctx.fillStyle = '#22D3EE';
+    ctx.fillRect(cx - 8, cy - 4, 2, 2);
+    ctx.fillRect(cx + 7, cy - 4, 2, 2);
+  } else if (hat === 'copa') {
+    // Sombrero de gala centrado y encajado en la frente
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(cx - 14, cy - 1, 28, 3);
+    ctx.fillStyle = '#1E293B';
+    ctx.fillRect(cx - 9, cy - 12, 18, 11);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(cx - 7, cy - 11, 3, 8);
+    ctx.fillStyle = '#F43F5E';
+    ctx.fillRect(cx - 9, cy - 4, 18, 3);
+  } else if (hat === 'mago') {
+    // Sombrero arcano pixel-art encajado en la cabeza
+    ctx.fillStyle = '#4C1D95';
+    ctx.fillRect(cx - 15, cy - 1, 30, 3);
+    ctx.fillStyle = '#6D28D9';
+    ctx.fillRect(cx - 10, cy - 5, 20, 4);
+    ctx.fillRect(cx - 7, cy - 9, 14, 4);
+    ctx.fillRect(cx - 5, cy - 13, 9, 4);
+    ctx.fillRect(cx - 7, cy - 16, 5, 3);
+    // Cinta y hebilla dorada
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(cx - 10, cy - 3, 20, 2);
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(cx - 1, cy - 4, 3, 3);
+    if (Math.floor(tVis * 6) % 2 === 0) {
+      ctx.fillRect(cx - 8, cy - 17, 3, 3);
+    }
+  } else if (hat === 'lentes') {
+    // Visor Cyber pegado exactamente sobre la línea de los ojos
+    const ey = anchor.eyesY;
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(cx - 12, ey, 25, 6);
+    ctx.fillStyle = '#22D3EE';
+    ctx.fillRect(cx - 9, ey + 1, 10, 4);
+    ctx.fillStyle = '#E879F9';
+    ctx.fillRect(cx + 2, ey + 1, 10, 4);
+    ctx.fillStyle = '#FFFFFF';
+    const glintOffset = Math.floor(tVis * 5) % 4;
+    ctx.fillRect(cx - 8 + glintOffset, ey + 1, 3, 2);
+  } else if (hat === 'halo') {
+    // Halo pixel-art centrado exactamente en headX y cerca de la cabeza
+    const hy = Math.round(cy - 10 + Math.sin(tVis * 5) * 1.2);
+    ctx.fillStyle = '#F59E0B';
+    ctx.fillRect(cx - 9, hy, 18, 2);
+    ctx.fillRect(cx - 12, hy + 2, 4, 2);
+    ctx.fillRect(cx + 8, hy + 2, 4, 2);
+    ctx.fillRect(cx - 9, hy + 4, 18, 2);
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(cx - 7, hy, 14, 1);
+    ctx.fillRect(cx - 7, hy + 4, 14, 1);
+  } else if (hat === 'vikingo') {
+    // Casco Valquiria pixel-art ceñido a la cabeza con cuernos simétricos
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(cx - 12, cy - 4, 24, 5);
+    ctx.fillStyle = '#64748B';
+    ctx.fillRect(cx - 9, cy - 7, 18, 3);
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(cx - 12, cy - 1, 24, 3);
+    ctx.fillRect(cx - 1, cy + 1, 3, 3);
+    // Cuernos pixel-art izquierdo y derecho
+    ctx.fillStyle = '#FEF3C7';
+    ctx.fillRect(cx - 16, cy - 5, 4, 3);
+    ctx.fillRect(cx - 18, cy - 9, 3, 5);
+    ctx.fillRect(cx + 12, cy - 5, 4, 3);
+    ctx.fillRect(cx + 15, cy - 9, 3, 5);
+  }
+  ctx.restore();
+}
+
+function drawBossProjectile(ctx, ob, tVis) {
+  ctx.save();
+  const x = Math.round(ob.x);
+  const y = Math.round(ob.y);
+  if (ob.projType === 'orb_lightning') {
+    ctx.fillStyle = '#38BDF8';
+    ctx.fillRect(x + 4, y + 4, 16, 14);
+    ctx.fillStyle = '#FDE047';
+    ctx.fillRect(x + 10, y, 6, 7);
+    ctx.fillRect(x + 6, y + 7, 12, 5);
+    ctx.fillRect(x + 8, y + 12, 6, 8);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x + 9, y + 8, 5, 3);
+  } else if (ob.projType === 'traffic_cone') {
+    ctx.fillStyle = '#9A3412';
+    ctx.fillRect(x, y + ob.h - 3, 22, 3);
+    ctx.fillStyle = '#EA580C';
+    ctx.fillRect(x + 3, y + 12, 16, ob.h - 15);
+    ctx.fillRect(x + 6, y + 5, 10, 7);
+    ctx.fillRect(x + 8, y + 1, 6, 4);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x + 5, y + 9, 12, 4);
+  } else if (ob.projType === 'magma_rock') {
+    ctx.fillStyle = '#F97316';
+    ctx.fillRect(x + 16, y + 6, 10, 10);
+    ctx.fillStyle = '#57534E';
+    ctx.fillRect(x + 2, y + 3, 16, 16);
+    ctx.fillStyle = '#292524';
+    ctx.fillRect(x + 4, y + 1, 12, 3);
+    ctx.fillStyle = Math.floor(tVis * 10) % 2 === 0 ? '#FEF08A' : '#F97316';
+    ctx.fillRect(x + 6, y + 7, 5, 3);
+    ctx.fillRect(x + 10, y + 12, 5, 3);
+  } else if (ob.projType === 'laser_drone') {
+    ctx.fillStyle = '#BE123C';
+    ctx.fillRect(x, y + 4, 28, 10);
+    ctx.fillStyle = '#FB7185';
+    ctx.fillRect(x + 2, y + 6, 24, 6);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x + 4, y + 8, 18, 2);
+  } else if (ob.projType === 'croc_fang') {
+    // Onda / mordida esmeralda del Tárcoles
+    ctx.fillStyle = '#065F46';
+    ctx.fillRect(x + 2, y + 4, 22, 14);
+    ctx.fillStyle = '#10B981';
+    ctx.fillRect(x + 4, y + 6, 18, 10);
+    ctx.fillStyle = '#FEF3C7';
+    ctx.fillRect(x, y + 4, 5, 4);
+    ctx.fillRect(x, y + 14, 5, 4);
+    ctx.fillRect(x + 7, y + 2, 4, 4);
+  } else if (ob.projType === 'sonic_wave') {
+    // Pulso ultrasónico espectral
+    ctx.fillStyle = '#581C87';
+    ctx.fillRect(x + 8, y + 2, 14, 18);
+    ctx.fillStyle = '#C084FC';
+    ctx.fillRect(x + 2, y + 4, 5, 14);
+    ctx.fillRect(x + 9, y + 1, 5, 20);
+    ctx.fillStyle = '#F0ABFC';
+    ctx.fillRect(x, y + 7, 3, 8);
+  } else if (ob.projType === 'plasma_saw') {
+    // Sierra giratoria de plasma
+    const spin = Math.floor(tVis * 16) % 2 === 0;
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(x + 4, y + 4, 16, 16);
+    ctx.fillStyle = spin ? '#22D3EE' : '#F43F5E';
+    ctx.fillRect(x + 10, y, 4, 4);
+    ctx.fillRect(x + 10, y + 20, 4, 4);
+    ctx.fillRect(x, y + 10, 4, 4);
+    ctx.fillRect(x + 20, y + 10, 4, 4);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x + 9, y + 9, 6, 6);
+  } else if (ob.projType === 'void_fire') {
+    // Llama abisal de la Hidra Cibernética
+    ctx.fillStyle = '#7E22CE';
+    ctx.fillRect(x + 2, y + 3, 24, 16);
+    ctx.fillStyle = '#E879F9';
+    ctx.fillRect(x + 5, y + 6, 16, 10);
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(x + 1, y + 8, 10, 6);
+  }
+  ctx.restore();
+}
+
+function drawBossEntity(ctx, b, W, groundY, fg, tVis) {
+  ctx.save();
+  const bx = Math.round(b.x);
+  const by = Math.round(b.y);
+  const flash = b.hitFlash > 0;
+
+  if (b.enraged) {
+    ctx.fillStyle = Math.floor(tVis * 10) % 2 === 0 ? 'rgba(244, 63, 94, 0.28)' : 'rgba(251, 113, 133, 0.16)';
+    ctx.fillRect(bx - 6, by - 6, b.w + 12, b.h + 12);
+  }
+
+  if (b.kind === 'nube') {
+    // Jefe pixel-art: Aguacero Tico
+    const cMain = flash ? '#FFFFFF' : b.enraged ? '#312E81' : '#334155';
+    const cTop = flash ? '#FFFFFF' : b.enraged ? '#4338CA' : '#475569';
+    ctx.fillStyle = cMain;
+    ctx.fillRect(bx + 6, by + 16, 60, 22);
+    ctx.fillRect(bx + 14, by + 8, 44, 10);
+    ctx.fillStyle = cTop;
+    ctx.fillRect(bx + 22, by + 3, 28, 7);
+    // Ojos eléctricos pixel-art
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(bx + 16, by + 20, 10, 8);
+    ctx.fillRect(bx + 36, by + 20, 10, 8);
+    ctx.fillStyle = b.enraged ? '#F43F5E' : '#FACC15';
+    ctx.fillRect(bx + 18, by + 22, 6, 4);
+    ctx.fillRect(bx + 38, by + 22, 6, 4);
+    if (Math.floor(tVis * 8) % 2 === 0) {
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillRect(bx + 28, by + 38, 6, 6);
+      ctx.fillRect(bx + 24, by + 44, 6, 6);
+      ctx.fillRect(bx + 28, by + 50, 5, 6);
+    }
+  } else if (b.kind === 'presa') {
+    // Jefe pixel-art: Camión blindado Presa de la 27
+    ctx.fillStyle = flash ? '#FFFFFF' : b.enraged ? '#991B1B' : '#DC2626';
+    ctx.fillRect(bx + 4, by + 14, 64, 24);
+    ctx.fillRect(bx + 16, by + 3, 42, 12);
+    ctx.fillStyle = '#F87171';
+    ctx.fillRect(bx + 18, by + 4, 38, 3);
+    // Parabrisas y faros
+    ctx.fillStyle = '#38BDF8';
+    ctx.fillRect(bx + 18, by + 7, 14, 8);
+    ctx.fillRect(bx + 36, by + 7, 16, 8);
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(bx + 2, by + 22, 5, 8);
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillRect(bx, by + 33, 68, 4);
+    // Ruedas pixel-art
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(bx + 12, by + 38, 14, 12);
+    ctx.fillRect(bx + 46, by + 38, 14, 12);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillRect(bx + 16, by + 42, 6, 4);
+    ctx.fillRect(bx + 50, by + 42, 6, 4);
+  } else if (b.kind === 'volcan') {
+    // Jefe pixel-art: Coloso del Irazú
+    ctx.fillStyle = flash ? '#FFFFFF' : '#44403C';
+    ctx.fillRect(bx + 4, by + 32, 64, 18);
+    ctx.fillRect(bx + 10, by + 18, 52, 14);
+    ctx.fillRect(bx + 18, by + 6, 36, 12);
+    // Magma pixel-art
+    ctx.fillStyle = b.enraged ? '#F43F5E' : '#F97316';
+    ctx.fillRect(bx + 20, by + 4, 32, 6);
+    ctx.fillRect(bx + 31, by + 10, 8, 20);
+    ctx.fillRect(bx + 24, by + 24, 6, 12);
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(bx + 16, by + 20, 8, 5);
+    ctx.fillRect(bx + 44, by + 20, 8, 5);
+  } else if (b.kind === 'croc') {
+    // Jefe pixel-art: Lagarto del Tárcoles
+    ctx.fillStyle = flash ? '#FFFFFF' : b.enraged ? '#064E3B' : '#047857';
+    ctx.fillRect(bx + 12, by + 18, 56, 26);
+    ctx.fillRect(bx, by + 16, 32, 12);
+    ctx.fillRect(bx + 2, by + 34, 28, 8);
+    // Escamas dorsales
+    ctx.fillStyle = b.enraged ? '#F43F5E' : '#34D399';
+    ctx.fillRect(bx + 24, by + 12, 8, 6);
+    ctx.fillRect(bx + 38, by + 12, 8, 6);
+    ctx.fillRect(bx + 52, by + 12, 8, 6);
+    // Colmillos y ojo reptil
+    ctx.fillStyle = '#FEF3C7';
+    ctx.fillRect(bx + 4, by + 28, 4, 5);
+    ctx.fillRect(bx + 12, by + 28, 4, 5);
+    ctx.fillRect(bx + 20, by + 28, 4, 4);
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(bx + 24, by + 19, 7, 5);
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(bx + 26, by + 20, 3, 3);
+  } else if (b.kind === 'vampiro') {
+    // Jefe pixel-art: Murciélago Espectral
+    const wingOff = Math.floor(tVis * 9) % 2 === 0 ? -5 : 5;
+    ctx.fillStyle = flash ? '#FFFFFF' : b.enraged ? '#4C1D95' : '#3B0764';
+    // Alas batientes
+    ctx.fillRect(bx + 2, by + 14 + wingOff, 20, 16);
+    ctx.fillRect(bx + 50, by + 14 + wingOff, 20, 16);
+    // Cuerpo y orejas
+    ctx.fillStyle = flash ? '#FFFFFF' : '#581C87';
+    ctx.fillRect(bx + 20, by + 12, 32, 28);
+    ctx.fillRect(bx + 22, by + 3, 7, 10);
+    ctx.fillRect(bx + 43, by + 3, 7, 10);
+    // Ojos y colmillos
+    ctx.fillStyle = b.enraged ? '#FEF08A' : '#F43F5E';
+    ctx.fillRect(bx + 25, by + 20, 7, 5);
+    ctx.fillRect(bx + 40, by + 20, 7, 5);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(bx + 29, by + 32, 4, 5);
+    ctx.fillRect(bx + 39, by + 32, 4, 5);
+  } else if (b.kind === 'mecha') {
+    // Jefe pixel-art: Mecha-Tico MK-IV
+    ctx.fillStyle = flash ? '#FFFFFF' : '#334155';
+    ctx.fillRect(bx + 14, by + 12, 46, 30);
+    ctx.fillRect(bx + 22, by + 2, 28, 12);
+    // Piernas mecánicas y cañón frontal
+    ctx.fillStyle = '#1E293B';
+    ctx.fillRect(bx + 18, by + 42, 12, 8);
+    ctx.fillRect(bx + 42, by + 42, 12, 8);
+    ctx.fillRect(bx, by + 22, 16, 10);
+    // Visor láser y núcleo
+    ctx.fillStyle = b.enraged ? '#F43F5E' : '#22D3EE';
+    ctx.fillRect(bx + 24, by + 6, 18, 4);
+    ctx.fillRect(bx + 28, by + 22, 14, 10);
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(bx + 12, by + 12, 8, 6);
+    ctx.fillRect(bx + 52, by + 12, 8, 6);
+  } else if (b.kind === 'dragon') {
+    // Jefe Supremo pixel-art: Hidra Cibernética
+    const wingY = Math.floor(tVis * 8) % 2 === 0 ? -4 : 4;
+    ctx.fillStyle = flash ? '#FFFFFF' : '#1E1B4B';
+    ctx.fillRect(bx + 14, by + 14, 48, 28);
+    ctx.fillRect(bx + 2, by + 10, 24, 16);
+    // Alas de energía y cuernos dorados
+    ctx.fillStyle = b.enraged ? '#E11D48' : '#9333EA';
+    ctx.fillRect(bx + 34, by + 2 + wingY, 34, 16);
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(bx + 16, by + 2, 6, 9);
+    ctx.fillRect(bx + 26, by + 4, 6, 8);
+    // Ojo y fauces incandescentes
+    ctx.fillStyle = '#22D3EE';
+    ctx.fillRect(bx + 10, by + 14, 6, 4);
+    ctx.fillStyle = '#F43F5E';
+    ctx.fillRect(bx + 2, by + 22, 16, 4);
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(bx + 24, by + 24, 20, 6);
+  } else {
+    // Jefe pixel-art: Megadron Neón
+    ctx.fillStyle = flash ? '#FFFFFF' : '#0F172A';
+    ctx.fillRect(bx + 8, by + 14, 56, 20);
+    ctx.fillRect(bx + 18, by + 8, 36, 8);
+    ctx.fillStyle = b.enraged ? '#F43F5E' : '#22D3EE';
+    ctx.fillRect(bx + 8, by + 14, 56, 3);
+    ctx.fillRect(bx + 8, by + 31, 56, 3);
+    ctx.fillRect(bx, by + 21, 10, 6);
+    ctx.fillStyle = b.enraged ? '#FEF08A' : '#E879F9';
+    ctx.fillRect(bx + 24, by + 19, 12, 10);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(bx + 27, by + 22, 5, 4);
+  }
+
+  // Barra de vida superior estilo Arcade / RPG
+  const barW = 204;
+  const barX = Math.round(W / 2 - barW / 2);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+  ctx.fillRect(barX - 3, 9, barW + 6, 16);
+  const hpRatio = Math.max(0, b.hp / b.maxHp);
+  ctx.fillStyle = b.enraged ? '#E11D48' : '#F43F5E';
+  ctx.fillRect(barX, 12, Math.round(hpRatio * barW), 10);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+  ctx.fillRect(barX, 12, Math.round(hpRatio * barW), 3);
+
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+  for (let s = 1; s < b.maxHp; s++) {
+    const sx = Math.round(barX + (barW / b.maxHp) * s);
+    ctx.fillRect(sx, 12, 2, 10);
+  }
+
+  ctx.fillStyle = fg;
+  ctx.font = 'bold 10px ui-monospace, monospace';
+  ctx.textAlign = 'center';
+  const rageTag = b.enraged ? ' 🔥FURIA' : '';
+  const chargeTag = ` • ⚡${b.autoCharge || 0}/4`;
+  ctx.fillText(`OLEADA #${b.wave || 1} ${b.name}${rageTag} (${b.hp}/${b.maxHp})${chargeTag}`, W / 2, 36);
+  ctx.textAlign = 'left';
+  ctx.restore();
 }
 
 function playRetroSound(audioCtxRef, type, muted) {
@@ -349,19 +1064,41 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
 
   const [estadoJuego, setEstadoJuego] = useState('idle'); // 'idle' | 'running' | 'paused' | 'gameover'
   const [personaje, setPersonaje] = useState('argos');
+  const [dificultad, setDificultad] = useState(() => {
+    try {
+      const saved = localStorage.getItem('synodos_argos_difficulty');
+      return saved && DIFFICULTY_PRESETS[saved] ? saved : 'normal';
+    } catch {
+      return 'normal';
+    }
+  });
   const [sombrero, setSombrero] = useState(() => {
-    if (!isLoggedIn) return 'ninguno';
-    try { return localStorage.getItem('synodos_argos_hat') || 'ninguno'; } catch { return 'ninguno'; }
+    try {
+      const saved = localStorage.getItem('synodos_argos_hat') || 'ninguno';
+      const item = HAT_CATALOG.find((h) => h.id === saved);
+      return isLoggedIn || item?.free ? saved : 'ninguno';
+    } catch {
+      return 'ninguno';
+    }
   });
   const [disfraz, setDisfraz] = useState(() => {
-    if (!isLoggedIn) return 'clasico';
-    try { return localStorage.getItem('synodos_argos_costume') || 'clasico'; } catch { return 'clasico'; }
+    try {
+      const saved = localStorage.getItem('synodos_argos_costume') || 'clasico';
+      const item = COSTUME_CATALOG.find((c) => c.id === saved);
+      return isLoggedIn || item?.free ? saved : 'clasico';
+    } catch {
+      return 'clasico';
+    }
   });
   const [avisoCuentaArmario, setAvisoCuentaArmario] = useState(false);
+  const dificultadRef = useRef(dificultad);
   const sombreroRef = useRef(sombrero);
   const disfrazRef = useRef(disfraz);
-  sombreroRef.current = isLoggedIn ? sombrero : 'ninguno';
-  disfrazRef.current = isLoggedIn ? disfraz : 'clasico';
+  dificultadRef.current = dificultad;
+  const hatActual = HAT_CATALOG.find((h) => h.id === sombrero);
+  const costumeActual = COSTUME_CATALOG.find((c) => c.id === disfraz);
+  sombreroRef.current = isLoggedIn || hatActual?.free ? sombrero : 'ninguno';
+  disfrazRef.current = isLoggedIn || costumeActual?.free ? disfraz : 'clasico';
   const [silenciado, setSilenciado] = useState(false);
   const [puntajeUI, setPuntajeUI] = useState(0);
   const [logrosResumen, setLogrosResumen] = useState(() => obtenerResumenLogros());
@@ -475,11 +1212,15 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
   }, [isLoggedIn]);
 
   const reiniciarPartida = useCallback(() => {
+    const preset = DIFFICULTY_PRESETS[dificultadRef.current] || DIFFICULTY_PRESETS.normal;
     const g = gameRef.current;
     g.status = 'running';
     g.score = 0;
-    g.speed = 6.4;
+    g.speed = preset.baseSpeed;
     g.distance = 0;
+    g.runProgress = 0;
+    g.lastVariant = 'small';
+    g.invulnTimer = 0;
     g.lastMilestone = 0;
     g.flashTimer = 0;
     g.nightMode = false;
@@ -501,11 +1242,13 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
     g.combo = 0;
     g.comboTimer = 0;
     g.boss = null;
-    g.nextBossScore = 400;
+    g.bossWave = 0;
+    g.nextBossScore = preset.bossInterval;
+    g.nextBossProgress = preset.bossInterval;
     g.laserTimer = 0;
     g.bonusesRun = 0;
     g.pterosDodgedRun = 0;
-    g.spawnCooldown = 48;
+    g.spawnCooldown = 62;
     setPuntajeUI(0);
     setEstadoJuego('running');
     onGameStartRef.current?.();
@@ -627,10 +1370,12 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
       }
 
       if (g.status === 'running') {
-        // Dificultad progresiva: velocidad sube gradualmente por puntaje y por tramos de 250 pts
-        const nivelDificultad = Math.floor(g.score / 250);
-        g.speed = Math.min(17.5, 6.5 + g.score * 0.0065 + nivelDificultad * 0.45);
-        g.distance += g.speed * 0.16 * dt;
+        // Curva de dificultad moderada y progresiva basada en distancia real corrida (sin saltos bruscos por combos)
+        const preset = DIFFICULTY_PRESETS[dificultadRef.current] || DIFFICULTY_PRESETS.normal;
+        g.runProgress = (g.runProgress || 0) + g.speed * 0.14 * dt;
+        const factorCurva = 1 - Math.exp(-g.runProgress / preset.rampScale);
+        g.speed = preset.baseSpeed + (preset.maxSpeed - preset.baseSpeed) * factorCurva;
+        g.distance += g.speed * 0.16 * preset.mult * dt;
         const nuevoScore = Math.floor(g.distance);
 
         if (nuevoScore !== g.score) {
@@ -681,58 +1426,109 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
           }
         }
 
-        // Temporizadores de Power-Ups, Combo y Láser contra Boss
+        // Temporizadores de Power-Ups, Invulnerabilidad post-escudo, Combo y Láser contra Boss
         if (g.doubleTimer > 0) g.doubleTimer -= dt;
         if (g.laserTimer > 0) g.laserTimer -= dt;
+        if (g.invulnTimer > 0) g.invulnTimer -= dt;
         if (g.comboTimer > 0) {
           g.comboTimer -= dt;
           if (g.comboTimer <= 0) g.combo = 0;
         }
 
-        // Aparición y lógica de BOSS cada ~400 puntos
-        if (!g.boss && g.score >= (g.nextBossScore || 400)) {
-          const esPresa = ((g.nextBossScore || 400) / 400) % 2 === 0;
+        // Aparición y lógica de BOSS basada en progreso real (8 Jefes + furia extrema en Pesadilla)
+        const esPesadilla = preset.id === 'pesadilla';
+        if (!g.boss && g.runProgress >= (g.nextBossProgress || preset.bossInterval)) {
+          const waveIndex = g.bossWave || 0;
+          const tpl = BOSS_CATALOG[waveIndex % BOSS_CATALOG.length];
+          const waveNum = waveIndex + 1;
+          const waveScale = esPesadilla ? Math.floor(waveIndex * 1.4) : Math.floor(waveIndex * 0.75);
+          const totalHp = tpl.baseHp + preset.bossHpBonus + waveScale;
+          // Despejar obstáculos lejanos para que la entrada del Jefe sea limpia
+          g.obstacles = g.obstacles.filter((ob) => ob.x < W - 150);
           g.boss = {
-            name: esPresa ? '🚗 PRESA DE LA 27' : '☁️ AGUACERO TICO',
-            x: W - 92,
-            y: esPresa ? groundY - 62 : 42,
-            w: 68,
-            h: 48,
-            hp: esPresa ? 4 : 3,
-            maxHp: esPresa ? 4 : 3,
-            attackTimer: 55,
+            name: tpl.name,
+            x: W - 96,
+            y: tpl.floating ? 40 : groundY - 50,
+            w: 72,
+            h: 50,
+            hp: totalHp,
+            maxHp: totalHp,
+            baseAttack: Math.max(esPesadilla ? 42 : 58, (esPesadilla ? tpl.baseAttack - 16 : tpl.baseAttack) - waveIndex * 2),
+            attackTimer: esPesadilla ? 42 : 65,
             hitFlash: 0,
-            kind: esPresa ? 'presa' : 'nube',
+            kind: tpl.kind,
+            floating: tpl.floating,
+            proj: tpl.proj,
+            wave: waveNum,
+            enraged: false,
+            autoCharge: 0
           };
-          g.popups.push({ x: W / 2 - 70, y: 74, life: 70, text: `⚠️ ¡BOSS: ${g.boss.name}!`, color: '#F43F5E' });
+          g.popups.push({
+            x: W / 2 - 96,
+            y: 74,
+            life: 78,
+            text: esPesadilla ? `💀 ¡PESADILLA #${waveNum}: ${g.boss.name}!` : `⚠️ ¡JEFE #${waveNum}: ${g.boss.name}!`,
+            color: '#F43F5E'
+          });
           playRetroSound(audioCtxRef, 'achievement', silenciado);
         }
 
         if (g.boss) {
-          if (g.boss.hitFlash > 0) g.boss.hitFlash -= dt;
-          if (g.boss.kind === 'nube') {
-            g.boss.y = 38 + Math.sin(g.distance * 0.12) * 18;
+          const b = g.boss;
+          if (b.hitFlash > 0) b.hitFlash -= dt;
+          const enrageThreshold = esPesadilla ? 0.65 : 0.45;
+          const shouldEnrage = b.hp <= Math.ceil(b.maxHp * enrageThreshold);
+          if (shouldEnrage && !b.enraged) {
+            b.enraged = true;
+            g.popups.push({ x: b.x - 50, y: b.y + 10, life: 55, text: '🔥 ¡FASE FURIA!', color: '#FB7185' });
           }
-          g.boss.attackTimer -= dt;
-          if (g.boss.attackTimer <= 0) {
-            g.boss.attackTimer = g.boss.kind === 'presa' ? 54 : 62;
-            const ataqueAlto = Math.random() < 0.45;
+          if (b.floating) {
+            const oscSpeed = b.enraged ? (esPesadilla ? 0.22 : 0.14) : 0.09;
+            b.y = 38 + Math.sin(g.distance * oscSpeed) * (b.enraged ? (esPesadilla ? 24 : 18) : 13);
+          } else {
+            b.x = W - 96 + Math.sin(g.distance * (b.enraged ? 0.22 : 0.08)) * (esPesadilla ? 14 : 8);
+          }
+          b.attackTimer -= dt;
+          if (b.attackTimer <= 0) {
+            const cooldownFactor = b.enraged ? (esPesadilla ? 0.72 : 0.85) : 1;
+            b.attackTimer = Math.max(esPesadilla ? 38 : 56, b.baseAttack * cooldownFactor);
+            const rollHeight = Math.random();
+            const projY =
+              rollHeight < 0.46
+                ? groundY - 26
+                : rollHeight < 0.78
+                  ? groundY - 48
+                  : groundY - 72;
             g.obstacles.push({
-              kind: ataqueAlto ? 'ptero' : 'cactus',
-              variant: 'small',
-              x: g.boss.x - 10,
-              y: ataqueAlto ? groundY - 46 : groundY - 30,
-              w: ataqueAlto ? 38 : 20,
-              h: ataqueAlto ? 20 : 30,
-              anim: 0,
+              kind: 'boss_proj',
+              projType: b.proj,
+              x: b.x - 12,
+              y: projY,
+              w: 26,
+              h: 22,
+              anim: 0
             });
-            // Durante el Boss siempre aparece un hueso dorado para dispararle
+            // En modo Pesadilla (especialmente en Furia), el Jefe lanza ráfagas dobles escalonadas (bajo + medio/alto)
+            if (esPesadilla && (b.enraged || Math.random() < 0.5)) {
+              const secondY = projY >= groundY - 30 ? groundY - 50 : groundY - 26;
+              g.obstacles.push({
+                kind: 'boss_proj',
+                projType: b.proj,
+                x: b.x + 150,
+                y: secondY,
+                w: 26,
+                h: 22,
+                anim: 0
+              });
+              b.attackTimer += 16;
+            }
+            // Hueso de munición láser garantizado y bien separado del proyectil
             g.bonuses.push({
               kind: 'bone',
-              x: g.boss.x - 45,
-              y: groundY - (Math.random() < 0.5 ? 26 : 64),
+              x: b.x - 95,
+              y: groundY - (projY < groundY - 35 ? 24 : 64),
               w: 22,
-              h: 16,
+              h: 16
             });
           }
         }
@@ -759,29 +1555,45 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
           }
         });
 
-        // Generación de obstáculos (dificultad progresiva)
-        g.spawnCooldown -= dt;
-        if (g.spawnCooldown <= 0) {
-          const probAereo = Math.min(0.42, 0.22 + (g.score / 1500) * 0.2);
-          const puedeAereo = g.score >= 160 && Math.random() < probAereo;
+        // Generación de obstáculos por etapas graduales (pausada durante Jefe para evitar cruces imposibles)
+        if (!g.boss) {
+          g.spawnCooldown -= dt;
+        }
+        if (!g.boss && g.spawnCooldown <= 0) {
+          const prog = g.runProgress || 0;
+          const aereoUnlock = esPesadilla ? 45 : 160;
+          const probAereo =
+            prog < aereoUnlock
+              ? 0
+              : esPesadilla
+                ? Math.min(0.52, 0.28 + (prog / 900) * 0.24)
+                : Math.min(0.36, 0.14 + ((prog - 160) / 1600) * 0.22);
+          const puedeAereo = prog >= aereoUnlock && Math.random() < probAereo;
           if (puedeAereo) {
-            // Pterodáctilo a 3 alturas posibles (bajo, medio para agacharse, alto)
-            const alturas = [groundY - 26, groundY - 46, groundY - 72];
+            const alturas = [groundY - 26, groundY - 48, groundY - 72];
             const py = alturas[Math.floor(Math.random() * alturas.length)];
+            const oscUnlock = esPesadilla ? 80 : 480;
+            const oscila = prog >= oscUnlock && Math.random() < preset.pteroOscProb;
             g.obstacles.push({
               kind: 'ptero',
               x: W + 24,
               y: py,
+              baseY: oscila ? Math.min(groundY - 38, Math.max(groundY - 68, py)) : py,
+              oscillate: oscila,
+              oscAmp: esPesadilla ? 13 : 7,
+              oscFreq: esPesadilla ? 0.14 : 0.09,
+              oscPhase: Math.random() * Math.PI * 2,
               w: 44,
               h: 22,
               anim: 0
             });
+            g.lastVariant = 'ptero';
 
-            // Hueso amarillo más accesible en el carril del suelo cuando pasa un pterodáctilo alto/medio
-            if (Math.random() < 0.35) {
+            if (Math.random() < 0.42) {
               g.bonuses.push({
-                x: W + 75,
-                y: groundY - 40,
+                kind: 'bone',
+                x: W + 82,
+                y: groundY - 38,
                 w: 20,
                 h: 15
               });
@@ -791,19 +1603,25 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
             let variant = 'small';
             let w = 18;
             let h = 30;
-            if (r > 0.72 && g.score > 140) {
+            // En Pesadilla entran triples y dobles casi de inmediato; en Normal/Veterano por etapas suaves
+            const tripleUnlock = esPesadilla ? 40 : 340;
+            const doubleUnlock = esPesadilla ? 0 : 140;
+            const tripleThresh = esPesadilla ? 0.56 : 0.78;
+            const doubleThresh = esPesadilla ? 0.26 : 0.52;
+            if (prog >= tripleUnlock && (esPesadilla || g.lastVariant !== 'triple') && r > tripleThresh) {
               variant = 'triple';
               w = 58;
               h = 44;
-            } else if (r > 0.44) {
+            } else if (prog >= doubleUnlock && r > doubleThresh) {
               variant = 'double';
               w = 42;
               h = 44;
-            } else if (r > 0.2) {
+            } else if (r > (esPesadilla ? 0.1 : 0.34)) {
               variant = 'tall';
               w = 24;
               h = 44;
             }
+            g.lastVariant = variant;
             g.obstacles.push({
               kind: 'cactus',
               variant,
@@ -813,14 +1631,14 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
               h
             });
 
-            // Hueso amarillo o Power-Up (Escudo / Café x2)
-            if (Math.random() < 0.58) {
-              const enSueloSeguro = Math.random() < 0.45;
+            if (Math.random() < (esPesadilla ? 0.5 : 0.62)) {
+              const enSueloSeguro = Math.random() < 0.48;
               const rollPower = Math.random();
-              const bonusKind = !g.shield && rollPower < 0.14 ? 'shield' : rollPower < 0.28 ? 'coffee' : 'bone';
+              const shieldChance = esPesadilla ? 0.11 : 0.18;
+              const bonusKind = !g.shield && rollPower < shieldChance ? 'shield' : rollPower < 0.28 ? 'coffee' : 'bone';
               g.bonuses.push({
                 kind: bonusKind,
-                x: enSueloSeguro ? W + 115 + w : W + 24 + w * 0.5,
+                x: enSueloSeguro ? W + 125 + w : W + 24 + w * 0.5,
                 y: enSueloSeguro ? groundY - 24 : groundY - 62,
                 w: 22,
                 h: 16
@@ -828,9 +1646,13 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
             }
           }
 
-          const minGap = Math.max(30, 72 - g.speed * 2.6);
-          const extraGap = Math.max(16, 36 - g.speed * 1.1);
-          g.spawnCooldown = minGap + Math.random() * extraGap;
+          // En Normal/Veterano distancia amplia; en Pesadilla brechas mucho más exigentes y tensas
+          const extraSpeed = Math.max(0, g.speed - preset.baseSpeed);
+          const extraPorAncho = g.lastVariant === 'triple' ? (esPesadilla ? 32 : 55) : g.lastVariant === 'double' ? 20 : 0;
+          const targetGapPx = preset.baseGapPx + extraPorAncho + extraSpeed * preset.speedGapScale;
+          const minFrames = Math.max(esPesadilla ? 43 : 60, targetGapPx / g.speed);
+          const extraFrames = (esPesadilla ? 14 : 26) + extraSpeed * (esPesadilla ? 1.1 : 2.0);
+          g.spawnCooldown = minFrames + Math.random() * extraFrames;
         }
 
         // Mover obstáculos y evaluar colisión con hitbox justa
@@ -854,27 +1676,41 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
 
         for (let i = g.obstacles.length - 1; i >= 0; i--) {
           const ob = g.obstacles[i];
-          const velFactor = ob.kind === 'ptero' ? 1.12 : 1;
+          const velFactor =
+            ob.kind === 'boss_proj'
+              ? esPesadilla
+                ? 1.18
+                : 1.04
+              : ob.kind === 'ptero'
+                ? esPesadilla
+                  ? 1.15
+                  : 1.04
+                : 1;
           ob.x -= g.speed * velFactor * dt;
           if (ob.kind === 'ptero') {
             ob.anim += 0.14 * dt;
+            if (ob.oscillate) {
+              ob.y = ob.baseY + Math.sin(g.distance * (ob.oscFreq || 0.09) + ob.oscPhase) * (ob.oscAmp || 7);
+            }
           }
 
-          // Hitbox ajustada con margen de tolerancia (4px) estilo arcade justo
-          const ox = ob.x + 4;
-          const oy = ob.y + 4;
-          const ow = ob.w - 8;
-          const oh = ob.h - 6;
+          // Hitbox indulgente (6px de margen) e invulnerabilidad breve tras romper escudo
+          const ox = ob.x + 6;
+          const oy = ob.y + 6;
+          const ow = Math.max(6, ob.w - 12);
+          const oh = Math.max(6, ob.h - 10);
 
           if (
+            (g.invulnTimer || 0) <= 0 &&
             playerX < ox + ow &&
-            playerX + playerW - 8 > ox &&
+            playerX + playerW - 10 > ox &&
             playerY < oy + oh &&
-            playerY + playerH - 4 > oy
+            playerY + playerH - 5 > oy
           ) {
-            // Si ARGOS tiene Escudo Burbuja activo, absorbe el golpe sin perder
+            // Si ARGOS tiene Escudo Burbuja activo, absorbe el golpe y da breve inmunidad
             if (g.shield) {
               g.shield = false;
+              g.invulnTimer = 48;
               g.obstacles.splice(i, 1);
               g.popups.push({ x: playerX, y: playerY - 12, life: 45, text: '🛡️ ¡ESCUDO!', color: '#38BDF8' });
               playRetroSound(audioCtxRef, 'bonus', silenciado);
@@ -899,10 +1735,33 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
             break;
           }
 
-          // Contabilizar pterodáctilo esquivado por debajo o agachándose
-          if (ob.kind === 'ptero' && !ob.counted && ob.x + ob.w < playerX) {
+          // Contabilizar obstáculo esquivado (logros + carga automática de láser contra Jefe)
+          if (!ob.counted && ob.x + ob.w < playerX) {
             ob.counted = true;
-            if (isLoggedIn && (!d.jumping || isDuck)) {
+            if (g.boss) {
+              g.boss.autoCharge = (g.boss.autoCharge || 0) + 1;
+              if (g.boss.autoCharge >= 4) {
+                g.boss.autoCharge = 0;
+                g.laserTimer = 16;
+                g.boss.hp -= 1;
+                g.boss.hitFlash = 14;
+                g.popups.push({ x: g.boss.x - 36, y: g.boss.y + 8, life: 36, text: '⚡ CONTRAATAQUE -1!', color: '#22D3EE' });
+                if (g.boss.hp <= 0) {
+                  const reward = Math.round(240 * (g.boss.wave || 1) * preset.mult);
+                  g.distance += reward;
+                  g.score = Math.floor(g.distance);
+                  g.shield = true;
+                  g.bossWave = (g.bossWave || 0) + 1;
+                  g.nextBossProgress = (g.runProgress || 0) + preset.bossInterval + g.bossWave * 35;
+                  g.obstacles = g.obstacles.filter((o) => o.kind !== 'boss_proj');
+                  g.spawnCooldown = 84;
+                  g.popups.push({ x: g.boss.x - 60, y: g.boss.y, life: 70, text: `💥 ¡JEFE DERROTADO +${reward}!`, color: '#34D399' });
+                  g.boss = null;
+                  playRetroSound(audioCtxRef, 'achievement', silenciado);
+                }
+              }
+            }
+            if (ob.kind === 'ptero' && isLoggedIn && (!d.jumping || isDuck)) {
               g.pterosDodgedRun = (g.pterosDodgedRun || 0) + 1;
               const { recienDesbloqueados } = evaluarLogrosEnVivo({
                 score: g.score,
@@ -967,17 +1826,25 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
                 color: g.doubleTimer > 0 ? '#FDE047' : '#F59E0B'
               });
 
-              // Si hay un Boss activo, recoger hueso dispara un rayo láser de ARGOS al Boss
+              // Si hay un Boss activo, recoger hueso dispara un rayo láser (doble daño con Café x2)
               if (g.boss) {
-                g.laserTimer = 14;
-                g.boss.hp -= 1;
-                g.boss.hitFlash = 14;
+                const dmg = g.doubleTimer > 0 ? 2 : 1;
+                g.laserTimer = 16;
+                g.boss.hp -= dmg;
+                g.boss.hitFlash = 16;
+                if (dmg > 1 && g.boss.hp > 0) {
+                  g.popups.push({ x: g.boss.x - 30, y: g.boss.y + 12, life: 36, text: '⚡ CRÍTICO -2!', color: '#FDE047' });
+                }
                 if (g.boss.hp <= 0) {
-                  g.distance += 200;
+                  const reward = Math.round(240 * (g.boss.wave || 1) * preset.mult);
+                  g.distance += reward;
                   g.score = Math.floor(g.distance);
                   g.shield = true;
-                  g.nextBossScore = (g.nextBossScore || 400) + 450;
-                  g.popups.push({ x: g.boss.x - 40, y: g.boss.y, life: 65, text: '💥 BOSS +200!', color: '#34D399' });
+                  g.bossWave = (g.bossWave || 0) + 1;
+                  g.nextBossProgress = (g.runProgress || 0) + preset.bossInterval + g.bossWave * 35;
+                  g.obstacles = g.obstacles.filter((o) => o.kind !== 'boss_proj');
+                  g.spawnCooldown = 84;
+                  g.popups.push({ x: g.boss.x - 60, y: g.boss.y, life: 70, text: `💥 ¡JEFE DERROTADO +${reward}!`, color: '#34D399' });
                   g.boss = null;
                   playRetroSound(audioCtxRef, 'achievement', silenciado);
                 }
@@ -1098,73 +1965,145 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         ctx.fillRect(Math.round(p.x), groundY + p.yOff, p.w * 2, 2);
       });
 
-      // Bonificaciones doradas (huesitos / premios / escudos / energía)
+      const esFondoClaro = (esClaro && !invertidoNoche) || (!esClaro && invertidoNoche);
+      const charOutline = esFondoClaro ? '#0F172A' : '#F8FAFC';
+
+      // Bonificaciones / Power-Ups (aro verde esmeralda + etiqueta clara "¡ATRAPAR!")
       g.bonuses.forEach((bn) => {
+        const bx = Math.round(bn.x);
+        const by = Math.round(bn.y);
+        const pulso = 0.5 + 0.5 * Math.sin(tVis * 6 + bn.x * 0.05);
+
+        // Marco/halo verde esmeralda positivo que identifica claramente un Power-Up / Bono
+        ctx.save();
+        ctx.fillStyle = `rgba(16, 185, 129, ${0.18 + pulso * 0.14})`;
+        ctx.fillRect(bx - 5, by - 5, bn.w + 6, bn.h + 8);
+        ctx.strokeStyle = '#10B981';
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(bx - 4, by - 4, bn.w + 4, bn.h + 6);
+        ctx.restore();
+
+        let tag = '+PTS';
+        let tagColor = esFondoClaro ? '#047857' : '#34D399';
+
         if (bn.kind === 'shield') {
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
-          ctx.beginPath();
-          ctx.arc(Math.round(bn.x + 10), Math.round(bn.y + 8), 12, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#38BDF8';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.font = '13px sans-serif';
-          ctx.fillText('🛡️', Math.round(bn.x + 2), Math.round(bn.y + 13));
+          tag = '+ESCUDO';
+          tagColor = esFondoClaro ? '#0369A1' : '#38BDF8';
+          ctx.fillStyle = '#0284C7';
+          ctx.fillRect(bx + 2, by + 1, 14, 10);
+          ctx.fillRect(bx + 4, by + 11, 10, 3);
+          ctx.fillRect(bx + 7, by + 14, 4, 2);
+          ctx.fillStyle = '#38BDF8';
+          ctx.fillRect(bx + 4, by + 3, 10, 7);
+          ctx.fillStyle = '#E0F2FE';
+          ctx.fillRect(bx + 5, by + 4, 3, 4);
         } else if (bn.kind === 'coffee') {
-          ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
-          ctx.beginPath();
-          ctx.arc(Math.round(bn.x + 10), Math.round(bn.y + 8), 12, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#F59E0B';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.font = '13px sans-serif';
-          ctx.fillText('⚡', Math.round(bn.x + 3), Math.round(bn.y + 13));
+          tag = '+x2';
+          tagColor = esFondoClaro ? '#B45309' : '#FBBF24';
+          ctx.fillStyle = '#FACC15';
+          ctx.fillRect(bx + 8, by + 1, 5, 6);
+          ctx.fillRect(bx + 5, by + 6, 9, 4);
+          ctx.fillRect(bx + 7, by + 10, 4, 6);
+          ctx.fillStyle = '#FEF08A';
+          ctx.fillRect(bx + 7, by + 7, 5, 2);
         } else {
-          const pulso = 0.5 + 0.5 * Math.sin(tVis * 6 + bn.x * 0.05);
-          const brillo = ctx.createRadialGradient(bn.x + 8, bn.y + 5, 1, bn.x + 8, bn.y + 5, 18);
-          brillo.addColorStop(0, `rgba(251, 191, 36, ${0.35 + pulso * 0.3})`);
-          brillo.addColorStop(1, 'rgba(251, 191, 36, 0)');
-          ctx.fillStyle = brillo;
-          ctx.fillRect(bn.x - 12, bn.y - 14, 40, 38);
           ctx.fillStyle = '#F59E0B';
-          ctx.fillRect(Math.round(bn.x + 3), Math.round(bn.y + 3), 10, 4);
-          ctx.fillRect(Math.round(bn.x), Math.round(bn.y + 1), 4, 3);
-          ctx.fillRect(Math.round(bn.x), Math.round(bn.y + 6), 4, 3);
-          ctx.fillRect(Math.round(bn.x + 12), Math.round(bn.y + 1), 4, 3);
-          ctx.fillRect(Math.round(bn.x + 12), Math.round(bn.y + 6), 4, 3);
+          ctx.fillRect(bx + 3, by + 3, 10, 4);
+          ctx.fillRect(bx, by + 1, 4, 3);
+          ctx.fillRect(bx, by + 6, 4, 3);
+          ctx.fillRect(bx + 12, by + 1, 4, 3);
+          ctx.fillRect(bx + 12, by + 6, 4, 3);
+          ctx.fillStyle = '#FEF08A';
+          ctx.fillRect(bx + 4, by + 4, 8, 1);
         }
+
+        // Etiqueta flotante positiva arriba del Power-Up
+        ctx.save();
+        ctx.font = 'bold 9px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = tagColor;
+        ctx.fillText(tag, bx + Math.round(bn.w / 2) - 1, by - 7);
+        ctx.restore();
       });
 
-      // Obstáculos
+      // Obstáculos y proyectiles de Jefes (contorno rojo de peligro + marcador ⚠)
       g.obstacles.forEach((ob) => {
+        const ox = Math.round(ob.x);
+        const oy = Math.round(ob.y);
+        const dangerBorder = esFondoClaro ? '#DC2626' : '#FB7185';
+        const cactusFill = esFondoClaro ? '#1E293B' : '#E2E8F0';
+
         if (ob.kind === 'cactus') {
-          drawCactus(ctx, Math.round(ob.x), groundY, ob.variant, fg);
+          // Barra roja de advertencia en la base del suelo
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+          ctx.fillRect(ox - 3, groundY - 2, ob.w + 6, 4);
+          drawCactus(ctx, ox, groundY, ob.variant, cactusFill, dangerBorder);
+        } else if (ob.kind === 'boss_proj') {
+          // Estela punteada roja de proyectil hostil
+          ctx.save();
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(ox + ob.w, oy + ob.h / 2);
+          ctx.lineTo(ox + ob.w + 26, oy + ob.h / 2);
+          ctx.stroke();
+          ctx.restore();
+          drawBossProjectile(ctx, ob, tVis);
         } else {
+          // Estela de carril aéreo + Pterodáctilo con borde rojo de peligro
+          ctx.save();
+          ctx.strokeStyle = ob.oscillate ? 'rgba(245, 158, 11, 0.5)' : 'rgba(244, 63, 94, 0.42)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 4]);
+          ctx.beginPath();
+          ctx.moveTo(ox + ob.w, oy + 11);
+          ctx.lineTo(ox + ob.w + 28, oy + 11);
+          ctx.stroke();
+          ctx.restore();
           const spritePtero = Math.floor(ob.anim) % 2 === 0 ? SPRITE_PTERO_1 : SPRITE_PTERO_2;
-          drawPixelMap(ctx, spritePtero, ob.x, ob.y, 3, accent, bg);
+          const pteroBody = ob.oscillate ? '#F59E0B' : esFondoClaro ? '#881337' : '#FDA4AF';
+          drawPixelMap(ctx, spritePtero, ob.x, ob.y, 3, pteroBody, bg, dangerBorder);
+        }
+
+        // Indicador claro de peligro (⚠) sobre obstáculos que hay que esquivar
+        if (ox > 30 && ox < W - 16) {
+          ctx.save();
+          ctx.font = 'bold 10px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = dangerBorder;
+          const warnY = ob.kind === 'cactus' ? groundY - ob.h - 5 : oy - 5;
+          ctx.fillText('⚠', ox + Math.round(ob.w / 2), warnY);
+          ctx.restore();
         }
       });
 
-      // Personaje (Argos, Dino clásico o Perrito GAM)
+      // Personaje (Argos, Dino clásico o Perrito GAM) con alto contraste y anclaje al píxel
       const d = g.dino;
       const isDuck = d.ducking && !d.jumping;
-      // Sombra elíptica que se achica al saltar
+      const activeCostume = disfrazRef.current;
+      const activeHat = sombreroRef.current;
+      const anchor = getCharacterAnchors(personaje, d, groundY, isDuck);
+
+      // Sombra elíptica centrada debajo del personaje
       const altura = Math.min(1, Math.abs(d.y) / 90);
       ctx.fillStyle = `rgba(15, 23, 42, ${0.28 - altura * 0.16})`;
       ctx.beginPath();
-      ctx.ellipse(d.x + 24, groundY + 4, 24 * (1 - altura * 0.45), 4 * (1 - altura * 0.4), 0, 0, Math.PI * 2);
+      ctx.ellipse(anchor.bodyX, groundY + 4, 20 * (1 - altura * 0.45), 4 * (1 - altura * 0.4), 0, 0, Math.PI * 2);
       ctx.fill();
-      // Polvo al correr
+      // Polvo pixel-art al correr
       if (g.status === 'running' && !d.jumping) {
         for (let k = 0; k < 3; k++) {
           const fase = (tVis * 3 + k / 3) % 1;
-          ctx.fillStyle = `rgba(148, 163, 184, ${0.4 * (1 - fase)})`;
-          ctx.beginPath();
-          ctx.arc(d.x - 4 - fase * 22, groundY - 2 - fase * 8, 1.5 + fase * 2.5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = `rgba(148, 163, 184, ${0.42 * (1 - fase)})`;
+          const sz = fase < 0.5 ? 3 : 2;
+          ctx.fillRect(Math.round(d.x + 4 - fase * 20), Math.round(groundY - 4 - fase * 7), sz, sz);
         }
       }
+
+      // Capa trasera del disfraz / estela pegada a la espalda
+      drawCosmeticCostumeBack(ctx, activeCostume, anchor, g.distance, tVis);
+
       if (personaje === 'argos') {
         const spriteArgos = isDuck
           ? SPRITE_ARGOS_DUCK
@@ -1174,7 +2113,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
               ? SPRITE_ARGOS_RUN_1
               : SPRITE_ARGOS_RUN_2;
         const spriteH = spriteArgos.length * 3;
-        drawArgosSprite(ctx, spriteArgos, d.x, groundY - spriteH + d.y, 3);
+        drawArgosSprite(ctx, spriteArgos, d.x, groundY - spriteH + d.y, 3, charOutline);
       } else if (personaje === 'perrito') {
         const spriteDog = isDuck
           ? SPRITE_DOG_DUCK
@@ -1184,7 +2123,9 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
               ? SPRITE_DOG_RUN_1
               : SPRITE_DOG_RUN_2;
         const spriteH = spriteDog.length * 3;
-        drawPixelMap(ctx, spriteDog, d.x, groundY - spriteH + d.y, 3, accent, bg);
+        const dogColor = esFondoClaro ? '#D97706' : '#FBBF24';
+        const dogEye = esFondoClaro ? '#FFFFFF' : '#0F172A';
+        drawPixelMap(ctx, spriteDog, d.x, groundY - spriteH + d.y, 3, dogColor, dogEye, charOutline);
       } else {
         let spriteDino = SPRITE_DINO_IDLE;
         if (g.status === 'running') {
@@ -1195,62 +2136,22 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
           }
         }
         const spriteH = spriteDino.length * 3;
-        drawPixelMap(ctx, spriteDino, d.x, groundY - spriteH + d.y, 3, fg, bg);
+        const dinoColor = esFondoClaro ? '#059669' : '#10B981';
+        const dinoEye = esFondoClaro ? '#FFFFFF' : '#022C22';
+        drawPixelMap(ctx, spriteDino, d.x, groundY - spriteH + d.y, 3, dinoColor, dinoEye, charOutline);
       }
 
-      // Dibujar Disfraz / Capa detrás o alrededor de ARGOS (exclusivo con cuenta)
-      const activeCostume = disfrazRef.current;
-      const activeHat = sombreroRef.current;
-      const headTopY = groundY - (isDuck ? 28 : 42) + d.y;
-      if (activeCostume === 'super') {
-        ctx.save();
-        ctx.fillStyle = '#E11D48';
-        ctx.beginPath();
-        ctx.moveTo(d.x + 8, headTopY + 14);
-        ctx.lineTo(d.x - 14, headTopY + 24 + Math.sin(g.distance * 0.4) * 3);
-        ctx.lineTo(d.x - 10, headTopY + 34);
-        ctx.lineTo(d.x + 12, headTopY + 24);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      } else if (activeCostume === 'ninja') {
-        ctx.save();
-        ctx.strokeStyle = '#A855F7';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(d.x + 22, groundY - 20 + d.y, 23, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      } else if (activeCostume === 'dorado') {
-        ctx.save();
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
-        ctx.beginPath();
-        ctx.arc(d.x + 22, groundY - 20 + d.y, 24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
+      // Peto/accesorios frontales del disfraz + sombrero centrado y pegado al cráneo
+      drawCosmeticCostumeFront(ctx, activeCostume, anchor, tVis);
+      drawCosmeticHat(ctx, activeHat, anchor, tVis);
 
-      // Dibujar Sombrero equipado sobre la cabeza de ARGOS
-      if (activeHat && activeHat !== 'ninguno') {
-        const hatIcons = { corona: '👑', copa: '🎩', gorra: '🧢', mago: '🧙', lentes: '🕶️' };
-        const hatEmoji = hatIcons[activeHat];
-        if (hatEmoji) {
-          ctx.save();
-          ctx.font = activeHat === 'lentes' ? '14px sans-serif' : '18px sans-serif';
-          const hatY = activeHat === 'lentes' ? headTopY + 18 : headTopY + 4;
-          const hatX = activeHat === 'lentes' ? d.x + 16 : d.x + 12;
-          ctx.fillText(hatEmoji, Math.round(hatX), Math.round(hatY));
-          ctx.restore();
-        }
-      }
-
-      // Dibujar Escudo Burbuja y Aura Café x2 sobre ARGOS
+      // Dibujar Escudo Burbuja y Aura Café x2 centrados en el cuerpo real del personaje
       if (g.shield) {
         ctx.save();
         ctx.strokeStyle = '#38BDF8';
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(d.x + 22, groundY - 20 + d.y, 26, 0, Math.PI * 2);
+        ctx.arc(anchor.bodyX, anchor.bodyY, 22, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -1260,43 +2161,28 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         ctx.lineWidth = 2;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
-        ctx.arc(d.x + 22, groundY - 20 + d.y, 30, 0, Math.PI * 2);
+        ctx.arc(anchor.bodyX, anchor.bodyY, 26, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
 
-      // Dibujar Rayo Láser de ARGOS + Boss activo con barra de vida
+      // Dibujar Rayo Láser sobrecargado desde el frente del personaje + Jefe pixel-art
       if (g.boss) {
         const b = g.boss;
         if (g.laserTimer > 0) {
           ctx.save();
-          ctx.strokeStyle = '#22D3EE';
-          ctx.lineWidth = 4;
+          ctx.strokeStyle = g.doubleTimer > 0 ? '#FACC15' : '#22D3EE';
+          ctx.lineWidth = 6;
           ctx.beginPath();
-          ctx.moveTo(d.x + 36, groundY - 22 + d.y);
-          ctx.lineTo(b.x + 12, b.y + b.h / 2);
+          ctx.moveTo(anchor.headX + 10, anchor.eyesY + 3);
+          ctx.lineTo(b.x + 16, b.y + b.h / 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2;
           ctx.stroke();
           ctx.restore();
         }
-        ctx.save();
-        ctx.fillStyle = b.hitFlash > 0 ? '#FFFFFF' : b.kind === 'presa' ? '#DC2626' : '#475569';
-        ctx.fillRect(Math.round(b.x), Math.round(b.y), b.w, b.h);
-        ctx.fillStyle = '#FDE047';
-        ctx.font = 'bold 22px sans-serif';
-        ctx.fillText(b.kind === 'presa' ? '🚗' : '⛈️', Math.round(b.x + 18), Math.round(b.y + 32));
-        // Barra de vida del Boss en la parte superior central
-        const barW = 140;
-        const barX = W / 2 - barW / 2;
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.fillRect(barX, 12, barW, 10);
-        ctx.fillStyle = '#F43F5E';
-        ctx.fillRect(barX, 12, Math.max(0, (b.hp / b.maxHp) * barW), 10);
-        ctx.fillStyle = fg;
-        ctx.font = 'bold 10px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${b.name} (${b.hp}/${b.maxHp})`, W / 2, 34);
-        ctx.textAlign = 'left';
-        ctx.restore();
+        drawBossEntity(ctx, b, W, groundY, fg, tVis);
       }
 
       // Indicadores HUD de Power-Ups y Combo (esquina superior izquierda)
@@ -1400,40 +2286,36 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
       {/* Barra de controles superior */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="hidden">
-            <button
-              type="button"
-              onClick={() => setPersonaje('argos')}
-              className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
-                personaje === 'argos'
-                  ? 'bg-cyan-600 text-white shadow-xs'
-                  : 'opacity-75 hover:opacity-100'
-              }`}
-            >
-              ✨ Argos
-            </button>
-            <button
-              type="button"
-              onClick={() => setPersonaje('dino')}
-              className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
-                personaje === 'dino'
-                  ? 'bg-[#501228] text-white shadow-xs'
-                  : 'opacity-75 hover:opacity-100'
-              }`}
-            >
-              🦖 Dino Clásico
-            </button>
-            <button
-              type="button"
-              onClick={() => setPersonaje('perrito')}
-              className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
-                personaje === 'perrito'
-                  ? 'bg-[#501228] text-white shadow-xs'
-                  : 'opacity-75 hover:opacity-100'
-              }`}
-            >
-              🐕 Perrito GAM
-            </button>
+          <div className="inline-flex items-center gap-1 p-0.5 rounded-xl bg-black/5 dark:bg-white/5 border border-current/10">
+            {Object.values(DIFFICULTY_PRESETS).map((modo) => {
+              const activo = dificultad === modo.id;
+              return (
+                <button
+                  key={modo.id}
+                  type="button"
+                  title={modo.desc}
+                  onClick={() => {
+                    setDificultad(modo.id);
+                    dificultadRef.current = modo.id;
+                    try { localStorage.setItem('synodos_argos_difficulty', modo.id); } catch {}
+                    if (gameRef.current.status === 'running') {
+                      reiniciarPartida();
+                    }
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                    activo
+                      ? modo.id === 'pesadilla'
+                        ? 'bg-rose-600 text-white shadow-xs'
+                        : modo.id === 'veterano'
+                          ? 'bg-amber-600 text-white shadow-xs'
+                          : 'bg-[#501228] text-white shadow-xs'
+                      : 'opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  {modo.label} <span className="opacity-85 font-mono">{modo.badge}</span>
+                </button>
+              );
+            })}
           </div>
 
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25">
@@ -1509,6 +2391,23 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         />
       </div>
 
+      {/* Guía visual rápida: Peligro vs Power-Ups */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-current/10 text-[11px]">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-rose-600 dark:text-rose-400">
+            <span className="inline-block w-2.5 h-2.5 rounded-xs border-2 border-rose-500 bg-rose-500/25" />
+            <span>⚠ Borde Rojo = Peligro (¡Esquiva!)</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="inline-block w-2.5 h-2.5 rounded-xs border-2 border-emerald-500 bg-emerald-500/25" />
+            <span>Marco Verde (+PTS / +ESCUDO / +x2) = Power-Up (¡Atrapa!)</span>
+          </span>
+        </div>
+        <span className="text-[11px] font-mono opacity-75">
+          Puntos actuales: <strong>{String(puntajeUI).padStart(5, '0')}</strong>
+        </span>
+      </div>
+
       {/* Controles táctiles para móvil + guía rápida */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2 sm:hidden w-full">
@@ -1545,10 +2444,6 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
           <kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">↓</kbd> agacharse / caída rápida &bull;{' '}
           <kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">P</kbd> pausa
         </p>
-
-        <span className="text-[11px] font-mono opacity-75">
-          Puntos actuales: <strong>{String(puntajeUI).padStart(5, '0')}</strong>
-        </span>
       </div>
 
       {/* Armario de Sombreros y Disfraces (exclusivo con cuenta) */}
@@ -1574,17 +2469,35 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         )}
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] opacity-65 mr-1">Sombrero:</span>
+          <span className="text-[11px] opacity-65 mr-1">Corredor:</span>
           {[
-            { id: 'ninguno', label: 'Sin sombrero', free: true },
-            { id: 'corona', label: '👑 Corona' },
-            { id: 'copa', label: '🎩 Copa' },
-            { id: 'gorra', label: '🧢 Gorra' },
-            { id: 'mago', label: '🧙 Mago' },
-            { id: 'lentes', label: '🕶️ Lentes' },
-          ].map((item) => {
+            { id: 'argos', label: '✨ Argos IA' },
+            { id: 'perrito', label: '🐕 Perrito GAM' },
+            { id: 'dino', label: '🦖 Dino Retro' },
+          ].map((corredor) => {
+            const active = personaje === corredor.id;
+            return (
+              <button
+                key={corredor.id}
+                type="button"
+                onClick={() => setPersonaje(corredor.id)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                  active
+                    ? 'bg-cyan-700 text-white border-cyan-400/60'
+                    : 'border-current/15 hover:border-cyan-400/50'
+                }`}
+              >
+                {corredor.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] opacity-65 mr-1">Sombrero:</span>
+          {HAT_CATALOG.map((item) => {
             const locked = !item.free && !isLoggedIn;
-            const active = (isLoggedIn ? sombrero : 'ninguno') === item.id;
+            const active = sombreroRef.current === item.id;
             return (
               <button
                 key={item.id}
@@ -1612,15 +2525,10 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] opacity-65 mr-1">Disfraz:</span>
-          {[
-            { id: 'clasico', label: 'Clásico', free: true },
-            { id: 'super', label: '🦸 Capa Super' },
-            { id: 'ninja', label: '🥷 Aura Ninja' },
-            { id: 'dorado', label: '✨ Dorado' },
-          ].map((item) => {
+          <span className="text-[11px] opacity-65 mr-1">Disfraz & Estela:</span>
+          {COSTUME_CATALOG.map((item) => {
             const locked = !item.free && !isLoggedIn;
-            const active = (isLoggedIn ? disfraz : 'clasico') === item.id;
+            const active = disfrazRef.current === item.id;
             return (
               <button
                 key={item.id}
