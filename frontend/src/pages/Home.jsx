@@ -191,7 +191,7 @@ export function Home() {
             {
               img: '/imagenes/experiencia-terrazas.svg',
               badge: t('homeBento.terrazasBadge'),
-              badgeBg: 'from-[#501228] to-[#89284B]',
+              badgeStyle: { background: 'linear-gradient(90deg, #501228 0%, #89284B 100%)', color: '#FFFFFF' },
               titulo: t('homeBento.terrazasTitulo'),
               desc: t('homeBento.terrazasDesc'),
               to: '/explorar'
@@ -199,7 +199,7 @@ export function Home() {
             {
               img: '/imagenes/pasaporte-digital-art.svg',
               badge: t('homeBento.pasaporteBadge'),
-              badgeBg: 'from-[#55152D] to-[#B8325E]',
+              badgeStyle: { background: 'linear-gradient(90deg, #55152D 0%, #B8325E 100%)', color: '#FFFFFF' },
               titulo: t('homeBento.pasaporteTitulo'),
               desc: t('homeBento.pasaporteDesc'),
               to: isLoggedIn ? '/usuario?tab=mascota' : '/acceso'
@@ -207,7 +207,7 @@ export function Home() {
             {
               img: '/imagenes/comunidad-gam-vibe.svg',
               badge: t('homeBento.rutaBadge'),
-              badgeBg: 'from-[#111827] to-[#501228]',
+              badgeStyle: { background: 'linear-gradient(90deg, #1E1B4B 0%, #501228 100%)', color: '#FFFFFF' },
               titulo: t('homeBento.rutaTitulo'),
               desc: t('homeBento.rutaDesc'),
               to: '/mapa'
@@ -237,8 +237,8 @@ export function Home() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                   <span
-                    className={`synodos-badge-pulse absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r ${card.badgeBg} shadow-md`}
-                    style={{ color: '#FFFFFF' }}
+                    className="synodos-badge-pulse absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-md"
+                    style={card.badgeStyle}
                   >
                     {card.badge}
                   </span>
