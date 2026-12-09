@@ -208,15 +208,10 @@ export const authService = {
   },
 
   /**
-   * Renueva el token JWT usando el refresh_token almacenado.
+   * Renueva el token JWT usando la cookie HttpOnly de refresh.
    */
   async refreshSession() {
-    const refreshToken =
-      typeof localStorage !== 'undefined' ? localStorage.getItem(REFRESH_TOKEN_KEY) : null;
-    if (!refreshToken) {
-      throw new Error('No hay refresh_token disponible');
-    }
-    const data = await api.post('/auth/refresh', { refresh_token: refreshToken });
+    const data = await api.post('/auth/refresh', {});
     saveAuthTokens(data);
     return data;
   },
@@ -229,15 +224,11 @@ export const authService = {
   },
 
   /**
-   * Cierra sesión en el backend revocando el refresh_token y limpia el almacenamiento local.
+   * Cierra sesión en el backend revocando el refresh de cookie y limpia los tokens en memoria.
    */
   async logout() {
-    const refreshToken =
-      typeof localStorage !== 'undefined' ? localStorage.getItem(REFRESH_TOKEN_KEY) : null;
     try {
-      if (refreshToken || api.token) {
-        await api.post('/auth/logout', { refresh_token: refreshToken || null });
-      }
+      await api.post('/auth/logout', {});
     } finally {
       clearAuthTokens();
     }
@@ -257,8 +248,7 @@ export const authService = {
   getStoredTokens() {
     return {
       token: api.token,
-      refreshToken:
-        typeof localStorage !== 'undefined' ? localStorage.getItem(REFRESH_TOKEN_KEY) : null,
+      refreshToken: null,
       guestToken: api.guestToken
     };
   }

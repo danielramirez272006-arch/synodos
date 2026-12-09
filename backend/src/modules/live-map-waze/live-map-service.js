@@ -188,7 +188,7 @@ class LiveMapService {
   }
 
   getRecentReports() {
-    return this.communityReports;
+    return this.communityReports.map((report) => ({ ...report }));
   }
 }
 

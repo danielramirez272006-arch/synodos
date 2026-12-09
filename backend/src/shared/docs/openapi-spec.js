@@ -114,7 +114,7 @@ module.exports = {
           }
         },
         responses: {
-          "200": { description: "Sesión iniciada con token JWT y refresh_token" }
+          "200": { description: "Sesión iniciada. Devuelve el access token; el refresh token se establece en una cookie HttpOnly." }
         }
       }
     },
@@ -123,21 +123,20 @@ module.exports = {
         tags: ["Autenticación y Sesiones"],
         summary: "Rotación segura de Refresh Token y renovación de Access Token",
         requestBody: {
-          required: true,
+          required: false,
           content: {
             "application/json": {
               schema: {
                 type: "object",
-                required: ["refresh_token"],
                 properties: {
-                  refresh_token: { type: "string" }
+                  refresh_token: { type: "string", description: "Opcional para clientes que no usan la cookie HttpOnly." }
                 }
               }
             }
           }
         },
         responses: {
-          "200": { description: "Nuevos tokens emitidos y anterior revocado" }
+          "200": { description: "Nuevo access token y refresh token rotado en cookie HttpOnly; el anterior queda revocado." }
         }
       }
     },
@@ -426,8 +425,9 @@ module.exports = {
     "/incidents": {
       post: {
         tags: ["Auditoría y Administración"],
-        summary: "Enviar un reporte público de incidencia urbana",
-        description: "Acepta reportes anónimos o con sesión. Los reportes quedan pendientes y con gravedad media para revisión administrativa. Límite: 5 envíos por IP cada 10 minutos.",
+        summary: "Enviar un reporte de incidencia urbana (requiere cuenta y sesión)",
+        description: "Requiere una cuenta autenticada. Los reportes quedan pendientes, asociados a la cuenta y con gravedad media para revisión administrativa. Límite: 5 envíos por IP cada 10 minutos.",
+        security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
           content: {
@@ -449,6 +449,7 @@ module.exports = {
         responses: {
           "201": { description: "Reporte aceptado para revisión" },
           "400": { description: "Datos inválidos" },
+          "401": { description: "Se requiere una cuenta autenticada" },
           "429": { description: "Se alcanzó el límite de reportes" }
         }
       }
@@ -794,16 +795,16 @@ module.exports = {
     "/security/qr/generate": {
       post: {
         tags: ["Seguridad QR Criptográfico"],
-        summary: "Generar código QR firmado con HMAC-SHA256, expiración y payload personalizado",
+        summary: "Generar QR firmado. Requiere autenticación; TTL entre 60 segundos y 30 días; metadata hasta 2 KB.",
         responses: {
-          "201": { description: "Token firmado, URL de validación y preview SVG" }
+          "201": { description: "Token firmado y URL lista para codificar en un QR real desde el cliente." }
         }
       }
     },
     "/security/qr/redeem": {
       post: {
         tags: ["Seguridad QR Criptográfico"],
-        summary: "Canjear código QR con validación de un solo uso e idempotencia",
+        summary: "Canjear QR de un solo uso. Requiere autenticación; la identidad canjeadora se toma de la sesión.",
         responses: {
           "200": { description: "Comprobante de canje exitoso" }
         }
@@ -985,7 +986,7 @@ module.exports = {
           content: { "application/json": { schema: { type: "object", required: ["credential"], properties: { credential: { type: "string" } } } } }
         },
         responses: {
-          "200": { description: "Sesión creada (token, refresh_token, is_new_user, auth_provider, has_local_password)" },
+          "200": { description: "Sesión creada (token, is_new_user, auth_provider, has_local_password); el refresh token se entrega solo en cookie HttpOnly." },
           "401": { description: "Token de Google inválido, expirado o reutilizado" }
         }
       }

@@ -9,10 +9,12 @@ const CR_BOUNDS = {
 };
 
 function validateGpsCoords(req, res, next) {
-  const lat = parseFloat(req.body.lat ?? req.query.lat);
-  const lng = parseFloat(req.body.lng ?? req.query.lng);
+  const rawLat = req.body?.lat ?? req.query?.lat;
+  const rawLng = req.body?.lng ?? req.query?.lng;
+  const lat = typeof rawLat === 'string' && rawLat.trim() ? Number(rawLat) : rawLat;
+  const lng = typeof rawLng === 'string' && rawLng.trim() ? Number(rawLng) : rawLng;
 
-  if (isNaN(lat) || isNaN(lng)) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
     return badRequest(res, 'Coordenadas GPS requeridas (lat y lng deben ser números válidos)');
   }
 
