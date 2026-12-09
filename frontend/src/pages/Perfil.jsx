@@ -991,7 +991,7 @@ export function Perfil({ embebido = false }) {
                               d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
                             />
                           </svg>
-                          <span>Vinculado con Google</span>
+                          <span>{t('perfilSec.vinculadoGoogle')}</span>
                         </span>
                       )}
                       <span
@@ -1002,19 +1002,19 @@ export function Perfil({ embebido = false }) {
                         }`}
                       >
                         <KeyRound className="w-3 h-3" />
-                        <span>{tienePasswordLocal ? 'Contraseña configurada ✓' : 'Sin contraseña local'}</span>
+                        <span>{tienePasswordLocal ? t('perfilSec.passConfigurada') : t('perfilSec.sinPassLocal')}</span>
                       </span>
                     </div>
                     <h3 className="font-serif font-bold text-base text-[#111827] dark:text-white">
-                      {tienePasswordLocal ? 'Seguridad y Contraseña de Acceso' : 'Agregar Contraseña de Acceso'}
+                      {tienePasswordLocal ? t('perfilSec.tituloSeguridadPass') : t('perfilSec.tituloAgregarPass')}
                     </h3>
                   </div>
                 </div>
 
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {tienePasswordLocal
-                    ? 'Tu cuenta cuenta con contraseña activa para iniciar sesión con tu correo electrónico además de Google.'
-                    : 'Iniciaste sesión con Google, por lo que no has creado una contraseña aún. Si deseas entrar también con tu correo y contraseña, agrégala aquí en un solo paso.'}
+                    ? t('perfilSec.descPassActiva')
+                    : t('perfilSec.descSinPass')}
                 </p>
 
                 {mensajePasswordOk && (
@@ -1029,13 +1029,13 @@ export function Perfil({ embebido = false }) {
                     {tienePasswordLocal && (
                       <div>
                         <label className="text-slate-500 dark:text-slate-400 block mb-1 font-medium">
-                          Contraseña actual
+                          {t('perfilSec.passActual')}
                         </label>
                         <input
                           type="password"
                           value={passwordActual}
                           onChange={(e) => setPasswordActual(e.target.value)}
-                          placeholder="Ingresa tu contraseña actual"
+                          placeholder={t('perfilSec.phPassActual')}
                           className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#162032] text-slate-800 dark:text-white text-xs"
                         />
                       </div>
@@ -1043,14 +1043,14 @@ export function Perfil({ embebido = false }) {
 
                     <div>
                       <label className="text-slate-500 dark:text-slate-400 block mb-1 font-medium">
-                        {tienePasswordLocal ? 'Nueva contraseña' : 'Crear contraseña'}
+                        {tienePasswordLocal ? t('perfilSec.nuevaPass') : t('perfilSec.crearPass')}
                       </label>
                       <div className="relative">
                         <input
                           type={verNuevaPassword ? 'text' : 'password'}
                           value={nuevaPassword}
                           onChange={(e) => setNuevaPassword(e.target.value)}
-                          placeholder="Mínimo 8 caracteres, mayúscula, número y símbolo"
+                          placeholder={t('perfilSec.phNuevaPass')}
                           className="w-full pl-3 pr-9 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#162032] text-slate-800 dark:text-white text-xs"
                         />
                         <button
@@ -1100,13 +1100,13 @@ export function Perfil({ embebido = false }) {
 
                     <div>
                       <label className="text-slate-500 dark:text-slate-400 block mb-1 font-medium">
-                        Confirmar contraseña
+                        {t('perfilSec.confirmarPass')}
                       </label>
                       <input
                         type={verNuevaPassword ? 'text' : 'password'}
                         value={confirmarPassword}
                         onChange={(e) => setConfirmarPassword(e.target.value)}
-                        placeholder="Repite la contraseña"
+                        placeholder={t('perfilSec.phRepetirPass')}
                         className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#162032] text-slate-800 dark:text-white text-xs"
                       />
                     </div>
@@ -1128,10 +1128,10 @@ export function Perfil({ embebido = false }) {
                         onClick={handleGuardarPassword}
                       >
                         {guardandoPassword
-                          ? 'Guardando...'
+                          ? t('comun.guardando')
                           : tienePasswordLocal
-                          ? 'Actualizar contraseña'
-                          : 'Agregar contraseña'}
+                          ? t('perfilSec.actualizarPass')
+                          : t('perfilSec.agregarPass')}
                       </Button>
                       {tienePasswordLocal && mostrarFormPassword && (
                         <button
@@ -1145,7 +1145,7 @@ export function Perfil({ embebido = false }) {
                           }}
                           className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white"
                         >
-                          Cancelar
+                          {t('comun.cancelar')}
                         </button>
                       )}
                     </div>
@@ -1163,7 +1163,7 @@ export function Perfil({ embebido = false }) {
                         setMensajePasswordOk('');
                       }}
                     >
-                      Cambiar contraseña
+                      {t('perfilSec.cambiarPass')}
                     </Button>
                   </div>
                 )}
@@ -1172,12 +1172,12 @@ export function Perfil({ embebido = false }) {
               <Card className="p-6 border-rose-500/25 bg-rose-500/5 space-y-3 text-left">
                 <h3 className="font-serif font-bold text-sm text-rose-500 flex items-center gap-2">
                   <Trash2 className="w-4 h-4" />
-                  <span>Eliminar Cuenta y Datos (Ley N.º 8968)</span>
+                  <span>{t('perfilSec.eliminarTitulo')}</span>
                 </h3>
                 <p className="text-[11px] opacity-80 leading-relaxed">
                   {tienePasswordLocal
-                    ? 'Ejerce tu derecho de supresión: elimina tus mascotas, bóveda y sesiones de forma irreversible.'
-                    : `Ejerce tu derecho de supresión: como iniciaste con Google sin contraseña local, escribe tu correo (${perfilUsuario.correo}) para confirmar la baja.`}
+                    ? t('perfilSec.eliminarDescPass')
+                    : t('perfilSec.eliminarDescGoogle', { correo: perfilUsuario.correo })}
                 </p>
                 {mensajeBaja && (
                   <p className="text-[11px] text-rose-400 font-semibold">{mensajeBaja}</p>
@@ -1189,8 +1189,8 @@ export function Perfil({ embebido = false }) {
                     onChange={(e) => setClaveBaja(e.target.value)}
                     placeholder={
                       tienePasswordLocal
-                        ? 'Confirma tu contraseña'
-                        : `Escribe ${perfilUsuario.correo || 'tu correo'}`
+                        ? t('perfilSec.phConfirmarPass')
+                        : t('perfilSec.phEscribeCorreo', { correo: perfilUsuario.correo || '' })
                     }
                     aria-label={
                       tienePasswordLocal
@@ -1230,7 +1230,7 @@ export function Perfil({ embebido = false }) {
                       }
                     }}
                   >
-                    {eliminandoCuenta ? 'Procesando...' : 'Dar de baja'}
+                    {eliminandoCuenta ? t('perfil.btnProcesando') : t('perfilSec.darDeBaja')}
                   </Button>
                 </div>
               </Card>

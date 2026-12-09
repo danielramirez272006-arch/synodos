@@ -1780,5 +1780,30 @@
     "variarGesto": "Change expression",
     "quitarFoto": "Remove photo",
     "eligeAnimal": "Choose an animal or leave it automatic based on your name:"
+  },
+  "perfilSec": {
+    "vinculadoGoogle": "Linked with Google",
+    "passConfigurada": "Password configured ✓",
+    "sinPassLocal": "No local password",
+    "tituloSeguridadPass": "Security & Access Password",
+    "tituloAgregarPass": "Add Access Password",
+    "descPassActiva": "Your account has an active password to sign in with your email in addition to Google.",
+    "descSinPass": "You signed in with Google, so you have not created a password yet. If you also want to sign in with email and password, add one here in a single step.",
+    "passActual": "Current password",
+    "phPassActual": "Enter your current password",
+    "nuevaPass": "New password",
+    "crearPass": "Create password",
+    "phNuevaPass": "Minimum 8 characters, uppercase, number and symbol",
+    "confirmarPass": "Confirm password",
+    "phRepetirPass": "Repeat password",
+    "actualizarPass": "Update password",
+    "agregarPass": "Add password",
+    "cambiarPass": "Change password",
+    "eliminarTitulo": "Delete Account & Data (Law No. 8968)",
+    "eliminarDescPass": "Exercise your right to erasure: permanently delete your pets, vault, and sessions.",
+    "eliminarDescGoogle": "Exercise your right to erasure: since you signed in with Google without a local password, type your email ({correo}) to confirm deletion.",
+    "phConfirmarPass": "Confirm your password",
+    "phEscribeCorreo": "Type {correo}",
+    "darDeBaja": "Delete account"
   }
 }

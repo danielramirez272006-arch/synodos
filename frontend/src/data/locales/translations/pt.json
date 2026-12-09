@@ -1763,5 +1763,30 @@
     "variarGesto": "Mudar expressão",
     "quitarFoto": "Remover foto",
     "eligeAnimal": "Escolha um animal ou deixe automático pelas letras do seu nome:"
+  },
+  "perfilSec": {
+    "vinculadoGoogle": "Vinculado ao Google",
+    "passConfigurada": "Senha configurada ✓",
+    "sinPassLocal": "Sem senha local",
+    "tituloSeguridadPass": "Segurança e Senha de Acesso",
+    "tituloAgregarPass": "Adicionar Senha de Acesso",
+    "descPassActiva": "Sua conta possui senha ativa para entrar com seu e-mail além do Google.",
+    "descSinPass": "Você entrou com o Google, então ainda não criou uma senha. Se quiser entrar também com e-mail e senha, adicione aqui em um passo.",
+    "passActual": "Senha atual",
+    "phPassActual": "Digite sua senha atual",
+    "nuevaPass": "Nova senha",
+    "crearPass": "Criar senha",
+    "phNuevaPass": "Mínimo 8 caracteres, maiúscula, número e símbolo",
+    "confirmarPass": "Confirmar senha",
+    "phRepetirPass": "Repita a senha",
+    "actualizarPass": "Atualizar senha",
+    "agregarPass": "Adicionar senha",
+    "cambiarPass": "Alterar senha",
+    "eliminarTitulo": "Excluir Conta e Dados (Lei n.º 8968)",
+    "eliminarDescPass": "Exerça seu direito de exclusão: apague seus pets, cofre e sessões de forma irreversível.",
+    "eliminarDescGoogle": "Exerça seu direito de exclusão: como entrou com o Google sem senha local, digite seu e-mail ({correo}) para confirmar.",
+    "phConfirmarPass": "Confirme sua senha",
+    "phEscribeCorreo": "Digite {correo}",
+    "darDeBaja": "Excluir conta"
   }
 }

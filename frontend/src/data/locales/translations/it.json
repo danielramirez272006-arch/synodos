@@ -1763,5 +1763,30 @@
     "variarGesto": "Cambia espressione",
     "quitarFoto": "Rimuovi foto",
     "eligeAnimal": "Scegli un animale o lascialo automatico in base al tuo nome:"
+  },
+  "perfilSec": {
+    "vinculadoGoogle": "Collegato a Google",
+    "passConfigurada": "Password configurata ✓",
+    "sinPassLocal": "Senza password locale",
+    "tituloSeguridadPass": "Sicurezza e Password di Accesso",
+    "tituloAgregarPass": "Aggiungi Password di Accesso",
+    "descPassActiva": "Il tuo account ha una password attiva per accedere con la tua email oltre a Google.",
+    "descSinPass": "Hai effettuato l’accesso con Google e non hai ancora creato una password. Aggiungila qui in un solo passaggio.",
+    "passActual": "Password attuale",
+    "phPassActual": "Inserisci la password attuale",
+    "nuevaPass": "Nuova password",
+    "crearPass": "Crea password",
+    "phNuevaPass": "Minimo 8 caratteri, maiuscola, numero e simbolo",
+    "confirmarPass": "Conferma password",
+    "phRepetirPass": "Ripeti la password",
+    "actualizarPass": "Aggiorna password",
+    "agregarPass": "Aggiungi password",
+    "cambiarPass": "Cambia password",
+    "eliminarTitulo": "Elimina Account e Dati (Legge n. 8968)",
+    "eliminarDescPass": "Esercita il diritto alla cancellazione: elimina definitivamente animali, cassaforte e sessioni.",
+    "eliminarDescGoogle": "Esercita il diritto alla cancellazione: avendo effettuato l’accesso con Google senza password locale, scrivi la tua email ({correo}) per confermare.",
+    "phConfirmarPass": "Conferma la tua password",
+    "phEscribeCorreo": "Scrivi {correo}",
+    "darDeBaja": "Elimina account"
   }
 }

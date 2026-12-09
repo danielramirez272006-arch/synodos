@@ -1772,5 +1772,30 @@
     "variarGesto": "Changer d’expression",
     "quitarFoto": "Supprimer la photo",
     "eligeAnimal": "Choisissez un animal ou laissez-le automatique selon votre nom :"
+  },
+  "perfilSec": {
+    "vinculadoGoogle": "Lié à Google",
+    "passConfigurada": "Mot de passe configuré ✓",
+    "sinPassLocal": "Sans mot de passe local",
+    "tituloSeguridadPass": "Sécurité et Mot de Passe d’Accès",
+    "tituloAgregarPass": "Ajouter un Mot de Passe d’Accès",
+    "descPassActiva": "Votre compte dispose d’un mot de passe actif pour vous connecter par e-mail en plus de Google.",
+    "descSinPass": "Vous vous êtes connecté avec Google et n’avez pas encore créé de mot de passe. Si vous souhaitez aussi vous connecter par e-mail, ajoutez-le ici en une étape.",
+    "passActual": "Mot de passe actuel",
+    "phPassActual": "Saisissez votre mot de passe actuel",
+    "nuevaPass": "Nouveau mot de passe",
+    "crearPass": "Créer un mot de passe",
+    "phNuevaPass": "Minimum 8 caractères, majuscule, chiffre et symbole",
+    "confirmarPass": "Confirmer le mot de passe",
+    "phRepetirPass": "Répétez le mot de passe",
+    "actualizarPass": "Mettre à jour le mot de passe",
+    "agregarPass": "Ajouter le mot de passe",
+    "cambiarPass": "Changer le mot de passe",
+    "eliminarTitulo": "Supprimer le Compte et les Données (Loi n° 8968)",
+    "eliminarDescPass": "Exercez votre droit à l’effacement : supprimez définitivement vos animaux, votre coffre et vos sessions.",
+    "eliminarDescGoogle": "Exercez votre droit à l’effacement : comme vous vous êtes connecté avec Google sans mot de passe local, saisissez votre e-mail ({correo}) pour confirmer.",
+    "phConfirmarPass": "Confirmez votre mot de passe",
+    "phEscribeCorreo": "Saisissez {correo}",
+    "darDeBaja": "Supprimer le compte"
   }
 }

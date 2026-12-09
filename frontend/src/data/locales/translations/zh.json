@@ -1765,5 +1765,30 @@
     "variarGesto": "切换表情",
     "quitarFoto": "移除照片",
     "eligeAnimal": "选择一种动物，或按名字字母自动生成："
+  },
+  "perfilSec": {
+    "vinculadoGoogle": "已绑定 Google",
+    "passConfigurada": "已设置密码 ✓",
+    "sinPassLocal": "无本地密码",
+    "tituloSeguridadPass": "安全与登录密码",
+    "tituloAgregarPass": "添加登录密码",
+    "descPassActiva": "除 Google 外，您的账户已启用邮箱和密码登录。",
+    "descSinPass": "您使用 Google 登录，尚未创建本地密码。如需同时使用邮箱和密码登录，可在此一步添加。",
+    "passActual": "当前密码",
+    "phPassActual": "输入当前密码",
+    "nuevaPass": "新密码",
+    "crearPass": "创建密码",
+    "phNuevaPass": "至少 8 位，含大写字母、数字和符号",
+    "confirmarPass": "确认密码",
+    "phRepetirPass": "再次输入密码",
+    "actualizarPass": "更新密码",
+    "agregarPass": "添加密码",
+    "cambiarPass": "修改密码",
+    "eliminarTitulo": "删除账户与数据（第 8968 号法）",
+    "eliminarDescPass": "行使删除权：永久删除您的宠物、档案库及会话记录。",
+    "eliminarDescGoogle": "行使删除权：由于您通过 Google 登录且无本地密码，请输入您的邮箱（{correo}）以确认注销。",
+    "phConfirmarPass": "确认您的密码",
+    "phEscribeCorreo": "输入 {correo}",
+    "darDeBaja": "注销账户"
   }
 }

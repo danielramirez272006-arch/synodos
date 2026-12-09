@@ -1763,5 +1763,30 @@
     "variarGesto": "表情を変える",
     "quitarFoto": "写真を削除",
     "eligeAnimal": "動物を選ぶか、名前に応じた自動設定にしてください："
+  },
+  "perfilSec": {
+    "vinculadoGoogle": "Google連携済み",
+    "passConfigurada": "パスワード設定済み ✓",
+    "sinPassLocal": "ローカルパスワードなし",
+    "tituloSeguridadPass": "セキュリティとアクセスパスワード",
+    "tituloAgregarPass": "アクセスパスワードを追加",
+    "descPassActiva": "Googleに加えてメールアドレスでもログインできるパスワードが設定されています。",
+    "descSinPass": "Googleでログインしているため、まだパスワードが設定されていません。メールとパスワードでもログインしたい場合はこちらから設定できます。",
+    "passActual": "現在のパスワード",
+    "phPassActual": "現在のパスワードを入力",
+    "nuevaPass": "新しいパスワード",
+    "crearPass": "パスワードを作成",
+    "phNuevaPass": "8文字以上、大文字・数字・記号を含む",
+    "confirmarPass": "パスワードを確認",
+    "phRepetirPass": "パスワードを再入力",
+    "actualizarPass": "パスワードを更新",
+    "agregarPass": "パスワードを追加",
+    "cambiarPass": "パスワードを変更",
+    "eliminarTitulo": "アカウントとデータの削除（法律第8968号）",
+    "eliminarDescPass": "削除権を行使し、ペット情報・保管庫・セッションを完全に削除します。",
+    "eliminarDescGoogle": "削除権の行使：Googleログインのため、確認としてメールアドレス（{correo}）を入力してください。",
+    "phConfirmarPass": "パスワードを確認",
+    "phEscribeCorreo": "{correo} を入力",
+    "darDeBaja": "退会する"
   }
 }

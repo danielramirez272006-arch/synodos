@@ -1763,5 +1763,30 @@
     "variarGesto": "표정 바꾸기",
     "quitarFoto": "사진 삭제",
     "eligeAnimal": "동물을 선택하거나 이름에 따라 자동으로 설정하세요:"
+  },
+  "perfilSec": {
+    "vinculadoGoogle": "Google 연동됨",
+    "passConfigurada": "비밀번호 설정됨 ✓",
+    "sinPassLocal": "로컬 비밀번호 없음",
+    "tituloSeguridadPass": "보안 및 접속 비밀번호",
+    "tituloAgregarPass": "접속 비밀번호 추가",
+    "descPassActiva": "Google 외에 이메일로도 로그인할 수 있는 비밀번호가 활성화되어 있습니다.",
+    "descSinPass": "Google로 로그인하여 아직 비밀번호가 없습니다. 이메일과 비밀번호로도 로그인하려면 여기서 추가하세요.",
+    "passActual": "현재 비밀번호",
+    "phPassActual": "현재 비밀번호 입력",
+    "nuevaPass": "새 비밀번호",
+    "crearPass": "비밀번호 만들기",
+    "phNuevaPass": "8자 이상, 대문자, 숫자, 기호 포함",
+    "confirmarPass": "비밀번호 확인",
+    "phRepetirPass": "비밀번호 다시 입력",
+    "actualizarPass": "비밀번호 업데이트",
+    "agregarPass": "비밀번호 추가",
+    "cambiarPass": "비밀번호 변경",
+    "eliminarTitulo": "계정 및 데이터 삭제 (법률 제8968호)",
+    "eliminarDescPass": "삭제권을 행사하여 반려동물, 보관함 및 세션을 영구 삭제합니다.",
+    "eliminarDescGoogle": "삭제권 행사: 로컬 비밀번호 없이 Google로 로그인했으므로 확인을 위해 이메일({correo})을 입력하세요.",
+    "phConfirmarPass": "비밀번호 확인",
+    "phEscribeCorreo": "{correo} 입력",
+    "darDeBaja": "계정 삭제"
   }
 }

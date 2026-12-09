@@ -1780,5 +1780,30 @@
     "variarGesto": "Variar gesto",
     "quitarFoto": "Quitar foto",
     "eligeAnimal": "Elige un animal o déjalo automático según las letras de tu nombre:"
+  },
+  "perfilSec": {
+    "vinculadoGoogle": "Vinculado con Google",
+    "passConfigurada": "Contraseña configurada ✓",
+    "sinPassLocal": "Sin contraseña local",
+    "tituloSeguridadPass": "Seguridad y Contraseña de Acceso",
+    "tituloAgregarPass": "Agregar Contraseña de Acceso",
+    "descPassActiva": "Tu cuenta cuenta con contraseña activa para iniciar sesión con tu correo electrónico además de Google.",
+    "descSinPass": "Iniciaste sesión con Google, por lo que no has creado una contraseña aún. Si deseas entrar también con tu correo y contraseña, agrégala aquí en un solo paso.",
+    "passActual": "Contraseña actual",
+    "phPassActual": "Ingresa tu contraseña actual",
+    "nuevaPass": "Nueva contraseña",
+    "crearPass": "Crear contraseña",
+    "phNuevaPass": "Mínimo 8 caracteres, mayúscula, número y símbolo",
+    "confirmarPass": "Confirmar contraseña",
+    "phRepetirPass": "Repite la contraseña",
+    "actualizarPass": "Actualizar contraseña",
+    "agregarPass": "Agregar contraseña",
+    "cambiarPass": "Cambiar contraseña",
+    "eliminarTitulo": "Eliminar Cuenta y Datos (Ley N.º 8968)",
+    "eliminarDescPass": "Ejerce tu derecho de supresión: elimina tus mascotas, bóveda y sesiones de forma irreversible.",
+    "eliminarDescGoogle": "Ejerce tu derecho de supresión: como iniciaste con Google sin contraseña local, escribe tu correo ({correo}) para confirmar la baja.",
+    "phConfirmarPass": "Confirma tu contraseña",
+    "phEscribeCorreo": "Escribe {correo}",
+    "darDeBaja": "Dar de baja"
   }
 }

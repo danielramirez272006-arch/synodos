@@ -1763,5 +1763,30 @@
     "variarGesto": "Ausdruck ändern",
     "quitarFoto": "Foto entfernen",
     "eligeAnimal": "Wähle ein Tier oder lasse es automatisch nach deinem Namen:"
+  },
+  "perfilSec": {
+    "vinculadoGoogle": "Mit Google verknüpft",
+    "passConfigurada": "Passwort eingerichtet ✓",
+    "sinPassLocal": "Kein lokales Passwort",
+    "tituloSeguridadPass": "Sicherheit & Zugangspasswort",
+    "tituloAgregarPass": "Zugangspasswort hinzufügen",
+    "descPassActiva": "Dein Konto hat ein aktives Passwort für die Anmeldung per E-Mail zusätzlich zu Google.",
+    "descSinPass": "Du hast dich mit Google angemeldet und noch kein Passwort erstellt. Füge hier in einem Schritt eines hinzu.",
+    "passActual": "Aktuelles Passwort",
+    "phPassActual": "Aktuelles Passwort eingeben",
+    "nuevaPass": "Neues Passwort",
+    "crearPass": "Passwort erstellen",
+    "phNuevaPass": "Mind. 8 Zeichen, Großbuchstabe, Zahl und Symbol",
+    "confirmarPass": "Passwort bestätigen",
+    "phRepetirPass": "Passwort wiederholen",
+    "actualizarPass": "Passwort aktualisieren",
+    "agregarPass": "Passwort hinzufügen",
+    "cambiarPass": "Passwort ändern",
+    "eliminarTitulo": "Konto & Daten löschen (Gesetz Nr. 8968)",
+    "eliminarDescPass": "Übe dein Recht auf Löschung aus: lösche deine Haustiere, deinen Tresor und Sitzungen dauerhaft.",
+    "eliminarDescGoogle": "Übe dein Recht auf Löschung aus: da du dich mit Google ohne lokales Passwort angemeldet hast, gib deine E-Mail ({correo}) zur Bestätigung ein.",
+    "phConfirmarPass": "Passwort bestätigen",
+    "phEscribeCorreo": "{correo} eingeben",
+    "darDeBaja": "Konto löschen"
   }
 }
