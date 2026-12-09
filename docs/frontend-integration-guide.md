@@ -14,7 +14,7 @@ VITE_API_BASE_URL=http://localhost:4000/api
 
 # Configuración Pública de Supabase (100% segura para el navegador)
 VITE_SUPABASE_URL=https://hnnnreowlbtqqjhpmdvd.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhubm5yZW93bGJ0cXFqaHBtZHZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3NzU5MjQsImV4cCI6MjEwODM1MTkyNH0.RLI4wnTsdxGh_6A7lf9qzuOmFmLQl43xIypkhZ3bYsA
+VITE_SUPABASE_ANON_KEY=tu_supabase_anon_key_aqui
 ```
 
 > **IMPORTANTE DE SEGURIDAD**:  
