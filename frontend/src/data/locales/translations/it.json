@@ -77,7 +77,13 @@
     "guiaLecturaDesc": "Barra orizzontale che segue il cursore per concentrarsi su ogni riga.",
     "filtroColorTitulo": "Filtro colore / Daltonismo",
     "colorNormal": "Normale",
-    "colorGrises": "Scala di grigi"
+    "colorGrises": "Scala di grigi",
+    "perfilesTitulo": "Profili rapidi (1 clic)",
+    "perfilVision": "👁️ Ipovisione",
+    "perfilDislexia": "📖 Dislessia / ADHD",
+    "perfilCalma": "🧘 Bassa stimolazione",
+    "cursorGrande": "Cursore grande",
+    "cursorGrandeDesc": "Puntatore ingrandito ad alto contrasto per individuarlo subito."
   },
   "home": {
     "badge": "Scoperta Intelligente GAM • Persone e Pet",

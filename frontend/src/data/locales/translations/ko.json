@@ -77,7 +77,13 @@
     "guiaLecturaDesc": "커서를 따라가는 가로 막대로 각 줄에 집중하도록 돕습니다.",
     "filtroColorTitulo": "색상 필터 / 색각 보조",
     "colorNormal": "기본",
-    "colorGrises": "흑백 모드"
+    "colorGrises": "흑백 모드",
+    "perfilesTitulo": "빠른 프로필 (원클릭)",
+    "perfilVision": "👁️ 저시력 모드",
+    "perfilDislexia": "📖 난독증 / ADHD",
+    "perfilCalma": "🧘 저자극 모드",
+    "cursorGrande": "큰 커서",
+    "cursorGrandeDesc": "쉽게 찾을 수 있는 고대비 확대 포인터."
   },
   "home": {
     "badge": "스마트 GAM 탐색 • 사람과 반려동물",

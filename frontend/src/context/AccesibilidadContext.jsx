@@ -11,6 +11,7 @@ const PREFS_DEFECTO = {
   reducirMovimiento: false,
   resaltarEnlaces: false,
   guiaLectura: false,
+  cursorGrande: false,
   filtroColor: 'normal' // 'normal' | 'protanopia' | 'deuteranopia' | 'tritanopia' | 'grayscale'
 };
 
@@ -66,6 +67,7 @@ export function AccesibilidadProvider({ children }) {
     raiz.dataset.a11yMotion = prefs.reducirMovimiento ? 'reduced' : 'normal';
     raiz.dataset.a11yLinks = prefs.resaltarEnlaces ? 'true' : 'false';
     raiz.dataset.a11yRuler = prefs.guiaLectura ? 'true' : 'false';
+    raiz.dataset.a11yCursor = prefs.cursorGrande ? 'large' : 'normal';
     raiz.dataset.a11yColor = prefs.filtroColor || 'normal';
 
     try {
@@ -157,6 +159,7 @@ export function AccesibilidadProvider({ children }) {
       prefs.reducirMovimiento ||
       prefs.resaltarEnlaces ||
       prefs.guiaLectura ||
+      prefs.cursorGrande ||
       (prefs.filtroColor && prefs.filtroColor !== 'normal'),
     [prefs]
   );
@@ -176,7 +179,13 @@ export function AccesibilidadProvider({ children }) {
         actualizarPref('resaltarEnlaces', !prefs.resaltarEnlaces, aviso),
       toggleGuiaLectura: (aviso) =>
         actualizarPref('guiaLectura', !prefs.guiaLectura, aviso),
+      toggleCursorGrande: (aviso) =>
+        actualizarPref('cursorGrande', !prefs.cursorGrande, aviso),
       setFiltroColor: (filtro, aviso) => actualizarPref('filtroColor', filtro, aviso),
+      aplicarPerfil: (perfilPrefs, aviso) => {
+        setPrefs((prev) => ({ ...prev, ...perfilPrefs }));
+        if (aviso) anunciar(aviso, 'polite');
+      },
       anunciar,
       alternarLecturaVoz,
       detenerLecturaVoz,

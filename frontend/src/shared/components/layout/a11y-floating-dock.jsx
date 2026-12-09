@@ -14,7 +14,9 @@ import {
   RotateCcw,
   Globe,
   AlignJustify,
-  Palette
+  Palette,
+  MousePointer2,
+  Sliders
 } from 'lucide-react';
 import { useAccesibilidad } from '../../../context/AccesibilidadContext';
 import { useIdioma } from '../../../context/IdiomaContext';
@@ -45,7 +47,9 @@ export function A11yFloatingDock() {
     toggleReducirMovimiento,
     toggleResaltarEnlaces,
     toggleGuiaLectura,
+    toggleCursorGrande,
     setFiltroColor,
+    aplicarPerfil,
     anunciar,
     alternarLecturaVoz,
     restablecer
@@ -182,6 +186,32 @@ export function A11yFloatingDock() {
       titulo: t('a11y.guiaLectura'),
       desc: t('a11y.guiaLecturaDesc'),
       icon: AlignJustify
+    },
+    {
+      id: 'cursorGrande',
+      activo: prefs.cursorGrande,
+      onToggle: () => toggleCursorGrande(t('a11y.cursorGrande')),
+      titulo: t('a11y.cursorGrande'),
+      desc: t('a11y.cursorGrandeDesc'),
+      icon: MousePointer2
+    }
+  ];
+
+  const perfilesRapidos = [
+    {
+      id: 'vision',
+      label: t('a11y.perfilVision'),
+      prefs: { escalaTexto: 'grande', altoContraste: true, resaltarEnlaces: true, cursorGrande: true }
+    },
+    {
+      id: 'dislexia',
+      label: t('a11y.perfilDislexia'),
+      prefs: { lecturaFacil: true, guiaLectura: true, reducirMovimiento: true }
+    },
+    {
+      id: 'calma',
+      label: t('a11y.perfilCalma'),
+      prefs: { reducirMovimiento: true, filtroColor: 'grayscale' }
     }
   ];
 
@@ -216,12 +246,15 @@ export function A11yFloatingDock() {
         </defs>
       </svg>
 
-      {/* Guía de Lectura (Reading Ruler) */}
+      {/* Guía de Lectura (Reading Ruler con máscara Spotlight sutil) */}
       {prefs.guiaLectura && (
         <div
           aria-hidden="true"
-          className="fixed inset-x-0 pointer-events-none z-[9990] h-10 border-y-2 border-[#F27B91]/70 bg-[#F27B91]/10 transition-[top] duration-75"
-          style={{ top: Math.max(0, rulerY - 20) }}
+          className="fixed inset-x-0 pointer-events-none z-[9990] h-11 border-y-2 border-[#F27B91]/80 bg-transparent transition-[top] duration-75"
+          style={{
+            top: Math.max(0, rulerY - 22),
+            boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.16)'
+          }}
         />
       )}
 
@@ -304,6 +337,26 @@ export function A11yFloatingDock() {
                 <X className="w-5 h-5" aria-hidden="true" style={esClaro ? { color: '#111827', stroke: '#111827', opacity: 1 } : undefined} />
               </button>
             </div>
+
+            {/* 0. Perfiles Rápidos de 1 Clic */}
+            <section className="space-y-2.5" aria-labelledby="a11y-presets-heading">
+              <h3 id="a11y-presets-heading" className="synodos-a11y-section-heading text-xs font-bold uppercase tracking-wider flex items-center gap-2" style={esClaro ? { color: '#111827', opacity: 1, WebkitTextFillColor: '#111827' } : undefined}>
+                <Sliders className="w-4 h-4 text-[#F27B91]" aria-hidden="true" />
+                <span>{t('a11y.perfilesTitulo')}</span>
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {perfilesRapidos.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => aplicarPerfil(p.prefs, `${t('a11y.perfilesTitulo')}: ${p.label}`)}
+                    className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer text-left hover:border-[#F27B91]/60 ${tarjetaItem}`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </section>
 
             {/* 1. Selector de Idioma (6 idiomas principales) */}
             <section className="space-y-2.5" aria-labelledby="a11y-lang-heading">

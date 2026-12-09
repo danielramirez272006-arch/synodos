@@ -77,7 +77,13 @@
     "guiaLecturaDesc": "Barre horizontale qui suit le curseur pour rester sur chaque ligne.",
     "filtroColorTitulo": "Filtre de couleur / Daltonisme",
     "colorNormal": "Normal",
-    "colorGrises": "Niveaux de gris"
+    "colorGrises": "Niveaux de gris",
+    "perfilesTitulo": "Profils rapides (1 clic)",
+    "perfilVision": "👁️ Basse vision",
+    "perfilDislexia": "📖 Dyslexie / TDAH",
+    "perfilCalma": "🧘 Faible stimulation",
+    "cursorGrande": "Grand curseur",
+    "cursorGrandeDesc": "Pointeur agrandi à fort contraste pour mieux le repérer."
   },
   "home": {
     "badge": "Découverte Intelligente GAM • Humains & Animaux",

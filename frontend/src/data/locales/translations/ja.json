@@ -77,7 +77,13 @@
     "guiaLecturaDesc": "カーソルに追従する水平バーで行に集中しやすくします。",
     "filtroColorTitulo": "カラーフィルター / 色覚サポート",
     "colorNormal": "標準",
-    "colorGrises": "グレースケール"
+    "colorGrises": "グレースケール",
+    "perfilesTitulo": "クイックプロファイル（1クリック）",
+    "perfilVision": "👁️ ロービジョン",
+    "perfilDislexia": "📖 ディスレクシア / ADHD",
+    "perfilCalma": "🧘 低刺激モード",
+    "cursorGrande": "大きなカーソル",
+    "cursorGrandeDesc": "見つけやすい高コントラストの拡大ポインター。"
   },
   "home": {
     "badge": "GAM スマート検索 • 人とペットに優しく",

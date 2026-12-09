@@ -77,7 +77,13 @@
     "guiaLecturaDesc": "Horizontal guide bar following the cursor to focus on each line.",
     "filtroColorTitulo": "Color filter / Color blindness",
     "colorNormal": "Normal",
-    "colorGrises": "Grayscale"
+    "colorGrises": "Grayscale",
+    "perfilesTitulo": "Quick profiles (1 click)",
+    "perfilVision": "👁️ Low vision",
+    "perfilDislexia": "📖 Dyslexia / ADHD",
+    "perfilCalma": "🧘 Low stimulation",
+    "cursorGrande": "Large cursor",
+    "cursorGrandeDesc": "High-contrast enlarged pointer for easier visibility."
   },
   "home": {
     "badge": "Smart GAM Discovery • People & Pets",

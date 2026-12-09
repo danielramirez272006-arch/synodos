@@ -77,7 +77,13 @@
     "guiaLecturaDesc": "Horizontale Führungslinie, die dem Cursor für jede Zeile folgt.",
     "filtroColorTitulo": "Farbfilter / Farbenblindheit",
     "colorNormal": "Normal",
-    "colorGrises": "Graustufen"
+    "colorGrises": "Graustufen",
+    "perfilesTitulo": "Schnellprofile (1 Klick)",
+    "perfilVision": "👁️ Sehschwäche",
+    "perfilDislexia": "📖 Legasthenie / ADHS",
+    "perfilCalma": "🧘 Reizarm",
+    "cursorGrande": "Großer Cursor",
+    "cursorGrandeDesc": "Vergrößerter kontrastreicher Mauszeiger zur besseren Sichtbarkeit."
   },
   "home": {
     "badge": "Intelligente GAM-Suche • Menschen & Tiere",

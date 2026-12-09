@@ -77,7 +77,13 @@
     "guiaLecturaDesc": "Barra horizontal que segue o cursor para focar cada linha.",
     "filtroColorTitulo": "Filtro de cor / Daltonismo",
     "colorNormal": "Normal",
-    "colorGrises": "Escala de cinza"
+    "colorGrises": "Escala de cinza",
+    "perfilesTitulo": "Perfis rápidos (1 clique)",
+    "perfilVision": "👁️ Baixa visão",
+    "perfilDislexia": "📖 Dislexia / TDAH",
+    "perfilCalma": "🧘 Baixa estimulação",
+    "cursorGrande": "Cursor ampliado",
+    "cursorGrandeDesc": "Ponteiro grande de alto contraste para facilitar a visualização."
   },
   "home": {
     "badge": "Descoberta Inteligente GAM • Pessoas & Pets",

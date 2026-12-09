@@ -77,7 +77,13 @@
     "guiaLecturaDesc": "跟随光标的水平引导条，帮助聚焦每一行文字。",
     "filtroColorTitulo": "色彩滤镜 / 色盲辅助",
     "colorNormal": "正常",
-    "colorGrises": "灰度模式"
+    "colorGrises": "灰度模式",
+    "perfilesTitulo": "快捷配置（一键启用）",
+    "perfilVision": "👁️ 低视力辅助",
+    "perfilDislexia": "📖 阅读障碍 / ADHD",
+    "perfilCalma": "🧘 低刺激模式",
+    "cursorGrande": "放大光标",
+    "cursorGrandeDesc": "高对比度大号指针，更易定位。"
   },
   "home": {
     "badge": "GAM 智能发现 • 人与宠物友好",

@@ -8,3 +8,9 @@ html[data-a11y-color="protanopia"] #root { filter: url(#synodos-protanopia); }
 html[data-a11y-color="deuteranopia"] #root { filter: url(#synodos-deuteranopia); }
 html[data-a11y-color="tritanopia"] #root { filter: url(#synodos-tritanopia); }
 html[data-a11y-color="grayscale"] #root { filter: grayscale(1); }
+
+/* Cursor ampliado de alto contraste para baja visión / motricidad */
+html[data-a11y-cursor="large"],
+html[data-a11y-cursor="large"] * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M4 3 L4 29 L11 22 L17 33 L21 31 L15 20 L25 20 Z' fill='%23501228' stroke='%23FFFFFF' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3, auto !important;
+}
