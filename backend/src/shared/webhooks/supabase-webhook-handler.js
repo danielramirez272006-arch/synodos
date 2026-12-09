@@ -39,9 +39,9 @@ class SupabaseWebhookHandler {
       const webhookSecret = (process.env.SUPABASE_WEBHOOK_SECRET || process.env.WEBHOOK_SECRET || '').trim();
       const signature = (req.headers['x-supabase-webhook-signature'] || req.headers['x-webhook-secret'] || '').trim();
 
-      // En producción el secreto es obligatorio para impedir inyecciones de eventos anónimas
-      if (env.isProd && !webhookSecret) {
-        return res.status(503).json(formatError('WEBHOOK_NOT_CONFIGURED', 'Webhook de Supabase no configurado en producción'));
+      // Fail-closed fuera de pruebas automatizadas: sin secreto configurado se rechaza la petición
+      if (!env.isTest && !webhookSecret) {
+        return res.status(503).json(formatError('WEBHOOK_NOT_CONFIGURED', 'Webhook de Supabase no configurado: secreto requerido'));
       }
 
       if (webhookSecret && !timingSafeMatch(signature, webhookSecret)) {

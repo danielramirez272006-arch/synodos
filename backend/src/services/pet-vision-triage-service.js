@@ -566,14 +566,13 @@ class PetVisionTriageService {
       /\b(?:animales?|mascotas?|perr(?:o|a|os|as)|caninos?|gat(?:o|a|os|as)|felinos?|aves?|pajaros?|conejos?|roedores?|hamsters?|tortugas?|reptiles?|peces?|caballos?|vacas?|ovejas?|gallinas?|dogs?|cats?|birds?|rabbits?|fish|horses?)\b/i;
     const hasDeclaredAnimal = Boolean(petContext?.especie || petContext?.species || petContext?.raza || petContext?.breed);
 
-    // Modo inclusivo: solo rechazar cuando la IA confirma explícitamente que NO hay animal
-    // Y además describe claramente un objeto/persona/dibujo sin ningún indicio de animal.
+    // Si no hay evidencia positiva de animal y la IA indicó explícitamente false o que no detecta animal, rechazar.
     if (positiveAnimalEvidence) return null;
+    if (explicitFalse || summaryDeniesAnimal) {
+      return nonPetReason || visualSummary || 'No se detectó ningún animal real en la fotografía.';
+    }
     if (animalMention.test(normalizedReason) && !clearlyNotAnimal.test(normalizedTextToInspect)) return null;
     if (hasDeclaredAnimal && !clearlyNotAnimal.test(normalizedTextToInspect)) return null;
-    if (explicitFalse && clearlyNotAnimal.test(normalizedTextToInspect)) {
-      return nonPetReason || visualSummary || 'No se observa un animal en la fotografía.';
-    }
     return null;
   }
 
