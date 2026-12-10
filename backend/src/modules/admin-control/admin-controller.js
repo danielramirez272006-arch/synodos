@@ -14,18 +14,8 @@ class AdminController {
   async listPlaces(req, res, next) {
     try {
       const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 200, 1), 500);
-      const rows = await query(
-        'SELECT id, name, category, address, district, canton, attributes_metadata FROM places ORDER BY name ASC LIMIT ?',
-        [limit]
-      );
-      const places = (rows || []).map((place) => {
-        let attributes = place.attributes_metadata || {};
-        if (typeof attributes === 'string') {
-          try { attributes = JSON.parse(attributes); } catch { attributes = {}; }
-        }
-        return { ...place, attributes_metadata: attributes };
-      });
-      return success(res, places);
+      const places = await placesRepository.findAll({ limit });
+      return success(res, Array.isArray(places) ? places : []);
     } catch (err) {
       next(err);
     }
