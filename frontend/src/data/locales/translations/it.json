@@ -664,7 +664,7 @@
     "tema5": "Soffocamento e manovra di Heimlich",
     "msgPedirTema": "Dimmi prima quale argomento cerchi, poi cercherò un video più breve.",
     "msgMasCorto": "Ecco una versione più breve su «{tema}»: «{titulo}» ({duracion}). {extra}",
-    "msgYaMasCorto": "«{titulo}» ({duracion}) è già il video più breve disponibile.",
+    "msgYaMasCorto": "\"{titulo}\" ({duracion}) è già il video più breve nel nostro catalogo approvato su \"{tema}\".",
     "msgEncontrado": "Trovato/i {n} video approvato/i.",
     "msgSinCoincidencia": "Nessun video su «{q}». Prova un argomento disponibile:"
   },

@@ -664,7 +664,7 @@
     "tema5": "기도 폐쇄 및 하임리히법",
     "msgPedirTema": "먼저 찾으시는 주제를 말씀해 주시면 더 짧은 영상을 찾아드릴게요.",
     "msgMasCorto": "“{tema}”에 대한 더 짧은 영상입니다: “{titulo}” ({duracion}). {extra}",
-    "msgYaMasCorto": "“{titulo}” ({duracion})이(가) 해당 주제에서 가장 짧은 영상입니다.",
+    "msgYaMasCorto": "\"{titulo}\" ({duracion})은(는) \"{tema}\"에 대해 승인된 카탈로그에서 이미 가장 짧은 영상입니다.",
     "msgEncontrado": "승인된 카탈로그에서 {n}개의 영상을 찾았습니다.",
     "msgSinCoincidencia": "“{q}”에 대한 승인된 영상이 아직 없습니다. 아래 주제를 시도해 보세요:"
   },

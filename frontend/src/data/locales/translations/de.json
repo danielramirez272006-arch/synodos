@@ -664,7 +664,7 @@
     "tema5": "Ersticken & Heimlich-Griff",
     "msgPedirTema": "Nenne zuerst ein Thema, dann suche ich einen kürzeren Clip.",
     "msgMasCorto": "Kürzere Option zu „{tema}“: „{titulo}“ ({duracion}). {extra}",
-    "msgYaMasCorto": "„{titulo}“ ({duracion}) ist bereits das kürzeste Video dazu.",
+    "msgYaMasCorto": "„{titulo}“ ({duracion}) ist bereits das kürzeste freigegebene Video in unserem Katalog zu „{tema}“.",
     "msgEncontrado": "{n} passende Video(s) gefunden.",
     "msgSinCoincidencia": "Noch kein Video zu „{q}“. Probiere ein verfügbares Thema:"
   },
