@@ -1349,7 +1349,7 @@ export function MiMascotaPage() {
           >
             <div className="space-y-6">
               <DetectorMascotaVision />
-              <EscaneresMascotaIA especieInicial={mascotaActiva?.especie || 'perro'} />
+              <EscaneresMascotaIA especieInicial={mascotaVista?.especie || 'perro'} />
             </div>
           </motion.div>
           )}
