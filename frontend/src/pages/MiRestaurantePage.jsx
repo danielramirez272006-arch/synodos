@@ -66,7 +66,7 @@ const AMENIDADES_SUGERIDAS = [
 
 export function MiRestaurantePage() {
   const { esClaro, esMorado } = useTema();
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const { usuario } = useSesion();
   const fileInputNewRef = useRef(null);
   const fileInputAddPhotoRef = useRef(null);
@@ -137,7 +137,7 @@ export function MiRestaurantePage() {
       const urls = await Promise.all(files.slice(0, 6 - nuevoLocal.photos.length).map((f) => fileToCompressedDataUrl(f, 1200, 0.82)));
       setNuevoLocal((prev) => ({ ...prev, photos: [...prev.photos, ...urls].slice(0, 6) }));
     } catch (err) {
-      setErrorMsg(err?.message || 'No se pudieron procesar las imágenes.');
+      setErrorMsg(err?.message ? tl(err.message) : tl('No se pudieron procesar las imágenes.'));
     } finally {
       if (fileInputNewRef.current) fileInputNewRef.current.value = '';
     }
@@ -146,7 +146,7 @@ export function MiRestaurantePage() {
   const handleAgregarUrlNuevo = () => {
     const clean = urlFotoNueva.trim();
     if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
-      setErrorMsg('Ingresa una URL válida que empiece por http:// o https://');
+      setErrorMsg(tl('Ingresa una URL válida que empiece por http:// o https://'));
       return;
     }
     setErrorMsg('');
@@ -159,7 +159,7 @@ export function MiRestaurantePage() {
     setErrorMsg('');
     setMensajeOk('');
     if (!nuevoLocal.name.trim() || !nuevoLocal.address.trim()) {
-      setErrorMsg('El nombre y la dirección exacta del restaurante son obligatorios.');
+      setErrorMsg(tl('El nombre y la dirección exacta del restaurante son obligatorios.'));
       return;
     }
     setGuardando(true);
@@ -168,7 +168,7 @@ export function MiRestaurantePage() {
         ...nuevoLocal,
         decibelios: Number(nuevoLocal.decibelios) || 52
       });
-      setMensajeOk(`¡Restaurante "${nuevoLocal.name}" agregado y publicado en Synodos!`);
+      setMensajeOk(`${tl('¡Restaurante agregado y publicado en Synodos!')}: "${nuevoLocal.name}"`);
       setNuevoLocal({
         name: '',
         category: 'Cafetería & Bistro',
@@ -186,7 +186,7 @@ export function MiRestaurantePage() {
       setMostrarFormNuevo(false);
       await cargarMisRestaurantes();
     } catch (err) {
-      setErrorMsg(err?.message || 'No se pudo registrar el restaurante.');
+      setErrorMsg(err?.message ? tl(err.message) : tl('No se pudo registrar el restaurante.'));
     } finally {
       setGuardando(false);
     }
@@ -200,11 +200,11 @@ export function MiRestaurantePage() {
     setMensajeOk('');
     try {
       await ownerPlacesService.updatePlace(editandoId, formEdit);
-      setMensajeOk('Datos del restaurante actualizados correctamente.');
+      setMensajeOk(tl('Datos del restaurante actualizados correctamente.'));
       setEditandoId(null);
       await cargarMisRestaurantes();
     } catch (err) {
-      setErrorMsg(err?.message || 'No se pudieron guardar los cambios.');
+      setErrorMsg(err?.message ? tl(err.message) : tl('No se pudieron guardar los cambios.'));
     } finally {
       setGuardando(false);
     }
@@ -217,10 +217,10 @@ export function MiRestaurantePage() {
     try {
       const urls = await Promise.all(files.slice(0, 4).map((f) => fileToCompressedDataUrl(f, 1200, 0.82)));
       await ownerPlacesService.addPhotos(targetPhotoPlaceId, urls, 'Foto oficial del propietario');
-      setMensajeOk('Imágenes agregadas a la galería de tu restaurante.');
+      setMensajeOk(tl('Imágenes agregadas a la galería de tu restaurante.'));
       await cargarMisRestaurantes();
     } catch (err) {
-      setErrorMsg(err?.message || 'No se pudieron subir las fotografías.');
+      setErrorMsg(err?.message ? tl(err.message) : tl('No se pudieron subir las fotografías.'));
     } finally {
       setTargetPhotoPlaceId(null);
       if (fileInputAddPhotoRef.current) fileInputAddPhotoRef.current.value = '';
@@ -229,33 +229,33 @@ export function MiRestaurantePage() {
 
   const handleEliminarFoto = async (placeId, photoId) => {
     await ownerPlacesService.removePhoto(placeId, photoId);
-    setMensajeOk('Fotografía eliminada de la galería.');
+    setMensajeOk(tl('Fotografía eliminada de la galería.'));
     await cargarMisRestaurantes();
   };
 
   const handleElegirPortada = async (placeId, photoId) => {
     await ownerPlacesService.setCoverPhoto(placeId, photoId);
-    setMensajeOk('Foto principal de portada actualizada.');
+    setMensajeOk(tl('Foto principal de portada actualizada.'));
     await cargarMisRestaurantes();
   };
 
   const handleAgregarUrlExistente = async (placeId) => {
     const raw = String(urlExtraPorLugar[placeId] || '').trim();
     if (!raw.startsWith('http://') && !raw.startsWith('https://')) {
-      setErrorMsg('Ingresa una URL válida que empiece por http:// o https://');
+      setErrorMsg(tl('Ingresa una URL válida que empiece por http:// o https://'));
       return;
     }
     setErrorMsg('');
     await ownerPlacesService.addPhotos(placeId, [raw], 'Foto del propietario');
     setUrlExtraPorLugar((prev) => ({ ...prev, [placeId]: '' }));
-    setMensajeOk('Imagen por URL agregada a la galería.');
+    setMensajeOk(tl('Imagen por URL agregada a la galería.'));
     await cargarMisRestaurantes();
   };
 
   const handleToggleEstadoAbierto = async (r) => {
     const actual = r.attributes_metadata?.isOpen !== false;
     await ownerPlacesService.updatePlace(r.id, { is_open: !actual });
-    setMensajeOk(!actual ? `"${r.name}" marcado como Abierto ahora.` : `"${r.name}" marcado como Cerrado temporalmente.`);
+    setMensajeOk(!actual ? `"${r.name}": ${tl('marcado como Abierto ahora.')}` : `"${r.name}": ${tl('marcado como Cerrado temporalmente.')}`);
     await cargarMisRestaurantes();
   };
 
@@ -280,7 +280,7 @@ export function MiRestaurantePage() {
   const handleGuardarPromo = async (r) => {
     const texto = String(promoEditPorLugar[r.id] ?? r.attributes_metadata?.promoPet ?? '').trim();
     await ownerPlacesService.updatePlace(r.id, { promo_pet: texto });
-    setMensajeOk(texto ? 'Promoción pet-friendly actualizada.' : 'Promoción removida.');
+    setMensajeOk(texto ? tl('Promoción pet-friendly actualizada.') : tl('Promoción removida.'));
     await cargarMisRestaurantes();
   };
 
@@ -290,18 +290,18 @@ export function MiRestaurantePage() {
     return {
       id: p.id,
       nombre: p.name,
-      categoria: p.category,
+      categoria: tl(p.category),
       zona: p.district || 'GAM',
       direccion: p.address,
       telefono: p.phone,
       horario: p.schedule_info,
       rangoPrecio: p.price_level || '$$',
       decibelios: meta.decibelios || 52,
-      nivelRuido: (meta.decibelios || 52) <= 55 ? 'Tranquilo' : 'Moderado',
+      nivelRuido: (meta.decibelios || 52) <= 55 ? tl('Tranquilo') : tl('Moderado'),
       petFriendly: meta.petFriendly || 'si',
       verificado: true,
-      insignia: 'Local del Propietario',
-      descripcion: meta.descripcion || 'Establecimiento registrado por su propietario en Synodos.',
+      insignia: tl('Local del Propietario'),
+      descripcion: meta.descripcion || tl('Establecimiento registrado por su propietario en Synodos.'),
       imagen: fotos[0] || p.photo_url || null,
       galeria: fotos,
       lat: p.lat || 9.9333,
@@ -341,10 +341,10 @@ export function MiRestaurantePage() {
             <span>{t('modulosExt.restPortalBadge')}</span>
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight">
-            Mi Restaurante &amp; Galería Oficial
+            {tl('Mi Restaurante & Galería Oficial')}
           </h1>
           <p className="text-xs sm:text-sm opacity-80 max-w-2xl leading-relaxed">
-            Administra tus locales, sube fotografías reales de tu restaurante, actualiza horarios y destaca tu política pet-friendly.
+            {tl('Administra tus locales, sube fotografías reales de tu restaurante, actualiza horarios y destaca tu política pet-friendly.')}
           </p>
         </div>
 
@@ -355,7 +355,7 @@ export function MiRestaurantePage() {
           className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-xs font-bold bg-[#501228] hover:bg-[#6E1E3A] text-white border border-[#F27B91]/40 shadow-md transition-all active:scale-[0.98] self-start sm:self-auto shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>{mostrarFormNuevo ? 'Ocultar formulario' : 'Agregar Restaurante'}</span>
+          <span>{mostrarFormNuevo ? tl('Ocultar formulario') : tl('Agregar Restaurante')}</span>
         </button>
       </div>
 
@@ -366,7 +366,7 @@ export function MiRestaurantePage() {
             <Store className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[11px] uppercase tracking-wider opacity-65 block font-semibold">Restaurantes</span>
+            <span className="text-[11px] uppercase tracking-wider opacity-65 block font-semibold">{tl('Restaurantes')}</span>
             <strong className="text-xl font-bold tabular-nums">{restaurantes.length}</strong>
           </div>
         </div>
@@ -375,7 +375,7 @@ export function MiRestaurantePage() {
             <Camera className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[11px] uppercase tracking-wider opacity-65 block font-semibold">Fotos publicadas</span>
+            <span className="text-[11px] uppercase tracking-wider opacity-65 block font-semibold">{tl('Fotos publicadas')}</span>
             <strong className="text-xl font-bold tabular-nums">{totalFotos}</strong>
           </div>
         </div>
@@ -384,8 +384,8 @@ export function MiRestaurantePage() {
             <Sparkles className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-[11px] uppercase tracking-wider opacity-65 block font-semibold">Propietario</span>
-            <strong className="text-sm font-bold truncate block">{usuario?.nombre || 'Comercio Verificado'}</strong>
+            <span className="text-[11px] uppercase tracking-wider opacity-65 block font-semibold">{tl('Propietario')}</span>
+            <strong className="text-sm font-bold truncate block">{usuario?.nombre || tl('Comercio Verificado')}</strong>
           </div>
         </div>
       </div>
@@ -396,7 +396,7 @@ export function MiRestaurantePage() {
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span className="font-semibold">{mensajeOk}</span>
           </div>
-          <button type="button" onClick={() => setMensajeOk('')} className="p-1 rounded-lg hover:bg-emerald-500/20 cursor-pointer" aria-label="Cerrar">
+          <button type="button" onClick={() => setMensajeOk('')} className="p-1 rounded-lg hover:bg-emerald-500/20 cursor-pointer" aria-label={tl('Cerrar')}>
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -408,7 +408,7 @@ export function MiRestaurantePage() {
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span className="font-semibold">{errorMsg}</span>
           </div>
-          <button type="button" onClick={() => setErrorMsg('')} className="p-1 rounded-lg hover:bg-rose-500/20 cursor-pointer" aria-label="Cerrar">
+          <button type="button" onClick={() => setErrorMsg('')} className="p-1 rounded-lg hover:bg-rose-500/20 cursor-pointer" aria-label={tl('Cerrar')}>
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -420,7 +420,7 @@ export function MiRestaurantePage() {
           <div className="flex items-center justify-between pb-3 border-b border-current/10">
             <div className="flex items-center gap-2">
               <Store className="w-5 h-5 text-[#F27B91]" />
-              <h2 className="font-serif font-bold text-xl">Registrar Nuevo Restaurante</h2>
+              <h2 className="font-serif font-bold text-xl">{tl('Registrar Nuevo Restaurante')}</h2>
             </div>
           </div>
 
@@ -432,22 +432,22 @@ export function MiRestaurantePage() {
                 required
                 value={nuevoLocal.name}
                 onChange={(e) => setNuevoLocal({ ...nuevoLocal, name: e.target.value })}
-                placeholder="Ej. Café Jardín Escalante"
+                placeholder={tl('Ej. Café Jardín Escalante')}
                 className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
               />
             </div>
             <div>
-              <label className="block font-semibold opacity-75 mb-1">Categoría</label>
+              <label className="block font-semibold opacity-75 mb-1">{tl('Categoría')}</label>
               <select
                 value={nuevoLocal.category}
                 onChange={(e) => setNuevoLocal({ ...nuevoLocal, category: e.target.value })}
                 className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
               >
-                {CATEGORIAS_LOCAL.map((c) => <option key={c} value={c}>{c}</option>)}
+                {CATEGORIAS_LOCAL.map((c) => <option key={c} value={c}>{tl(c)}</option>)}
               </select>
             </div>
             <div>
-              <label className="block font-semibold opacity-75 mb-1">Zona GAM</label>
+              <label className="block font-semibold opacity-75 mb-1">{tl('Zona GAM')}</label>
               <select
                 value={nuevoLocal.district}
                 onChange={(e) => setNuevoLocal({ ...nuevoLocal, district: e.target.value })}
@@ -457,18 +457,18 @@ export function MiRestaurantePage() {
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="block font-semibold opacity-75 mb-1">Dirección exacta *</label>
+              <label className="block font-semibold opacity-75 mb-1">{tl('Dirección exacta *')}</label>
               <input
                 type="text"
                 required
                 value={nuevoLocal.address}
                 onChange={(e) => setNuevoLocal({ ...nuevoLocal, address: e.target.value })}
-                placeholder="Ej. Calle 33, 150m norte del Parque Francia"
+                placeholder={tl('Ej. Calle 33, 150m norte del Parque Francia')}
                 className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
               />
             </div>
             <div>
-              <label className="block font-semibold opacity-75 mb-1">Teléfono del local</label>
+              <label className="block font-semibold opacity-75 mb-1">{tl('Teléfono del local')}</label>
               <input
                 type="text"
                 value={nuevoLocal.phone}
@@ -478,7 +478,7 @@ export function MiRestaurantePage() {
               />
             </div>
             <div>
-              <label className="block font-semibold opacity-75 mb-1">Horario</label>
+              <label className="block font-semibold opacity-75 mb-1">{tl('Horario')}</label>
               <input
                 type="text"
                 value={nuevoLocal.schedule_info}
@@ -487,31 +487,31 @@ export function MiRestaurantePage() {
               />
             </div>
             <div>
-              <label className="block font-semibold opacity-75 mb-1">Política Pet-Friendly</label>
+              <label className="block font-semibold opacity-75 mb-1">{tl('Política Pet-Friendly')}</label>
               <select
                 value={nuevoLocal.pet_friendly}
                 onChange={(e) => setNuevoLocal({ ...nuevoLocal, pet_friendly: e.target.value })}
                 className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
               >
-                <option value="si">Pet-Friendly (Terraza y/o salón)</option>
-                <option value="solo-humanos">Solo humanos</option>
+                <option value="si">{tl('Pet-Friendly (Terraza y/o salón)')}</option>
+                <option value="solo-humanos">{tl('Solo humanos')}</option>
               </select>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block font-semibold opacity-75 mb-1">Precio</label>
+                <label className="block font-semibold opacity-75 mb-1">{tl('Precio')}</label>
                 <select
                   value={nuevoLocal.price_level}
                   onChange={(e) => setNuevoLocal({ ...nuevoLocal, price_level: e.target.value })}
                   className={`w-full px-3 py-2.5 rounded-xl border outline-none ${inputCls}`}
                 >
-                  <option value="$">$ Económico</option>
-                  <option value="$$">$$ Moderado</option>
-                  <option value="$$$">$$$ Gourmet</option>
+                  <option value="$">{tl('$ Económico')}</option>
+                  <option value="$$">{tl('$$ Moderado')}</option>
+                  <option value="$$$">{tl('$$$ Gourmet')}</option>
                 </select>
               </div>
               <div>
-                <label className="block font-semibold opacity-75 mb-1">Ruido (dB)</label>
+                <label className="block font-semibold opacity-75 mb-1">{tl('Ruido (dB)')}</label>
                 <input
                   type="number"
                   min="30"
@@ -523,22 +523,22 @@ export function MiRestaurantePage() {
               </div>
             </div>
             <div className="sm:col-span-3">
-              <label className="block font-semibold opacity-75 mb-1">Menú o amenidades para mascotas (opcional)</label>
+              <label className="block font-semibold opacity-75 mb-1">{tl('Menú o amenidades para mascotas (opcional)')}</label>
               <input
                 type="text"
                 value={nuevoLocal.menu_pet}
                 onChange={(e) => setNuevoLocal({ ...nuevoLocal, menu_pet: e.target.value })}
-                placeholder="Ej. Bowls de agua filtrada, puppuccino sin lactosa, sombra natural..."
+                placeholder={tl('Ej. Bowls de agua filtrada, puppuccino sin lactosa, sombra natural...')}
                 className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
               />
             </div>
             <div className="sm:col-span-3">
-              <label className="block font-semibold opacity-75 mb-1">Descripción del restaurante</label>
+              <label className="block font-semibold opacity-75 mb-1">{tl('Descripción del restaurante')}</label>
               <textarea
                 rows={2}
                 value={nuevoLocal.descripcion}
                 onChange={(e) => setNuevoLocal({ ...nuevoLocal, descripcion: e.target.value })}
-                placeholder="Describe el ambiente, especialidad culinaria y comodidades para tus clientes..."
+                placeholder={tl('Describe el ambiente, especialidad culinaria y comodidades para tus clientes...')}
                 className={`w-full px-3.5 py-2.5 rounded-xl border outline-none ${inputCls}`}
               />
             </div>
@@ -549,7 +549,7 @@ export function MiRestaurantePage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold flex items-center gap-1.5">
                 <Camera className="w-4 h-4 text-[#F27B91]" />
-                <span>Imágenes oficiales del restaurante ({nuevoLocal.photos.length}/6)</span>
+                <span>{tl('Imágenes oficiales del restaurante')} ({nuevoLocal.photos.length}/6)</span>
               </span>
               <input
                 ref={fileInputNewRef}
@@ -565,7 +565,7 @@ export function MiRestaurantePage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#501228] text-white font-semibold hover:bg-[#6E1E3A] cursor-pointer"
               >
                 <ImagePlus className="w-3.5 h-3.5" />
-                <span>Subir fotos desde archivo</span>
+                <span>{tl('Subir fotos desde archivo')}</span>
               </button>
             </div>
 
@@ -574,7 +574,7 @@ export function MiRestaurantePage() {
                 type="url"
                 value={urlFotoNueva}
                 onChange={(e) => setUrlFotoNueva(e.target.value)}
-                placeholder="O pega un enlace URL de foto (https://...)"
+                placeholder={tl('O pega un enlace URL de foto (https://...)')}
                 className={`flex-1 px-3 py-2 rounded-xl border outline-none ${inputCls}`}
               />
               <button
@@ -583,7 +583,7 @@ export function MiRestaurantePage() {
                 className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-current/20 font-semibold hover:bg-current/5 cursor-pointer"
               >
                 <Link2 className="w-3.5 h-3.5" />
-                <span>Agregar URL</span>
+                <span>{tl('Agregar URL')}</span>
               </button>
             </div>
 
@@ -591,7 +591,7 @@ export function MiRestaurantePage() {
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 pt-1">
                 {nuevoLocal.photos.map((src, i) => (
                   <div key={i} className="relative aspect-square rounded-xl overflow-hidden border border-current/15">
-                    <img src={src} alt={`Foto ${i + 1}`} className="w-full h-full object-cover" />
+                    <img src={src} alt={`${tl('Foto')} ${i + 1}`} className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() =>
@@ -617,7 +617,7 @@ export function MiRestaurantePage() {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-[#501228] text-white hover:bg-[#6E1E3A] border border-[#F27B91]/40 shadow-md cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              <span>{guardando ? 'Guardando restaurante...' : 'Guardar y Publicar Restaurante'}</span>
+              <span>{guardando ? tl('Guardando restaurante...') : tl('Guardar y Publicar Restaurante')}</span>
             </button>
           </div>
         </form>
@@ -625,12 +625,12 @@ export function MiRestaurantePage() {
 
       {/* Lista de Restaurantes del Propietario */}
       {cargando ? (
-        <div className="p-8 text-center text-xs opacity-70">Cargando tus restaurantes...</div>
+        <div className="p-8 text-center text-xs opacity-70">{tl('Cargando tus restaurantes...')}</div>
       ) : restaurantes.length === 0 ? (
         <div className={`p-8 rounded-3xl border text-center space-y-2 ${cardBg}`}>
           <Store className="w-10 h-10 mx-auto text-[#F27B91] opacity-75" />
-          <p className="font-serif font-bold text-lg">Aún no tienes restaurantes registrados</p>
-          <p className="text-xs opacity-70">Completa el formulario superior para publicar tu primer local y subir sus fotos oficiales.</p>
+          <p className="font-serif font-bold text-lg">{tl('Aún no tienes restaurantes registrados')}</p>
+          <p className="text-xs opacity-70">{tl('Completa el formulario superior para publicar tu primer local y subir sus fotos oficiales.')}</p>
         </div>
       ) : (
         <div className="space-y-6">
@@ -657,11 +657,11 @@ export function MiRestaurantePage() {
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-600/95 text-white shadow backdrop-blur-xs">
-                        Propietario Verificado
+                        {tl('Propietario Verificado')}
                       </span>
                       {fotos.length > 0 && (
                         <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-black/70 text-white backdrop-blur-xs">
-                          {fotos.length} {fotos.length === 1 ? 'foto' : 'fotos'}
+                          {fotos.length} {fotos.length === 1 ? tl('foto') : tl('fotos')}
                         </span>
                       )}
                     </div>
@@ -675,7 +675,7 @@ export function MiRestaurantePage() {
                       className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-[#F27B91]/40 bg-[#501228]/10 hover:bg-[#501228] hover:text-white transition-all active:scale-[0.98] cursor-pointer"
                     >
                       <ImagePlus className="w-4 h-4" />
-                      <span>Agregar imágenes del restaurante</span>
+                      <span>{tl('Agregar imágenes del restaurante')}</span>
                     </button>
                   </div>
 
@@ -684,7 +684,7 @@ export function MiRestaurantePage() {
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <span className="text-[11px] font-bold uppercase tracking-wider text-[#F27B91]">
-                          {r.category} • {r.district}
+                          {tl(r.category)} • {r.district}
                         </span>
                         <h2 className="font-serif font-bold text-2xl mt-0.5">{r.name}</h2>
                       </div>
@@ -699,7 +699,7 @@ export function MiRestaurantePage() {
                           }`}
                         >
                           <Power className="w-3.5 h-3.5" />
-                          <span>{meta.isOpen !== false ? 'Abierto ahora' : 'Cerrado'}</span>
+                          <span>{meta.isOpen !== false ? tl('Abierto ahora') : tl('Cerrado')}</span>
                         </button>
                         <button
                           type="button"
@@ -707,7 +707,7 @@ export function MiRestaurantePage() {
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-current/20 hover:bg-current/5 cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
-                          <span>Ver ficha pública</span>
+                          <span>{tl('Ver ficha pública')}</span>
                         </button>
                         <button
                           type="button"
@@ -734,7 +734,7 @@ export function MiRestaurantePage() {
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#501228] text-white hover:bg-[#6E1E3A] cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
-                          <span>{enEdicion ? 'Cancelar' : 'Editar local'}</span>
+                          <span>{enEdicion ? tl('Cancelar') : tl('Editar local')}</span>
                         </button>
                       </div>
                     </div>
@@ -742,7 +742,7 @@ export function MiRestaurantePage() {
                     {enEdicion ? (
                       <form onSubmit={handleGuardarEdicion} className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-current/10">
                         <div>
-                          <label className="block opacity-70 mb-1">Nombre</label>
+                          <label className="block opacity-70 mb-1">{tl('Nombre')}</label>
                           <input
                             type="text"
                             value={formEdit.name || ''}
@@ -751,7 +751,7 @@ export function MiRestaurantePage() {
                           />
                         </div>
                         <div>
-                          <label className="block opacity-70 mb-1">Teléfono</label>
+                          <label className="block opacity-70 mb-1">{tl('Teléfono')}</label>
                           <input
                             type="text"
                             value={formEdit.phone || ''}
@@ -760,7 +760,7 @@ export function MiRestaurantePage() {
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="block opacity-70 mb-1">Dirección</label>
+                          <label className="block opacity-70 mb-1">{tl('Dirección')}</label>
                           <input
                             type="text"
                             value={formEdit.address || ''}
@@ -769,7 +769,7 @@ export function MiRestaurantePage() {
                           />
                         </div>
                         <div>
-                          <label className="block opacity-70 mb-1">Horario</label>
+                          <label className="block opacity-70 mb-1">{tl('Horario')}</label>
                           <input
                             type="text"
                             value={formEdit.schedule_info || ''}
@@ -778,18 +778,18 @@ export function MiRestaurantePage() {
                           />
                         </div>
                         <div>
-                          <label className="block opacity-70 mb-1">Política Pet-Friendly</label>
+                          <label className="block opacity-70 mb-1">{tl('Política Pet-Friendly')}</label>
                           <select
                             value={formEdit.pet_friendly || 'si'}
                             onChange={(e) => setFormEdit({ ...formEdit, pet_friendly: e.target.value })}
                             className={`w-full px-3 py-2 rounded-xl border outline-none ${inputCls}`}
                           >
-                            <option value="si">Pet-Friendly</option>
-                            <option value="solo-humanos">Solo humanos</option>
+                            <option value="si">{tl('Pet-Friendly')}</option>
+                            <option value="solo-humanos">{tl('Solo humanos')}</option>
                           </select>
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="block opacity-70 mb-1">Menú / Amenidades para mascotas</label>
+                          <label className="block opacity-70 mb-1">{tl('Menú / Amenidades para mascotas')}</label>
                           <input
                             type="text"
                             value={formEdit.menu_pet || ''}
@@ -798,7 +798,7 @@ export function MiRestaurantePage() {
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="block opacity-70 mb-1">Descripción</label>
+                          <label className="block opacity-70 mb-1">{tl('Descripción')}</label>
                           <textarea
                             rows={2}
                             value={formEdit.descripcion || ''}
@@ -813,7 +813,7 @@ export function MiRestaurantePage() {
                             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
                           >
                             <Save className="w-3.5 h-3.5" />
-                            <span>{guardando ? 'Guardando...' : 'Guardar cambios'}</span>
+                            <span>{guardando ? tl('Guardando...') : tl('Guardar cambios')}</span>
                           </button>
                         </div>
                       </form>
@@ -840,18 +840,18 @@ export function MiRestaurantePage() {
                           <div className="p-2.5 rounded-xl bg-current/[0.04] border border-current/10 flex items-center gap-2">
                             <Dog className="w-4 h-4 text-emerald-500 shrink-0" />
                             <span className="font-semibold">
-                              {meta.petFriendly === 'solo-humanos' ? 'Solo humanos' : 'Pet-Friendly activo'} • {r.price_level || '$$'}
+                              {meta.petFriendly === 'solo-humanos' ? tl('Solo humanos') : tl('Pet-Friendly activo')} • {r.price_level || '$$'}
                             </span>
                           </div>
                           {meta.menuPet && (
                             <div className="sm:col-span-2 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-2 text-emerald-600 dark:text-emerald-300 font-semibold">
                               <Utensils className="w-4 h-4 shrink-0" />
-                              <span>Menú / Amenidades Pet: {meta.menuPet}</span>
+                              <span>{tl('Menú / Amenidades Pet:')} {meta.menuPet}</span>
                             </div>
                           )}
                           <div className="p-2.5 rounded-xl bg-current/[0.04] border border-current/10 flex items-center gap-2">
                             <Volume2 className="w-4 h-4 text-cyan-500 shrink-0" />
-                            <span>Acústica estimada: <strong>{meta.decibelios || 52} dB</strong></span>
+                            <span>{tl('Acústica estimada:')} <strong>{meta.decibelios || 52} dB</strong></span>
                           </div>
                         </div>
                       </div>
@@ -863,9 +863,9 @@ export function MiRestaurantePage() {
                         <div className="flex items-center gap-2">
                           <Users className="w-4 h-4 text-[#F27B91]" />
                           <span>
-                            Aforo de mascotas en vivo:{' '}
+                            {tl('Aforo de mascotas en vivo:')}{' '}
                             <strong>
-                              {meta.aforoActual ?? 4} / {meta.aforoMax ?? 12} cupos
+                              {meta.aforoActual ?? 4} / {meta.aforoMax ?? 12} {tl('cupos')}
                             </strong>
                           </span>
                         </div>
@@ -890,7 +890,7 @@ export function MiRestaurantePage() {
                       {/* Amenidades Pet-Friendly interactivas */}
                       <div className="space-y-1.5">
                         <span className="text-[11px] font-bold uppercase tracking-wider opacity-70 block">
-                          Amenidades activas del local (haz clic para activar/desactivar)
+                          {tl('Amenidades activas del local (haz clic para activar/desactivar)')}
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {AMENIDADES_SUGERIDAS.map((am) => {
@@ -908,7 +908,7 @@ export function MiRestaurantePage() {
                                 }`}
                               >
                                 {activa ? '✓ ' : '+ '}
-                                {am}
+                                {tl(am)}
                               </button>
                             );
                           })}
@@ -923,7 +923,7 @@ export function MiRestaurantePage() {
                             type="text"
                             value={promoEditPorLugar[r.id] ?? meta.promoPet ?? ''}
                             onChange={(e) => setPromoEditPorLugar((prev) => ({ ...prev, [r.id]: e.target.value }))}
-                            placeholder="Promoción pet-friendly (ej. Puppuccino gratis los fines de semana)"
+                            placeholder={tl('Promoción pet-friendly (ej. Puppuccino gratis los fines de semana)')}
                             className={`w-full pl-8 pr-3 py-2 rounded-xl border outline-none ${inputCls}`}
                           />
                         </div>
@@ -933,7 +933,7 @@ export function MiRestaurantePage() {
                           style={{ color: '#FFFFFF' }}
                           className="px-3.5 py-2 rounded-xl bg-[#501228] hover:bg-[#6E1E3A] text-white font-bold shrink-0 cursor-pointer"
                         >
-                          Guardar promo
+                          {tl('Guardar promo')}
                         </button>
                       </div>
                     </div>
@@ -941,7 +941,7 @@ export function MiRestaurantePage() {
                     {/* Galería de fotos del propietario */}
                     <div className="pt-3 border-t border-current/10 space-y-2.5">
                       <span className="text-[11px] font-bold uppercase tracking-wider opacity-70 block">
-                        Galería del propietario ({fotos.length})
+                        {tl('Galería del propietario')} ({fotos.length})
                       </span>
                       {fotos.length > 0 && (
                         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
@@ -957,13 +957,13 @@ export function MiRestaurantePage() {
                               />
                               {idx === 0 ? (
                                 <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-black/70 text-white text-[9px] font-bold">
-                                  Portada
+                                  {tl('Portada')}
                                 </span>
                               ) : (
                                 <button
                                   type="button"
                                   onClick={() => handleElegirPortada(r.id, ph.id)}
-                                  title="Usar como portada"
+                                  title={tl('Usar como portada')}
                                   className="absolute bottom-1 left-1 p-1 rounded-md bg-black/75 text-amber-300 hover:bg-[#501228] cursor-pointer"
                                 >
                                   <Star className="w-3 h-3" />
@@ -972,7 +972,7 @@ export function MiRestaurantePage() {
                               <button
                                 type="button"
                                 onClick={() => handleEliminarFoto(r.id, ph.id)}
-                                aria-label="Eliminar foto"
+                                aria-label={tl('Eliminar foto')}
                                 className="absolute top-1.5 right-1.5 p-1 rounded-lg bg-black/75 text-white hover:bg-rose-600 transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-3 h-3" />
@@ -987,7 +987,7 @@ export function MiRestaurantePage() {
                           type="url"
                           value={urlExtraPorLugar[r.id] || ''}
                           onChange={(e) => setUrlExtraPorLugar((prev) => ({ ...prev, [r.id]: e.target.value }))}
-                          placeholder="Agregar foto por enlace URL (https://...)"
+                          placeholder={tl('Agregar foto por enlace URL (https://...)')}
                           className={`flex-1 px-3 py-2 rounded-xl border outline-none ${inputCls}`}
                         />
                         <button
@@ -996,7 +996,7 @@ export function MiRestaurantePage() {
                           className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-current/20 font-semibold hover:bg-current/5 cursor-pointer"
                         >
                           <Link2 className="w-3.5 h-3.5" />
-                          <span>Agregar URL</span>
+                          <span>{tl('Agregar URL')}</span>
                         </button>
                       </div>
                     </div>

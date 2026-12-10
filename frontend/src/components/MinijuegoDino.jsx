@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, RotateCcw, Volume2, VolumeX, Trophy, Pause, ArrowUp, ArrowDown, Award, Lock } from 'lucide-react';
 import { useTema } from '../context/TemaContext';
+import { useIdioma } from '../context/IdiomaContext';
 import { useSesion } from '../hooks/useSesion';
 import {
   evaluarLogrosEnVivo,
@@ -789,7 +790,7 @@ function drawBossProjectile(ctx, ob, tVis) {
   ctx.restore();
 }
 
-function drawBossEntity(ctx, b, W, groundY, fg, tVis) {
+function drawBossEntity(ctx, b, W, groundY, fg, tVis, tr = (s) => s) {
   ctx.save();
   const bx = Math.round(b.x);
   const by = Math.round(b.y);
@@ -1035,9 +1036,9 @@ function drawBossEntity(ctx, b, W, groundY, fg, tVis) {
   ctx.fillStyle = fg;
   ctx.font = 'bold 10px ui-monospace, monospace';
   ctx.textAlign = 'center';
-  const rageTag = b.enraged ? ' 🔥FURIA' : '';
+  const rageTag = b.enraged ? ` ${tr('🔥FURIA')}` : '';
   const chargeTag = ` • ⚡${b.autoCharge || 0}/4`;
-  ctx.fillText(`OLEADA #${b.wave || 1} ${b.name}${rageTag} (${b.hp}/${b.maxHp})${chargeTag}`, W / 2, 36);
+  ctx.fillText(`${tr('OLEADA')} #${b.wave || 1} ${tr(b.name)}${rageTag} (${b.hp}/${b.maxHp})${chargeTag}`, W / 2, 36);
   ctx.textAlign = 'left';
   ctx.restore();
 }
@@ -1128,6 +1129,9 @@ function playRetroSound(audioCtxRef, type, muted) {
 
 export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
   const { esClaro, esMorado } = useTema();
+  const { tl } = useIdioma();
+  const tlRef = useRef(tl);
+  tlRef.current = tl;
   const { isLoggedIn } = useSesion();
   const canvasRef = useRef(null);
   const audioCtxRef = useRef(null);
@@ -1208,9 +1212,9 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         listaNuevos.length > 1
           ? {
               icono: primero.icono,
-              titulo: `${primero.titulo} (+${listaNuevos.length - 1} más)`
+              titulo: `${tlRef.current(primero.titulo)} (+${listaNuevos.length - 1})`
             }
-          : { icono: primero.icono, titulo: primero.titulo }
+          : { icono: primero.icono, titulo: tlRef.current(primero.titulo) }
       );
       playRetroSound(audioCtxRef, 'achievement', silenciado);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -2054,11 +2058,11 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         ctx.strokeRect(bx - 4, by - 4, bn.w + 4, bn.h + 6);
         ctx.restore();
 
-        let tag = '+PTS';
+        let tag = tlRef.current('+PTS');
         let tagColor = esFondoClaro ? '#047857' : '#34D399';
 
         if (bn.kind === 'shield') {
-          tag = '+ESCUDO';
+          tag = tlRef.current('+ESCUDO');
           tagColor = esFondoClaro ? '#0369A1' : '#38BDF8';
           ctx.fillStyle = '#0284C7';
           ctx.fillRect(bx + 2, by + 1, 14, 10);
@@ -2253,7 +2257,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
           ctx.stroke();
           ctx.restore();
         }
-        drawBossEntity(ctx, b, W, groundY, fg, tVis);
+        drawBossEntity(ctx, b, W, groundY, fg, tVis, tlRef.current);
       }
 
       // Indicadores HUD de Power-Ups y Combo (esquina superior izquierda)
@@ -2261,7 +2265,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
       ctx.font = 'bold 11px monospace';
       if (g.shield) {
         ctx.fillStyle = '#38BDF8';
-        ctx.fillText('🛡️ ESCUDO', hudX, 26);
+        ctx.fillText(tlRef.current('🛡️ ESCUDO'), hudX, 26);
         hudX += 78;
       }
       if (g.doubleTimer > 0) {
@@ -2271,7 +2275,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
       }
       if ((g.combo || 0) > 1) {
         ctx.fillStyle = '#F43F5E';
-        ctx.fillText(`🔥 COMBO x${g.combo}`, hudX, 26);
+        ctx.fillText(`🔥 ${tlRef.current('COMBO')} x${g.combo}`, hudX, 26);
       }
 
       // Popups dinámicos (+25, combos, escudo, boss)
@@ -2305,10 +2309,10 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         ctx.fillStyle = fg;
         ctx.font = 'bold 15px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Presiona ESPACIO, ↑ o toca la pista para correr', W / 2, H / 2 - 8);
+        ctx.fillText(tlRef.current('Presiona ESPACIO, ↑ o toca la pista para correr'), W / 2, H / 2 - 8);
         ctx.font = '12px system-ui, sans-serif';
         ctx.fillStyle = accent;
-        ctx.fillText('Esquiva cactus y pterodáctilos • Atrapa huesitos dorados (+25)', W / 2, H / 2 + 14);
+        ctx.fillText(tlRef.current('Esquiva cactus y pterodáctilos • Atrapa huesitos dorados (+25)'), W / 2, H / 2 + 14);
         ctx.textAlign = 'left';
       } else if (g.status === 'paused') {
         ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
@@ -2316,7 +2320,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         ctx.fillStyle = '#FFFFFF';
         ctx.font = 'bold 18px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('JUEGO EN PAUSA (P)', W / 2, H / 2);
+        ctx.fillText(tlRef.current('JUEGO EN PAUSA (P)'), W / 2, H / 2);
         ctx.textAlign = 'left';
       } else if (g.status === 'gameover') {
         ctx.fillStyle = fg;
@@ -2325,7 +2329,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         ctx.fillText('G A M E   O V E R', W / 2, H / 2 - 14);
         ctx.font = '13px system-ui, sans-serif';
         ctx.fillStyle = accent;
-        ctx.fillText('Presiona ESPACIO o clic para volver a intentar', W / 2, H / 2 + 12);
+        ctx.fillText(tlRef.current('Presiona ESPACIO o clic para volver a intentar'), W / 2, H / 2 + 12);
         ctx.textAlign = 'left';
       }
 
@@ -2344,13 +2348,13 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         <div className="p-3 rounded-2xl bg-amber-500/12 border border-amber-500/35 text-xs flex flex-wrap items-center justify-between gap-2">
           <span className="font-semibold flex items-center gap-2">
             <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span>Necesitas iniciar sesión para guardar tu récord, puntos y logros.</span>
+            <span>{tl('Necesitas iniciar sesión para guardar tu récord, puntos y logros.')}</span>
           </span>
           <Link
             to="/acceso"
             className="px-3 py-1.5 rounded-xl bg-[#501228] text-white font-bold hover:bg-[#6E1E3A] transition-colors"
           >
-            Iniciar sesión
+            {tl('Iniciar sesión')}
           </Link>
         </div>
       )}
@@ -2364,7 +2368,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
                 <button
                   key={modo.id}
                   type="button"
-                  title={modo.desc}
+                  title={tl(modo.desc)}
                   onClick={() => {
                     setDificultad(modo.id);
                     dificultadRef.current = modo.id;
@@ -2383,7 +2387,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
                       : 'opacity-70 hover:opacity-100'
                   }`}
                 >
-                  {modo.label} <span className="opacity-85 font-mono">{modo.badge}</span>
+                  {tl(modo.label)} <span className="opacity-85 font-mono">{modo.badge}</span>
                 </button>
               );
             })}
@@ -2391,12 +2395,12 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
 
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25">
             <Trophy className="w-3.5 h-3.5" />
-            {isLoggedIn ? `Récord: ${String(recordUI).padStart(5, '0')}` : 'Récord: inicia sesión'}
+            {isLoggedIn ? `${tl('Récord')}: ${String(recordUI).padStart(5, '0')}` : tl('Récord: inicia sesión')}
           </span>
 
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/25">
             <Award className="w-3.5 h-3.5" />
-            {isLoggedIn ? `Logros: ${logrosResumen.desbloqueadosCount}/${logrosResumen.totalCount}` : 'Logros: bloqueados'}
+            {isLoggedIn ? `${tl('Logros')}: ${logrosResumen.desbloqueadosCount}/${logrosResumen.totalCount}` : tl('Logros: bloqueados')}
           </span>
         </div>
 
@@ -2408,7 +2412,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-white/15 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               {estadoJuego === 'paused' ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-              <span>{estadoJuego === 'paused' ? 'Reanudar' : 'Pausar'}</span>
+              <span>{estadoJuego === 'paused' ? tl('Reanudar') : tl('Pausar')}</span>
             </button>
           ) : null}
 
@@ -2418,13 +2422,13 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#501228] text-white hover:bg-[#6E1E3A] transition-colors cursor-pointer"
           >
             {estadoJuego === 'gameover' ? <RotateCcw className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span>{estadoJuego === 'gameover' ? 'Jugar de nuevo' : estadoJuego === 'running' ? 'Reiniciar' : 'Iniciar'}</span>
+            <span>{estadoJuego === 'gameover' ? tl('Jugar de nuevo') : estadoJuego === 'running' ? tl('Reiniciar') : tl('Iniciar')}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setSilenciado((s) => !s)}
-            aria-label={silenciado ? 'Activar sonido' : 'Silenciar sonido'}
+            aria-label={silenciado ? tl('Activar sonido') : tl('Silenciar sonido')}
             className="p-2 rounded-xl border border-slate-200 dark:border-white/15 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
             {silenciado ? <VolumeX className="w-4 h-4 opacity-70" /> : <Volume2 className="w-4 h-4" />}
@@ -2440,7 +2444,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         }}
         onPointerUp={cortarSalto}
         role="application"
-        aria-label="Minijuego arcade estilo Dinosaurio de Chrome"
+        aria-label={tl('Minijuego arcade estilo Dinosaurio de Chrome')}
         className="relative rounded-2xl overflow-hidden border-2 border-slate-200/90 dark:border-white/15 shadow-sm cursor-pointer touch-none"
       >
         {logroToast && (
@@ -2448,7 +2452,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
             <span className="text-base">{logroToast.icono}</span>
             <div>
               <span className="block text-[10px] uppercase tracking-wider text-amber-300">
-                ¡Logro desbloqueado!
+                {tl('¡Logro desbloqueado!')}
               </span>
               <span>{logroToast.titulo}</span>
             </div>
@@ -2467,15 +2471,15 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5 font-semibold text-rose-600 dark:text-rose-400">
             <span className="inline-block w-2.5 h-2.5 rounded-xs border-2 border-rose-500 bg-rose-500/25" />
-            <span>⚠ Borde Rojo = Peligro (¡Esquiva!)</span>
+            <span>{tl('⚠ Borde Rojo = Peligro (¡Esquiva!)')}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
             <span className="inline-block w-2.5 h-2.5 rounded-xs border-2 border-emerald-500 bg-emerald-500/25" />
-            <span>Marco Verde (+PTS / +ESCUDO / +x2) = Power-Up (¡Atrapa!)</span>
+            <span>{tl('Marco Verde (+PTS / +ESCUDO / +x2) = Power-Up (¡Atrapa!)')}</span>
           </span>
         </div>
         <span className="text-[11px] font-mono opacity-75">
-          Puntos actuales: <strong>{String(puntajeUI).padStart(5, '0')}</strong>
+          {tl('Puntos actuales:')} <strong>{String(puntajeUI).padStart(5, '0')}</strong>
         </span>
       </div>
 
@@ -2492,7 +2496,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
             className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl font-bold bg-[#501228] text-white active:scale-98"
           >
             <ArrowUp className="w-4 h-4" />
-            <span>Saltar</span>
+            <span>{tl('Saltar')}</span>
           </button>
           <button
             type="button"
@@ -2505,15 +2509,16 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
             className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl font-bold border border-slate-300 dark:border-white/20"
           >
             <ArrowDown className="w-4 h-4" />
-            <span>Agacharse</span>
+            <span>{tl('Agacharse')}</span>
           </button>
         </div>
 
         <p className="text-[11px] opacity-70">
-          Controles: <kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">Espacio</kbd> /{' '}
-          <kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">↑</kbd> saltar &bull;{' '}
-          <kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">↓</kbd> agacharse / caída rápida &bull;{' '}
-          <kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">P</kbd> pausa
+          {tl('Controles:')}{' '}
+          <kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">{tl('Espacio')}</kbd> /{' '}
+          <kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">↑</kbd> {tl('saltar')} &bull;{' '}
+          <kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">↓</kbd> {tl('agacharse / caída rápida')} &bull;{' '}
+          <kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">P</kbd> {tl('pausa')}
         </p>
       </div>
 
@@ -2521,26 +2526,26 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
       <div className="pt-3 border-t border-slate-200 dark:border-white/10 space-y-2.5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-bold text-[11px] uppercase tracking-wider opacity-80">
-            🎭 Armario de ARGOS {isLoggedIn ? '(Desbloqueado)' : '(🔒 Exclusivo con cuenta)'}
+            🎭 {tl('Armario de ARGOS')} {isLoggedIn ? tl('(Desbloqueado)') : tl('(🔒 Exclusivo con cuenta)')}
           </span>
           {!isLoggedIn && (
             <a
               href="#/acceso"
               className="text-[11px] font-bold text-[#F27B91] hover:underline"
             >
-              Inicia sesión o crea tu cuenta gratis →
+              {tl('Inicia sesión o crea tu cuenta gratis →')}
             </a>
           )}
         </div>
 
         {avisoCuentaArmario && !isLoggedIn && (
           <div className="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-400 font-semibold">
-            🔒 Los sombreros y disfraces especiales se desbloquean gratis al iniciar sesión con tu cuenta.
+            {tl('🔒 Los sombreros y disfraces especiales se desbloquean gratis al iniciar sesión con tu cuenta.')}
           </div>
         )}
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] opacity-65 mr-1">Corredor:</span>
+          <span className="text-[11px] opacity-65 mr-1">{tl('Corredor:')}</span>
           {[
             { id: 'argos', label: '✨ Argos IA' },
             { id: 'perrito', label: '🐕 Perrito GAM' },
@@ -2558,14 +2563,14 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
                     : 'border-current/15 hover:border-cyan-400/50'
                 }`}
               >
-                {corredor.label}
+                {tl(corredor.label)}
               </button>
             );
           })}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] opacity-65 mr-1">Sombrero:</span>
+          <span className="text-[11px] opacity-65 mr-1">{tl('Sombrero:')}</span>
           {HAT_CATALOG.map((item) => {
             const locked = !item.free && !isLoggedIn;
             const active = sombreroRef.current === item.id;
@@ -2589,14 +2594,14 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
                       : 'border-current/15 hover:border-[#F27B91]/50'
                 }`}
               >
-                {locked ? `🔒 ${item.label}` : item.label}
+                {locked ? `🔒 ${tl(item.label)}` : tl(item.label)}
               </button>
             );
           })}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] opacity-65 mr-1">Disfraz & Estela:</span>
+          <span className="text-[11px] opacity-65 mr-1">{tl('Disfraz & Estela:')}</span>
           {COSTUME_CATALOG.map((item) => {
             const locked = !item.free && !isLoggedIn;
             const active = disfrazRef.current === item.id;
@@ -2620,7 +2625,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
                       : 'border-current/15 hover:border-[#F27B91]/50'
                 }`}
               >
-                {locked ? `🔒 ${item.label}` : item.label}
+                {locked ? `🔒 ${tl(item.label)}` : tl(item.label)}
               </button>
             );
           })}

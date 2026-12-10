@@ -69,7 +69,7 @@ const PREGUNTAS_SUGERIDAS = [
 export function CopilotoPage() {
   const telemetria = useTelemetria();
   const { mascota } = useSesion();
-  const { idioma, idiomaActual, t } = useIdioma();
+  const { idioma, idiomaActual, t, tl } = useIdioma();
   const ttsLang = idiomaActual?.ttsLang || 'es-CR';
   const finHistorialRef = useRef(null);
   const contenedorChatRef = useRef(null);
@@ -345,7 +345,7 @@ export function CopilotoPage() {
                 transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
                 className="relative group cursor-pointer shrink-0"
                 onClick={() => setFichaArgosAbierta(true)}
-                title="Haz clic para ver la hoja oficial de diseño de ARGOS"
+                title={tl('Haz clic para ver la hoja oficial de diseño de ARGOS')}
               >
                 <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden border-2 border-[#F27B91]/45 shadow-[0_0_24px_rgba(242,123,145,0.22)] bg-[#111827] flex items-center justify-center p-1">
                   <ArgosAvatar
@@ -376,12 +376,12 @@ export function CopilotoPage() {
                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111827] hover:bg-[#1E293B] text-[#F27B91] border border-[#F27B91]/35 text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    <span>Conoce a ARGOS</span>
+                    <span>{tl('Conoce a ARGOS')}</span>
                   </button>
                 </div>
                 <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#E8EDF5] tracking-tight">
                   {t('copiloto.titulo')}{' '}
-                  <span className="text-[#F27B91]">IA & Voz</span>
+                  <span className="text-[#F27B91]">{tl('IA & Voz')}</span>
                 </h1>
                 <p className="text-xs sm:text-sm text-[#94A3B8] max-w-xl mx-auto xl:mx-0">
                   {t('copiloto.subtitulo')}
@@ -428,7 +428,7 @@ export function CopilotoPage() {
                 }`}
               >
                 <Camera className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Detector Visual IA</span>
+                <span>{tl('Detector Visual IA')}</span>
               </button>
             </div>
           </div>
@@ -456,7 +456,7 @@ export function CopilotoPage() {
               className="synodos-badge-pulse absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#501228] to-[#89284B] shadow-md"
               style={{ color: '#FFFFFF' }}
             >
-              Motor Argos • 10 Idiomas
+              {tl('Motor Argos • 10 Idiomas')}
             </span>
           </div>
           <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-center space-y-3 text-left">
@@ -468,8 +468,8 @@ export function CopilotoPage() {
               className="font-serif text-xl sm:text-2xl font-bold"
               style={{ color: '#FFFFFF' }}
             >
-              Asistencia inteligente en tiempo real{' '}
-              <span className="text-[#F27B91]">para cada paseo</span>
+              {tl('Asistencia inteligente en tiempo real')}{' '}
+              <span className="text-[#F27B91]">{tl('para cada paseo')}</span>
             </motion.h2>
             <motion.p
               initial={{ opacity: 0, x: 22 }}
@@ -479,13 +479,13 @@ export function CopilotoPage() {
               className="text-xs leading-relaxed"
               style={{ color: '#CBD5E1' }}
             >
-              Combina respuestas clínicas rápidas con voz natural, cálculo de riesgo térmico según la raza y análisis visual de fotografías con Gemini Vision.
+              {tl('Combina respuestas clínicas rápidas con voz natural, cálculo de riesgo térmico según la raza y análisis visual de fotografías con Gemini Vision.')}
             </motion.p>
             <div className="flex flex-wrap gap-2 pt-1">
               {[
-                { id: 'chat', label: 'Chat & Voz', bg: 'from-[#501228] to-[#89284B]' },
-                { id: 'calculador', label: 'Calculador Térmico', bg: 'from-[#6E1E3A] to-[#B8325E]' },
-                { id: 'detector', label: 'Detector Visual IA', bg: 'from-emerald-700 to-emerald-600' }
+                { id: 'chat', label: tl('Chat & Voz'), bg: 'from-[#501228] to-[#89284B]' },
+                { id: 'calculador', label: tl('Calculador Térmico'), bg: 'from-[#6E1E3A] to-[#B8325E]' },
+                { id: 'detector', label: tl('Detector Visual IA'), bg: 'from-emerald-700 to-emerald-600' }
               ].map((b, i) => (
                 <motion.button
                   key={b.id}
@@ -712,7 +712,7 @@ export function CopilotoPage() {
                                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-600/15 text-rose-600 dark:text-rose-300 border border-rose-500/30 text-[10px] font-semibold hover:bg-rose-600/25 transition-colors cursor-pointer"
                               >
                                 <Square className="w-2.5 h-2.5 fill-current" />
-                                <span>Parar audio</span>
+                                <span>{tl('Parar audio')}</span>
                               </button>
                             ) : (
                               <>
@@ -1066,17 +1066,17 @@ export function CopilotoPage() {
                   <ArgosAvatar mood="emocionado" className="w-8 h-8" size={32} conFondo={false} />
                   <div>
                     <h3 className="font-serif font-bold text-base sm:text-lg text-cyan-100">
-                      ARGOS — Tu compañero en Synodos
+                      {tl('ARGOS — Tu compañero en Synodos')}
                     </h3>
                     <p className="text-[11px] text-cyan-300/80">
-                      Modelo 3D interactivo: pasa el cursor encima para ver sus gestos o arrástralo en 360°
+                      {tl('Modelo 3D interactivo: pasa el cursor encima para ver sus gestos o arrástralo en 360°')}
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setFichaArgosAbierta(false)}
-                  aria-label="Cerrar modelo 3D de Argos"
+                  aria-label={tl('Cerrar modelo 3D de Argos')}
                   className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />

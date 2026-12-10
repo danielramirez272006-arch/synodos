@@ -64,7 +64,7 @@ export function Perfil({ embebido = false }) {
   } = useSesion();
   const navigate = useNavigate();
   const location = useLocation();
-  const { t, idiomaActual } = useIdioma();
+  const { t, tl, idiomaActual } = useIdioma();
   const accesoDenegadoAdmin = Boolean(location.state?.accesoDenegadoAdmin);
 
   const [tabPerfil, setTabPerfil] = useState('cuenta'); // 'cuenta' | 'preferencias' | 'mascota' | 'privacidad'
@@ -502,7 +502,7 @@ export function Perfil({ embebido = false }) {
                 style={{ color: '#FFFFFF' }}
               >
                 <Sparkles className="w-3 h-3" />
-                <span>Mi Espacio Synodos</span>
+                <span>{tl('Mi Espacio Synodos')}</span>
               </span>
               {isLoggedIn && (
                 <button
@@ -845,27 +845,27 @@ export function Perfil({ embebido = false }) {
                       </div>
                       <div>
                         <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-300">
-                          Acreditación Oficial Synodos
+                          {tl('Acreditación Oficial Synodos')}
                         </p>
                         <h3 className="font-serif font-bold text-lg text-[#111827] dark:text-white leading-tight">
-                          Certificado de Dueño de Local
+                          {tl('Certificado de Dueño de Local')}
                         </h3>
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-700/50 shrink-0">
                       <ShieldCheck className="w-3.5 h-3.5" />
-                      Verificado
+                      {tl('Verificado')}
                     </span>
                   </div>
 
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Synodos certifica que <strong className="text-slate-900 dark:text-white">{perfilUsuario.nombre}</strong> es propietario autorizado dentro de la red de comercios pet-friendly en Costa Rica.
+                    {tl('Synodos certifica que')} <strong className="text-slate-900 dark:text-white">{perfilUsuario.nombre}</strong> {tl('es propietario autorizado dentro de la red de comercios pet-friendly en Costa Rica.')}
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-white/80 dark:bg-black/20 p-3.5 rounded-xl border border-amber-200/60 dark:border-white/10">
                     <div>
                       <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
-                        Folio de Certificado
+                        {tl('Folio de Certificado')}
                       </span>
                       <strong className="font-mono text-[#501228] dark:text-amber-300">
                         {folioCertificadoDueno}
@@ -873,18 +873,18 @@ export function Perfil({ embebido = false }) {
                     </div>
                     <div>
                       <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
-                        Locales Acreditados
+                        {tl('Locales Acreditados')}
                       </span>
                       <strong className="text-slate-800 dark:text-white">
                         {restaurantesDueno.length > 0
                           ? restaurantesDueno.map((r) => r.name).join(', ')
-                          : 'Comercio en registro'}
+                          : tl('Comercio en registro')}
                       </strong>
                     </div>
                     {localPrincipalDueno?.zone && (
                       <div>
                         <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
-                          Zona / Ubicación
+                          {tl('Zona / Ubicación')}
                         </span>
                         <span className="text-slate-700 dark:text-slate-200 font-medium">
                           {localPrincipalDueno.zone}
@@ -893,10 +893,10 @@ export function Perfil({ embebido = false }) {
                     )}
                     <div>
                       <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
-                        Estado del Sello
+                        {tl('Estado del Sello')}
                       </span>
                       <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                        Activo • Pet-Friendly
+                        {tl('Activo • Pet-Friendly')}
                       </span>
                     </div>
                   </div>
@@ -908,7 +908,7 @@ export function Perfil({ embebido = false }) {
                       style={{ color: '#FFFFFF' }}
                     >
                       <Store className="w-3.5 h-3.5" />
-                      <span>Gestionar Mi Local</span>
+                      <span>{tl('Gestionar Mi Local')}</span>
                     </Link>
                     <button
                       type="button"
@@ -916,7 +916,7 @@ export function Perfil({ embebido = false }) {
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-amber-300/80 dark:border-amber-700/50 bg-white dark:bg-[#162032] text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors"
                     >
                       <Printer className="w-3.5 h-3.5" />
-                      <span>Imprimir Certificado</span>
+                      <span>{tl('Imprimir Certificado')}</span>
                     </button>
                   </div>
                 </Card>
@@ -1056,7 +1056,7 @@ export function Perfil({ embebido = false }) {
                         <button
                           type="button"
                           onClick={() => setVerNuevaPassword((v) => !v)}
-                          aria-label="Mostrar u ocultar contraseña"
+                          aria-label={tl('Mostrar u ocultar contraseña')}
                           className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white"
                         >
                           {verNuevaPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -1566,31 +1566,31 @@ export function Perfil({ embebido = false }) {
               <Card className="p-6 border-slate-200/80 dark:border-white/10 space-y-4">
                 <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-100 dark:border-white/10">
                   <div>
-                    <h3 className="font-serif font-bold text-lg text-[#111827] dark:text-white">Memoria de Argos</h3>
+                    <h3 className="font-serif font-bold text-lg text-[#111827] dark:text-white">{tl('Memoria de Argos')}</h3>
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                      Argos conserva un resumen de tus preferencias y conversaciones para dar seguimiento. Puedes revisarlo y borrar toda la memoria cuando quieras. Los chats vencidos se eliminan después de un año.
+                      {tl('Argos conserva un resumen de tus preferencias y conversaciones para dar seguimiento. Puedes revisarlo y borrar toda la memoria cuando quieras. Los chats vencidos se eliminan después de un año.')}
                     </p>
                   </div>
                   <Sparkles className="w-5 h-5 text-[#F27B91] shrink-0 mt-1" />
                 </div>
 
                 {cargandoMemoriaArgos ? (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Cargando memoria…</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{tl('Cargando memoria…')}</p>
                 ) : errorMemoriaArgos ? (
-                  <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">{errorMemoriaArgos}</p>
+                  <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">{tl(errorMemoriaArgos)}</p>
                 ) : memoriaArgos?.summary ? (
                   <div className="rounded-xl bg-slate-50 dark:bg-[#162032] border border-slate-200/80 dark:border-white/10 p-4 space-y-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Resumen guardado</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{tl('Resumen guardado')}</p>
                     <p className="text-sm text-slate-800 dark:text-slate-100 whitespace-pre-wrap">{memoriaArgos.summary}</p>
                     {memoriaArgos.updated_at && (
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Actualizado: {new Date(memoriaArgos.updated_at).toLocaleString(idiomaActual.ttsLang)}
+                        {tl('Actualizado:')} {new Date(memoriaArgos.updated_at).toLocaleString(idiomaActual.ttsLang)}
                       </p>
                     )}
                   </div>
                 ) : (
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Todavía no hay un resumen guardado. Argos crea uno después de varias conversaciones. Mensajes guardados: {memoriaArgos?.messages_saved || 0}.
+                    {tl('Todavía no hay un resumen guardado. Argos crea uno después de varias conversaciones.')} ({memoriaArgos?.messages_saved || 0})
                   </p>
                 )}
 

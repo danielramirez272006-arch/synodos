@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronUp, Compass, Sparkles, Gamepad2, X } from 'lucide-react';
 import { ArgosAvatar } from './avatares/ArgosAvatar';
 import { useTema } from '../context/TemaContext';
+import { useIdioma } from '../context/IdiomaContext';
 
 const SECCIONES_INICIO = [
   { id: 'descubrimiento', selector: 'main section:nth-of-type(1)', label: 'Descubrimiento & Buscador' },
@@ -30,6 +31,7 @@ const MENSAJES_POR_RUTA = {
 export function ScrollCompanion() {
   const prefersReducedMotion = useReducedMotion();
   const { esClaro, esMorado } = useTema();
+  const { tl } = useIdioma();
   const location = useLocation();
   const esHome = location.pathname === '/';
   const ocultarArgosFlotante =
@@ -170,20 +172,20 @@ export function ScrollCompanion() {
                   </div>
                   <div>
                     <p className="text-xs font-bold leading-none">ARGOS</p>
-                    <span className="text-[10px] opacity-70">Tu compañero en Synodos</span>
+                    <span className="text-[10px] opacity-70">{tl('Tu compañero en Synodos')}</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setBurbujaArgosAbierta(false)}
-                  aria-label="Cerrar globo de Argos"
+                  aria-label={tl('Cerrar globo de Argos')}
                   className="p-1 rounded-lg hover:bg-current/10 opacity-70 hover:opacity-100 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              <p className="text-xs opacity-90 leading-relaxed">{consejoActual}</p>
+              <p className="text-xs opacity-90 leading-relaxed">{tl(consejoActual)}</p>
 
               {/* Selector de expresiones de Argos */}
               <div className="grid grid-cols-4 gap-1 pt-0.5">
@@ -203,7 +205,7 @@ export function ScrollCompanion() {
                         : 'bg-current/5 hover:bg-current/10 opacity-80'
                     }`}
                   >
-                    {m.lbl}
+                    {tl(m.lbl)}
                   </button>
                 ))}
               </div>
@@ -215,7 +217,7 @@ export function ScrollCompanion() {
                   className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl bg-[#501228] hover:bg-[#6E1E3A] text-white text-[11px] font-bold transition-colors"
                 >
                   <Sparkles className="w-3 h-3" />
-                  <span>Copiloto</span>
+                  <span>{tl('Copiloto')}</span>
                 </Link>
                 <Link
                   to="/minijuego"
@@ -227,7 +229,7 @@ export function ScrollCompanion() {
                   }`}
                 >
                   <Gamepad2 className="w-3 h-3" />
-                  <span>Jugar</span>
+                  <span>{tl('Jugar')}</span>
                 </Link>
               </div>
             </motion.div>
@@ -238,7 +240,7 @@ export function ScrollCompanion() {
         <AnimatePresence>
           {visible && esHome && menuSeccionesAbierto && (
             <motion.nav
-              aria-label="Salto rápido de secciones"
+              aria-label={tl('Salto rápido de secciones')}
               initial={{ opacity: 0, y: 8, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
@@ -246,7 +248,7 @@ export function ScrollCompanion() {
               className={`p-2 rounded-2xl backdrop-blur-xl border w-max max-w-[230px] space-y-0.5 text-left ${superficiePopover}`}
             >
               <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider flex items-center justify-between gap-4 border-b border-current/10">
-                <span className={acentoIcono}>Ir a sección</span>
+                <span className={acentoIcono}>{tl('Ir a sección')}</span>
                 <span className="tabular-nums opacity-75">{porcentaje}%</span>
               </div>
               {SECCIONES_INICIO.map((sec, idx) => (
@@ -256,7 +258,7 @@ export function ScrollCompanion() {
                   onClick={() => irASeccion(sec, idx)}
                   className="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-medium hover:bg-current/10 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  {sec.label}
+                  {tl(sec.label)}
                 </button>
               ))}
             </motion.nav>
@@ -274,8 +276,8 @@ export function ScrollCompanion() {
                 setMenuSeccionesAbierto((prev) => !prev);
                 setBurbujaArgosAbierta(false);
               }}
-              aria-label="Abrir índice rápido de secciones"
-              title="Saltar a sección"
+              aria-label={tl('Abrir índice rápido de secciones')}
+              title={tl('Saltar a sección')}
               className="h-8 px-2.5 rounded-full hover:bg-current/10 text-[11px] font-bold tabular-nums inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
               <Compass className={`w-3.5 h-3.5 ${acentoIcono}`} />
@@ -300,8 +302,8 @@ export function ScrollCompanion() {
                 setBurbujaArgosAbierta((prev) => !prev);
                 setMenuSeccionesAbierto(false);
               }}
-              aria-label="Abrir compañero ARGOS"
-              title="Hablar o jugar con ARGOS"
+              aria-label={tl('Abrir compañero ARGOS')}
+              title={tl('Hablar o jugar con ARGOS')}
               className="relative w-8 h-8 rounded-full bg-[#071927] hover:bg-[#0C273D] border border-cyan-400/55 flex items-center justify-center transition-transform active:scale-95 cursor-pointer overflow-hidden"
             >
               <ArgosAvatar mood={moodArgos} className="w-7 h-7" size={28} conFondo={false} />

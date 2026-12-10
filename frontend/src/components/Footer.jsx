@@ -9,7 +9,7 @@ import { ShieldCheck, Heart, MapPin, Cookie } from 'lucide-react';
 
 export function Footer() {
   const { isLoggedIn, esAdmin } = useSesion();
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const { esClaro, esMorado } = useTema();
 
   const claseFooter = esClaro
@@ -69,7 +69,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to={isLoggedIn ? '/usuario?tab=explorar' : '/acceso'} className={`${claseHoverLink} transition-colors`}>
-                  Explorar Restaurantes &amp; Catálogo
+                  {tl('Explorar Restaurantes & Catálogo')}
                 </Link>
               </li>
               <li>
@@ -79,7 +79,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/minijuego" className={`${claseHoverLink} transition-colors font-medium`}>
-                  ARGOS Runner &amp; Logros
+                  {tl('ARGOS Runner & Logros')}
                 </Link>
               </li>
               <li>

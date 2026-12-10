@@ -86,7 +86,7 @@ const DIRECTORIO_VETERINARIO_GAM = [
 export function MiMascotaPage() {
   const { mascota, usuario, guardarBovedaBackend } = useSesion();
   const { esClaro, esMorado } = useTema();
-  const { t, idioma } = useIdioma();
+  const { t, tl, idioma } = useIdioma();
   const [seccionActiva, setSeccionActiva] = useState('perfil'); // 'perfil' | 'detector' | 'explorar'
 
   const tieneMascotaRegistrada = Boolean(
@@ -477,19 +477,19 @@ export function MiMascotaPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div>
-                    <label className="opacity-70 block mb-1 font-medium">Especie</label>
+                    <label className="opacity-70 block mb-1 font-medium">{tl('Especie')}</label>
                     <select
                       value={formMascota.especie}
                       onChange={(e) => setFormMascota({ ...formMascota, especie: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-current/15 bg-transparent outline-none"
                     >
-                      <option value="Canino">Perro (Canino)</option>
-                      <option value="Felino">Gato (Felino)</option>
-                      <option value="Conejo">Conejo</option>
-                      <option value="Ave / Búho">Búho / Ave</option>
-                      <option value="Roedor / Hámster">Hámster / Roedor</option>
-                      <option value="Reptil / Tortuga">Tortuga / Reptil</option>
-                      <option value="Otro">Otra mascota</option>
+                      <option value="Canino">{tl('Perro (Canino)')}</option>
+                      <option value="Felino">{tl('Gato (Felino)')}</option>
+                      <option value="Conejo">{tl('Conejo')}</option>
+                      <option value="Ave / Búho">{tl('Búho / Ave')}</option>
+                      <option value="Roedor / Hámster">{tl('Hámster / Roedor')}</option>
+                      <option value="Reptil / Tortuga">{tl('Tortuga / Reptil')}</option>
+                      <option value="Otro">{tl('Otra mascota')}</option>
                     </select>
                   </div>
                   <div>
@@ -698,7 +698,7 @@ export function MiMascotaPage() {
                   onClick={() => window.print()}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-current/15 hover:border-[#F27B91]/40 transition-all cursor-pointer print:hidden"
                 >
-                  <span>🖨️ Guardar / Imprimir Pasaporte PDF</span>
+                  <span>{tl('🖨️ Guardar / Imprimir Pasaporte PDF')}</span>
                 </button>
               </div>
             </div>

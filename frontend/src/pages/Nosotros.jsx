@@ -15,8 +15,7 @@ import { Link } from 'react-router-dom';
 import { useIdioma } from '../context/IdiomaContext';
 
 export function Nosotros() {
-  const { idioma, t } = useIdioma();
-  const esIngles = idioma !== 'es';
+  const { t, tl } = useIdioma();
   const [moodArgosDemo, setMoodArgosDemo] = useState('emocionado');
   const [cargarEscenaArgos, setCargarEscenaArgos] = useState(false);
   const seccionArgosRef = useRef(null);
@@ -87,7 +86,7 @@ export function Nosotros() {
           >
             <img
               src="/imagenes/nosotros-mision-art.svg"
-              alt="Comunidad y Comercios Verificados Synodos"
+              alt={tl('Comunidad y Comercios Verificados Synodos')}
               className="w-full h-52 sm:h-64 object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
@@ -100,7 +99,7 @@ export function Nosotros() {
                 className="synodos-badge-pulse px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-teal-500 shadow-md"
                 style={{ color: '#FFFFFF' }}
               >
-                Red Pet-Friendly Verificada • Costa Rica
+                {tl('Red Pet-Friendly Verificada • Costa Rica')}
               </motion.span>
               <motion.span
                 initial={{ opacity: 0, x: 20 }}
@@ -110,7 +109,7 @@ export function Nosotros() {
                 className="px-3 py-1 rounded-full text-[11px] font-semibold bg-black/45 backdrop-blur-md border border-white/20"
                 style={{ color: '#FFFFFF' }}
               >
-                Telemetría GAM • IA • Pasaporte Digital
+                {tl('Telemetría GAM • IA • Pasaporte Digital')}
               </motion.span>
             </div>
           </motion.div>
@@ -189,18 +188,18 @@ export function Nosotros() {
 
                 <div className="space-y-1">
                   <h3 className="font-serif font-bold text-xl text-[#111827] dark:text-[#E8EDF5]">
-                    {miembro.nombre}
+                    {tl(miembro.nombre)}
                   </h3>
                   <p className="text-xs font-semibold text-[#501228] dark:text-[#F27B91] uppercase tracking-wide">
-                    {esIngles && miembro.rolEn ? miembro.rolEn : miembro.rol}
+                    {tl(miembro.rol)}
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {esIngles && miembro.subtituloEn ? miembro.subtituloEn : miembro.subtitulo}
+                    {tl(miembro.subtitulo)}
                   </p>
                 </div>
 
                 <p className="text-xs text-slate-600 dark:text-[#94A3B8] leading-relaxed">
-                  {esIngles && miembro.bioEn ? miembro.bioEn : miembro.bio}
+                  {tl(miembro.bio)}
                 </p>
 
                 <div className="pt-3 border-t border-slate-100 dark:border-white/10 w-full text-left">
@@ -208,7 +207,7 @@ export function Nosotros() {
                     {t('nosotrosExt.enfoqueOperativo')}
                   </span>
                   <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-tight">
-                    {esIngles && miembro.enfoqueEn ? miembro.enfoqueEn : miembro.enfoque}
+                    {tl(miembro.enfoque)}
                   </p>
                 </div>
               </Card>
@@ -227,13 +226,13 @@ export function Nosotros() {
               <div className="space-y-2.5 max-w-xl">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/35 text-cyan-200 text-xs font-bold">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Mascota Oficial Synodos Pet OS</span>
+                  <span>{tl('Mascota Oficial Synodos Pet OS')}</span>
                 </div>
                 <h2 className="font-serif text-2xl sm:text-3xl font-black tracking-tight text-cyan-50">
-                  ARGOS: Tu compañero en Synodos
+                  {tl('ARGOS: Tu compañero en Synodos')}
                 </h2>
                 <p className="text-xs sm:text-sm text-cyan-100/80 leading-relaxed">
-                  Con 28 cm de estatura, antenas bioluminiscentes para detectar riesgos térmicos, alitas iridiscentes y su pañuelo oficial de Synodos, ARGOS conecta mascotas, tutores y veterinarias en toda la GAM. Pasa el cursor sobre su modelo 3D para interactuar con sus gestos en vivo.
+                  {tl('Con 28 cm de estatura, antenas bioluminiscentes para detectar riesgos térmicos, alitas iridiscentes y su pañuelo oficial de Synodos, ARGOS conecta mascotas, tutores y veterinarias en toda la GAM. Pasa el cursor sobre su modelo 3D para interactuar con sus gestos en vivo.')}
                 </p>
               </div>
             </div>
@@ -241,7 +240,7 @@ export function Nosotros() {
             <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
               <Link to="/copiloto">
                 <Button variant="primary" icon={Sparkles}>
-                  Hablar con ARGOS
+                  {tl('Hablar con ARGOS')}
                 </Button>
               </Link>
               <Link to="/minijuego">
@@ -251,7 +250,7 @@ export function Nosotros() {
                   className="!bg-[#0E2F47] hover:!bg-[#133D5C] !text-cyan-100 !border-cyan-400/45"
                   style={{ color: '#E0F2FE' }}
                 >
-                  Jugar con ARGOS
+                  {tl('Jugar con ARGOS')}
                 </Button>
               </Link>
             </div>

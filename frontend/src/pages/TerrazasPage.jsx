@@ -77,7 +77,7 @@ function convertirDbItemATerraza(dbItem, idx = 0) {
 }
 
 export function TerrazasPage() {
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const { esClaro } = useTema();
   const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState('');
@@ -478,7 +478,7 @@ export function TerrazasPage() {
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-[#F27B91]" />
                 <h3 className="font-serif font-bold text-base sm:text-lg text-white">
-                  Comparador Rápido de Terrazas GAM ({compararIds.length}/2)
+                  {tl('Comparador Rápido de Terrazas GAM')} ({compararIds.length}/2)
                 </h3>
               </div>
               <button
@@ -486,7 +486,7 @@ export function TerrazasPage() {
                 onClick={() => setCompararIds([])}
                 className="text-xs font-semibold text-[#F27B91] hover:underline"
               >
-                Limpiar comparación
+                {tl('Limpiar comparación')}
               </button>
             </div>
 
@@ -513,16 +513,16 @@ export function TerrazasPage() {
                     </div>
                     <div className="grid grid-cols-3 gap-2 text-xs pt-1">
                       <div className="p-2 rounded-xl bg-[#090D14]/80 border border-white/5">
-                        <span className="text-[10px] text-slate-400 block">Acústica</span>
+                        <span className="text-[10px] text-slate-400 block">{tl('Acústica')}</span>
                         <span className="font-bold text-emerald-400 tabular-nums">{item.decibelios} dB</span>
                       </div>
                       <div className="p-2 rounded-xl bg-[#090D14]/80 border border-white/5">
-                        <span className="text-[10px] text-slate-400 block">Piso / Sombra</span>
+                        <span className="text-[10px] text-slate-400 block">{tl('Piso / Sombra')}</span>
                         <span className="font-bold text-white tabular-nums">{item.temperaturaPiso} ({item.sombraPorcentaje}%)</span>
                       </div>
                       <div className="p-2 rounded-xl bg-[#090D14]/80 border border-white/5">
-                        <span className="text-[10px] text-slate-400 block">Cupos libres</span>
-                        <span className="font-bold text-[#F27B91] tabular-nums">{libres} de {item.aforoCaninoMax}</span>
+                        <span className="text-[10px] text-slate-400 block">{tl('Cupos libres')}</span>
+                        <span className="font-bold text-[#F27B91] tabular-nums">{libres} / {item.aforoCaninoMax}</span>
                       </div>
                     </div>
                   </div>
@@ -530,7 +530,7 @@ export function TerrazasPage() {
               })}
               {compararIds.length === 1 && (
                 <div className="p-4 rounded-2xl border border-dashed border-[#F27B91]/35 flex items-center justify-center text-xs text-slate-400 text-center">
-                  Pulsa «Comparar» en una segunda terraza del listado para ver la comparativa lado a lado.
+                  {tl('Pulsa «Comparar» en una segunda terraza del listado para ver la comparativa lado a lado.')}
                 </div>
               )}
             </div>
@@ -741,9 +741,9 @@ export function TerrazasPage() {
         {!cargando && totalPaginas > 1 && (
           <div className="pt-8 mt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/10">
             <p className="text-xs text-[#94A3B8]">
-              Página <strong className="text-[#E8EDF5]">{paginaActual}</strong> de{' '}
-              <strong className="text-[#E8EDF5]">{totalPaginas}</strong> &bull; Mostrando{' '}
-              <strong className="text-[#F27B91]">{terrazasPaginadas.length}</strong> de 20 por página ({terrazasFiltradas.length} total)
+              {tl('Página')} <strong className="text-[#E8EDF5]">{paginaActual}</strong> /{' '}
+              <strong className="text-[#E8EDF5]">{totalPaginas}</strong> &bull;{' '}
+              <strong className="text-[#F27B91]">{terrazasPaginadas.length}</strong> / 20 ({terrazasFiltradas.length})
             </p>
 
             <div className="flex items-center gap-2 flex-wrap justify-center">
@@ -758,7 +758,7 @@ export function TerrazasPage() {
                 icon={ChevronLeft}
                 className="bg-[#162032] text-[#E8EDF5] border-white/10 text-xs font-semibold disabled:opacity-40"
               >
-                Anterior
+                {tl('Anterior')}
               </Button>
 
               <div className="flex items-center gap-1">
@@ -800,7 +800,7 @@ export function TerrazasPage() {
                 }}
                 className="bg-[#162032] text-[#E8EDF5] border-white/10 text-xs font-semibold disabled:opacity-40"
               >
-                <span>Siguiente</span>
+                <span>{tl('Siguiente')}</span>
                 <ChevronRight className="w-3.5 h-3.5 ml-1" />
               </Button>
             </div>
@@ -978,7 +978,7 @@ export function TerrazasPage() {
                     variant="secondary"
                     onClick={() => setModalFotoDueno({ id: terrazaSeleccionada.id, nombre: terrazaSeleccionada.nombre })}
                   >
-                    Subir foto / Soy el dueño
+                    {tl('Subir foto / Soy el dueño')}
                   </Button>
                   <Button
                     size="sm"

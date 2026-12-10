@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { authService } from '../shared/services/auth-service';
+import { useIdioma } from '../context/IdiomaContext';
 
 const GSI_SCRIPT_ID = 'google-identity-services-script';
 const GSI_SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
@@ -70,6 +71,7 @@ export function BotonGoogleAcceso({
   requiresTerms = false,
   onRequireTerms
 }) {
+  const { idioma, tl } = useIdioma();
   const gsiOverlayRef = useRef(null);
   const [clientId, setClientId] = useState(() => (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim());
   const [listo, setListo] = useState(false);
@@ -115,7 +117,7 @@ export function BotonGoogleAcceso({
           size: 'large',
           text: 'continue_with',
           shape: 'pill',
-          locale: 'es',
+          locale: idioma || 'es',
           width: 400,
         });
         setListo(true);
@@ -127,7 +129,7 @@ export function BotonGoogleAcceso({
     return () => {
       cancelled = true;
     };
-  }, [clientId, onCredential, onError]);
+  }, [clientId, idioma, onCredential, onError]);
 
   if (!clientId) return null;
 
@@ -159,13 +161,13 @@ export function BotonGoogleAcceso({
         <GoogleLogoSvg hovered={hovered} />
 
         <span className="text-sm font-semibold tracking-tight">
-          {listo ? 'Continuar con Google' : 'Cargando Google...'}
+          {listo ? tl('Continuar con Google') : tl('Cargando Google...')}
         </span>
 
         {/* Botón oficial de Google Identity Services superpuesto para garantizar popup oficial sin bloqueos */}
         <div
           ref={gsiOverlayRef}
-          aria-label="Continuar con Google"
+          aria-label={tl('Continuar con Google')}
           className="absolute inset-0 flex items-center justify-center opacity-[0.001] scale-125 cursor-pointer"
         />
 
@@ -173,7 +175,7 @@ export function BotonGoogleAcceso({
           <button
             type="button"
             onClick={() => onRequireTerms?.()}
-            aria-label="Acepta los términos y condiciones antes de continuar con Google"
+            aria-label={tl('Acepta los términos y condiciones antes de continuar con Google')}
             className="absolute inset-0 z-20 cursor-pointer bg-transparent"
           />
         )}

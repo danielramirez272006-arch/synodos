@@ -35,7 +35,7 @@ import { geolocalizacionPermitida } from '../shared/utils/cookie-consent';
 
 export function ExplorarPage() {
   const { esClaro, esMorado, esOscuro } = useTema();
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const { isLoggedIn } = useSesion();
   const [avisoSesionFav, setAvisoSesionFav] = useState('');
 
@@ -442,13 +442,13 @@ export function ExplorarPage() {
         {avisoSesionFav && (
           <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-xs flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold">
-              Necesitas iniciar sesión para guardar lugares en favoritos o agregarlos al calendario.
+              {tl('Necesitas iniciar sesión para guardar lugares en favoritos o agregarlos al calendario.')}
             </span>
             <Link
               to="/acceso"
               className="px-3 py-1.5 rounded-xl bg-[#501228] text-white font-bold hover:bg-[#6E1E3A] transition-colors"
             >
-              Iniciar sesión
+              {tl('Iniciar sesión')}
             </Link>
           </div>
         )}

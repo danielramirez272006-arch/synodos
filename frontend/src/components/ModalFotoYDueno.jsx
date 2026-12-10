@@ -8,7 +8,7 @@ import { useIdioma } from '../context/IdiomaContext';
 
 export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
   const { usuario } = useSesion();
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const estaAutenticado = Boolean(usuario);
   const [tab, setTab] = useState('foto'); // 'foto' | 'dueno'
   const [photoType, setPhotoType] = useState('terraza');
@@ -33,7 +33,7 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 6 * 1024 * 1024) {
-      setError('La imagen no debe superar los 6 MB.');
+      setError(tl('La imagen no debe superar los 6 MB.'));
       return;
     }
     const reader = new FileReader();
@@ -50,11 +50,11 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
     setError('');
     setMensaje('');
     if (!estaAutenticado) {
-      setError('Inicia sesión para subir una fotografía real del restaurante.');
+      setError(tl('Inicia sesión para subir una fotografía real del restaurante.'));
       return;
     }
     if (!imageBase64) {
-      setError('Selecciona una imagen (JPG, PNG o WebP).');
+      setError(tl('Selecciona una imagen (JPG, PNG o WebP).'));
       return;
     }
     setEnviando(true);
@@ -65,15 +65,15 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
         alt_text: altText.trim(),
       });
       if (res?.is_verified_owner) {
-        setMensaje('¡Foto oficial publicada inmediatamente como dueño verificado!');
+        setMensaje(tl('¡Foto oficial publicada inmediatamente como dueño verificado!'));
       } else {
-        setMensaje('¡Gracias! Tu foto fue enviada a moderación y se publicará al ser aprobada.');
+        setMensaje(tl('¡Gracias! Tu foto fue enviada a moderación y se publicará al ser aprobada.'));
       }
       setPreview('');
       setImageBase64('');
       setAltText('');
     } catch (err) {
-      setError(err?.message || 'No se pudo subir la fotografía.');
+      setError(err?.message ? tl(err.message) : tl('No se pudo subir la fotografía.'));
     } finally {
       setEnviando(false);
     }
@@ -84,11 +84,11 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
     setError('');
     setMensaje('');
     if (!estaAutenticado) {
-      setError('Inicia sesión con tu cuenta para reclamar este comercio.');
+      setError(tl('Inicia sesión con tu cuenta para reclamar este comercio.'));
       return;
     }
     if (!businessEmail.trim() && !businessPhone.trim()) {
-      setError('Indica al menos un correo corporativo o teléfono del comercio.');
+      setError(tl('Indica al menos un correo corporativo o teléfono del comercio.'));
       return;
     }
     setEnviando(true);
@@ -99,12 +99,12 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
         verification_method: verificationMethod,
         evidence_notes: evidenceNotes.trim(),
       });
-      setMensaje('Solicitud enviada. Un administrador verificará tu propiedad para habilitar la publicación directa de fotos oficiales.');
+      setMensaje(tl('Solicitud enviada. Un administrador verificará tu propiedad para habilitar la publicación directa de fotos oficiales.'));
       setBusinessEmail('');
       setBusinessPhone('');
       setEvidenceNotes('');
     } catch (err) {
-      setError(err?.message || 'No se pudo registrar la solicitud de propietario.');
+      setError(err?.message ? tl(err.message) : tl('No se pudo registrar la solicitud de propietario.'));
     } finally {
       setEnviando(false);
     }
@@ -114,7 +114,7 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
     <Modal
       abierto={abierto}
       onClose={onClose}
-      titulo={`Fotografía y Propietario — ${placeName || 'Restaurante'}`}
+      titulo={`${tl('Fotografía y Propietario')} — ${placeName || tl('Restaurante')}`}
       tamano="md"
     >
       <div className="space-y-4">
@@ -128,7 +128,7 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
               }`}
             >
               <Camera className="w-3.5 h-3.5" />
-              Subir foto real
+              {tl('Subir foto real')}
             </button>
             <button
               type="button"
@@ -138,7 +138,7 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
               }`}
             >
               <Building2 className="w-3.5 h-3.5" />
-              Soy el dueño
+              {tl('Soy el dueño')}
             </button>
           </div>
 
@@ -149,7 +149,7 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
             className="inline-flex items-center gap-1 text-xs font-semibold text-[#F27B91] hover:underline"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            Ver fotos en Google Maps
+            {tl('Ver fotos en Google Maps')}
           </a>
         </div>
 
@@ -176,15 +176,15 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
                 onChange={(e) => setPhotoType(e.target.value)}
                 className="w-full rounded-xl bg-[#0F172A] border border-white/10 px-3 py-2 text-xs text-white"
               >
-                <option value="terraza">Terraza pet-friendly</option>
+                <option value="terraza">{tl('Terraza pet-friendly')}</option>
                 <option value="fachada">{t('modulosExt.fotoFachada')}</option>
-                <option value="interior">Interior</option>
+                <option value="interior">{tl('Interior')}</option>
                 <option value="plato">{t('modulosExt.fotoPlatillo')}</option>
               </select>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#CBD5E1]">Archivo de imagen (JPG, PNG, WebP · máx. 6 MB)</label>
+              <label className="text-xs font-semibold text-[#CBD5E1]">{tl('Archivo de imagen (JPG, PNG, WebP · máx. 6 MB)')}</label>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -195,17 +195,17 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
 
             {preview && (
               <div className="rounded-xl overflow-hidden border border-white/10 max-h-48">
-                <img src={preview} alt="Vista previa" className="w-full h-44 object-cover" />
+                <img src={preview} alt={tl('Vista previa')} className="w-full h-44 object-cover" />
               </div>
             )}
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#CBD5E1]">Descripción breve (opcional)</label>
+              <label className="text-xs font-semibold text-[#CBD5E1]">{tl('Descripción breve (opcional)')}</label>
               <input
                 type="text"
                 value={altText}
                 onChange={(e) => setAltText(e.target.value)}
-                placeholder="Ej. Terraza techada con bebederos para perros"
+                placeholder={tl('Ej. Terraza techada con bebederos para perros')}
                 className="w-full rounded-xl bg-[#0F172A] border border-white/10 px-3 py-2 text-xs text-white"
               />
             </div>
@@ -216,17 +216,17 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
               className="w-full bg-[#55152D] hover:bg-[#6E1E3A] text-white"
             >
               {enviando ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : <Upload className="w-4 h-4 mr-1.5" />}
-              {enviando ? 'Subiendo...' : 'Enviar fotografía'}
+              {enviando ? tl('Subiendo...') : tl('Enviar fotografía')}
             </Button>
           </form>
         ) : (
           <form onSubmit={handleClaimOwner} className="space-y-3">
             <p className="text-xs text-[#94A3B8]">
-              Los dueños verificados obtienen la insignia <strong>Oficial del comercio</strong> y sus fotos se publican directamente como portada.
+              {tl('Los dueños verificados obtienen la insignia')} <strong>{tl('Oficial del comercio')}</strong> {tl('y sus fotos se publican directamente como portada.')}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#CBD5E1]">Correo corporativo</label>
+                <label className="text-xs font-semibold text-[#CBD5E1]">{tl('Correo corporativo')}</label>
                 <input
                   type="email"
                   value={businessEmail}
@@ -236,7 +236,7 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#CBD5E1]">Teléfono / WhatsApp del local</label>
+                <label className="text-xs font-semibold text-[#CBD5E1]">{tl('Teléfono / WhatsApp del local')}</label>
                 <input
                   type="text"
                   value={businessPhone}
@@ -248,26 +248,26 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#CBD5E1]">Método de verificación</label>
+              <label className="text-xs font-semibold text-[#CBD5E1]">{tl('Método de verificación')}</label>
               <select
                 value={verificationMethod}
                 onChange={(e) => setVerificationMethod(e.target.value)}
                 className="w-full rounded-xl bg-[#0F172A] border border-white/10 px-3 py-2 text-xs text-white"
               >
-                <option value="domain_email">Correo con dominio oficial del restaurante</option>
-                <option value="municipal_patent">Patente municipal / Cédula jurídica</option>
-                <option value="phone_callback">Confirmación al teléfono oficial</option>
-                <option value="manual_review">Revisión manual por administrador</option>
+                <option value="domain_email">{tl('Correo con dominio oficial del restaurante')}</option>
+                <option value="municipal_patent">{tl('Patente municipal / Cédula jurídica')}</option>
+                <option value="phone_callback">{tl('Confirmación al teléfono oficial')}</option>
+                <option value="manual_review">{tl('Revisión manual por administrador')}</option>
               </select>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#CBD5E1]">Notas o evidencia (opcional)</label>
+              <label className="text-xs font-semibold text-[#CBD5E1]">{tl('Notas o evidencia (opcional)')}</label>
               <textarea
                 rows={2}
                 value={evidenceNotes}
                 onChange={(e) => setEvidenceNotes(e.target.value)}
-                placeholder="Enlace a Instagram/sitio oficial o número de patente..."
+                placeholder={tl('Enlace a Instagram/sitio oficial o número de patente...')}
                 className="w-full rounded-xl bg-[#0F172A] border border-white/10 px-3 py-2 text-xs text-white"
               />
             </div>
@@ -278,7 +278,7 @@ export function ModalFotoYDueno({ abierto, onClose, placeId, placeName }) {
               className="w-full bg-[#55152D] hover:bg-[#6E1E3A] text-white"
             >
               {enviando ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : <Building2 className="w-4 h-4 mr-1.5" />}
-              {enviando ? 'Enviando...' : 'Solicitar verificación de dueño'}
+              {enviando ? tl('Enviando...') : tl('Solicitar verificación de dueño')}
             </Button>
           </form>
         )}

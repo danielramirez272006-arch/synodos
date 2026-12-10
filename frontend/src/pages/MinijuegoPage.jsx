@@ -12,7 +12,7 @@ import { obtenerResumenLogros } from '../shared/services/dino-achievements';
 
 export function MinijuegoPage() {
   const { esClaro, esMorado } = useTema();
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const { isLoggedIn } = useSesion();
   const runTokenRef = useRef(null);
   const [balance, setBalance] = useState(null);
@@ -47,31 +47,31 @@ export function MinijuegoPage() {
 
   const iniciarPartida = useCallback(async () => {
     runTokenRef.current = null;
-    setRewardMessage(isLoggedIn ? 'Partida iniciada: alcanza 100 puntos y juega al menos 10 segundos.' : 'Inicia sesión para guardar Huellitas en tu cuenta.');
+    setRewardMessage(isLoggedIn ? tl('Partida iniciada: alcanza 100 puntos y juega al menos 10 segundos.') : tl('Inicia sesión para guardar Huellitas en tu cuenta.'));
     if (!isLoggedIn) return;
     try {
       const result = await api.post('/rewards/game/start', {}, { silent: true });
       runTokenRef.current = result?.run_token || null;
     } catch {
-      setRewardMessage('No pudimos conectar con recompensas. Puedes jugar de todas formas.');
+      setRewardMessage(tl('No pudimos conectar con recompensas. Puedes jugar de todas formas.'));
     }
-  }, [isLoggedIn]);
+  }, [isLoggedIn, tl]);
 
   const terminarPartida = useCallback(async (score) => {
     const runToken = runTokenRef.current;
     runTokenRef.current = null;
     if (!runToken) {
-      if (isLoggedIn) setRewardMessage('No se pudo validar esta partida para las Huellitas. Inicia otra con conexión.');
+      if (isLoggedIn) setRewardMessage(tl('No se pudo validar esta partida para las Huellitas. Inicia otra con conexión.'));
       return;
     }
     try {
       const result = await api.post('/rewards/game/claim', { run_token: runToken, score }, { silent: true });
       setBalance(Number(result?.balance || 0));
-      setRewardMessage(result?.message || 'Recompensa actualizada.');
+      setRewardMessage(result?.message ? tl(result.message) : tl('Recompensa actualizada.'));
     } catch (err) {
-      setRewardMessage(err?.message || 'No pudimos actualizar tu recompensa.');
+      setRewardMessage(err?.message ? tl(err.message) : tl('No pudimos actualizar tu recompensa.'));
     }
-  }, [isLoggedIn]);
+  }, [isLoggedIn, tl]);
 
   const canjearPremio = useCallback(async (rewardCode) => {
     try {
@@ -79,11 +79,11 @@ export function MinijuegoPage() {
       setBalance(Number(result?.balance || 0));
       const catalog = await api.get('/rewards/catalog', { silent: true });
       setRewards(Array.isArray(catalog?.rewards) ? catalog.rewards : []);
-      setRewardMessage(result?.message || 'Premio actualizado.');
+      setRewardMessage(result?.message ? tl(result.message) : tl('Premio actualizado.'));
     } catch (err) {
-      setRewardMessage(err?.message || 'No pudimos canjear el premio.');
+      setRewardMessage(err?.message ? tl(err.message) : tl('No pudimos canjear el premio.'));
     }
-  }, []);
+  }, [tl]);
 
   return (
     <PageWrapper>
@@ -129,7 +129,7 @@ export function MinijuegoPage() {
           <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <Coins className="h-4 w-4 text-amber-500" />
-              <span>{'Huellitas ' + (balance === null ? (isLoggedIn ? '—' : t('modulosExt.mjIniciaSesion')) : '• ' + balance)}</span>
+              <span>{tl('Huellitas') + ' ' + (balance === null ? (isLoggedIn ? '—' : t('modulosExt.mjIniciaSesion')) : '• ' + balance)}</span>
             </div>
             <p className="text-xs opacity-70">
               {rewardMessage || (isLoggedIn ? t('modulosExt.mjInfoLogueado') : t('modulosExt.mjInfoAnonimo'))}
@@ -140,8 +140,8 @@ export function MinijuegoPage() {
               <div className="flex items-start gap-3">
                 <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
                 <div>
-                  <p className="text-sm font-bold">{reward.name}</p>
-                  <p className="text-xs opacity-70">{reward.description} · {reward.cost} Huellitas</p>
+                  <p className="text-sm font-bold">{tl(reward.name)}</p>
+                  <p className="text-xs opacity-70">{tl(reward.description)} · {reward.cost} {tl('Huellitas')}</p>
                 </div>
               </div>
               <button
@@ -179,8 +179,8 @@ export function MinijuegoPage() {
                 </Badge>
               </div>
               <p className="text-xs opacity-75">
-                Partidas jugadas: <strong>{resumenLogros.stats.totalRuns || 0}</strong> &bull; Distancia total:{' '}
-                <strong>{resumenLogros.stats.totalScore || 0} pts</strong> &bull; Premios dorados:{' '}
+                {tl('Partidas jugadas:')} <strong>{resumenLogros.stats.totalRuns || 0}</strong> &bull; {tl('Distancia total:')}{' '}
+                <strong>{resumenLogros.stats.totalScore || 0} pts</strong> &bull; {tl('Premios dorados:')}{' '}
                 <strong>{resumenLogros.stats.totalBonuses || 0}</strong>
               </p>
             </div>
@@ -256,19 +256,19 @@ export function MinijuegoPage() {
                       {logro.desbloqueado ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
                           <CheckCircle2 className="w-3 h-3" />
-                          Logrado
+                          {tl('Logrado')}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/70 dark:bg-white/10 opacity-75">
                           <Lock className="w-3 h-3" />
-                          {logro.categoria}
+                          {tl(logro.categoria)}
                         </span>
                       )}
                     </div>
 
                     <div>
-                      <h3 className="font-bold text-sm leading-snug">{logro.titulo}</h3>
-                      <p className="text-[11px] opacity-75 leading-relaxed mt-0.5">{logro.descripcion}</p>
+                      <h3 className="font-bold text-sm leading-snug">{tl(logro.titulo)}</h3>
+                      <p className="text-[11px] opacity-75 leading-relaxed mt-0.5">{tl(logro.descripcion)}</p>
                     </div>
                   </div>
 
@@ -298,30 +298,30 @@ export function MinijuegoPage() {
           <Card className="p-4 rounded-2xl space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#501228] dark:text-[#F27B91]">
               <Zap className="w-4 h-4" />
-              <span>Velocidad &amp; Ciclo Día/Noche</span>
+              <span>{tl('Velocidad & Ciclo Día/Noche')}</span>
             </div>
             <p className="text-xs opacity-75 leading-relaxed">
-              La pista acelera progresivamente conforme sumas distancia. Al alcanzar 700 puntos el cielo cambia a modo nocturno con estrellas y luna, igual que en Chrome.
+              {tl('La pista acelera progresivamente conforme sumas distancia. Al alcanzar 700 puntos el cielo cambia a modo nocturno con estrellas y luna, igual que en Chrome.')}
             </p>
           </Card>
 
           <Card className="p-4 rounded-2xl space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#501228] dark:text-[#F27B91]">
               <Sparkles className="w-4 h-4" />
-              <span>Aves &amp; Premios Dorados</span>
+              <span>{tl('Aves & Premios Dorados')}</span>
             </div>
             <p className="text-xs opacity-75 leading-relaxed">
-              A partir de los 220 puntos aparecen pterodáctilos a tres alturas distintas. Atrapa los huesitos dorados en el aire para sumar +25 puntos instantáneos.
+              {tl('A partir de los 220 puntos aparecen pterodáctilos a tres alturas distintas. Atrapa los huesitos dorados en el aire para sumar +25 puntos instantáneos.')}
             </p>
           </Card>
 
           <Card className="p-4 rounded-2xl space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#501228] dark:text-[#F27B91]">
               <ShieldCheck className="w-4 h-4" />
-              <span>Modo Offline Automático</span>
+              <span>{tl('Modo Offline Automático')}</span>
             </div>
             <p className="text-xs opacity-75 leading-relaxed">
-              Si tu navegador pierde conexión a internet en cualquier pantalla, aparecerá un acceso directo para abrir esta pista sin perder tu trabajo.
+              {tl('Si tu navegador pierde conexión a internet en cualquier pantalla, aparecerá un acceso directo para abrir esta pista sin perder tu trabajo.')}
             </p>
           </Card>
         </div>

@@ -23,7 +23,7 @@ const TABS_BASE = ['cuenta', 'explorar', 'planes', 'favoritos', 'mascota'];
  * Al presionar el logo GoToX en la barra lateral o móvil, regresa a la página principal (/).
  */
 export function UsuarioPanel() {
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const { sesion, esAdmin } = useSesion();
   const esDuenoRestaurante = Boolean(
     esAdmin ||
@@ -78,12 +78,12 @@ export function UsuarioPanel() {
     { id: 'planes', label: t('usuario.planes'), icon: Calendar, badge: planesCount },
     { id: 'favoritos', label: t('usuario.favoritos'), icon: Heart, badge: favoritosCount },
     { id: 'mascota', label: t('usuario.mascota'), icon: Dog },
-    ...(esDuenoRestaurante ? [{ id: 'restaurante', label: 'Mi Restaurante', icon: Store }] : [])
+    ...(esDuenoRestaurante ? [{ id: 'restaurante', label: tl('Mi Restaurante'), icon: Store }] : [])
   ];
 
   return (
     <LayoutUsuario tabs={tabsConfig} tabActiva={tabActiva} onTabChange={handleTabChange}>
-      <Suspense fallback={<div role="status" className="p-6 text-center text-sm opacity-70">Cargando sección…</div>}>
+      <Suspense fallback={<div role="status" className="p-6 text-center text-sm opacity-70">{tl('Cargando sección…')}</div>}>
         {tabActiva === 'cuenta' && <Perfil embebido={true} />}
         {tabActiva === 'explorar' && <ExplorarPage />}
         {tabActiva === 'planes' && <MisPlanesPage />}

@@ -60,7 +60,7 @@ export function Acceso() {
   const { loginConBackend, loginConGoogle, registrarConBackend, mascota } = useSesion();
   const telemetria = useTelemetria();
   const { esClaro, esMorado } = useTema();
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const moduloSolicitado = moduloSolicitadoRaw ? t(moduloSolicitadoRaw, moduloSolicitadoRaw) : null;
 
   const [modo, setModo] = useState(location.state?.modo === 'registro' ? 'registro' : 'login'); // 'login' | 'registro' | 'recuperar'
@@ -128,10 +128,10 @@ export function Acceso() {
         setCorreoRecuperar(emailParam);
         setCorreoLogin(emailParam);
       }
-      setExitoMensaje('Código cargado desde tu correo. Ingresa y confirma tu nueva contraseña para completar la recuperación.');
+      setExitoMensaje(tl('Código cargado desde tu correo. Ingresa y confirma tu nueva contraseña para completar la recuperación.'));
       navigate('/acceso', { replace: true });
     }
-  }, [location.search, navigate]);
+  }, [location.search, navigate, tl]);
 
   const redirigirSegunRol = (role) => {
     if (role === 'admin') {
@@ -161,15 +161,15 @@ export function Acceso() {
     const faltantes = [];
     if (!correoLogin.includes('@') || !correoLogin.includes('.')) {
       err.correoLogin = t('accesoExt.errCorreoValido');
-      faltantes.push('Correo electrónico válido');
+      faltantes.push(tl('Correo electrónico válido'));
     }
     if (!claveLogin || claveLogin.length < 4) {
       err.claveLogin = t('accesoExt.errIngresaClave');
-      faltantes.push('Contraseña');
+      faltantes.push(tl('Contraseña'));
     }
     setErrores(err);
     if (faltantes.length > 0) {
-      setErrorBackend(`Falta información necesaria: ${faltantes.join(', ')}.`);
+      setErrorBackend(`${tl('Falta información necesaria:')} ${faltantes.join(', ')}.`);
     }
     return Object.keys(err).length === 0;
   };
@@ -179,47 +179,47 @@ export function Acceso() {
     const faltantes = [];
     if (!nombreUsuario.trim()) {
       err.nombreUsuario = t('accesoExt.errNombreReq');
-      faltantes.push('Nombre completo');
+      faltantes.push(tl('Nombre completo'));
     }
     if (!correoRegistro.includes('@') || !correoRegistro.includes('.')) {
       err.correoRegistro = t('accesoExt.errCorreoValido');
-      faltantes.push('Correo electrónico válido');
+      faltantes.push(tl('Correo electrónico válido'));
     }
     if (!claveRegistro || claveRegistro.length < 8 || !/[a-zA-Z]/.test(claveRegistro) || !/\d/.test(claveRegistro)) {
-      err.claveRegistro = 'Mínimo 8 caracteres, incluyendo al menos una letra y un número.';
-      faltantes.push('Contraseña (mín. 8 caracteres, letra y número)');
+      err.claveRegistro = tl('Mínimo 8 caracteres, incluyendo al menos una letra y un número.');
+      faltantes.push(tl('Contraseña (mín. 8 caracteres, letra y número)'));
     }
     if (incluirMascota) {
       if (!nombrePerro.trim()) {
         err.nombrePerro = t('accesoExt.errNombreMascota');
-        faltantes.push('Nombre de tu mascota');
+        faltantes.push(tl('Nombre de tu mascota'));
       }
       if (!razaPerro.trim()) {
         err.razaPerro = t('accesoExt.errRazaReq');
-        faltantes.push('Raza o especie de tu mascota');
+        faltantes.push(tl('Raza o especie de tu mascota'));
       }
       if (pesoPerro && Number(pesoPerro) <= 0) {
         err.pesoPerro = t('accesoExt.errPesoValido');
-        faltantes.push('Peso válido de tu mascota');
+        faltantes.push(tl('Peso válido de tu mascota'));
       }
     }
     if (incluirRestaurante) {
       if (!restNombre.trim()) {
-        err.restNombre = 'Ingresa el nombre de tu restaurante o comercio.';
-        faltantes.push('Nombre del restaurante');
+        err.restNombre = tl('Ingresa el nombre de tu restaurante o comercio.');
+        faltantes.push(tl('Nombre del restaurante'));
       }
       if (!restDireccion.trim()) {
-        err.restDireccion = 'Ingresa la dirección exacta del restaurante.';
-        faltantes.push('Dirección del restaurante');
+        err.restDireccion = tl('Ingresa la dirección exacta del restaurante.');
+        faltantes.push(tl('Dirección del restaurante'));
       }
     }
     if (!aceptaTerminosPrivacidad) {
       err.aceptaTerminosPrivacidad = t('accesoExt.errAceptarTerminos');
-      faltantes.push('Aceptar términos y privacidad');
+      faltantes.push(tl('Aceptar términos y privacidad'));
     }
     setErrores(err);
     if (faltantes.length > 0) {
-      setErrorBackend(`Falta información necesaria para crear tu cuenta: ${faltantes.join(' · ')}.`);
+      setErrorBackend(`${tl('Falta información necesaria para crear tu cuenta:')} ${faltantes.join(' · ')}.`);
     }
     return Object.keys(err).length === 0;
   };
@@ -241,8 +241,9 @@ export function Acceso() {
         try {
           const res = await authService.forgotPassword({ email: correoRecuperar.trim() });
           setExitoMensaje(
-            res.message ||
-              'Si el correo está registrado, revisa tu bandeja de entrada para obtener el código temporal.'
+            res.message
+              ? tl(res.message)
+              : tl('Si el correo está registrado, revisa tu bandeja de entrada para obtener el código temporal.')
           );
           if (!import.meta.env?.PROD && res.demoToken) {
             setCodigoRecuperar(res.demoToken);
@@ -260,7 +261,7 @@ export function Acceso() {
       const errRec = {};
       if (!codigoRecuperar.trim()) errRec.codigoRecuperar = t('accesoExt.errCodigoRec');
       if (!nuevaClaveRecuperar || nuevaClaveRecuperar.length < 8 || !/[a-zA-Z]/.test(nuevaClaveRecuperar) || !/\d/.test(nuevaClaveRecuperar)) {
-        errRec.nuevaClaveRecuperar = 'Mínimo 8 caracteres, incluyendo al menos una letra y un número.';
+        errRec.nuevaClaveRecuperar = tl('Mínimo 8 caracteres, incluyendo al menos una letra y un número.');
       }
       if (nuevaClaveRecuperar !== confirmarClaveRecuperar) {
         errRec.confirmarClaveRecuperar = t('accesoExt.errClavesNoCoinciden');
@@ -378,10 +379,10 @@ export function Acceso() {
       if (esDuplicado) {
         setCuentaYaExiste(true);
         setErrorBackend(
-          'Cuenta o usuario ya existente con este correo electrónico. Inicia sesión para acceder a tu cuenta.'
+          tl('Cuenta o usuario ya existente con este correo electrónico. Inicia sesión para acceder a tu cuenta.')
         );
       } else {
-        setErrorBackend(msg || t('accesoExt.errRegistroFallback'));
+        setErrorBackend(msg ? tl(msg) : t('accesoExt.errRegistroFallback'));
       }
     }
   };
@@ -389,7 +390,7 @@ export function Acceso() {
   const handleGoogleCredential = React.useCallback(async (credential) => {
     if (modo === 'registro' && !aceptaTerminosPrivacidad) {
       setErrores((prev) => ({ ...prev, aceptaTerminosPrivacidad: t('accesoExt.errAceptarTerminos') }));
-      setErrorBackend('Debes aceptar los Términos, Condiciones y Política de Privacidad antes de registrarte con Google.');
+      setErrorBackend(tl('Debes aceptar los Términos, Condiciones y Política de Privacidad antes de registrarte con Google.'));
       return;
     }
     setErrorBackend('');
@@ -402,7 +403,7 @@ export function Acceso() {
       const yaExistia = data?.is_new_user === false;
       setExitoMensaje(
         yaExistia
-          ? 'Cuenta o usuario ya existente — Iniciando sesión con tu cuenta registrada...'
+          ? tl('Cuenta o usuario ya existente — Iniciando sesión con tu cuenta registrada...')
           : rol === 'admin'
           ? t('accesoExt.okAdmin')
           : t('accesoExt.okUser')
@@ -413,9 +414,9 @@ export function Acceso() {
       }, yaExistia ? 750 : 350);
     } catch (err) {
       setCargando(false);
-      setErrorBackend(err?.message || 'No se pudo iniciar sesión con Google.');
+      setErrorBackend(err?.message ? tl(err.message) : tl('No se pudo iniciar sesión con Google.'));
     }
-  }, [aceptaTerminosPrivacidad, loginConGoogle, modo, t]);
+  }, [aceptaTerminosPrivacidad, loginConGoogle, modo, t, tl]);
 
   const mascotaPreview =
     modo === 'registro'
@@ -441,7 +442,7 @@ export function Acceso() {
           microchipId: mascota?.microchipId || 'CRC-756-092-882',
           tutor: {
             ...mascota.tutor,
-            nombre: correoLogin || 'Usuario Synodos'
+            nombre: correoLogin || tl('Usuario Synodos')
           }
         };
 
@@ -604,7 +605,7 @@ export function Acceso() {
                     aceptaTerminosPrivacidad: t('accesoExt.errAceptarTerminos')
                   }));
                   setErrorBackend(
-                    'Debes aceptar los Términos, Condiciones y Política de Privacidad antes de registrarte con Google.'
+                    tl('Debes aceptar los Términos, Condiciones y Política de Privacidad antes de registrarte con Google.')
                   );
                 }}
               />
@@ -797,13 +798,13 @@ export function Acceso() {
                         required
                       />
                       <Input
-                        label="Contraseña (mín. 8 caracteres)"
+                        label={tl('Contraseña (mín. 8 caracteres)')}
                         type="password"
                         icon={Lock}
                         value={claveRegistro}
                         onChange={(e) => setClaveRegistro(e.target.value)}
                         error={errores.claveRegistro}
-                        placeholder="Ej: MiClave2026!"
+                        placeholder={tl('Ej: MiClave2026!')}
                         required
                       />
                     </div>
@@ -813,8 +814,8 @@ export function Acceso() {
                       return (
                         <div className="space-y-1.5 pt-0.5">
                           <div className="flex items-center justify-between text-[11px]">
-                            <span className="opacity-75">Seguridad de la contraseña (bcrypt + pepper)</span>
-                            <span className="font-semibold">{nivel}</span>
+                            <span className="opacity-75">{tl('Seguridad de la contraseña (bcrypt + pepper)')}</span>
+                            <span className="font-semibold">{tl(nivel)}</span>
                           </div>
                           <div className="grid grid-cols-4 gap-1.5">
                             {[1, 2, 3, 4].map((idx) => (
@@ -826,16 +827,16 @@ export function Acceso() {
                           </div>
                           <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] opacity-80">
                             <span className={reglas.longitud ? 'text-emerald-600 dark:text-emerald-400 font-medium' : ''}>
-                              {reglas.longitud ? '✓' : '○'} 8+ caracteres
+                              {reglas.longitud ? '✓' : '○'} {tl('8+ caracteres')}
                             </span>
                             <span className={reglas.mayuscula ? 'text-emerald-600 dark:text-emerald-400 font-medium' : ''}>
-                              {reglas.mayuscula ? '✓' : '○'} Mayúscula
+                              {reglas.mayuscula ? '✓' : '○'} {tl('Mayúscula')}
                             </span>
                             <span className={reglas.numero ? 'text-emerald-600 dark:text-emerald-400 font-medium' : ''}>
-                              {reglas.numero ? '✓' : '○'} Número
+                              {reglas.numero ? '✓' : '○'} {tl('Número')}
                             </span>
                             <span className={reglas.simbolo ? 'text-emerald-600 dark:text-emerald-400 font-medium' : ''}>
-                              {reglas.simbolo ? '✓' : '○'} Símbolo (!@#)
+                              {reglas.simbolo ? '✓' : '○'} {tl('Símbolo (!@#)')}
                             </span>
                           </div>
                         </div>
@@ -956,7 +957,7 @@ export function Acceso() {
                     <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/10">
                       <div className="flex items-center gap-2 text-xs font-bold text-[#501228] dark:text-[#F27B91]">
                         <Store className="w-4 h-4" />
-                        <span>3. Portal de Restaurante / Comercio (Opcional)</span>
+                        <span>{tl('3. Portal de Restaurante / Comercio (Opcional)')}</span>
                       </div>
 
                       <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
@@ -966,7 +967,7 @@ export function Acceso() {
                           onChange={(e) => setIncluirRestaurante(e.target.checked)}
                           className="w-4 h-4 rounded accent-[#501228]"
                         />
-                        <span>Tengo un restaurante</span>
+                        <span>{tl('Tengo un restaurante')}</span>
                       </label>
                     </div>
 
@@ -974,31 +975,31 @@ export function Acceso() {
                       <div className="space-y-3 animate-in fade-in duration-200 text-xs">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <Input
-                            label="Nombre del restaurante *"
+                            label={tl('Nombre del restaurante *')}
                             value={restNombre}
                             onChange={(e) => setRestNombre(e.target.value)}
                             error={errores.restNombre}
-                            placeholder="Ej. Café Jardín Escalante"
+                            placeholder={tl('Ej. Café Jardín Escalante')}
                           />
                           <div>
-                            <label className="block font-semibold opacity-75 mb-1">Categoría</label>
+                            <label className="block font-semibold opacity-75 mb-1">{tl('Categoría')}</label>
                             <select
                               value={restCategoria}
                               onChange={(e) => setRestCategoria(e.target.value)}
                               className="w-full px-3 py-2.5 rounded-xl border border-current/15 bg-transparent outline-none"
                             >
-                              <option value="Cafetería & Bistro">Cafetería &amp; Bistro</option>
-                              <option value="Restaurante Familiar">Restaurante Familiar</option>
-                              <option value="Terraza & Bar">Terraza &amp; Bar</option>
-                              <option value="Pastelería & Brunch">Pastelería &amp; Brunch</option>
-                              <option value="Heladería & Café">Heladería &amp; Café</option>
+                              <option value="Cafetería & Bistro">{tl('Cafetería & Bistro')}</option>
+                              <option value="Restaurante Familiar">{tl('Restaurante Familiar')}</option>
+                              <option value="Terraza & Bar">{tl('Terraza & Bar')}</option>
+                              <option value="Pastelería & Brunch">{tl('Pastelería & Brunch')}</option>
+                              <option value="Heladería & Café">{tl('Heladería & Café')}</option>
                             </select>
                           </div>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="block font-semibold opacity-75 mb-1">Zona GAM</label>
+                            <label className="block font-semibold opacity-75 mb-1">{tl('Zona GAM')}</label>
                             <select
                               value={restZona}
                               onChange={(e) => setRestZona(e.target.value)}
@@ -1016,7 +1017,7 @@ export function Acceso() {
                             </select>
                           </div>
                           <Input
-                            label="Teléfono del local"
+                            label={tl('Teléfono del local')}
                             value={restTelefono}
                             onChange={(e) => setRestTelefono(e.target.value)}
                             placeholder="+506 2222-0000"
@@ -1024,51 +1025,51 @@ export function Acceso() {
                         </div>
 
                         <Input
-                          label="Dirección exacta *"
+                          label={tl('Dirección exacta *')}
                           value={restDireccion}
                           onChange={(e) => setRestDireccion(e.target.value)}
                           error={errores.restDireccion}
-                          placeholder="Ej. Calle 33, 150m norte del Parque Francia"
+                          placeholder={tl('Ej. Calle 33, 150m norte del Parque Francia')}
                         />
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           <Input
-                            label="Horario"
+                            label={tl('Horario')}
                             value={restHorario}
                             onChange={(e) => setRestHorario(e.target.value)}
                           />
                           <div>
-                            <label className="block font-semibold opacity-75 mb-1">Rango de precio</label>
+                            <label className="block font-semibold opacity-75 mb-1">{tl('Rango de precio')}</label>
                             <select
                               value={restPrecio}
                               onChange={(e) => setRestPrecio(e.target.value)}
                               className="w-full px-3 py-2.5 rounded-xl border border-current/15 bg-transparent outline-none"
                             >
-                              <option value="$">$ Económico</option>
-                              <option value="$$">$$ Moderado</option>
-                              <option value="$$$">$$$ Gourmet</option>
+                              <option value="$">{tl('$ Económico')}</option>
+                              <option value="$$">{tl('$$ Moderado')}</option>
+                              <option value="$$$">{tl('$$$ Gourmet')}</option>
                             </select>
                           </div>
                           <div>
-                            <label className="block font-semibold opacity-75 mb-1">Política Pet-Friendly</label>
+                            <label className="block font-semibold opacity-75 mb-1">{tl('Política Pet-Friendly')}</label>
                             <select
                               value={restPetFriendly}
                               onChange={(e) => setRestPetFriendly(e.target.value)}
                               className="w-full px-3 py-2.5 rounded-xl border border-current/15 bg-transparent outline-none"
                             >
-                              <option value="si">Pet-Friendly</option>
-                              <option value="solo-humanos">Solo humanos</option>
+                              <option value="si">{tl('Pet-Friendly')}</option>
+                              <option value="solo-humanos">{tl('Solo humanos')}</option>
                             </select>
                           </div>
                         </div>
 
                         <div>
-                          <label className="block font-semibold opacity-75 mb-1">Descripción breve</label>
+                          <label className="block font-semibold opacity-75 mb-1">{tl('Descripción breve')}</label>
                           <textarea
                             rows={2}
                             value={restDescripcion}
                             onChange={(e) => setRestDescripcion(e.target.value)}
-                            placeholder="Ambiente, especialidad de la casa y comodidades para mascotas..."
+                            placeholder={tl('Ambiente, especialidad de la casa y comodidades para mascotas...')}
                             className="w-full px-3 py-2 rounded-xl border border-current/15 bg-transparent outline-none"
                           />
                         </div>
@@ -1078,7 +1079,7 @@ export function Acceso() {
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="font-semibold flex items-center gap-1.5">
                               <Camera className="w-3.5 h-3.5 text-[#F27B91]" />
-                              <span>Imágenes del restaurante ({restFotos.length}/6)</span>
+                              <span>{tl('Imágenes del restaurante')} ({restFotos.length}/6)</span>
                             </span>
                             <input
                               ref={restFileInputRef}
@@ -1102,7 +1103,7 @@ export function Acceso() {
                               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#501228] text-white font-semibold hover:bg-[#6E1E3A] cursor-pointer"
                             >
                               <ImagePlus className="w-3.5 h-3.5" />
-                              <span>Subir fotos</span>
+                              <span>{tl('Subir fotos')}</span>
                             </button>
                           </div>
 
@@ -1110,7 +1111,7 @@ export function Acceso() {
                             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                               {restFotos.map((src, idx) => (
                                 <div key={idx} className="relative aspect-square rounded-lg overflow-hidden border border-current/15">
-                                  <img src={src} alt={`Restaurante ${idx + 1}`} className="w-full h-full object-cover" />
+                                  <img src={src} alt={`${tl('Restaurante')} ${idx + 1}`} className="w-full h-full object-cover" />
                                   <button
                                     type="button"
                                     onClick={() => setRestFotos((prev) => prev.filter((_, i) => i !== idx))}
@@ -1126,7 +1127,7 @@ export function Acceso() {
                       </div>
                     ) : (
                       <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Si eres dueño de un restaurante o cafetería, activa esta casilla para registrarlo y subir sus fotografías oficiales.
+                        {tl('Si eres dueño de un restaurante o cafetería, activa esta casilla para registrarlo y subir sus fotografías oficiales.')}
                       </p>
                     )}
                   </div>
@@ -1140,7 +1141,7 @@ export function Acceso() {
                     <div className="space-y-1">
                       {cuentaYaExiste && (
                         <span className="inline-block px-2 py-0.5 rounded-md bg-rose-200/80 dark:bg-rose-900/70 text-rose-950 dark:text-rose-100 text-[10px] font-extrabold uppercase tracking-wider">
-                          Cuenta o usuario ya existente
+                          {tl('Cuenta o usuario ya existente')}
                         </span>
                       )}
                       <p className="font-semibold leading-relaxed">{errorBackend}</p>
@@ -1150,7 +1151,7 @@ export function Acceso() {
                   {cuentaYaExiste && modo === 'registro' && (
                     <div className="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-rose-200/80 dark:border-rose-800/50">
                       <span className="text-[11px] opacity-85">
-                        ¿Ya tienes cuenta con <strong>{correoRegistro}</strong>?
+                        {tl('¿Ya tienes cuenta con')} <strong>{correoRegistro}</strong>?
                       </span>
                       <button
                         type="button"
@@ -1164,7 +1165,7 @@ export function Acceso() {
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#501228] hover:bg-[#6E1E3A] text-white font-bold text-xs shadow-sm transition-all active:scale-95"
                       >
                         <LogIn className="w-3.5 h-3.5" />
-                        <span>Iniciar sesión ahora</span>
+                        <span>{tl('Iniciar sesión ahora')}</span>
                       </button>
                     </div>
                   )}
@@ -1205,7 +1206,7 @@ export function Acceso() {
                     onClick={() => setModalRecuperarAbierto(true)}
                     className="text-xs font-semibold underline text-[#501228] dark:text-[#F27B91] hover:opacity-80"
                   >
-                    ¿Olvidaste tu contraseña? Recuperar acceso
+                    {tl('¿Olvidaste tu contraseña? Recuperar acceso')}
                   </button>
                 </div>
               )}

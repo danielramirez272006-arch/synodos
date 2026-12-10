@@ -8,11 +8,13 @@ import { BannerCookies } from '../components/BannerCookies';
 import { ScrollCompanion } from '../components/ScrollCompanion';
 import { EnlaceSaltarContenido } from '../components/EnlaceSaltarContenido';
 import { MinijuegoDino } from '../components/MinijuegoDino';
+import { useIdioma } from '../context/IdiomaContext';
 
 const STORAGE_KEY_SIDEBAR = 'gotox_sidebar_compacta';
 
 export function LayoutPublico() {
   const prefersReducedMotion = useReducedMotion();
+  const { tl } = useIdioma();
   const location = useLocation();
   const [sinConexion, setSinConexion] = useState(() =>
     typeof navigator !== 'undefined' ? !navigator.onLine : false
@@ -70,7 +72,7 @@ export function LayoutPublico() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold">
                 <WifiOff className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                <span>Sin conexión a internet — ¿Quieres jugar al Dino mientras vuelve la red?</span>
+                <span>{tl('Sin conexión a internet — ¿Quieres jugar al Dino mientras vuelve la red?')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -79,12 +81,12 @@ export function LayoutPublico() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#501228] text-white hover:bg-[#6E1E3A] transition-colors cursor-pointer"
                 >
                   <Gamepad2 className="w-3.5 h-3.5" />
-                  <span>{mostrarJuegoOffline ? 'Ocultar juego' : 'Jugar ahora'}</span>
+                  <span>{mostrarJuegoOffline ? tl('Ocultar juego') : tl('Jugar ahora')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setSinConexion(false)}
-                  aria-label="Cerrar aviso offline"
+                  aria-label={tl('Cerrar aviso offline')}
                   className="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
                 >
                   <X className="w-4 h-4" />

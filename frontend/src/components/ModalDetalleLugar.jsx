@@ -40,7 +40,7 @@ import { useIdioma } from '../context/IdiomaContext';
 export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
   const { esClaro, esMorado, esOscuro } = useTema();
   const { isLoggedIn, usuario, mascota } = useSesion();
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const [favorito, setFavorito] = useState(() => (lugar ? esFavorito(lugar.id) : false));
   const [fotoActiva, setFotoActiva] = useState(0);
   const [modalPlanAbierto, setModalPlanAbierto] = useState(false);
@@ -68,12 +68,12 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
   const handleEnviarReporte = async (e) => {
     e.preventDefault();
     if (!isLoggedIn) {
-      setEstadoReporte({ tipo: 'error', texto: 'Inicia sesión para enviar un reporte o corrección verificada.' });
+      setEstadoReporte({ tipo: 'error', texto: tl('Inicia sesión para enviar un reporte o corrección verificada.') });
       return;
     }
     const texto = detalleReporte.trim();
     if ((tipoReporte === 'barrera' || campoCorreccion === 'schedule_info') && texto.length < 5) {
-      setEstadoReporte({ tipo: 'error', texto: 'Describe brevemente el detalle (mínimo 5 caracteres).' });
+      setEstadoReporte({ tipo: 'error', texto: tl('Describe brevemente el detalle (mínimo 5 caracteres).') });
       return;
     }
     setEnviandoReporte(true);
@@ -96,12 +96,12 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
         }, { silent: true });
       }
       setDetalleReporte('');
-      setEstadoReporte({ tipo: 'ok', texto: '¡Gracias! Tu reporte fue enviado para revisión administrativa.' });
+      setEstadoReporte({ tipo: 'ok', texto: tl('¡Gracias! Tu reporte fue enviado para revisión administrativa.') });
     } catch (err) {
       if (err?.status === 401 || err?.status === 403) {
-        setEstadoReporte({ tipo: 'error', texto: 'Tu sesión expiró o no tiene permisos. Inicia sesión nuevamente.' });
+        setEstadoReporte({ tipo: 'error', texto: tl('Tu sesión expiró o no tiene permisos. Inicia sesión nuevamente.') });
       } else {
-        setEstadoReporte({ tipo: 'error', texto: err?.message || 'No se pudo enviar el reporte en este momento.' });
+        setEstadoReporte({ tipo: 'error', texto: err?.message ? tl(err.message) : tl('No se pudo enviar el reporte en este momento.') });
       }
     } finally {
       setEnviandoReporte(false);
@@ -565,7 +565,7 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
               className="inline-flex items-center gap-1.5 text-[11px] font-semibold opacity-70 hover:opacity-100 transition-opacity"
             >
               <Flag className="w-3.5 h-3.5 text-[#F27B91]" />
-              <span>{reporteAbierto ? 'Ocultar reporte del local' : '¿Datos desactualizados o barrera de acceso? Repórtalo'}</span>
+              <span>{reporteAbierto ? tl('Ocultar reporte del local') : tl('¿Datos desactualizados o barrera de acceso? Repórtalo')}</span>
             </button>
 
             {reporteAbierto && (
@@ -580,7 +580,7 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
                         : 'border-current/15 opacity-75 hover:opacity-100'
                     }`}
                   >
-                    Corrección de horario / política pet
+                    {tl('Corrección de horario / política pet')}
                   </button>
                   <button
                     type="button"
@@ -591,19 +591,19 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
                         : 'border-current/15 opacity-75 hover:opacity-100'
                     }`}
                   >
-                    Barrera de accesibilidad (Ley 7600)
+                    {tl('Barrera de accesibilidad (Ley 7600)')}
                   </button>
                 </div>
 
                 {!isLoggedIn ? (
                   <div className="flex items-center justify-between gap-2 text-xs p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300">
-                    <span>Inicia sesión para enviar un reporte verificado.</span>
+                    <span>{tl('Inicia sesión para enviar un reporte verificado.')}</span>
                     <Link
                       to="/acceso"
                       onClick={onClose}
                       className="px-3 py-1 rounded-lg bg-[#501228] text-white font-semibold shrink-0"
                     >
-                      Iniciar sesión
+                      {tl('Iniciar sesión')}
                     </Link>
                   </div>
                 ) : (
@@ -617,8 +617,8 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
                         }}
                         className="px-3 py-2 rounded-xl bg-transparent border border-current/20 text-xs focus:outline-none focus:border-[#F27B91]"
                       >
-                        <option value="schedule_info">Horario</option>
-                        <option value="pet_policy_access">Política Pet-Friendly</option>
+                        <option value="schedule_info">{tl('Horario')}</option>
+                        <option value="pet_policy_access">{tl('Política Pet-Friendly')}</option>
                       </select>
                     )}
                     {tipoReporte === 'correccion' && campoCorreccion === 'pet_policy_access' ? (
@@ -627,9 +627,9 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
                         onChange={(e) => setEstadoPetFriendly(e.target.value)}
                         className="flex-1 px-3 py-2 rounded-xl bg-transparent border border-current/20 text-xs focus:outline-none focus:border-[#F27B91]"
                       >
-                        <option value="allowed">Se permiten mascotas</option>
-                        <option value="not_allowed">No se permiten mascotas</option>
-                        <option value="unknown">No está confirmado</option>
+                        <option value="allowed">{tl('Se permiten mascotas')}</option>
+                        <option value="not_allowed">{tl('No se permiten mascotas')}</option>
+                        <option value="unknown">{tl('No está confirmado')}</option>
                       </select>
                     ) : (
                       <input
@@ -639,8 +639,8 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
                         maxLength={tipoReporte === 'barrera' ? 500 : 200}
                         placeholder={
                           tipoReporte === 'correccion'
-                            ? 'Ej. Lun a sáb, 9:00 a. m. a 6:00 p. m.'
-                            : 'Ej. Hay un escalón sin rampa en la entrada principal...'
+                            ? tl('Ej. Lun a sáb, 9:00 a. m. a 6:00 p. m.')
+                            : tl('Ej. Hay un escalón sin rampa en la entrada principal...')
                         }
                         className="flex-1 px-3 py-2 rounded-xl bg-transparent border border-current/20 text-xs focus:outline-none focus:border-[#F27B91]"
                       />
@@ -651,7 +651,7 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
                       className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#501228] text-white hover:bg-[#6E1E3A] disabled:opacity-50 transition-colors"
                     >
                       <Send className="w-3.5 h-3.5" />
-                      <span>{enviandoReporte ? 'Enviando...' : 'Enviar'}</span>
+                      <span>{enviandoReporte ? tl('Enviando...') : tl('Enviar')}</span>
                     </button>
                   </div>
                 )}

@@ -211,7 +211,7 @@ function crearPinLugarHtml(lugar, seleccionado, esClaro, reducedMotion, zoomActu
 export function MapaPage() {
   const telemetria = useTelemetria();
   const { tema } = useTema();
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const tokens = useMemo(() => obtenerTokensMapa(tema), [tema]);
   const prefersReducedMotion = useReducedMotion();
 
@@ -1026,7 +1026,7 @@ export function MapaPage() {
                   aria-label={t('mapaExt.capasAria')}
                 >
                   <span className="px-2 py-0.5 rounded-lg bg-[#501228] text-[#F9A8B8] text-[9px] font-black uppercase tracking-widest">
-                    Capas
+                    {tl('Capas')}
                   </span>
                   <button
                     type="button"
@@ -1136,7 +1136,7 @@ export function MapaPage() {
                     }`}
                   >
                     <span className="px-2.5 py-1 rounded-xl bg-gradient-to-r from-[#501228] to-[#8A2348] text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
-                      Estado Pet
+                      {tl('Estado Pet')}
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-900 dark:text-emerald-200 font-bold">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_6px_#10B981]" />

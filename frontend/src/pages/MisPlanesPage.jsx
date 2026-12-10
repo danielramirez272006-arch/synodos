@@ -37,21 +37,21 @@ import {
   X
 } from 'lucide-react';
 
-function formatearFechaHora(iso) {
-  if (!iso) return 'Por definir';
+function formatearFechaHora(iso, idioma = 'es-CR', tl = (s) => s) {
+  if (!iso) return tl('Por definir');
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleString('es-CR', {
+  return d.toLocaleString(idioma || 'es-CR', {
     dateStyle: 'medium',
     timeStyle: 'short'
   });
 }
 
-function etiquetaEstadoEvento(status) {
+function etiquetaEstadoEvento(status, tl = (s) => s) {
   const st = String(status || 'published').toLowerCase();
-  if (st === 'cancelled') return { texto: 'Cancelado', clase: 'bg-rose-500/15 text-rose-400 border-rose-500/35' };
-  if (st === 'rescheduled') return { texto: 'Reprogramado', clase: 'bg-amber-500/15 text-amber-400 border-amber-500/35' };
-  return { texto: 'Publicado', clase: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35' };
+  if (st === 'cancelled') return { texto: tl('Cancelado'), clase: 'bg-rose-500/15 text-rose-400 border-rose-500/35' };
+  if (st === 'rescheduled') return { texto: tl('Reprogramado'), clase: 'bg-amber-500/15 text-amber-400 border-amber-500/35' };
+  return { texto: tl('Publicado'), clase: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35' };
 }
 
 function crearHoraIso(fechaStr, horaStr) {
@@ -64,7 +64,7 @@ function crearHoraIso(fechaStr, horaStr) {
 
 export function MisPlanesPage() {
   const { esClaro, esMorado } = useTema();
-  const { t } = useIdioma();
+  const { idioma, t, tl } = useIdioma();
   const { usuario, isLoggedIn } = useSesion();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -202,14 +202,14 @@ export function MisPlanesPage() {
       }
 
       if (erroresRed > 0 && cargados.length === 0) {
-        setErrorPlanes('No se pudo conectar con el servidor de planes grupales. Verifica tu conexión.');
+        setErrorPlanes(tl('No se pudo conectar con el servidor de planes grupales. Verifica tu conexión.'));
       }
     } catch (err) {
-      setErrorPlanes(err?.message || 'Error al sincronizar los planes desde el servidor.');
+      setErrorPlanes(err?.message ? tl(err.message) : tl('Error al sincronizar los planes desde el servidor.'));
     } finally {
       setCargandoPlanes(false);
     }
-  }, [searchParams, usuario?.id]);
+  }, [searchParams, usuario?.id, tl]);
 
   useEffect(() => {
     cargarPlanesSincronizados();
@@ -223,12 +223,12 @@ export function MisPlanesPage() {
     }
 
     const etiquetasEvento = {
-      GUEST_JOINED: 'Un nuevo invitado se unió al plan.',
-      VOTE_UPDATED: 'Se registró un voto en el grupo.',
-      PLAN_CONFIRMED: 'El organizador confirmó el itinerario final.',
-      PROPOSAL_ACCEPTED: 'Se aprobó una propuesta de cambio.',
-      PROPOSAL_REJECTED: 'Se rechazó una propuesta de cambio.',
-      PLAN_UPDATED: 'El plan fue actualizado por el organizador.'
+      GUEST_JOINED: tl('Un nuevo invitado se unió al plan.'),
+      VOTE_UPDATED: tl('Se registró un voto en el grupo.'),
+      PLAN_CONFIRMED: tl('El organizador confirmó el itinerario final.'),
+      PROPOSAL_ACCEPTED: tl('Se aprobó una propuesta de cambio.'),
+      PROPOSAL_REJECTED: tl('Se rechazó una propuesta de cambio.'),
+      PLAN_UPDATED: tl('El plan fue actualizado por el organizador.')
     };
 
     const unsubscribe = socialPlansService.subscribePlanStream(codigoActivo, {
@@ -255,11 +255,11 @@ export function MisPlanesPage() {
       const lista = await eventsService.listEvents({ limit: 50 });
       setEventos(lista);
     } catch (err) {
-      setErrorEventos(err?.message || 'No se pudo cargar la agenda de eventos desde el servidor.');
+      setErrorEventos(err?.message ? tl(err.message) : tl('No se pudo cargar la agenda de eventos desde el servidor.'));
     } finally {
       setCargandoEventos(false);
     }
-  }, []);
+  }, [tl]);
 
   useEffect(() => {
     cargarEventosReales();
@@ -298,10 +298,10 @@ export function MisPlanesPage() {
       setCodigoActivo(plan.code);
       setSearchParams({ tab: 'planes', code: plan.code }, { replace: true });
       setCodigoBuscar('');
-      setAvisoPlanes(`Plan "${plan.title}" (${plan.code}) sincronizado en vivo.`);
+      setAvisoPlanes(`${tl('Plan sincronizado en vivo:')} "${plan.title}" (${plan.code})`);
       setTimeout(() => setAvisoPlanes(''), 4000);
     } catch (err) {
-      setErrorPlanes(err?.message || `No se encontró ningún plan con el código ${clean}.`);
+      setErrorPlanes(err?.message ? tl(err.message) : `${tl('No se encontró ningún plan con el código')} ${clean}.`);
     } finally {
       setBuscandoPlan(false);
     }
@@ -312,7 +312,7 @@ export function MisPlanesPage() {
     e.preventDefault();
     setErrorCrearPlan('');
     if (!nuevoTitulo.trim()) {
-      setErrorCrearPlan('Ingresa un título para el plan.');
+      setErrorCrearPlan(tl('Ingresa un título para el plan.'));
       return;
     }
 
@@ -331,7 +331,7 @@ export function MisPlanesPage() {
       }));
 
     if (validOptions.length === 0) {
-      setErrorCrearPlan('Selecciona al menos una parada válida del catálogo real de locales.');
+      setErrorCrearPlan(tl('Selecciona al menos una parada válida del catálogo real de locales.'));
       return;
     }
 
@@ -347,10 +347,10 @@ export function MisPlanesPage() {
       setSearchParams({ tab: 'planes', code: created.code }, { replace: true });
       setNuevoTitulo('');
       setModalNuevoPlan(false);
-      setAvisoPlanes(`Plan creado con código compartible ${created.code}.`);
+      setAvisoPlanes(`${tl('Plan creado con código compartible')} ${created.code}.`);
       setTimeout(() => setAvisoPlanes(''), 5000);
     } catch (err) {
-      setErrorCrearPlan(err?.message || 'No se pudo crear el plan en el servidor. Verifica tu sesión e intenta de nuevo.');
+      setErrorCrearPlan(err?.message ? tl(err.message) : tl('No se pudo crear el plan en el servidor. Verifica tu sesión e intenta de nuevo.'));
     } finally {
       setCreandoPlan(false);
     }
@@ -364,7 +364,7 @@ export function MisPlanesPage() {
     const phone = String(draft.phone ?? '').trim();
 
     if (!name) {
-      setErrorPlanes('Ingresa tu nombre para unirte al plan como invitado.');
+      setErrorPlanes(tl('Ingresa tu nombre para unirte al plan como invitado.'));
       return;
     }
 
@@ -374,10 +374,10 @@ export function MisPlanesPage() {
       const guest = await socialPlansService.joinAsGuest(code, { name, email, phone });
       setTokensInvitado((prev) => ({ ...prev, [code]: guest.guest_token }));
       await recargarPlan(code);
-      setAvisoPlanes(`Te uniste a ${code} como ${guest.name}. Ya puedes votar las opciones.`);
+      setAvisoPlanes(`${tl('Te uniste al plan como invitado:')} ${guest.name}.`);
       setTimeout(() => setAvisoPlanes(''), 4000);
     } catch (err) {
-      setErrorPlanes(err?.message || 'No se pudo registrar tu participación en el plan.');
+      setErrorPlanes(err?.message ? tl(err.message) : tl('No se pudo registrar tu participación en el plan.'));
     } finally {
       setEnviandoAccionPlan('');
     }
@@ -390,7 +390,7 @@ export function MisPlanesPage() {
     setEnviandoAccionPlan(`vote:${optionId}`);
     try {
       if (!token && !isLoggedIn) {
-        setErrorPlanes('Primero únete como invitado abajo ("Unirme para votar") para emitir tu voto.');
+        setErrorPlanes(tl('Primero únete como invitado abajo para emitir tu voto.'));
         setEnviandoAccionPlan('');
         return;
       }
@@ -404,10 +404,10 @@ export function MisPlanesPage() {
         setTokensInvitado((prev) => ({ ...prev, [code]: voteRes.guest_token }));
       }
       await recargarPlan(code);
-      setAvisoPlanes('Tu voto fue registrado en vivo.');
+      setAvisoPlanes(tl('Tu voto fue registrado en vivo.'));
       setTimeout(() => setAvisoPlanes(''), 3000);
     } catch (err) {
-      setErrorPlanes(err?.message || 'No se pudo registrar tu voto.');
+      setErrorPlanes(err?.message ? tl(err.message) : tl('No se pudo registrar tu voto.'));
     } finally {
       setEnviandoAccionPlan('');
     }
@@ -419,10 +419,10 @@ export function MisPlanesPage() {
     try {
       await socialPlansService.confirmPlan(code, optionId);
       await recargarPlan(code);
-      setAvisoPlanes(`Plan ${code} confirmado con éxito.`);
+      setAvisoPlanes(`${tl('Plan confirmado con éxito:')} ${code}`);
       setTimeout(() => setAvisoPlanes(''), 4000);
     } catch (err) {
-      setErrorPlanes(err?.message || 'No se pudo confirmar la opción del plan.');
+      setErrorPlanes(err?.message ? tl(err.message) : tl('No se pudo confirmar la opción del plan.'));
     } finally {
       setEnviandoAccionPlan('');
     }
@@ -439,10 +439,10 @@ export function MisPlanesPage() {
       });
       setEditandoCodigo(null);
       await recargarPlan(code);
-      setAvisoPlanes('Cambios del plan guardados y transmitidos al grupo.');
+      setAvisoPlanes(tl('Cambios del plan guardados y transmitidos al grupo.'));
       setTimeout(() => setAvisoPlanes(''), 3500);
     } catch (err) {
-      setErrorPlanes(err?.message || 'Solo el organizador puede editar este plan.');
+      setErrorPlanes(err?.message ? tl(err.message) : tl('Solo el organizador puede editar este plan.'));
     } finally {
       setEnviandoAccionPlan('');
     }
@@ -460,18 +460,18 @@ export function MisPlanesPage() {
       await recargarPlan(plan.code);
       setAvisoPlanes(
         decision === 'accept'
-          ? 'Propuesta aplicada al itinerario y notificada a los invitados.'
-          : 'Propuesta rechazada.'
+          ? tl('Propuesta aplicada al itinerario y notificada a los invitados.')
+          : tl('Propuesta rechazada.')
       );
       setTimeout(() => setAvisoPlanes(''), 4000);
     } catch (err) {
       if (err?.status === 409) {
         await recargarPlan(plan.code).catch(() => {});
         setErrorPlanes(
-          'Conflicto de versión (HTTP 409): el plan cambió mientras revisabas. Recargamos la última versión.'
+          tl('Conflicto de versión (HTTP 409): el plan cambió mientras revisabas. Recargamos la última versión.')
         );
       } else {
-        setErrorPlanes(err?.message || 'No se pudo procesar la decisión sobre la propuesta.');
+        setErrorPlanes(err?.message ? tl(err.message) : tl('No se pudo procesar la decisión sobre la propuesta.'));
       }
     } finally {
       setEnviandoAccionPlan('');
@@ -497,7 +497,7 @@ export function MisPlanesPage() {
     try {
       await eventsService.downloadAllEventsIcs();
     } catch (err) {
-      setErrorEventos(err?.message || 'No se pudo descargar la agenda .ics.');
+      setErrorEventos(err?.message ? tl(err.message) : tl('No se pudo descargar la agenda .ics.'));
     } finally {
       setExportandoIcs('');
     }
@@ -509,7 +509,7 @@ export function MisPlanesPage() {
     try {
       await eventsService.downloadEventIcs(evtId);
     } catch (err) {
-      setErrorEventos(err?.message || 'No se pudo descargar el archivo .ics del evento.');
+      setErrorEventos(err?.message ? tl(err.message) : tl('No se pudo descargar el archivo .ics del evento.'));
     } finally {
       setExportandoIcs('');
     }
@@ -518,7 +518,7 @@ export function MisPlanesPage() {
   const copiarAlPortapapeles = (texto, etiqueta) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(texto).then(() => {
-        setAvisoPlanes(`${etiqueta} copiado al portapapeles.`);
+        setAvisoPlanes(`${tl(etiqueta)}: ${tl('copiado al portapapeles.')}`);
         setTimeout(() => setAvisoPlanes(''), 3000);
       }).catch(() => {});
     }
@@ -538,7 +538,7 @@ export function MisPlanesPage() {
           <div className="w-full sm:w-40 h-26 rounded-2xl overflow-hidden shrink-0 border border-slate-200/70 dark:border-white/10 shadow-sm">
             <img
               src="/imagenes/planes-fresco.svg"
-              alt="Planes y Rutas GAM"
+              alt={tl('Planes y Rutas GAM')}
               className="w-full h-full object-cover"
             />
           </div>
@@ -548,13 +548,13 @@ export function MisPlanesPage() {
               style={{ color: '#FFFFFF' }}
             >
               <Users className="w-3.5 h-3.5" />
-              <span>{t('planes.tag')} · Tiempo Real SSE</span>
+              <span>{t('planes.tag')} · {tl('Tiempo Real SSE')}</span>
             </div>
             <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight">
               <span className="synodos-gradient-text">{t('planes.titulo')}</span>
             </h1>
             <p className="text-xs sm:text-sm opacity-75 mt-1 font-sans">
-              Crea itinerarios grupales en el servidor, comparte tu código, vota paradas en vivo y sincroniza eventos reales del GAM.
+              {tl('Crea itinerarios grupales en el servidor, comparte tu código, vota paradas en vivo y sincroniza eventos reales del GAM.')}
             </p>
           </div>
         </div>
@@ -567,8 +567,8 @@ export function MisPlanesPage() {
                 type="text"
                 value={codigoBuscar}
                 onChange={(e) => setCodigoBuscar(e.target.value)}
-                placeholder="Código (ej. PLAN-CR-...)"
-                aria-label="Abrir plan por código"
+                placeholder={tl('Código (ej. PLAN-CR-...)')}
+                aria-label={tl('Abrir plan por código')}
                 className="w-full pl-8 pr-3 py-2 rounded-xl border border-current/20 bg-transparent text-xs outline-none focus:border-[#F27B91]"
               />
             </div>
@@ -577,7 +577,7 @@ export function MisPlanesPage() {
               disabled={buscandoPlan || !codigoBuscar.trim()}
               className="px-3.5 py-2 rounded-xl text-xs font-bold border border-current/20 hover:border-[#F27B91] disabled:opacity-40 transition-colors"
             >
-              {buscandoPlan ? 'Buscando...' : 'Abrir código'}
+              {buscandoPlan ? tl('Buscando...') : tl('Abrir código')}
             </button>
           </form>
 
@@ -599,7 +599,7 @@ export function MisPlanesPage() {
       {eventoEnVivo && (
         <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-500 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
           <Radio className="w-4 h-4 animate-pulse shrink-0" />
-          <span>Actualización en vivo ({codigoActivo}): {eventoEnVivo}</span>
+          <span>{tl('Actualización en vivo')} ({codigoActivo}): {eventoEnVivo}</span>
         </div>
       )}
 
@@ -633,9 +633,9 @@ export function MisPlanesPage() {
         ) : planes.length === 0 ? (
           <div className="p-10 text-center rounded-3xl border border-current/10 space-y-4">
             <Calendar className="w-12 h-12 opacity-30 mx-auto" />
-            <h3 className="font-serif font-bold text-lg">Aún no tienes planes grupales abiertos</h3>
+            <h3 className="font-serif font-bold text-lg">{tl('Aún no tienes planes grupales abiertos')}</h3>
             <p className="text-xs opacity-70 max-w-md mx-auto leading-relaxed">
-              Crea tu primer plan colaborativo en el servidor o ingresa el código compartido por un amigo para votar las paradas en vivo.
+              {tl('Crea tu primer plan colaborativo en el servidor o ingresa el código compartido por un amigo para votar las paradas en vivo.')}
             </p>
             <button
               type="button"
@@ -686,12 +686,12 @@ export function MisPlanesPage() {
                             : 'bg-amber-500/15 text-amber-500 border-amber-500/35'
                         }`}
                       >
-                        {plan.status === 'confirmed' ? 'Confirmado' : 'En votación'} &bull; rev. {plan.revision || 1}
+                        {plan.status === 'confirmed' ? tl('Confirmado') : tl('En votación')} &bull; rev. {plan.revision || 1}
                       </span>
                       {esActivoStream ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/30">
                           <Radio className="w-3 h-3 animate-pulse" />
-                          <span>{estadoStream === 'connected' ? 'Stream en vivo' : 'Conectando SSE...'}</span>
+                          <span>{estadoStream === 'connected' ? tl('Stream en vivo') : tl('Conectando SSE...')}</span>
                         </span>
                       ) : (
                         <button
@@ -699,7 +699,7 @@ export function MisPlanesPage() {
                           onClick={() => setCodigoActivo(plan.code)}
                           className="text-[11px] font-semibold text-[#F27B91] hover:underline"
                         >
-                          Activar actualizaciones en vivo
+                          {tl('Activar actualizaciones en vivo')}
                         </button>
                       )}
                     </div>
@@ -717,7 +717,7 @@ export function MisPlanesPage() {
                           type="number"
                           value={editPresupuesto}
                           onChange={(e) => setEditPresupuesto(e.target.value)}
-                          placeholder="Presupuesto CRC"
+                          placeholder={tl('Presupuesto CRC')}
                           className="w-32 px-3 py-1.5 rounded-xl border border-current/25 bg-transparent text-xs"
                         />
                         <button
@@ -725,14 +725,14 @@ export function MisPlanesPage() {
                           disabled={enviandoAccionPlan === `edit:${plan.code}`}
                           className="px-3 py-1.5 rounded-xl bg-[#501228] text-white text-xs font-bold"
                         >
-                          Guardar
+                          {tl('Guardar')}
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditandoCodigo(null)}
                           className="px-2 py-1.5 text-xs opacity-70"
                         >
-                          Cancelar
+                          {tl('Cancelar')}
                         </button>
                       </form>
                     ) : (
@@ -741,7 +741,7 @@ export function MisPlanesPage() {
                           {plan.title}
                         </h2>
                         <p className="text-xs opacity-75">
-                          Presupuesto grupal estimado:{' '}
+                          {tl('Presupuesto grupal estimado:')}{' '}
                           <strong className="font-mono">₡{Number(plan.budget_crc || 0).toLocaleString('es-CR')}</strong>
                         </p>
                       </>
@@ -755,7 +755,7 @@ export function MisPlanesPage() {
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-current/20 text-xs font-semibold hover:border-[#F27B91]"
                     >
                       <Copy className="w-3.5 h-3.5" />
-                      <span>Copiar código</span>
+                      <span>{tl('Copiar código')}</span>
                     </button>
                     <button
                       type="button"
@@ -763,12 +763,12 @@ export function MisPlanesPage() {
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-current/20 text-xs font-semibold hover:border-[#F27B91]"
                     >
                       <Share2 className="w-3.5 h-3.5 text-[#F27B91]" />
-                      <span>Copiar enlace</span>
+                      <span>{tl('Copiar enlace')}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => recargarPlan(plan.code)}
-                      title="Sincronizar ahora"
+                      title={tl('Sincronizar ahora')}
                       className="p-2 rounded-xl border border-current/20 hover:border-[#F27B91]"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
@@ -781,7 +781,7 @@ export function MisPlanesPage() {
                           setEditTitulo(plan.title);
                           setEditPresupuesto(String(plan.budget_crc || 0));
                         }}
-                        title="Editar plan"
+                        title={tl('Editar plan')}
                         className="p-2 rounded-xl border border-current/20 hover:border-[#F27B91]"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -794,7 +794,7 @@ export function MisPlanesPage() {
                         setPlanes((prev) => prev.filter((p) => p.code !== plan.code));
                         if (codigoActivo === plan.code) setCodigoActivo('');
                       }}
-                      title="Quitar de mi vista"
+                      title={tl('Quitar de mi vista')}
                       className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/10"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -810,9 +810,9 @@ export function MisPlanesPage() {
                         <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                         <div className="text-xs space-y-0.5">
                           <span className="font-bold text-amber-500 uppercase tracking-wider text-[10px] block">
-                            Propuesta de Plan B Climático / Cambio pendiente
+                            {tl('Propuesta de Plan B Climático / Cambio pendiente')}
                           </span>
-                          <p className="font-semibold">{plan.active_proposal.reason || 'Ajuste sugerido para el itinerario'}</p>
+                          <p className="font-semibold">{plan.active_proposal.reason ? tl(plan.active_proposal.reason) : tl('Ajuste sugerido para el itinerario')}</p>
                         </div>
                       </div>
 
@@ -825,7 +825,7 @@ export function MisPlanesPage() {
                             className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1"
                           >
                             <Check className="w-3.5 h-3.5" />
-                            <span>Aceptar cambio</span>
+                            <span>{tl('Aceptar cambio')}</span>
                           </button>
                           <button
                             type="button"
@@ -834,7 +834,7 @@ export function MisPlanesPage() {
                             className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-1"
                           >
                             <XCircle className="w-3.5 h-3.5" />
-                            <span>Rechazar</span>
+                            <span>{tl('Rechazar')}</span>
                           </button>
                         </div>
                       )}
@@ -845,7 +845,7 @@ export function MisPlanesPage() {
                 {/* Opciones de Itinerario y Votación en Vivo */}
                 <div className="space-y-3">
                   <span className="text-xs font-bold uppercase tracking-wider opacity-60 block">
-                    Opciones de Itinerario ({plan.options?.length || 0})
+                    {tl('Opciones de Itinerario')} ({plan.options?.length || 0})
                   </span>
 
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -866,26 +866,26 @@ export function MisPlanesPage() {
                             <div className="flex items-start justify-between gap-2">
                               <div>
                                 <h3 className="font-serif font-bold text-base flex items-center gap-2">
-                                  <span>{opt.title}</span>
+                                  <span>{tl(opt.title)}</span>
                                   {esElegida && (
                                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-500">
-                                      Elegida ✓
+                                      {tl('Elegida ✓')}
                                     </span>
                                   )}
                                 </h3>
                                 <span className="text-[11px] opacity-65 font-mono">
-                                  Costo est.: ₡{Number(opt.estimated_cost_crc || 0).toLocaleString('es-CR')}
+                                  {tl('Costo est.:')} ₡{Number(opt.estimated_cost_crc || 0).toLocaleString('es-CR')}
                                 </span>
                               </div>
 
                               <div className="flex items-center gap-1.5 text-[11px] font-mono">
-                                <span className="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-500 font-bold" title="Prefiero">
+                                <span className="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-500 font-bold" title={tl('Prefiero')}>
                                   ★ {tally.prefer}
                                 </span>
-                                <span className="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-400 font-bold" title="Puedo">
+                                <span className="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-400 font-bold" title={tl('Puedo')}>
                                   ✓ {tally.can}
                                 </span>
-                                <span className="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-400 font-bold" title="No puedo">
+                                <span className="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-400 font-bold" title={tl('No puedo')}>
                                   ✕ {tally.cannot}
                                 </span>
                               </div>
@@ -910,12 +910,12 @@ export function MisPlanesPage() {
                                     )}
                                     {stp.event_title && (
                                       <span className="text-[11px] text-[#F27B91] block">
-                                        Evento: {stp.event_title} ({stp.event_status || 'published'})
+                                        {tl('Evento:')} {stp.event_title} ({stp.event_status || 'published'})
                                       </span>
                                     )}
                                   </div>
                                   <span className="text-[10px] font-mono opacity-75 shrink-0">
-                                    {formatearFechaHora(stp.start_time)}
+                                    {formatearFechaHora(stp.start_time, idioma, tl)}
                                   </span>
                                 </div>
                               ))}
@@ -928,21 +928,21 @@ export function MisPlanesPage() {
                               {[
                                 {
                                   id: 'prefer',
-                                  label: 'Prefiero',
+                                  label: tl('Prefiero'),
                                   Icono: ThumbsUp,
                                   cls: 'hover:bg-emerald-500/15 hover:text-emerald-500',
                                   activeCls: 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-500/50 ring-1 ring-emerald-500/30'
                                 },
                                 {
                                   id: 'can',
-                                  label: 'Puedo',
+                                  label: tl('Puedo'),
                                   Icono: Check,
                                   cls: 'hover:bg-sky-500/15 hover:text-sky-400',
                                   activeCls: 'bg-sky-500/20 text-sky-600 dark:text-sky-300 border-sky-500/50 ring-1 ring-sky-500/30'
                                 },
                                 {
                                   id: 'cannot',
-                                  label: 'No puedo',
+                                  label: tl('No puedo'),
                                   Icono: XCircle,
                                   cls: 'hover:bg-rose-500/15 hover:text-rose-400',
                                   activeCls: 'bg-rose-500/20 text-rose-600 dark:text-rose-300 border-rose-500/50 ring-1 ring-rose-500/30'
@@ -975,7 +975,7 @@ export function MisPlanesPage() {
                                 onClick={() => handleConfirmarOpcion(plan.code, opt.id)}
                                 className="px-3 py-1.5 rounded-xl bg-[#501228] hover:bg-[#6E1E3A] text-white text-[11px] font-bold"
                               >
-                                {enviandoAccionPlan === `confirm:${opt.id}` ? 'Confirmando...' : 'Confirmar opción'}
+                                {enviandoAccionPlan === `confirm:${opt.id}` ? tl('Confirmando...') : tl('Confirmar opción')}
                               </button>
                             )}
                           </div>
@@ -990,11 +990,11 @@ export function MisPlanesPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold flex items-center gap-1.5">
                       <Users className="w-3.5 h-3.5 text-[#F27B91]" />
-                      <span>Invitados confirmados ({plan.guests?.length || 0})</span>
+                      <span>{tl('Invitados confirmados')} ({plan.guests?.length || 0})</span>
                     </span>
                     {guestToken && (
                       <span className="text-[11px] text-emerald-500 font-semibold">
-                        ✓ Estás unido como invitado en este plan (listo para votar)
+                        ✓ {tl('Estás unido como invitado en este plan (listo para votar)')}
                       </span>
                     )}
                   </div>
@@ -1011,7 +1011,7 @@ export function MisPlanesPage() {
                           }`}
                         >
                           {g.name}
-                          {g.attendance_status === 'needs_reconfirmation' ? ' (reconfirmar)' : ' ✓'}
+                          {g.attendance_status === 'needs_reconfirmation' ? ` (${tl('reconfirmar')})` : ' ✓'}
                         </span>
                       ))}
                     </div>
@@ -1032,7 +1032,7 @@ export function MisPlanesPage() {
                             [plan.code]: { ...draftGuest, name: e.target.value }
                           }))
                         }
-                        placeholder="Tu nombre"
+                        placeholder={tl('Tu nombre')}
                         className="px-3 py-2 rounded-xl border border-current/20 bg-transparent outline-none"
                       />
                       <input
@@ -1044,7 +1044,7 @@ export function MisPlanesPage() {
                             [plan.code]: { ...draftGuest, email: e.target.value }
                           }))
                         }
-                        placeholder="Correo (opcional)"
+                        placeholder={tl('Correo (opcional)')}
                         className="px-3 py-2 rounded-xl border border-current/20 bg-transparent outline-none"
                       />
                       <input
@@ -1056,7 +1056,7 @@ export function MisPlanesPage() {
                             [plan.code]: { ...draftGuest, phone: e.target.value }
                           }))
                         }
-                        placeholder="Teléfono (opcional)"
+                        placeholder={tl('Teléfono (opcional)')}
                         className="px-3 py-2 rounded-xl border border-current/20 bg-transparent outline-none"
                       />
                       <button
@@ -1064,7 +1064,7 @@ export function MisPlanesPage() {
                         disabled={enviandoAccionPlan === `guest:${plan.code}`}
                         className="px-4 py-2 rounded-xl bg-[#501228] hover:bg-[#6E1E3A] text-white font-bold"
                       >
-                        {enviandoAccionPlan === `guest:${plan.code}` ? 'Uniendo...' : 'Unirme para votar'}
+                        {enviandoAccionPlan === `guest:${plan.code}` ? tl('Uniendo...') : tl('Unirme para votar')}
                       </button>
                     </form>
                   )}
@@ -1089,7 +1089,7 @@ export function MisPlanesPage() {
               {t('planes.eventosTitulo')}
             </h2>
             <p className="text-xs opacity-70">
-              {t('planes.eventosSub')} (Sincronizado en vivo con <code>/api/events</code>).
+              {t('planes.eventosSub')} ({tl('Sincronizado en vivo con')} <code>/api/events</code>).
             </p>
           </div>
 
@@ -1104,13 +1104,13 @@ export function MisPlanesPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-current/20 hover:border-[#F27B91] transition-colors"
             >
               <Download className="w-3.5 h-3.5 text-[#F27B91]" />
-              <span>{exportandoIcs === 'all' ? 'Exportando...' : 'Exportar agenda (.ics)'}</span>
+              <span>{exportandoIcs === 'all' ? tl('Exportando...') : tl('Exportar agenda (.ics)')}</span>
             </button>
             <button
               type="button"
               onClick={cargarEventosReales}
               disabled={cargandoEventos}
-              title="Actualizar eventos"
+              title={tl('Actualizar eventos')}
               className="p-2 rounded-xl border border-current/20 hover:border-[#F27B91]"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${cargandoEventos ? 'animate-spin' : ''}`} />
@@ -1121,10 +1121,10 @@ export function MisPlanesPage() {
         {/* Filtros de Estado y Categoría */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {[
-            { id: 'todos', label: 'Todos' },
-            { id: 'published', label: 'Publicados' },
-            { id: 'rescheduled', label: 'Reprogramados' },
-            { id: 'cancelled', label: 'Cancelados' }
+            { id: 'todos', label: tl('Todos') },
+            { id: 'published', label: tl('Publicados') },
+            { id: 'rescheduled', label: tl('Reprogramados') },
+            { id: 'cancelled', label: tl('Cancelados') }
           ].map((f) => (
             <button
               key={f.id}
@@ -1144,12 +1144,12 @@ export function MisPlanesPage() {
             <select
               value={filtroCategoriaEvt}
               onChange={(e) => setFiltroCategoriaEvt(e.target.value)}
-              aria-label="Filtrar eventos por categoría"
+              aria-label={tl('Filtrar eventos por categoría')}
               className="px-3 py-1 rounded-full border border-current/20 bg-transparent text-xs outline-none"
             >
-              <option value="todas">Todas las categorías</option>
+              <option value="todas">{tl('Todas las categorías')}</option>
               {categoriasEventos.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
+                <option key={cat} value={cat}>{tl(cat)}</option>
               ))}
             </select>
           )}
@@ -1170,13 +1170,13 @@ export function MisPlanesPage() {
           </div>
         ) : eventosFiltrados.length === 0 ? (
           <div className="p-8 rounded-3xl border border-current/10 text-center text-xs opacity-70">
-            No hay eventos que coincidan con el filtro seleccionado en el catálogo del servidor.
+            {tl('No hay eventos que coincidan con el filtro seleccionado en el catálogo del servidor.')}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {eventosFiltrados.map((evt) => {
               const agendado = eventosAgendados.includes(evt.id);
-              const badgeEstado = etiquetaEstadoEvento(evt.status);
+              const badgeEstado = etiquetaEstadoEvento(evt.status, tl);
               const cancelado = String(evt.status || '').toLowerCase() === 'cancelled';
 
               return (
@@ -1193,40 +1193,40 @@ export function MisPlanesPage() {
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#501228] text-[#F27B91] border border-[#F27B91]/30 uppercase">
-                        {evt.category || 'Comunidad'}
+                        {tl(evt.category || 'Comunidad')}
                       </span>
                       <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${badgeEstado.clase}`}>
                         {badgeEstado.texto}
                       </span>
                     </div>
 
-                    <h3 className="font-serif font-bold text-lg leading-snug">{evt.title}</h3>
+                    <h3 className="font-serif font-bold text-lg leading-snug">{tl(evt.title)}</h3>
 
                     <p className="text-xs opacity-80 leading-relaxed line-clamp-3">
-                      {evt.description || 'Evento comunitario del ecosistema Synodos Costa Rica.'}
+                      {evt.description ? tl(evt.description) : tl('Evento comunitario del ecosistema Synodos Costa Rica.')}
                     </p>
 
                     <div className="pt-1 space-y-1 text-[11px] opacity-80">
                       <div className="flex items-center gap-1.5 font-semibold text-[#F27B91]">
                         <Clock className="w-3.5 h-3.5 shrink-0" />
-                        <span>{formatearFechaHora(evt.start_time)}</span>
+                        <span>{formatearFechaHora(evt.start_time, idioma, tl)}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                         <span className="truncate">
-                          {evt.place_name || evt.place_address || 'Gran Área Metropolitana, CR'}
+                          {evt.place_name || evt.place_address || tl('Gran Área Metropolitana, CR')}
                         </span>
                       </div>
                       {(evt.is_indoor || evt.weather_sensitive) && (
                         <div className="flex flex-wrap gap-1.5 pt-1">
                           {evt.is_indoor ? (
                             <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500 text-[10px] font-semibold">
-                              Bajo techo
+                              {tl('Bajo techo')}
                             </span>
                           ) : null}
                           {evt.weather_sensitive ? (
                             <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 text-[10px] font-semibold">
-                              Sensible al clima
+                              {tl('Sensible al clima')}
                             </span>
                           ) : null}
                         </div>
@@ -1246,13 +1246,13 @@ export function MisPlanesPage() {
                       }`}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>{cancelado ? 'Cancelado' : agendado ? t('planes.agendadoLista') : t('planes.agendarEvento')}</span>
+                      <span>{cancelado ? tl('Cancelado') : agendado ? t('planes.agendadoLista') : t('planes.agendarEvento')}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleVerDetalleEvento(evt)}
-                      title="Ver detalle en vivo"
+                      title={tl('Ver detalle en vivo')}
                       className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold border border-current/20 hover:border-[#F27B91]"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -1318,7 +1318,7 @@ export function MisPlanesPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-semibold opacity-75 block">Fecha de la salida</label>
+                  <label className="font-semibold opacity-75 block">{tl('Fecha de la salida')}</label>
                   <input
                     type="date"
                     required
@@ -1328,7 +1328,7 @@ export function MisPlanesPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="font-semibold opacity-75 block">Presupuesto total (CRC ₡)</label>
+                  <label className="font-semibold opacity-75 block">{tl('Presupuesto total (CRC ₡)')}</label>
                   <input
                     type="number"
                     min="0"
@@ -1342,7 +1342,7 @@ export function MisPlanesPage() {
               <div className="space-y-3 pt-1">
                 <div className="flex items-center justify-between">
                   <label className="font-bold uppercase tracking-wider opacity-75">
-                    Opciones de Itinerario para Votar ({opcionesDraft.length})
+                    {tl('Opciones de Itinerario para Votar')} ({opcionesDraft.length})
                   </label>
                   <button
                     type="button"
@@ -1350,7 +1350,7 @@ export function MisPlanesPage() {
                       setOpcionesDraft((prev) => [
                         ...prev,
                         {
-                          title: `Opción ${prev.length + 1}`,
+                          title: `${tl('Opción')} ${prev.length + 1}`,
                           estimated_cost_crc: presupuestoCrc || '15000',
                           place_id: lugaresDb[prev.length]?.id || lugaresDb[0]?.id || '',
                           start_hhmm: '14:00',
@@ -1361,7 +1361,7 @@ export function MisPlanesPage() {
                     className="text-[11px] font-bold text-[#F27B91] hover:underline flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Agregar otra opción</span>
+                    <span>{tl('Agregar otra opción')}</span>
                   </button>
                 </div>
 
@@ -1377,7 +1377,7 @@ export function MisPlanesPage() {
                             prev.map((item, i) => (i === idx ? { ...item, title: e.target.value } : item))
                           )
                         }
-                        placeholder={`Nombre opción ${idx + 1}`}
+                        placeholder={`${tl('Nombre opción')} ${idx + 1}`}
                         className="flex-1 p-2 rounded-xl border border-current/20 bg-transparent font-semibold outline-none"
                       />
                       {opcionesDraft.length > 1 && (
@@ -1404,7 +1404,7 @@ export function MisPlanesPage() {
                         className="p-2 rounded-xl border border-current/20 bg-transparent outline-none"
                       >
                         {lugaresDb.length === 0 ? (
-                          <option value="">Cargando lugares reales del catálogo...</option>
+                          <option value="">{tl('Cargando lugares reales del catálogo...')}</option>
                         ) : (
                           lugaresDb.slice(0, 80).map((l) => (
                             <option key={l.id} value={l.id} className="text-slate-900">
@@ -1455,7 +1455,7 @@ export function MisPlanesPage() {
                   disabled={creandoPlan}
                   className="px-5 py-2 rounded-xl font-bold bg-[#501228] text-white hover:bg-[#6E1E3A] border border-[#F27B91]/40 disabled:opacity-50"
                 >
-                  {creandoPlan ? 'Creando en servidor...' : t('planes.guardarItinerario')}
+                  {creandoPlan ? tl('Creando en servidor...') : t('planes.guardarItinerario')}
                 </button>
               </div>
             </form>
@@ -1479,9 +1479,9 @@ export function MisPlanesPage() {
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-current/10">
               <div className="space-y-1">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#F27B91]">
-                  {eventoDetalleModal.category || 'Evento GAM'} {cargandoDetalleEvt ? '· Actualizando...' : ''}
+                  {tl(eventoDetalleModal.category || 'Evento GAM')} {cargandoDetalleEvt ? `· ${tl('Actualizando...')}` : ''}
                 </span>
-                <h3 className="font-serif font-bold text-xl">{eventoDetalleModal.title}</h3>
+                <h3 className="font-serif font-bold text-xl">{tl(eventoDetalleModal.title)}</h3>
               </div>
               <button
                 type="button"
@@ -1494,25 +1494,25 @@ export function MisPlanesPage() {
 
             <div className="space-y-2 text-xs">
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${etiquetaEstadoEvento(eventoDetalleModal.status).clase}`}>
-                  Estado: {etiquetaEstadoEvento(eventoDetalleModal.status).texto}
+                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${etiquetaEstadoEvento(eventoDetalleModal.status, tl).clase}`}>
+                  {tl('Estado:')} {etiquetaEstadoEvento(eventoDetalleModal.status, tl).texto}
                 </span>
                 <span className="font-mono text-[11px] opacity-60">ID: {eventoDetalleModal.id}</span>
               </div>
-              <p className="opacity-85 leading-relaxed">{eventoDetalleModal.description}</p>
+              <p className="opacity-85 leading-relaxed">{tl(eventoDetalleModal.description)}</p>
               <div className="p-3 rounded-2xl bg-current/5 border border-current/10 space-y-1">
                 <p className="flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-[#F27B91]" />
-                  <span>Inicio: {formatearFechaHora(eventoDetalleModal.start_time)}</span>
+                  <span>{tl('Inicio:')} {formatearFechaHora(eventoDetalleModal.start_time, idioma, tl)}</span>
                 </p>
                 <p className="flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 opacity-60" />
-                  <span>Fin: {formatearFechaHora(eventoDetalleModal.end_time)}</span>
+                  <span>{tl('Fin:')} {formatearFechaHora(eventoDetalleModal.end_time, idioma, tl)}</span>
                 </p>
                 <p className="flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-rose-500" />
                   <span>
-                    {eventoDetalleModal.place_name || 'Ubicación GAM'}
+                    {eventoDetalleModal.place_name || tl('Ubicación GAM')}
                     {eventoDetalleModal.place_address ? ` · ${eventoDetalleModal.place_address}` : ''}
                   </span>
                 </p>
@@ -1526,14 +1526,14 @@ export function MisPlanesPage() {
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#501228] text-white"
               >
                 <CalendarPlus className="w-4 h-4 text-[#F27B91]" />
-                <span>Descargar .ics</span>
+                <span>{tl('Descargar .ics')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setEventoDetalleModal(null)}
                 className="px-4 py-2 rounded-xl text-xs font-semibold border border-current/20"
               >
-                Cerrar
+                {tl('Cerrar')}
               </button>
             </div>
           </div>

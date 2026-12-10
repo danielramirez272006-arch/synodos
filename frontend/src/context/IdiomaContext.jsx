@@ -35,7 +35,8 @@ function obtenerPorRuta(obj, ruta) {
 function indexarTextos(espanol, traducido, ruta = '', indice = new Map()) {
   if (typeof espanol === 'string') {
     const valor = ruta.split('.').reduce((acc, parte) => acc?.[parte], traducido);
-    if (typeof valor === 'string' && !indice.has(espanol.trim())) indice.set(espanol.trim(), valor);
+    const claveEs = espanol.replace(/\s+/g, ' ').trim();
+    if (typeof valor === 'string' && claveEs && !indice.has(claveEs)) indice.set(claveEs, valor);
     return indice;
   }
   if (!espanol || typeof espanol !== 'object') return indice;

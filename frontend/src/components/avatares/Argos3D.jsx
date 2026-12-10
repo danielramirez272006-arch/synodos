@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArgosAvatar } from './ArgosAvatar';
+import { useIdioma } from '../../context/IdiomaContext';
 
 /**
  * ARGOS 3D Estilo Animado / Pixar (Chibi Plush & Vinyl Shader — Edición Pulida).
@@ -632,6 +633,7 @@ export function Argos3D({
   const hablandoPropRef = useRef(hablando);
   hablandoPropRef.current = hablando;
 
+  const { tl } = useIdioma();
   const [webglOk, setWebglOk] = useState(true);
   const [gestoActivo, setGestoActivo] = useState('feliz');
   const [burbujaGesto, setBurbujaGesto] = useState(null);
@@ -1176,7 +1178,7 @@ export function Argos3D({
           if (moved < 6) activarGesto('hablar', true);
         }}
         role="img"
-        aria-label="Modelo 3D estilo animado Pixar de ARGOS con movimiento de boca y gestos interactivos. Pasa el cursor encima, haz clic para que hable o arrástralo en 360 grados."
+        aria-label={tl('Modelo 3D estilo animado Pixar de ARGOS con movimiento de boca y gestos interactivos. Pasa el cursor encima, haz clic para que hable o arrástralo en 360 grados.')}
         className="relative w-full overflow-hidden rounded-3xl border border-cyan-300/35 bg-[#082238] shadow-[0_24px_60px_-20px_rgba(56,189,248,0.45)] cursor-grab active:cursor-grabbing select-none"
         style={{ height: compacto ? 360 : altura }}
       >
@@ -1205,7 +1207,7 @@ export function Argos3D({
           style={{ color: '#ECFEFF' }}
         >
           <span className="w-2 h-2 rounded-full bg-cyan-300 animate-pulse" />
-          <span>ARGOS 3D • Animado 360°</span>
+          <span>{tl('ARGOS 3D • Animado 360°')}</span>
         </div>
 
         {/* Botón centrar */}
@@ -1219,7 +1221,7 @@ export function Argos3D({
           className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-black/35 hover:bg-cyan-400/30 backdrop-blur-md border border-white/15 text-[11px] font-semibold transition-colors cursor-pointer"
           style={{ color: '#ECFEFF' }}
         >
-          Centrar vista
+          {tl('Centrar vista')}
         </button>
 
         {/* Burbuja de reacción / diálogo */}
@@ -1230,7 +1232,7 @@ export function Argos3D({
             style={{ color: '#FFFFFF' }}
           >
             <span className="shrink-0">{burbujaGesto.icono}</span>
-            <span className="truncate">{burbujaGesto.texto}</span>
+            <span className="truncate">{tl(burbujaGesto.texto)}</span>
           </div>
         )}
 
@@ -1239,7 +1241,7 @@ export function Argos3D({
           className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-black/35 backdrop-blur-md border border-white/15 text-[11px] font-medium pointer-events-none whitespace-nowrap max-w-[92%] truncate"
           style={{ color: '#ECFEFF' }}
         >
-          {etiquetaEstado}
+          {tl(etiquetaEstado)}
         </div>
       </div>
 
@@ -1260,7 +1262,7 @@ export function Argos3D({
                   : 'bg-[#0C2D48]/85 border-cyan-300/25 hover:bg-[#134066]'
               }`}
             >
-              {g.label}
+              {tl(g.label)}
             </button>
           );
         })}
