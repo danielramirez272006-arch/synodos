@@ -112,7 +112,15 @@ export const socialPlansService = {
   async getPlan(code) {
     const clean = normalizarCodigo(code);
     if (!clean) throw new Error('El código del plan es requerido.');
-    return api.get(`/social/plans/${encodeURIComponent(clean)}`);
+    const token = getPlanGuestToken(clean);
+    const plan = await api.get(
+      `/social/plans/${encodeURIComponent(clean)}`,
+      token ? { headers: { 'x-guest-token': token } } : undefined
+    );
+    if (plan?.my_guest?.guest_token) {
+      savePlanGuestToken(clean, plan.my_guest);
+    }
+    return plan;
   },
 
   async updatePlan(code, { title, budgetCrc, selectedOptionId } = {}) {
@@ -137,17 +145,21 @@ export const socialPlansService = {
     return guest;
   },
 
-  async voteOption(code, optionId, { vote_type, guestToken }) {
+  async voteOption(code, optionId, { vote_type, guestToken, allowAuthVote = false }) {
     const clean = normalizarCodigo(code);
     const token = guestToken || getPlanGuestToken(clean);
-    if (!token) {
+    if (!token && !allowAuthVote) {
       throw new Error('Primero debes unirte como invitado a este plan para emitir tu voto.');
     }
-    return api.put(
+    const res = await api.put(
       `/social/plans/${encodeURIComponent(clean)}/votes/${encodeURIComponent(optionId)}`,
       { vote_type },
-      { headers: { 'x-guest-token': token } }
+      token ? { headers: { 'x-guest-token': token } } : undefined
     );
+    if (res?.guest_token) {
+      savePlanGuestToken(clean, { guest_token: res.guest_token, name: res.guest_name || '' });
+    }
+    return res;
   },
 
   async confirmPlan(code, selected_option_id) {

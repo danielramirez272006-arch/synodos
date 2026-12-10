@@ -1,4 +1,4 @@
-const { query } = require('../../shared/config/database');
+const { query, getDialect } = require('../../shared/config/database');
 const deepSeekClient = require('../../shared/config/deepseek-config');
 const auditService = require('../../shared/audit/audit-service');
 const petVerificationService = require('./pet-verification-service');
@@ -167,16 +167,20 @@ class AdminAiCopilotService {
       notificationsStatus,
     ] = await Promise.all([
       safeCount('SELECT COUNT(*) AS total FROM places'),
-      safeCount('SELECT COUNT(*) AS total FROM places WHERE verified_by_admin = 1 OR verified_by_admin = TRUE'),
+      safeCount(
+        getDialect() === 'postgres'
+          ? 'SELECT COUNT(*) AS total FROM places WHERE verified_by_admin IS TRUE'
+          : 'SELECT COUNT(*) AS total FROM places WHERE verified_by_admin = 1'
+      ),
       safeCount('SELECT COUNT(*) AS total FROM users'),
       safeQuery('SELECT role, COUNT(*) AS total FROM users GROUP BY role'),
-      safeCount("SELECT COUNT(*) AS total FROM place_correction_requests WHERE status = 'pending'"),
+      safeCount("SELECT COUNT(*) AS total FROM place_corrections WHERE status = 'pending'"),
       petVerificationService.getReviewQueue({ limit: 5 }).catch(() => ({ total_open: 0, items: [] })),
       notificationService.getQueueStatus().catch(() => null),
     ]);
 
     const petPolicyCountsRows = await safeQuery(
-      'SELECT verification_status, COUNT(*) AS total FROM place_pet_policies GROUP BY verification_status'
+      "SELECT access_status AS verification_status, COUNT(*) AS total FROM place_pet_evidence WHERE status = 'active' GROUP BY access_status"
     );
 
     const usersByRole = {};

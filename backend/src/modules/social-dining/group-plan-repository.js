@@ -1,7 +1,7 @@
 const { query, execute, transaction, getDialect } = require('../../shared/config/database');
 
 class GroupPlanRepository {
-  async findByCode(code) {
+  async findByCode(code, { guestToken = null, actorEmail = null } = {}) {
     const plans = await query('SELECT * FROM plans WHERE code = ?', [code]);
     if (!plans || plans.length === 0) return null;
 
@@ -50,11 +50,31 @@ class GroupPlanRepository {
       }
     }
 
-    // Invitados
-    const guests = await query(
-      'SELECT id, name, attendance_status, created_at FROM plan_guests WHERE plan_id = ? ORDER BY created_at ASC',
-      [plan.id]
-    );
+    // Invitados (en PostgreSQL plan_guests tiene guest_name además de name)
+    const guestSelectSql =
+      getDialect() === 'postgres'
+        ? 'SELECT id, COALESCE(name, guest_name) AS name, email, guest_token, attendance_status, created_at FROM plan_guests WHERE plan_id = ? ORDER BY created_at ASC'
+        : 'SELECT id, name, email, guest_token, attendance_status, created_at FROM plan_guests WHERE plan_id = ? ORDER BY created_at ASC';
+    const rawGuests = await query(guestSelectSql, [plan.id]);
+
+    const cleanActorEmail = actorEmail ? String(actorEmail).trim().toLowerCase() : null;
+    const matchedGuest =
+      (guestToken && rawGuests.find((g) => g.guest_token === guestToken)) ||
+      (cleanActorEmail && rawGuests.find((g) => String(g.email || '').trim().toLowerCase() === cleanActorEmail)) ||
+      null;
+
+    const myVotes = {};
+    if (matchedGuest) {
+      const myVoteRows = await query(
+        'SELECT option_id, vote_type FROM plan_votes WHERE plan_id = ? AND guest_id = ?',
+        [plan.id, matchedGuest.id]
+      );
+      for (const vr of myVoteRows) {
+        myVotes[vr.option_id] = vr.vote_type;
+      }
+    }
+
+    const guests = rawGuests.map(({ guest_token: _omit, ...rest }) => rest);
 
     // Propuesta activa si existe
     const proposals = await query(
@@ -80,6 +100,15 @@ class GroupPlanRepository {
       options,
       guests,
       active_proposal: activeProposal,
+      my_votes: myVotes,
+      my_guest: matchedGuest
+        ? {
+            id: matchedGuest.id,
+            name: matchedGuest.name,
+            guest_token: matchedGuest.guest_token,
+            attendance_status: matchedGuest.attendance_status,
+          }
+        : null,
     };
   }
 
@@ -120,7 +149,7 @@ class GroupPlanRepository {
       await tx.execute(
         `INSERT INTO plan_history (id, plan_id, revision, change_type, snapshot, actor_id)
          VALUES (?, ?, 1, 'created', ?, ?)`,
-        [`his_${Date.now()}`, planId, JSON.stringify({ code, title, optionsCount: options.length }), organizerId]
+        [`his_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, planId, JSON.stringify({ code, title, optionsCount: options.length }), organizerId]
       );
 
       return { id: planId, code };
@@ -128,21 +157,60 @@ class GroupPlanRepository {
   }
 
   async addGuest(planId, name, email = null, phone = null) {
+    const cleanName = String(name || 'Invitado').trim().slice(0, 120) || 'Invitado';
+    const cleanEmail = email ? String(email).trim().toLowerCase().slice(0, 160) : null;
+    const cleanPhone = phone ? String(phone).trim().slice(0, 32) : null;
+
+    // Reutilizar invitado existente del mismo correo en este plan para evitar duplicados
+    if (cleanEmail) {
+      const existingRows = await query(
+        getDialect() === 'postgres'
+          ? 'SELECT id, guest_token, COALESCE(name, guest_name) AS name, attendance_status FROM plan_guests WHERE plan_id = ? AND LOWER(email) = ? LIMIT 1'
+          : 'SELECT id, guest_token, name, attendance_status FROM plan_guests WHERE plan_id = ? AND LOWER(email) = ? LIMIT 1',
+        [planId, cleanEmail]
+      );
+      if (existingRows && existingRows.length > 0) {
+        const existing = existingRows[0];
+        if (getDialect() === 'postgres') {
+          await execute(
+            `UPDATE plan_guests SET name = ?, guest_name = ?, phone = COALESCE(?, phone), attendance_status = 'confirmed', updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+            [cleanName, cleanName, cleanPhone, existing.id]
+          );
+        } else {
+          await execute(
+            `UPDATE plan_guests SET name = ?, phone = COALESCE(?, phone), attendance_status = 'confirmed', updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+            [cleanName, cleanPhone, existing.id]
+          );
+        }
+        return { id: existing.id, guest_token: existing.guest_token, name: cleanName, attendance_status: 'confirmed' };
+      }
+    }
+
     const guestId = `gst_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const token = `tok_guest_${Math.random().toString(36).slice(2, 12)}_${Date.now()}`;
 
-    await execute(
-      `INSERT INTO plan_guests (id, plan_id, guest_token, name, email, phone, attendance_status)
-       VALUES (?, ?, ?, ?, ?, ?, 'confirmed')`,
-      [guestId, planId, token, name, email, phone]
-    );
+    if (getDialect() === 'postgres') {
+      await execute(
+        `INSERT INTO plan_guests (id, plan_id, guest_token, guest_name, name, email, phone, attendance_status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'confirmed')`,
+        [guestId, planId, token, cleanName, cleanName, cleanEmail, cleanPhone]
+      );
+    } else {
+      await execute(
+        `INSERT INTO plan_guests (id, plan_id, guest_token, name, email, phone, attendance_status)
+         VALUES (?, ?, ?, ?, ?, ?, 'confirmed')`,
+        [guestId, planId, token, cleanName, cleanEmail, cleanPhone]
+      );
+    }
 
-    return { id: guestId, guest_token: token, name, attendance_status: 'confirmed' };
+    return { id: guestId, guest_token: token, name: cleanName, attendance_status: 'confirmed' };
   }
 
   async findGuestByToken(planId, token) {
     const rows = await query(
-      'SELECT * FROM plan_guests WHERE plan_id = ? AND guest_token = ?',
+      getDialect() === 'postgres'
+        ? 'SELECT *, COALESCE(name, guest_name) AS name FROM plan_guests WHERE plan_id = ? AND guest_token = ?'
+        : 'SELECT * FROM plan_guests WHERE plan_id = ? AND guest_token = ?',
       [planId, token]
     );
     return rows[0] || null;
@@ -178,14 +246,14 @@ class GroupPlanRepository {
     return { ok: true, planId, guestId, optionId, voteType };
   }
 
-  async confirmPlan(planId, organizerId, selectedOptionId) {
+  async confirmPlan(planId, organizerId, selectedOptionId, actorRole = 'client') {
     return await transaction(async (tx) => {
       // 1. Verificar plan y organizador
       const plans = await tx.query('SELECT * FROM plans WHERE id = ?', [planId]);
       if (!plans || plans.length === 0) throw new Error('PLAN_NOT_FOUND');
       const plan = plans[0];
 
-      if (plan.organizer_id !== organizerId) {
+      if (String(plan.organizer_id) !== String(organizerId) && actorRole !== 'admin') {
         throw new Error('UNAUTHORIZED_ORGANIZER');
       }
 
@@ -226,7 +294,7 @@ class GroupPlanRepository {
       await tx.execute(
         `INSERT INTO plan_history (id, plan_id, revision, change_type, snapshot, actor_id)
          VALUES (?, ?, ?, 'confirmed', ?, ?)`,
-        [`his_${Date.now()}`, planId, nextRev, JSON.stringify({ selected_option_id: selectedOptionId, stopsCount: stops.length }), organizerId]
+        [`his_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, planId, nextRev, JSON.stringify({ selected_option_id: selectedOptionId, stopsCount: stops.length }), organizerId]
       );
 
       return { ok: true, planId, selected_option_id: selectedOptionId, revision: nextRev };
@@ -331,7 +399,7 @@ class GroupPlanRepository {
       await tx.execute(
         `INSERT INTO plan_history (id, plan_id, revision, change_type, snapshot, actor_id)
          VALUES (?, ?, ?, 'proposal_applied', ?, ?)`,
-        [`his_${Date.now()}`, planId, nextRev, JSON.stringify({ proposal_id: proposalId, newOptionId }), actorId]
+        [`his_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, planId, nextRev, JSON.stringify({ proposal_id: proposalId, newOptionId }), actorId]
       );
 
       return { ok: true, planId, new_revision: nextRev, new_option_id: newOptionId };
@@ -366,28 +434,32 @@ class GroupPlanRepository {
     });
   }
 
-  async updatePlanManual(planId, organizerId, { title, budgetCrc, selectedOptionId }) {
+  async updatePlanManual(planId, organizerId, { title, budgetCrc, selectedOptionId } = {}) {
     return await transaction(async (tx) => {
       const plans = await tx.query('SELECT * FROM plans WHERE id = ?', [planId]);
       if (!plans || plans.length === 0) throw new Error('PLAN_NOT_FOUND');
       const plan = plans[0];
 
-      if (plan.organizer_id !== organizerId) {
+      if (String(plan.organizer_id) !== String(organizerId)) {
         throw new Error('UNAUTHORIZED_ORGANIZER');
       }
 
+      const safeTitle = typeof title === 'string' && title.trim() ? title.trim() : null;
+      const safeBudget = budgetCrc !== undefined && budgetCrc !== null && budgetCrc !== '' ? Number(budgetCrc) : null;
+      const safeSelected = selectedOptionId || null;
       const nextRev = plan.revision + 1;
+
       await tx.execute(
         `UPDATE plans SET title = COALESCE(?, title), budget_crc = COALESCE(?, budget_crc), 
          selected_option_id = COALESCE(?, selected_option_id), revision = ?, updated_at = CURRENT_TIMESTAMP 
          WHERE id = ?`,
-        [title, budgetCrc, selectedOptionId, nextRev, planId]
+        [safeTitle, safeBudget, safeSelected, nextRev, planId]
       );
 
       await tx.execute(
         `INSERT INTO plan_history (id, plan_id, revision, change_type, snapshot, actor_id)
          VALUES (?, ?, ?, 'manual_edit', ?, ?)`,
-        [`his_${Date.now()}`, planId, nextRev, JSON.stringify({ title, budgetCrc, selectedOptionId }), organizerId]
+        [`his_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, planId, nextRev, JSON.stringify({ title: safeTitle, budgetCrc: safeBudget, selectedOptionId: safeSelected }), organizerId]
       );
 
       return { ok: true, planId, revision: nextRev };

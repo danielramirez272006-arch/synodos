@@ -209,7 +209,7 @@ export function MisPlanesPage() {
     } finally {
       setCargandoPlanes(false);
     }
-  }, [searchParams]);
+  }, [searchParams, usuario?.id]);
 
   useEffect(() => {
     cargarPlanesSincronizados();
@@ -389,22 +389,20 @@ export function MisPlanesPage() {
 
     setEnviandoAccionPlan(`vote:${optionId}`);
     try {
-      if (!token) {
-        if (isLoggedIn && usuario?.nombre) {
-          const guest = await socialPlansService.joinAsGuest(code, {
-            name: usuario.nombre,
-            email: usuario.correo || null
-          });
-          token = guest.guest_token;
-          setTokensInvitado((prev) => ({ ...prev, [code]: token }));
-        } else {
-          setErrorPlanes('Primero únete como invitado en este plan para emitir tu voto.');
-          setEnviandoAccionPlan('');
-          return;
-        }
+      if (!token && !isLoggedIn) {
+        setErrorPlanes('Primero únete como invitado abajo ("Unirme para votar") para emitir tu voto.');
+        setEnviandoAccionPlan('');
+        return;
       }
 
-      await socialPlansService.voteOption(code, optionId, { vote_type: voteType, guestToken: token });
+      const voteRes = await socialPlansService.voteOption(code, optionId, {
+        vote_type: voteType,
+        guestToken: token,
+        allowAuthVote: Boolean(isLoggedIn)
+      });
+      if (voteRes?.guest_token) {
+        setTokensInvitado((prev) => ({ ...prev, [code]: voteRes.guest_token }));
+      }
       await recargarPlan(code);
       setAvisoPlanes('Tu voto fue registrado en vivo.');
       setTimeout(() => setAvisoPlanes(''), 3000);
@@ -650,7 +648,11 @@ export function MisPlanesPage() {
         ) : (
           planes.map((plan) => {
             const esActivoStream = codigoActivo === plan.code;
-            const guestToken = tokensInvitado[plan.code] || socialPlansService.getPlanGuestToken(plan.code);
+            const guestToken =
+              plan.my_guest?.guest_token ||
+              tokensInvitado[plan.code] ||
+              socialPlansService.getPlanGuestToken(plan.code);
+            const misVotosPlan = plan.my_votes || {};
             const puedeEditar = Boolean(plan.user_permissions?.can_edit);
             const puedeConfirmar = Boolean(plan.user_permissions?.can_confirm);
             const enlaceCompartible =
@@ -924,21 +926,46 @@ export function MisPlanesPage() {
                           <div className="pt-2 border-t border-current/10 flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-1">
                               {[
-                                { id: 'prefer', label: 'Prefiero', cls: 'hover:bg-emerald-500/15 hover:text-emerald-500' },
-                                { id: 'can', label: 'Puedo', cls: 'hover:bg-sky-500/15 hover:text-sky-400' },
-                                { id: 'cannot', label: 'No puedo', cls: 'hover:bg-rose-500/15 hover:text-rose-400' }
-                              ].map((v) => (
-                                <button
-                                  key={v.id}
-                                  type="button"
-                                  disabled={enviandoAccionPlan === `vote:${opt.id}`}
-                                  onClick={() => handleVotar(plan.code, opt.id, v.id)}
-                                  className={`px-2.5 py-1 rounded-lg border border-current/15 text-[11px] font-semibold transition-colors inline-flex items-center gap-1 ${v.cls}`}
-                                >
-                                  <ThumbsUp className="w-3 h-3" />
-                                  <span>{v.label}</span>
-                                </button>
-                              ))}
+                                {
+                                  id: 'prefer',
+                                  label: 'Prefiero',
+                                  Icono: ThumbsUp,
+                                  cls: 'hover:bg-emerald-500/15 hover:text-emerald-500',
+                                  activeCls: 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-500/50 ring-1 ring-emerald-500/30'
+                                },
+                                {
+                                  id: 'can',
+                                  label: 'Puedo',
+                                  Icono: Check,
+                                  cls: 'hover:bg-sky-500/15 hover:text-sky-400',
+                                  activeCls: 'bg-sky-500/20 text-sky-600 dark:text-sky-300 border-sky-500/50 ring-1 ring-sky-500/30'
+                                },
+                                {
+                                  id: 'cannot',
+                                  label: 'No puedo',
+                                  Icono: XCircle,
+                                  cls: 'hover:bg-rose-500/15 hover:text-rose-400',
+                                  activeCls: 'bg-rose-500/20 text-rose-600 dark:text-rose-300 border-rose-500/50 ring-1 ring-rose-500/30'
+                                }
+                              ].map((v) => {
+                                const VIcon = v.Icono;
+                                const votoActivo = misVotosPlan[opt.id] === v.id;
+                                return (
+                                  <button
+                                    key={v.id}
+                                    type="button"
+                                    aria-pressed={votoActivo}
+                                    disabled={enviandoAccionPlan === `vote:${opt.id}`}
+                                    onClick={() => handleVotar(plan.code, opt.id, v.id)}
+                                    className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-all inline-flex items-center gap-1 cursor-pointer ${
+                                      votoActivo ? v.activeCls : `border-current/15 ${v.cls}`
+                                    }`}
+                                  >
+                                    <VIcon className="w-3 h-3" />
+                                    <span>{v.label}</span>
+                                  </button>
+                                );
+                              })}
                             </div>
 
                             {puedeConfirmar && !esElegida && (

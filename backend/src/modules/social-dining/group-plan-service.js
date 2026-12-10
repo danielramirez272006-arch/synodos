@@ -2,12 +2,18 @@ const groupPlanRepository = require('./group-plan-repository');
 const sseBroadcaster = require('../../shared/realtime/sse-broadcaster');
 
 class GroupPlanService {
-  async getPlan(code, currentActor = null) {
-    const plan = await groupPlanRepository.findByCode(code);
+  async getPlan(code, currentActor = null, guestToken = null) {
+    const plan = await groupPlanRepository.findByCode(code, {
+      guestToken,
+      actorEmail: currentActor?.email || null,
+    });
     if (!plan) return null;
 
     // Mascarar información sensible para visitantes generales
-    const isOrganizer = currentActor && currentActor.id === plan.organizer_id;
+    const isOrganizer = Boolean(
+      currentActor &&
+      (String(currentActor.id) === String(plan.organizer_id) || currentActor.role === 'admin')
+    );
 
     const sanitizedGuests = plan.guests.map(g => ({
       id: g.id,
@@ -47,7 +53,7 @@ class GroupPlanService {
     return guest;
   }
 
-  async castVote(planCode, guestToken, optionId, voteType) {
+  async castVote(planCode, guestToken, optionId, voteType, currentActor = null) {
     if (!['can', 'prefer', 'cannot'].includes(voteType)) {
       throw new Error('INVALID_VOTE_TYPE');
     }
@@ -55,19 +61,23 @@ class GroupPlanService {
     const plan = await groupPlanRepository.findByCode(planCode);
     if (!plan) throw new Error('PLAN_NOT_FOUND');
 
-    const guest = await groupPlanRepository.findGuestByToken(plan.id, guestToken);
+    let guest = guestToken ? await groupPlanRepository.findGuestByToken(plan.id, guestToken) : null;
+    if (!guest && currentActor?.id) {
+      const actorName = String(currentActor.name || currentActor.email?.split('@')[0] || 'Participante').trim();
+      guest = await groupPlanRepository.addGuest(plan.id, actorName, currentActor.email || null, null);
+    }
     if (!guest) throw new Error('INVALID_GUEST_TOKEN');
 
     const result = await groupPlanRepository.voteOption(plan.id, guest.id, optionId, voteType);
     sseBroadcaster.broadcast(`plan:${planCode}`, 'VOTE_UPDATED', { optionId, voteType, guestName: guest.name });
-    return result;
+    return { ...result, guest_token: guest.guest_token };
   }
 
-  async confirmPlan(planCode, organizerId, selectedOptionId) {
+  async confirmPlan(planCode, organizerId, selectedOptionId, actorRole = 'client') {
     const plan = await groupPlanRepository.findByCode(planCode);
     if (!plan) throw new Error('PLAN_NOT_FOUND');
 
-    const result = await groupPlanRepository.confirmPlan(plan.id, organizerId, selectedOptionId);
+    const result = await groupPlanRepository.confirmPlan(plan.id, organizerId, selectedOptionId, actorRole);
     sseBroadcaster.broadcast(`plan:${planCode}`, 'PLAN_CONFIRMED', { selectedOptionId, revision: result.revision });
     return result;
   }

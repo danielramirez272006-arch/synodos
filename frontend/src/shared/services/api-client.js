@@ -86,17 +86,21 @@ class ApiClient {
   }
 
   async request(endpoint, { method = 'GET', body = null, headers = {}, silent = false, _retried = false } = {}) {
+    if (!this.token && this.refreshPromise && !endpoint.startsWith('/auth/')) {
+      await this.refreshPromise.catch(() => null);
+    }
+
     const defaultHeaders = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
       ...headers
     };
 
-    if (this.token) {
+    if (this.token && !defaultHeaders['Authorization']) {
       defaultHeaders['Authorization'] = `Bearer ${this.token}`;
     }
 
-    if (this.guestToken) {
+    if (this.guestToken && !defaultHeaders['x-guest-token']) {
       defaultHeaders['x-guest-token'] = this.guestToken;
     }
 

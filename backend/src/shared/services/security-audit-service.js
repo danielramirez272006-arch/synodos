@@ -53,10 +53,10 @@ async function recordSecurityIncident({
     let userRole = user?.currentRole || user?.role || (userId ? 'client' : 'anonimo');
 
     if (userId && (!userName || !userEmail)) {
-      const rows = await query('SELECT full_name, email, role FROM users WHERE id = ?', [userId]).catch(() => []);
+      const rows = await query('SELECT name, email, role FROM users WHERE id = ?', [userId]).catch(() => []);
       const dbUser = rows?.[0];
       if (dbUser) {
-        if (!userName) userName = dbUser.full_name || '';
+        if (!userName) userName = dbUser.name || '';
         if (!userEmail) userEmail = dbUser.email || null;
         if (dbUser.role) userRole = dbUser.role;
       }

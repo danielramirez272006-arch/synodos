@@ -1,4 +1,4 @@
-const { query, execute } = require('../../shared/config/database');
+const { query, execute, getDialect } = require('../../shared/config/database');
 const { haversineDistanceKm } = require('../../shared/utils/geo-math');
 const env = require('../../shared/config/env-config');
 
@@ -129,7 +129,7 @@ class PlacesRepository {
         params.push(category);
       }
       if (verifiedOnly) {
-        sql += ' AND (verified_by_admin IS TRUE OR verified_by_admin = 1)';
+        sql += getDialect() === 'postgres' ? ' AND verified_by_admin IS TRUE' : ' AND verified_by_admin = 1';
       }
       if (search) {
         sql += ' AND (name LIKE ? OR address LIKE ? OR district LIKE ?)';
@@ -185,9 +185,9 @@ class PlacesRepository {
       params.push(category);
     }
     if (verifiedOnly) {
-      countSql += ' AND (verified_by_admin IS TRUE OR verified_by_admin = 1)';
-      sql += ' AND (verified_by_admin IS TRUE OR verified_by_admin = 1)';
-      params.push();
+      const verifiedClause = getDialect() === 'postgres' ? ' AND verified_by_admin IS TRUE' : ' AND verified_by_admin = 1';
+      countSql += verifiedClause;
+      sql += verifiedClause;
     }
     if (search) {
       const term = `%${search}%`;

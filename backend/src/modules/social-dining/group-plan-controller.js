@@ -4,7 +4,8 @@ const { success, created, badRequest, notFound, forbidden, conflict } = require(
 class GroupPlanController {
   async getPlan(req, res, next) {
     try {
-      const plan = await groupPlanService.getPlan(req.params.code, req.user);
+      const guestToken = req.headers['x-guest-token'] || req.query?.guest_token || null;
+      const plan = await groupPlanService.getPlan(req.params.code, req.user, guestToken);
       if (!plan) return notFound(res, 'Plan no encontrado');
       return success(res, plan);
     } catch (err) {
@@ -27,12 +28,15 @@ class GroupPlanController {
 
   async joinAsGuest(req, res, next) {
     try {
-      const { name, email, phone } = req.body;
-      if (!name) return badRequest(res, 'Nombre de invitado requerido');
+      const { name, email, phone } = req.body || {};
+      const resolvedName = String(name || req.user?.name || '').trim();
+      const resolvedEmail = email || req.user?.email || null;
+      if (!resolvedName) return badRequest(res, 'Nombre de invitado requerido');
 
-      const guest = await groupPlanService.joinAsGuest(req.params.code, name, email, phone);
+      const guest = await groupPlanService.joinAsGuest(req.params.code, resolvedName, resolvedEmail, phone);
       return created(res, guest);
     } catch (err) {
+      if (err.message === 'PLAN_NOT_FOUND') return notFound(res, 'Plan no encontrado');
       next(err);
     }
   }
@@ -40,9 +44,9 @@ class GroupPlanController {
   async vote(req, res, next) {
     try {
       const { vote_type } = req.body;
-      const guestToken = req.headers['x-guest-token'] || req.body.guest_token;
+      const guestToken = req.headers['x-guest-token'] || req.body.guest_token || null;
 
-      if (!guestToken) {
+      if (!guestToken && !req.user?.id) {
         return forbidden(res, 'Se requiere cabecera x-guest-token para emitir voto de invitado');
       }
 
@@ -50,10 +54,13 @@ class GroupPlanController {
         req.params.code,
         guestToken,
         req.params.optionId,
-        vote_type
+        vote_type,
+        req.user || null
       );
       return success(res, result);
     } catch (err) {
+      if (err.message === 'PLAN_NOT_FOUND') return notFound(res, 'Plan no encontrado');
+      if (err.message === 'INVALID_VOTE_TYPE') return badRequest(res, "vote_type debe ser 'prefer', 'can' o 'cannot'");
       if (err.message === 'OPTION_NOT_IN_PLAN') return badRequest(res, 'La opción no pertenece a este plan');
       if (err.message === 'INVALID_GUEST_TOKEN') return forbidden(res, 'Token de invitado no válido para este plan');
       next(err);
@@ -66,9 +73,11 @@ class GroupPlanController {
       if (!selected_option_id) return badRequest(res, 'selected_option_id es requerido para confirmar el plan');
 
       const organizerId = req.user.id;
-      const result = await groupPlanService.confirmPlan(req.params.code, organizerId, selected_option_id);
+      const result = await groupPlanService.confirmPlan(req.params.code, organizerId, selected_option_id, req.user.role);
       return success(res, result);
     } catch (err) {
+      if (err.message === 'PLAN_NOT_FOUND') return notFound(res, 'Plan no encontrado');
+      if (err.message === 'OPTION_NOT_IN_PLAN') return badRequest(res, 'La opción seleccionada no pertenece a este plan');
       if (err.message === 'UNAUTHORIZED_ORGANIZER') return forbidden(res, 'Solo el organizador puede confirmar el plan');
       next(err);
     }

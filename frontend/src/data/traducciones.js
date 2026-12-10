@@ -11,7 +11,9 @@ export const IDIOMAS_SOPORTADOS = [
   { codigo: 'ru', corto: 'RU', nombreNativo: 'Русский', region: 'Global / RU', ttsLang: 'ru-RU' }
 ];
 
-export { default as TRADUCCIONES_ES } from './locales/translations/es.json';
+import TRADUCCIONES_ES from './locales/translations/es.json';
+
+export { TRADUCCIONES_ES };
 
 const cargadoresTraducciones = {
   en: () => import('./locales/translations/en.json'),
