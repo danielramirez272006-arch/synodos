@@ -156,7 +156,8 @@ class AdminService {
     ]);
     const history = (historyRows || []).map(h => {
       let snap = {};
-      try { snap = JSON.parse(h.snapshot); } catch {}
+      if (h.snapshot && typeof h.snapshot === 'object') snap = h.snapshot;
+      else if (typeof h.snapshot === 'string') { try { snap = JSON.parse(h.snapshot); } catch {} }
       return { ...h, snapshot: snap };
     });
     const chain = (chainRows || []).map((block) => ({

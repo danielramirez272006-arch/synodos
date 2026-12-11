@@ -194,7 +194,8 @@ class NotificationService {
       stats,
       recent: recent.map(r => {
         let p = {};
-        try { p = JSON.parse(r.payload); } catch {}
+        if (r.payload && typeof r.payload === 'object') p = r.payload;
+        else if (typeof r.payload === 'string') { try { p = JSON.parse(r.payload); } catch {} }
         return { ...r, payload: p };
       })
     };
@@ -202,7 +203,7 @@ class NotificationService {
 
   async retryFailedNotification(id) {
     await execute(
-      'UPDATE notification_outbox SET status = "pending", attempts = 0, next_attempt_at = CURRENT_TIMESTAMP, locked_until = NULL WHERE id = ?',
+      "UPDATE notification_outbox SET status = 'pending', attempts = 0, next_attempt_at = CURRENT_TIMESTAMP, locked_until = NULL WHERE id = ?",
       [id]
     );
     return this.processPendingOutbox();
