@@ -53,7 +53,11 @@ class OutboxRepository {
     if (!rows || rows.length === 0) return [];
     return rows.map(r => {
       let p = {};
-      try { p = JSON.parse(r.payload); } catch {}
+      if (r.payload && typeof r.payload === 'object') {
+        p = r.payload;
+      } else if (typeof r.payload === 'string') {
+        try { p = JSON.parse(r.payload); } catch {}
+      }
       return { ...r, payload: p };
     });
   }
