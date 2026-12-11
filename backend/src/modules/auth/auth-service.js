@@ -1172,59 +1172,54 @@ class AuthService {
       </div>
     `.trim();
 
-    // Production queues an encrypted payload; local runs keep direct delivery.
+    // Direct delivery via Brevo in both prod and dev (with outbox fallback in prod if Brevo is temporarily unreachable).
     const resetTemplateId = parseInt(
       process.env.BREVO_RESET_TEMPLATE_ID || String(env.email?.resetTemplateId || '0'),
       10
     ) || null;
     let emailAccepted = false;
-    if (env.isProd) {
-      try {
-        await notificationService.queuePasswordResetEmail({
-          userId: user.id,
-          tokenId,
-          recipientEmail: user.email,
-          name: user.name || 'explorador',
-          resetCode: rawToken,
-          resetUrl,
-          templateId: resetTemplateId,
-        });
-        emailAccepted = true;
-      } catch (queueErr) {
-        await execute(
-          `UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP WHERE id = ? AND used_at IS NULL`,
-          [tokenId]
-        ).catch((cleanupErr) => {
-          console.error('[Auth] Could not invalidate the unqueued recovery code:', cleanupErr.message);
-        });
-        console.warn('[Auth] Could not queue password recovery email:', queueErr.message);
+    try {
+      await emailClient.sendMail({
+        to: user.email,
+        toName: user.name || '',
+        subject: resetSubject,
+        text: resetText,
+        html: resetHtml,
+        templateId: resetTemplateId,
+        params: {
+          NAME: user.name || 'explorador',
+          RESET_CODE: rawToken,
+          RESET_URL: resetUrl,
+        },
+        idempotencyKey: emailIdempotencyKey,
+        tags: ['auth', 'password-reset'],
+      });
+      emailAccepted = true;
+    } catch (mailErr) {
+      console.warn('[Auth] Password recovery direct email failed:', mailErr.message);
+      if (env.isProd) {
+        try {
+          await notificationService.queuePasswordResetEmail({
+            userId: user.id,
+            tokenId,
+            recipientEmail: user.email,
+            name: user.name || 'explorador',
+            resetCode: rawToken,
+            resetUrl,
+            templateId: resetTemplateId,
+          });
+          emailAccepted = true;
+        } catch (queueErr) {
+          console.warn('[Auth] Could not queue password recovery fallback email:', queueErr.message);
+        }
       }
-    } else {
-      try {
-        await emailClient.sendMail({
-          to: user.email,
-          toName: user.name || '',
-          subject: resetSubject,
-          text: resetText,
-          html: resetHtml,
-          templateId: resetTemplateId,
-          params: {
-            NAME: user.name || 'explorador',
-            RESET_CODE: rawToken,
-            RESET_URL: resetUrl,
-          },
-          idempotencyKey: emailIdempotencyKey,
-          tags: ['auth', 'password-reset'],
-        });
-        emailAccepted = true;
-      } catch (mailErr) {
+      if (!emailAccepted) {
         await execute(
           `UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP WHERE id = ? AND used_at IS NULL`,
           [tokenId]
         ).catch((cleanupErr) => {
           console.error('[Auth] Could not invalidate the unsent recovery code:', cleanupErr.message);
         });
-        console.warn('[Auth] Password recovery email failed:', mailErr.message);
       }
     }
 
