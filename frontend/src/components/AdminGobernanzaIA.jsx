@@ -6,7 +6,7 @@ import { Button } from './ui/Button';
 import { useIdioma } from '../context/IdiomaContext';
 
 export function AdminGobernanzaIA() {
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const [docs, setDocs] = useState([]);
   const [memoryStats, setMemoryStats] = useState([]);
   const [owners, setOwners] = useState([]);
@@ -42,7 +42,7 @@ export function AdminGobernanzaIA() {
       await api.patch(`/admin/rag-documents/${id}/toggle`, {});
       await cargarTodo();
     } catch (err) {
-      setMensaje(err?.message || 'No se pudo actualizar el documento RAG.');
+      setMensaje(err?.message || tl('No se pudo actualizar el documento RAG.'));
     }
   };
 
@@ -61,11 +61,11 @@ export function AdminGobernanzaIA() {
     setMensaje('');
     try {
       await api.delete(`/admin/rag-documents/${encodeURIComponent(docEliminar.id)}`);
-      setMensaje(`Documento RAG «${docEliminar.title}» eliminado permanentemente.`);
+      setMensaje(`${tl('Documento RAG')} «${docEliminar.title}» ${tl('eliminado permanentemente.')}`);
       setDocEliminar(null);
       await cargarTodo();
     } catch (err) {
-      setMensaje(err?.message || 'No se pudo eliminar el documento RAG.');
+      setMensaje(err?.message || tl('No se pudo eliminar el documento RAG.'));
     } finally {
       setEliminandoDoc(false);
     }
@@ -79,10 +79,10 @@ export function AdminGobernanzaIA() {
       await api.post('/admin/rag-documents', nuevoDoc);
       setNuevoDoc({ title: '', category: 'terrazas_pet_friendly', tags: '', content: '' });
       setMostrarForm(false);
-      setMensaje('Documento RAG guardado en Supabase y disponible para Argos.');
+      setMensaje(tl('Documento RAG guardado en Supabase y disponible para Argos.'));
       await cargarTodo();
     } catch (err) {
-      setMensaje(err?.message || 'Error al crear el documento RAG.');
+      setMensaje(err?.message || tl('Error al crear el documento RAG.'));
     } finally {
       setCreandoDoc(false);
     }
@@ -93,7 +93,7 @@ export function AdminGobernanzaIA() {
       await api.patch(`/admin/place-owners/${id}/status`, { status });
       await cargarTodo();
     } catch (err) {
-      setMensaje(err?.message || 'No se pudo actualizar la solicitud del dueño.');
+      setMensaje(err?.message || tl('No se pudo actualizar la solicitud del dueño.'));
     }
   };
 
@@ -121,16 +121,16 @@ export function AdminGobernanzaIA() {
             <div>
               <h3 className="font-serif font-bold text-lg">{t('modulosExt.admRagTitulo')}</h3>
               <p className="text-xs opacity-75">
-                Documentos activos en Supabase ({docs.filter((d) => Number(d.is_active) === 1).length}/{docs.length}) y memoria persistente de agentes
+                {tl('Documentos activos en Supabase')} ({docs.filter((d) => Number(d.is_active) === 1).length}/{docs.length}) {tl('y memoria persistente de agentes')}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="secondary" icon={RefreshCw} onClick={cargarTodo} disabled={cargando}>
-              Actualizar
+              {tl('Actualizar')}
             </Button>
             <Button variant="primary" icon={Plus} onClick={() => setMostrarForm((v) => !v)}>
-              Nuevo RAG
+              {tl('Nuevo RAG')}
             </Button>
           </div>
         </div>
@@ -144,7 +144,7 @@ export function AdminGobernanzaIA() {
             { key: 'video_agent', label: 'Agente Videos' },
           ].map((ag) => (
             <div key={ag.key} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 py-2">
-              <span className="block text-[10px] uppercase tracking-wider opacity-70">{ag.label}</span>
+              <span className="block text-[10px] uppercase tracking-wider opacity-70">{tl(ag.label)}</span>
               <span className="font-bold text-base tabular-nums">{totalesPorAgente[ag.key] || 0} msgs</span>
             </div>
           ))}
@@ -156,14 +156,14 @@ export function AdminGobernanzaIA() {
               <input
                 type="text"
                 required
-                placeholder="Título del documento RAG (ej. Parques de perros en Heredia)"
+                placeholder={tl('Título del documento RAG (ej. Parques de perros en Heredia)')}
                 value={nuevoDoc.title}
                 onChange={(e) => setNuevoDoc((p) => ({ ...p, title: e.target.value }))}
                 className="px-3 py-2 rounded-xl border border-slate-200 text-xs"
               />
               <input
                 type="text"
-                placeholder="Etiquetas separadas por coma (ej. heredia,parques,perros)"
+                placeholder={tl('Etiquetas separadas por coma (ej. heredia,parques,perros)')}
                 value={nuevoDoc.tags}
                 onChange={(e) => setNuevoDoc((p) => ({ ...p, tags: e.target.value }))}
                 className="px-3 py-2 rounded-xl border border-slate-200 text-xs"
@@ -172,15 +172,15 @@ export function AdminGobernanzaIA() {
             <textarea
               required
               rows={3}
-              placeholder="Contenido verificado que Argos usará para responder a los usuarios..."
+              placeholder={tl('Contenido verificado que Argos usará para responder a los usuarios...')}
               value={nuevoDoc.content}
               onChange={(e) => setNuevoDoc((p) => ({ ...p, content: e.target.value }))}
               className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
             />
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="secondary" onClick={() => setMostrarForm(false)}>Cancelar</Button>
+              <Button type="button" variant="secondary" onClick={() => setMostrarForm(false)}>{tl('Cancelar')}</Button>
               <Button type="submit" variant="primary" disabled={creandoDoc}>
-                {creandoDoc ? 'Guardando...' : 'Guardar en Supabase'}
+                {creandoDoc ? tl('Guardando...') : tl('Guardar en Supabase')}
               </Button>
             </div>
           </form>
@@ -213,16 +213,16 @@ export function AdminGobernanzaIA() {
                           : 'bg-slate-500/15 text-slate-400 border-slate-400/30 hover:bg-slate-500/25'
                       }`}
                     >
-                      {activo ? 'Activo' : 'Inactivo'}
+                      {activo ? tl('Activo') : tl('Inactivo')}
                     </button>
                     <button
                       type="button"
                       onClick={() => iniciarEliminacionDoc(doc)}
-                      title="Eliminar documento RAG"
+                      title={tl('Eliminar documento RAG')}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border border-rose-500/35 bg-rose-500/15 text-rose-500 hover:bg-rose-600 hover:text-white cursor-pointer transition-colors"
                     >
                       <Trash2 className="w-3 h-3" />
-                      <span>Eliminar</span>
+                      <span>{tl('Eliminar')}</span>
                     </button>
                   </div>
                 </div>
@@ -234,11 +234,11 @@ export function AdminGobernanzaIA() {
                       <div>
                         {docEliminar.paso === 1 ? (
                           <p className="font-semibold">
-                            Verificación 1 de 2: ¿Seguro que deseas eliminar el documento «{doc.title}»?
+                            {tl('Verificación 1 de 2: ¿Seguro que deseas eliminar el documento')} «{doc.title}»?
                           </p>
                         ) : (
                           <p className="font-semibold">
-                            Verificación 2 de 2 (Irreversible): El documento se borrará permanentemente de Supabase y dejará de alimentar a Argos.
+                            {tl('Verificación 2 de 2 (Irreversible): El documento se borrará permanentemente de Supabase y dejará de alimentar a Argos.')}
                           </p>
                         )}
                       </div>
@@ -267,7 +267,7 @@ export function AdminGobernanzaIA() {
                         disabled={eliminandoDoc}
                         className="px-3 py-1 rounded-lg text-[11px] font-semibold border border-current/20 hover:bg-current/10 cursor-pointer"
                       >
-                        Cancelar
+                        {tl('Cancelar')}
                       </button>
                       {docEliminar.paso === 1 ? (
                         <button
@@ -278,7 +278,7 @@ export function AdminGobernanzaIA() {
                           className="px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-600 hover:bg-amber-700 cursor-pointer"
                           style={{ color: '#FFFFFF' }}
                         >
-                          Sí, continuar (1/2)
+                          {tl('Sí, continuar (1/2)')}
                         </button>
                       ) : (
                         <button
@@ -288,7 +288,7 @@ export function AdminGobernanzaIA() {
                           className="px-3 py-1 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-700 disabled:opacity-45 cursor-pointer"
                           style={{ color: '#FFFFFF' }}
                         >
-                          {eliminandoDoc ? 'Eliminando...' : 'Eliminar definitivamente (2/2)'}
+                          {eliminandoDoc ? tl('Eliminando...') : tl('Eliminar definitivamente (2/2)')}
                         </button>
                       )}
                     </div>
@@ -307,13 +307,13 @@ export function AdminGobernanzaIA() {
             <Building2 className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-serif font-bold text-lg">Solicitudes de Propietarios de Locales</h3>
-            <p className="text-xs opacity-75">Aprueba o rechaza reclamos verificados de dueños (`place_owners`)</p>
+            <h3 className="font-serif font-bold text-lg">{tl('Solicitudes de Propietarios de Locales')}</h3>
+            <p className="text-xs opacity-75">{tl('Aprueba o rechaza reclamos verificados de dueños (`place_owners`)')}</p>
           </div>
         </div>
 
         {owners.length === 0 ? (
-          <p className="text-xs opacity-70">No hay solicitudes de propietarios registradas en este momento.</p>
+          <p className="text-xs opacity-70">{tl('No hay solicitudes de propietarios registradas en este momento.')}</p>
         ) : (
           <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
             {owners.map((ow) => (
@@ -324,7 +324,7 @@ export function AdminGobernanzaIA() {
                 <div className="min-w-0">
                   <p className="font-semibold text-xs truncate">{ow.place_name || ow.place_id}</p>
                   <p className="text-[11px] opacity-70">
-                    {ow.business_email || 'Sin correo'} • Estado: <strong>{ow.status}</strong>
+                    {ow.business_email || tl('Sin correo')} • {tl('Estado')}: <strong>{ow.status}</strong>
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -333,14 +333,14 @@ export function AdminGobernanzaIA() {
                     onClick={() => actualizarDueno(ow.id, 'verified')}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Aprobar
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {tl('Aprobar')}
                   </button>
                   <button
                     type="button"
                     onClick={() => actualizarDueno(ow.id, 'rejected')}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 cursor-pointer"
                   >
-                    <XCircle className="w-3.5 h-3.5" /> Rechazar
+                    <XCircle className="w-3.5 h-3.5" /> {tl('Rechazar')}
                   </button>
                 </div>
               </div>

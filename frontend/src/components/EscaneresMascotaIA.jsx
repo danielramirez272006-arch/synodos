@@ -42,7 +42,7 @@ function leerArchivoBase64(file) {
 
 export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
   const { esClaro, esMorado } = useTema();
-  const { idioma, t } = useIdioma();
+  const { idioma, t, tl } = useIdioma();
   const [modo, setModo] = useState('comida'); // 'comida' | 'vacuna'
   const [especie, setEspecie] = useState(/gato/i.test(String(especieInicial)) ? 'gato' : 'perro');
 
@@ -90,7 +90,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
       });
       setResultadoComida(data);
     } catch (err) {
-      setError(err?.message || 'No se pudo analizar el alimento.');
+      setError(err?.message ? tl(err.message) : tl('No se pudo analizar el alimento.'));
     } finally {
       setCargandoComida(false);
     }
@@ -107,7 +107,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
       });
       setResultadoVacuna(data);
     } catch (err) {
-      setError(err?.message || 'No se pudo leer el carnet de vacunas.');
+      setError(err?.message ? tl(err.message) : tl('No se pudo leer el carnet de vacunas.'));
     } finally {
       setCargandoVacuna(false);
     }
@@ -127,7 +127,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
       });
       setResultadoPlan(data);
     } catch (err) {
-      setError(err?.message || 'No se pudo generar el plan de salida.');
+      setError(err?.message ? tl(err.message) : tl('No se pudo generar el plan de salida.'));
     } finally {
       setCargandoPlan(false);
     }
@@ -145,7 +145,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
       });
       setResultadoPerdida(data);
     } catch (err) {
-      setError(err?.message || 'No se pudo analizar la mascota encontrada.');
+      setError(err?.message ? tl(err.message) : tl('No se pudo analizar la mascota encontrada.'));
     } finally {
       setCargandoPerdida(false);
     }
@@ -160,7 +160,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
       });
       setResultadoFactura(data);
     } catch (err) {
-      setError(err?.message || 'No se pudo leer la factura.');
+      setError(err?.message ? tl(err.message) : tl('No se pudo leer la factura.'));
     } finally {
       setCargandoFactura(false);
     }
@@ -184,7 +184,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
         <div>
           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#F27B91]">
             <Sparkles className="w-3.5 h-3.5" />
-            Herramientas IA sin Chat • 1 Clic
+            {tl('Herramientas IA sin Chat • 1 Clic')}
           </span>
           <h3 className="font-serif font-bold text-lg sm:text-xl">
             {t('modulosExt.iaTitulo')}
@@ -203,7 +203,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
                   : 'border-current/15 opacity-70 hover:opacity-100'
               }`}
             >
-              {sp === 'perro' ? '🐶 Perro' : '🐱 Gato'}
+              {sp === 'perro' ? `🐶 ${tl('Perro')}` : `🐱 ${tl('Gato')}`}
             </button>
           ))}
         </div>
@@ -287,12 +287,12 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
               type="text"
               value={textoComida}
               onChange={(e) => setTextoComida(e.target.value)}
-              placeholder="Ej. Chocolate, manzana, pollo sin sal, uvas..."
+              placeholder={tl('Ej. Chocolate, manzana, pollo sin sal, uvas...')}
               className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/15 text-xs"
             />
             <label className="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-dashed border-current/25 text-xs font-semibold cursor-pointer hover:border-[#F27B91]">
               <Upload className="w-4 h-4 text-[#F27B91]" />
-              <span>{fotoComida ? 'Foto cargada (cambiar)' : 'O subir foto del alimento / etiqueta'}</span>
+              <span>{fotoComida ? tl('Foto cargada (cambiar)') : tl('O subir foto del alimento / etiqueta')}</span>
               <input
                 type="file"
                 accept="image/*"
@@ -311,7 +311,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-[#55152D] hover:bg-[#6E1E3A] text-white border border-[#F27B91]/40 disabled:opacity-50 cursor-pointer"
           >
             {cargandoComida ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            <span>{cargandoComida ? 'Verificando seguridad...' : 'Verificar con IA'}</span>
+            <span>{cargandoComida ? tl('Verificando seguridad...') : tl('Verificar con IA')}</span>
           </button>
 
           {resultadoComida && (
@@ -321,12 +321,12 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
                   {resultadoComida.verdict === 'seguro' && <CheckCircle2 className="w-4 h-4" />}
                   {resultadoComida.verdict === 'moderacion' && <AlertTriangle className="w-4 h-4" />}
                   {resultadoComida.verdict === 'toxico' && <ShieldAlert className="w-4 h-4" />}
-                  {resultadoComida.verdict === 'seguro' ? '🟢 Seguro' : resultadoComida.verdict === 'toxico' ? '🔴 Tóxico / Evitar' : '🟡 Con moderación'} — {resultadoComida.food_detected}
+                  {resultadoComida.verdict === 'seguro' ? `🟢 ${tl('Seguro')}` : resultadoComida.verdict === 'toxico' ? `🔴 ${tl('Tóxico / Evitar')}` : `🟡 ${tl('Con moderación')}`} — {resultadoComida.food_detected}
                 </span>
                 <span className="text-[10px] opacity-80">{resultadoComida.provider}</span>
               </div>
               <p className="text-xs opacity-95">{resultadoComida.summary}</p>
-              <p className="text-[11px] font-semibold">Porción: {resultadoComida.safe_portion}</p>
+              <p className="text-[11px] font-semibold">{tl('Porción:')} {resultadoComida.safe_portion}</p>
             </div>
           )}
         </form>
@@ -337,7 +337,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
         <div className="space-y-3">
           <label className="flex items-center justify-center gap-2 px-4 py-5 rounded-2xl border-2 border-dashed border-current/25 text-xs font-semibold cursor-pointer hover:border-[#F27B91]">
             <Upload className="w-5 h-5 text-[#F27B91]" />
-            <span>{fotoVacuna ? 'Foto del carnet lista (clic para cambiar)' : 'Subir foto del carnet de vacunas o receta veterinaria'}</span>
+            <span>{fotoVacuna ? tl('Foto del carnet lista (clic para cambiar)') : tl('Subir foto del carnet de vacunas o receta veterinaria')}</span>
             <input
               type="file"
               accept="image/*"
@@ -356,33 +356,33 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-[#55152D] hover:bg-[#6E1E3A] text-white border border-[#F27B91]/40 disabled:opacity-50 cursor-pointer"
           >
             {cargandoVacuna ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
-            <span>{cargandoVacuna ? 'Extrayendo datos con OCR...' : 'Leer carnet con IA'}</span>
+            <span>{cargandoVacuna ? tl('Extrayendo datos con OCR...') : tl('Leer carnet con IA')}</span>
           </button>
 
           {resultadoVacuna && (
             <div className="p-4 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 space-y-1.5 text-xs">
               <div className="flex items-center justify-between">
                 <strong className="text-sm text-emerald-400">{resultadoVacuna.vaccine_name}</strong>
-                <span className="text-[10px] opacity-75">{resultadoVacuna.provider} • Confianza {resultadoVacuna.confidence}</span>
+                <span className="text-[10px] opacity-75">{resultadoVacuna.provider} • {tl('Confianza')} {resultadoVacuna.confidence}</span>
               </div>
-              <p><strong>Fecha aplicada:</strong> {resultadoVacuna.date_applied}</p>
-              <p><strong>Próxima dosis:</strong> {resultadoVacuna.next_due_date}</p>
-              <p><strong>Clínica:</strong> {resultadoVacuna.vet_clinic}</p>
+              <p><strong>{tl('Fecha aplicada:')}</strong> {resultadoVacuna.date_applied}</p>
+              <p><strong>{tl('Próxima dosis:')}</strong> {resultadoVacuna.next_due_date}</p>
+              <p><strong>{tl('Clínica:')}</strong> {resultadoVacuna.vet_clinic}</p>
               <p className="opacity-85">{resultadoVacuna.notes}</p>
               <button
                 type="button"
                 onClick={() =>
                   descargarEventoICS({
-                    titulo: `Vacuna ${resultadoVacuna.vaccine_name} (Synodos)`,
-                    descripcion: `${resultadoVacuna.notes} • Clínica: ${resultadoVacuna.vet_clinic}`,
-                    ubicacion: resultadoVacuna.vet_clinic || 'Veterinaria Costa Rica',
+                    titulo: `${tl('Vacuna')} ${resultadoVacuna.vaccine_name} (Synodos)`,
+                    descripcion: `${resultadoVacuna.notes} • ${tl('Clínica:')} ${resultadoVacuna.vet_clinic}`,
+                    ubicacion: resultadoVacuna.vet_clinic || tl('Veterinaria Costa Rica'),
                     fechaISO: resultadoVacuna.next_due_date,
                   })
                 }
                 className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#55152D] hover:bg-[#6E1E3A] text-white text-[11px] font-bold cursor-pointer"
               >
                 <CalendarPlus className="w-3.5 h-3.5" />
-                Agregar próxima dosis al Calendario (.ics)
+                {tl('Agregar próxima dosis al Calendario (.ics)')}
               </button>
             </div>
           )}
@@ -407,9 +407,9 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
               onChange={(e) => setHoraPlan(e.target.value)}
               className="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-xs"
             >
-              <option value="Mañana (8:30 AM)">Mañana (8:30 AM)</option>
-              <option value="Tarde (3:30 PM)">Tarde (3:30 PM)</option>
-              <option value="Atardecer (5:00 PM)">Atardecer (5:00 PM)</option>
+              <option value="Mañana (8:30 AM)">{tl('Mañana (8:30 AM)')}</option>
+              <option value="Tarde (3:30 PM)">{tl('Tarde (3:30 PM)')}</option>
+              <option value="Atardecer (5:00 PM)">{tl('Atardecer (5:00 PM)')}</option>
             </select>
             <select
               value={presupuestoPlan}
@@ -427,7 +427,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-[#55152D] hover:bg-[#6E1E3A] text-white border border-[#F27B91]/40 disabled:opacity-50 cursor-pointer"
           >
             {cargandoPlan ? <Loader2 className="w-4 h-4 animate-spin" /> : <Map className="w-4 h-4" />}
-            <span>{cargandoPlan ? 'Armando itinerario...' : 'Generar Plan en 1 Clic'}</span>
+            <span>{cargandoPlan ? tl('Armando itinerario...') : tl('Generar Plan en 1 Clic')}</span>
           </button>
 
           {resultadoPlan && (
@@ -447,7 +447,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
                 type="button"
                 onClick={() =>
                   descargarEventoICS({
-                    titulo: resultadoPlan.title || `Plan Pet-Friendly en ${zonaPlan}`,
+                    titulo: resultadoPlan.title || `${tl('Plan Pet-Friendly en')} ${zonaPlan}`,
                     descripcion: (resultadoPlan.steps || []).map((s) => `${s.time} - ${s.place}: ${s.activity}`).join(' | '),
                     ubicacion: `${zonaPlan}, Costa Rica`,
                   })
@@ -455,7 +455,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
                 className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#55152D] hover:bg-[#6E1E3A] text-white text-[11px] font-bold cursor-pointer"
               >
                 <CalendarPlus className="w-3.5 h-3.5" />
-                Guardar Plan en mi Calendario (.ics)
+                {tl('Guardar Plan en mi Calendario (.ics)')}
               </button>
             </div>
           )}
@@ -470,12 +470,12 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
               type="text"
               value={descPerdida}
               onChange={(e) => setDescPerdida(e.target.value)}
-              placeholder="Ej. Perro mediano café con collar rojo en Heredia..."
+              placeholder={tl('Ej. Perro mediano café con collar rojo en Heredia...')}
               className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/15 text-xs"
             />
             <label className="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-dashed border-current/25 text-xs font-semibold cursor-pointer hover:border-[#F27B91]">
               <Upload className="w-4 h-4 text-[#F27B91]" />
-              <span>{fotoPerdida ? 'Foto cargada (cambiar)' : 'Subir foto de mascota encontrada'}</span>
+              <span>{fotoPerdida ? tl('Foto cargada (cambiar)') : tl('Subir foto de mascota encontrada')}</span>
               <input
                 type="file"
                 accept="image/*"
@@ -493,7 +493,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-[#55152D] hover:bg-[#6E1E3A] text-white border border-[#F27B91]/40 disabled:opacity-50 cursor-pointer"
           >
             {cargandoPerdida ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-            <span>{cargandoPerdida ? 'Analizando rasgos...' : 'Analizar y Emparejar'}</span>
+            <span>{cargandoPerdida ? tl('Analizando rasgos...') : tl('Analizar y Emparejar')}</span>
           </button>
 
           {resultadoPerdida && (
@@ -502,10 +502,10 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
                 <strong className="text-sm text-amber-400">
                   {resultadoPerdida.species} • {resultadoPerdida.estimated_breed} ({resultadoPerdida.size})
                 </strong>
-                <span className="font-bold text-amber-300">{resultadoPerdida.match_confidence}% precisión</span>
+                <span className="font-bold text-amber-300">{resultadoPerdida.match_confidence}% {tl('precisión')}</span>
               </div>
-              <p><strong>Colores:</strong> {(resultadoPerdida.coat_colors || []).join(', ')}</p>
-              <p><strong>Señas:</strong> {resultadoPerdida.distinctive_marks}</p>
+              <p><strong>{tl('Colores:')}</strong> {(resultadoPerdida.coat_colors || []).join(', ')}</p>
+              <p><strong>{tl('Señas:')}</strong> {resultadoPerdida.distinctive_marks}</p>
               <p className="opacity-90">{resultadoPerdida.recommended_action}</p>
             </div>
           )}
@@ -517,7 +517,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
         <div className="space-y-3">
           <label className="flex items-center justify-center gap-2 px-4 py-5 rounded-2xl border-2 border-dashed border-current/25 text-xs font-semibold cursor-pointer hover:border-[#F27B91]">
             <Upload className="w-5 h-5 text-[#F27B91]" />
-            <span>{fotoFactura ? 'Factura cargada (clic para cambiar)' : 'Subir foto de factura veterinaria o restaurante'}</span>
+            <span>{fotoFactura ? tl('Factura cargada (clic para cambiar)') : tl('Subir foto de factura veterinaria o restaurante')}</span>
             <input
               type="file"
               accept="image/*"
@@ -535,7 +535,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-[#55152D] hover:bg-[#6E1E3A] text-white border border-[#F27B91]/40 disabled:opacity-50 cursor-pointer"
           >
             {cargandoFactura ? <Loader2 className="w-4 h-4 animate-spin" /> : <Receipt className="w-4 h-4" />}
-            <span>{cargandoFactura ? 'Extrayendo monto...' : 'Leer Factura con IA'}</span>
+            <span>{cargandoFactura ? tl('Extrayendo monto...') : tl('Leer Factura con IA')}</span>
           </button>
 
           {resultadoFactura && (
@@ -544,7 +544,7 @@ export function EscaneresMascotaIA({ especieInicial = 'perro' }) {
                 <strong className="text-sm text-emerald-400">{resultadoFactura.merchant}</strong>
                 <span className="font-bold text-sm">₡{Number(resultadoFactura.total_crc || 0).toLocaleString('es-CR')}</span>
               </div>
-              <p><strong>Categoría:</strong> {resultadoFactura.category} • <strong>Fecha:</strong> {resultadoFactura.date}</p>
+              <p><strong>{tl('Categoría:')}</strong> {resultadoFactura.category} • <strong>{tl('Fecha:')}</strong> {resultadoFactura.date}</p>
               <p className="opacity-85">{resultadoFactura.items_summary}</p>
             </div>
           )}

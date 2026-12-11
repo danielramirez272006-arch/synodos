@@ -53,7 +53,7 @@ export function SelectorFotoMascota({
   onSeleccionarPerfilRaza
 }) {
   const { esClaro, esMorado } = useTema();
-  const { t, idioma } = useIdioma();
+  const { t, tl, idioma } = useIdioma();
   const especiesDict = ESPECIES_MASCOTA_I18N[idioma] || ESPECIES_MASCOTA_I18N.en;
   const nombreMostrado = nombreMascota || t('comun.tuMascotaDefault');
   const inputRef = useRef(null);
@@ -232,7 +232,7 @@ export function SelectorFotoMascota({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-bold flex items-center gap-1.5 text-[#F27B91]">
               <Dog className="w-3.5 h-3.5" />
-              <span>Elige especie y raza con imagen:</span>
+              <span>{tl('Elige especie y raza con imagen:')}</span>
             </span>
             <div className="flex flex-wrap gap-1.5">
               {ESPECIES_MASCOTAS.map((esp) => {
@@ -257,7 +257,7 @@ export function SelectorFotoMascota({
                         : 'bg-current/10 opacity-80 hover:opacity-100'
                     }`}
                   >
-                    {especiesDict[esp.id] || esp.label}
+                    {especiesDict[esp.id] || tl(esp.label)}
                   </button>
                 );
               })}
@@ -290,7 +290,7 @@ export function SelectorFotoMascota({
                     className="w-9 h-9 rounded-lg object-cover shrink-0"
                   />
                   <div className="min-w-0">
-                    <span className="text-[11px] block truncate">{r.nombre}</span>
+                    <span className="text-[11px] block truncate">{tl(r.nombre)}</span>
                     <span className="text-[9px] opacity-65 block truncate">{r.rangoPeso}</span>
                   </div>
                 </button>
@@ -342,10 +342,10 @@ export function SelectorFotoMascota({
           {perfilRazaActivo && (
             <div className="text-[11px] opacity-85 grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1.5 border-t border-current/10">
               <div>
-                <strong>{t('selectorFoto.temperamento')}</strong> {perfilRazaActivo.temperamento}
+                <strong>{t('selectorFoto.temperamento')}</strong> {tl(perfilRazaActivo.temperamento)}
               </div>
               <div>
-                <strong>{t('selectorFoto.toleranciaGam')}</strong> {perfilRazaActivo.toleranciaCalor}
+                <strong>{t('selectorFoto.toleranciaGam')}</strong> {tl(perfilRazaActivo.toleranciaCalor)}
               </div>
             </div>
           )}

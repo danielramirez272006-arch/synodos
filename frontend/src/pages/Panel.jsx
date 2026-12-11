@@ -187,7 +187,7 @@ export function Panel() {
       .catch((err) => {
         if (!activo) return;
         setUsuarios([]);
-        setErrorUsuarios(err?.message || 'No se pudo cargar la lista de usuarios.');
+        setErrorUsuarios(err?.message || tl('No se pudo cargar la lista de usuarios.'));
       })
       .finally(() => {
         if (activo) setCargandoUsuarios(false);
@@ -213,9 +213,9 @@ export function Panel() {
           const backendStatus = place.attributes_metadata?.operational_status?.status || null;
           return {
             id: place.id,
-            nombre: place.name || 'Lugar sin nombre',
-            categoria: place.category || 'Sin categoría',
-            zona: place.district || place.canton || place.address || 'Sin zona registrada',
+            nombre: place.name || tl('Lugar sin nombre'),
+            categoria: place.category || tl('Sin categoría'),
+            zona: place.district || place.canton || place.address || tl('Sin zona registrada'),
             estado: statusLabels[backendStatus] || 'Sin revisar',
           };
         }));
@@ -223,7 +223,7 @@ export function Panel() {
       .catch((err) => {
         if (activo) {
           setLocales([]);
-          setErrorLocales(err?.message || 'No se pudo cargar el catálogo de locales.');
+          setErrorLocales(err?.message || tl('No se pudo cargar el catálogo de locales.'));
         }
       })
       .finally(() => { if (activo) setCargandoLocales(false); });
@@ -253,11 +253,11 @@ export function Panel() {
         );
       }
     } catch (err) {
-      setErrorAuditoria(err?.message || 'No se pudieron cargar los registros de /api/admin/audit-logs.');
+      setErrorAuditoria(err?.message || tl('No se pudieron cargar los registros de /api/admin/audit-logs.'));
     } finally {
       setCargandoAuditoria(false);
     }
-  }, [esAdmin]);
+  }, [esAdmin, tl]);
 
   const actualizarEstadoIncidente = async (incidentId, nuevoEstado) => {
     setActualizandoIncidenteId(incidentId);
@@ -267,7 +267,7 @@ export function Panel() {
       });
       await cargarAuditoria();
     } catch (err) {
-      setErrorAuditoria(err?.message || 'No se pudo actualizar el estado del incidente.');
+      setErrorAuditoria(err?.message || tl('No se pudo actualizar el estado del incidente.'));
     } finally {
       setActualizandoIncidenteId('');
     }
@@ -281,11 +281,11 @@ export function Panel() {
       const data = await api.get('/admin/agents/status');
       setAgentesEstado(data);
     } catch (err) {
-      setErrorAgentes(err?.message || 'No se pudo cargar /api/admin/agents/status.');
+      setErrorAgentes(err?.message || tl('No se pudo cargar /api/admin/agents/status.'));
     } finally {
       setCargandoAgentes(false);
     }
-  }, [esAdmin]);
+  }, [esAdmin, tl]);
 
   const cargarNotificaciones = useCallback(async () => {
     if (!esAdmin) return;
@@ -295,11 +295,11 @@ export function Panel() {
       const data = await api.get('/admin/notifications');
       setNotificacionesData(data);
     } catch (err) {
-      setErrorNotificaciones(err?.message || 'No se pudo cargar /api/admin/notifications.');
+      setErrorNotificaciones(err?.message || tl('No se pudo cargar /api/admin/notifications.'));
     } finally {
       setCargandoNotificaciones(false);
     }
-  }, [esAdmin]);
+  }, [esAdmin, tl]);
 
   const cargarIncidencias = useCallback(async () => {
     if (!esAdmin) return;
@@ -309,11 +309,11 @@ export function Panel() {
       const result = await api.get('/admin/incidents?limit=200');
       setIncidencias(Array.isArray(result) ? result : Array.isArray(result?.incidents) ? result.incidents : []);
     } catch (err) {
-      setIncidenciasError(err?.message || 'No se pudieron cargar las incidencias.');
+      setIncidenciasError(err?.message || tl('No se pudieron cargar las incidencias.'));
     } finally {
       setIncidenciasCargando(false);
     }
-  }, [esAdmin]);
+  }, [esAdmin, tl]);
 
   const crearIncidencia = async (event) => {
     event.preventDefault();
@@ -324,10 +324,10 @@ export function Panel() {
       await api.post('/admin/incidents', incidenciaForm);
       setIncidenciaForm({ type: '', place_name: '', zone: '', severity: 'medium', description: '' });
       setIncidenciaFormAbierto(false);
-      setIncidenciasMensaje('Incidencia registrada.');
+      setIncidenciasMensaje(tl('Incidencia registrada.'));
       await cargarIncidencias();
     } catch (err) {
-      setIncidenciasError(err?.message || 'No se pudo registrar la incidencia.');
+      setIncidenciasError(err?.message || tl('No se pudo registrar la incidencia.'));
     } finally {
       setIncidenciaCreando(false);
     }
@@ -339,9 +339,9 @@ export function Panel() {
     try {
       await api.patch(`/admin/incidents/${encodeURIComponent(incidentId)}/status`, { status });
       await cargarIncidencias();
-      setIncidenciasMensaje('Estado actualizado y agregado al historial.');
+      setIncidenciasMensaje(tl('Estado actualizado y agregado al historial.'));
     } catch (err) {
-      setIncidenciasError(err?.message || 'No se pudo actualizar la incidencia.');
+      setIncidenciasError(err?.message || tl('No se pudo actualizar la incidencia.'));
     } finally {
       setIncidenciaGuardando('');
     }
@@ -358,7 +358,7 @@ export function Panel() {
       const rows = await api.get(`/admin/incidents/${encodeURIComponent(incidentId)}/history`);
       setIncidenciaHistorial((prev) => ({ ...prev, [incidentId]: Array.isArray(rows) ? rows : [] }));
     } catch (err) {
-      setIncidenciasError(err?.message || 'No se pudo cargar el historial de la incidencia.');
+      setIncidenciasError(err?.message || tl('No se pudo cargar el historial de la incidencia.'));
     }
   };
 
@@ -400,7 +400,7 @@ export function Panel() {
       setUltimoResultadoJob(res);
       await cargarAgentes();
     } catch (err) {
-      setErrorAgentes(err?.message || `Error al ejecutar el job ${jobName}.`);
+      setErrorAgentes(err?.message || `${tl('Error al ejecutar el job')} ${jobName}.`);
     } finally {
       setEjecutandoJob('');
     }
@@ -415,7 +415,7 @@ export function Panel() {
       setUltimoResultadoRetry({ id, res });
       await cargarNotificaciones();
     } catch (err) {
-      setErrorNotificaciones(err?.message || `No se pudo reintentar la notificación ${id}.`);
+      setErrorNotificaciones(err?.message || `${tl('No se pudo reintentar la notificación')} ${id}.`);
     } finally {
       setReintentandoNotifId('');
     }
@@ -436,14 +436,14 @@ export function Panel() {
     { id: 'vitals', label: t('panel.vitals'), icon: Activity, badge: t('panelExt.enVivo') },
     { id: 'locales', label: t('panel.locales'), icon: Building2, badge: `${locales.length}` },
     { id: 'fotos', label: t('panel.fotos'), icon: Camera, badge: t('panelExt.moderacionBadge') },
-    { id: 'reportes', label: 'Reportes', icon: FileText },
-    { id: 'videos', label: 'Videos Vet IA', icon: Video, badge: 'YT + IA' },
-    { id: 'correcciones', label: 'Correcciones & Cola', icon: GitMerge, badge: 'Revisión' },
-    { id: 'eventos', label: 'Eventos Urbanos', icon: Calendar, badge: 'Plan B' },
+    { id: 'reportes', label: tl('Reportes'), icon: FileText },
+    { id: 'videos', label: tl('Videos Vet IA'), icon: Video, badge: tl('YT + IA') },
+    { id: 'correcciones', label: tl('Correcciones & Cola'), icon: GitMerge, badge: tl('Revisión') },
+    { id: 'eventos', label: tl('Eventos Urbanos'), icon: Calendar, badge: tl('Plan B') },
     { id: 'usuarios', label: t('panel.usuarios'), icon: Users, badge: `${usuarios.length}` },
     { id: 'incidencias', label: t('panel.incidencias'), icon: AlertTriangle, badge: `${incidencias.filter((i) => i.status !== 'resolved').length}` },
     { id: 'auditoria', label: t('panel.auditoria'), icon: ShieldCheck, badge: auditoriaBackend.length ? `${auditoriaBackend.length}` : t('panelExt.inmutableBadge') },
-    { id: 'operaciones', label: 'Agentes & Cola', icon: Bot, badge: agentesEstado?.jobs?.length ? `${agentesEstado.jobs.length}` : undefined },
+    { id: 'operaciones', label: tl('Agentes & Cola'), icon: Bot, badge: agentesEstado?.jobs?.length ? `${agentesEstado.jobs.length}` : undefined },
     { id: 'flota', label: t('panel.flota'), icon: Ambulance, badge: t('panelExt.unidadesBadge') },
     { id: 'ajustes', label: t('panel.ajustes'), icon: Sliders }
   ];
@@ -460,7 +460,7 @@ export function Panel() {
     setAuditoria((a) => [entrada, ...a]);
   };
 
-  const traducirEstadoLocal = (estado) => estado === 'Sin revisar' ? estado : (t(`panelExt.estadoNombres.${estado}`) || estado);
+  const traducirEstadoLocal = (estado) => estado === 'Sin revisar' ? tl('Sin revisar') : (t(`panelExt.estadoNombres.${estado}`) || estado);
   const varianteEstadoLocal = (estado) => estado === 'Óptimo'
     ? 'success'
     : estado === 'Alerta Aforo' || estado === 'Moderado'
@@ -517,11 +517,11 @@ export function Panel() {
         ? { ...place, estado: labels[savedStatus] || 'Sin revisar' }
         : place));
       setMensajeLocales(result?.audit_recorded
-        ? 'Estado operativo guardado y auditado.'
-        : 'Estado operativo guardado; el registro de auditoría no está disponible.');
+        ? tl('Estado operativo guardado y auditado.')
+        : tl('Estado operativo guardado; el registro de auditoría no está disponible.'));
       await cargarAuditoria();
     } catch (err) {
-      setErrorLocales(err?.message || 'No se pudo guardar el estado operativo.');
+      setErrorLocales(err?.message || tl('No se pudo guardar el estado operativo.'));
     } finally {
       setEstadoLocalActualizando('');
     }
@@ -544,13 +544,13 @@ export function Panel() {
     try {
       const backendRole = mapLabelToBackendRole(nuevoRol);
       await api.patch(`/admin/users/${encodeURIComponent(userId)}/role`, { role: backendRole });
-      setMensajeRolUsuario(`Rol actualizado en Supabase para ${previo?.email || userId} (${backendRole}).`);
+      setMensajeRolUsuario(`${tl('Rol actualizado en Supabase para')} ${previo?.email || userId} (${backendRole}).`);
       setTimeout(() => setMensajeRolUsuario(''), 3500);
     } catch (err) {
       if (previo) {
         setUsuarios((prev) => prev.map((u) => (u.id === userId ? { ...u, rol: previo.rol } : u)));
       }
-      setMensajeRolUsuario(err?.message || 'No se pudo guardar el cambio de rol en el servidor.');
+      setMensajeRolUsuario(err?.message || tl('No se pudo guardar el cambio de rol en el servidor.'));
     }
   };
 
@@ -567,13 +567,13 @@ export function Panel() {
       await api.patch(`/admin/users/${encodeURIComponent(userId)}/status`, { suspended: nuevoSuspendido });
       setMensajeRolUsuario(
         nuevoSuspendido
-          ? `Cuenta suspendida en Supabase (${previo.email}). Sus sesiones activas fueron revocadas.`
-          : `Cuenta reactivada en Supabase (${previo.email}).`
+          ? `${tl('Cuenta suspendida en Supabase')} (${previo.email}). ${tl('Sus sesiones activas fueron revocadas.')}`
+          : `${tl('Cuenta reactivada en Supabase')} (${previo.email}).`
       );
       setTimeout(() => setMensajeRolUsuario(''), 3500);
     } catch (err) {
       setUsuarios((prev) => prev.map((u) => (u.id === userId ? { ...u, estado: previo.estado } : u)));
-      setMensajeRolUsuario(err?.message || 'No se pudo actualizar el estado de la cuenta.');
+      setMensajeRolUsuario(err?.message || tl('No se pudo actualizar el estado de la cuenta.'));
     }
   };
 
@@ -608,14 +608,14 @@ export function Panel() {
                 {tabActiva === 'vitals' && t('panelExt.tabTitulos.vitals')}
                 {tabActiva === 'locales' && t('panelExt.tabTitulos.locales')}
                 {tabActiva === 'fotos' && t('panelExt.tabTitulos.fotos')}
-                {tabActiva === 'reportes' && 'Reportes y correcciones'}
-                {tabActiva === 'videos' && 'Gestión de Videos Veterinarios (YouTube + IA)'}
-                {tabActiva === 'correcciones' && 'Correcciones, Duplicados & Cola Pet-Friendly'}
-                {tabActiva === 'eventos' && 'Gestión de Eventos Urbanos GAM'}
+                {tabActiva === 'reportes' && tl('Reportes y correcciones')}
+                {tabActiva === 'videos' && tl('Gestión de Videos Veterinarios (YouTube + IA)')}
+                {tabActiva === 'correcciones' && tl('Correcciones, Duplicados & Cola Pet-Friendly')}
+                {tabActiva === 'eventos' && tl('Gestión de Eventos Urbanos GAM')}
                 {tabActiva === 'usuarios' && t('panelExt.tabTitulos.usuarios')}
                 {tabActiva === 'incidencias' && t('panelExt.tabTitulos.incidencias')}
                 {tabActiva === 'auditoria' && t('panelExt.tabTitulos.auditoria')}
-                {tabActiva === 'operaciones' && 'Agentes Autónomos y Cola de Notificaciones'}
+                {tabActiva === 'operaciones' && tl('Agentes Autónomos y Cola de Notificaciones')}
                 {tabActiva === 'flota' && t('panelExt.tabTitulos.flota')}
                 {tabActiva === 'ajustes' && t('panelExt.tabTitulos.ajustes')}
               </h1>
@@ -996,7 +996,7 @@ export function Panel() {
             <div className="space-y-4">
               <div className="p-4 rounded-2xl bg-current/5 border border-current/10 text-xs flex items-center justify-between gap-2 flex-wrap">
                 <span>
-                  {t('panelExt.operadoresTotalTxt')} <strong>{cargandoUsuarios ? 'Cargando…' : errorUsuarios ? 'No disponible' : t('panelExt.cuentasAutorizadas', { n: usuarios.length })}</strong>.
+                  {t('panelExt.operadoresTotalTxt')} <strong>{cargandoUsuarios ? tl('Cargando…') : errorUsuarios ? tl('No disponible') : t('panelExt.cuentasAutorizadas', { n: usuarios.length })}</strong>.
                 </span>
                 <span className="text-emerald-500 font-semibold">{t('panelExt.cuentasPbkdf2')}</span>
               </div>
@@ -1084,7 +1084,7 @@ export function Panel() {
                         value={u.rol}
                         aria-label={t('panelExt.thRol')}
                         disabled={u.id === usuario?.id}
-                        title={u.id === usuario?.id ? 'No puedes cambiar tu propio rol administrativo' : 'Cambiar rol en Supabase'}
+                        title={u.id === usuario?.id ? tl('No puedes cambiar tu propio rol administrativo') : tl('Cambiar rol en Supabase')}
                         onChange={(e) => cambiarRolUsuario(u.id, e.target.value)}
                         className="text-xs p-1.5 rounded-lg border border-current/20 bg-transparent outline-none font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
                       >
@@ -1115,7 +1115,7 @@ export function Panel() {
                       <button
                         type="button"
                         disabled={u.id === usuario?.id}
-                        title={u.id === usuario?.id ? 'No puedes suspender tu propia cuenta administrativa' : 'Suspender o reactivar cuenta en Supabase'}
+                        title={u.id === usuario?.id ? tl('No puedes suspender tu propia cuenta administrativa') : tl('Suspender o reactivar cuenta en Supabase')}
                         onClick={() => alternarEstadoUsuario(u.id)}
                         className={`px-3 py-1 rounded-lg text-xs font-bold border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                           u.estado === 'Activo'
@@ -1141,11 +1141,11 @@ export function Panel() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <h2 className="font-serif font-bold text-xl">{t('panelExt.incidenciasTitulo')}</h2>
-                  <p className="text-xs opacity-60">Reportes urbanos persistentes con seguimiento e historial de atención.</p>
+                  <p className="text-xs opacity-60">{tl('Reportes urbanos persistentes con seguimiento e historial de atención.')}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button type="button" variant="secondary" size="sm" icon={RefreshCw} onClick={cargarIncidencias} disabled={incidenciasCargando}>
-                    {incidenciasCargando ? 'Cargando…' : 'Actualizar'}
+                    {incidenciasCargando ? tl('Cargando…') : tl('Actualizar')}
                   </Button>
                   <Button type="button" variant="primary" size="sm" icon={Plus} onClick={() => setIncidenciaFormAbierto((open) => !open)}>{" "}{tl("Registrar incidencia")}{" "}</Button>
                 </div>
@@ -1157,21 +1157,21 @@ export function Panel() {
               {incidenciaFormAbierto && (
                 <Card className="p-4 sm:p-5">
                   <form className="grid grid-cols-1 sm:grid-cols-2 gap-3" onSubmit={crearIncidencia}>
-                    <label className="space-y-1 text-xs">{tl("Tipo de incidencia")}{" "}<input required maxLength={100} value={incidenciaForm.type} onChange={(e) => setIncidenciaForm((f) => ({ ...f, type: e.target.value }))} placeholder="Ej. Daño vial" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    <label className="space-y-1 text-xs">{tl("Tipo de incidencia")}{" "}<input required maxLength={100} value={incidenciaForm.type} onChange={(e) => setIncidenciaForm((f) => ({ ...f, type: e.target.value }))} placeholder={tl('Ej. Daño vial')} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
                     </label>
-                    <label className="space-y-1 text-xs">{tl("Lugar o referencia")}{" "}<input required maxLength={180} value={incidenciaForm.place_name} onChange={(e) => setIncidenciaForm((f) => ({ ...f, place_name: e.target.value }))} placeholder="Parque, local o dirección" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    <label className="space-y-1 text-xs">{tl("Lugar o referencia")}{" "}<input required maxLength={180} value={incidenciaForm.place_name} onChange={(e) => setIncidenciaForm((f) => ({ ...f, place_name: e.target.value }))} placeholder={tl('Parque, local o dirección')} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
                     </label>
-                    <label className="space-y-1 text-xs">{tl("Zona")}{" "}<input required maxLength={120} value={incidenciaForm.zone} onChange={(e) => setIncidenciaForm((f) => ({ ...f, zone: e.target.value }))} placeholder="Cantón o distrito" className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
+                    <label className="space-y-1 text-xs">{tl("Zona")}{" "}<input required maxLength={120} value={incidenciaForm.zone} onChange={(e) => setIncidenciaForm((f) => ({ ...f, zone: e.target.value }))} placeholder={tl('Cantón o distrito')} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
                     </label>
                     <label className="space-y-1 text-xs">{tl("Gravedad")}{" "}<select value={incidenciaForm.severity} onChange={(e) => setIncidenciaForm((f) => ({ ...f, severity: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm">
-                        {Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                        {Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{tl(label)}</option>)}
                       </select>
                     </label>
                     <label className="space-y-1 text-xs sm:col-span-2">{tl("Descripción")}{" "}<textarea required maxLength={3000} rows={3} value={incidenciaForm.description} onChange={(e) => setIncidenciaForm((f) => ({ ...f, description: e.target.value }))} className="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm" />
                     </label>
                     <div className="sm:col-span-2 flex justify-end gap-2">
                       <Button type="button" variant="secondary" size="sm" onClick={() => setIncidenciaFormAbierto(false)}>{tl("Cancelar")}</Button>
-                      <Button type="submit" variant="primary" size="sm" disabled={incidenciaCreando}>{incidenciaCreando ? 'Guardando…' : 'Guardar reporte'}</Button>
+                      <Button type="submit" variant="primary" size="sm" disabled={incidenciaCreando}>{incidenciaCreando ? tl('Guardando…') : tl('Guardar reporte')}</Button>
                     </div>
                   </form>
                 </Card>
@@ -1182,16 +1182,16 @@ export function Panel() {
                   ['Pendientes', incidencias.filter((i) => i.status === 'pending').length],
                   ['En investigación', incidencias.filter((i) => i.status === 'investigating').length],
                   ['Resueltas', incidencias.filter((i) => i.status === 'resolved').length]
-                ].map(([label, value]) => <Card key={label} className="p-3"><p className="text-[11px] opacity-65">{label}</p><p className="text-xl font-bold">{value}</p></Card>)}
+                ].map(([label, value]) => <Card key={label} className="p-3"><p className="text-[11px] opacity-65">{tl(label)}</p><p className="text-xl font-bold">{value}</p></Card>)}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                 <input value={busquedaIncidencia} onChange={(e) => setBusquedaIncidencia(e.target.value)} placeholder={tl("Buscar tipo, lugar o descripción")} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs" />
                 <select value={filtroIncidenciaEstado} onChange={(e) => setFiltroIncidenciaEstado(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
-                  <option value="">{tl("Todos los estados")}</option>{Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  <option value="">{tl("Todos los estados")}</option>{Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{tl(label)}</option>)}
                 </select>
                 <select value={filtroIncidenciaSeveridad} onChange={(e) => setFiltroIncidenciaSeveridad(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
-                  <option value="">{tl("Todas las gravedades")}</option>{Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  <option value="">{tl("Todas las gravedades")}</option>{Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => <option key={value} value={value}>{tl(label)}</option>)}
                 </select>
                 <select value={filtroIncidenciaZona} onChange={(e) => setFiltroIncidenciaZona(e.target.value)} className="rounded-xl border border-current/15 bg-transparent px-3 py-2 text-xs">
                   <option value="">{tl("Todas las zonas")}</option>{zonasIncidencias.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
@@ -1199,7 +1199,7 @@ export function Panel() {
               </div>
 
               {incidenciasCargando ? <Card className="p-5 text-center text-xs opacity-70">{tl("Cargando incidencias…")}</Card> : incidenciasFiltradas.length === 0 ? (
-                <Card className="p-5 text-center text-xs opacity-70">{incidencias.length ? 'No hay incidencias que coincidan con estos filtros.' : 'Todavía no hay incidencias registradas.'}</Card>
+                <Card className="p-5 text-center text-xs opacity-70">{incidencias.length ? tl('No hay incidencias que coincidan con estos filtros.') : tl('Todavía no hay incidencias registradas.')}</Card>
               ) : (
                 <div className="space-y-3">
                   {incidenciasFiltradas.map((inc) => (
@@ -1209,16 +1209,16 @@ export function Panel() {
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-current/10">{inc.id}</span>
                             <span className="text-xs font-bold text-[#F27B91]">{inc.type}</span>
-                            <Badge variant={inc.origin === 'public' ? 'success' : 'neutral'}>{inc.origin === 'public' ? 'Comunidad' : 'Admin'}</Badge>
-                            <Badge variant={inc.severity === 'critical' || inc.severity === 'high' ? 'danger' : inc.severity === 'medium' ? 'warning' : 'neutral'}>{INCIDENT_SEVERITY_LABELS[inc.severity] || inc.severity}</Badge>
+                            <Badge variant={inc.origin === 'public' ? 'success' : 'neutral'}>{inc.origin === 'public' ? tl('Comunidad') : tl('Admin')}</Badge>
+                            <Badge variant={inc.severity === 'critical' || inc.severity === 'high' ? 'danger' : inc.severity === 'medium' ? 'warning' : 'neutral'}>{tl(INCIDENT_SEVERITY_LABELS[inc.severity] || inc.severity)}</Badge>
                             <span className="text-[11px] opacity-60">{inc.reported_at ? new Date(inc.reported_at).toLocaleString() : ''}</span>
                           </div>
                           <h3 className="font-bold text-sm">{inc.place_name} · {inc.zone}</h3>
                           <p className="text-xs opacity-75 whitespace-pre-wrap">{inc.description}</p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <select value={inc.status} aria-label={`Estado ${inc.id}`} disabled={incidenciaGuardando === inc.id} onChange={(e) => cambiarEstadoIncidencia(inc.id, e.target.value)} className="text-xs p-2 rounded-xl font-bold border border-current/15 bg-transparent">
-                            {Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                          <select value={inc.status} aria-label={`${tl('Estado')} ${inc.id}`} disabled={incidenciaGuardando === inc.id} onChange={(e) => cambiarEstadoIncidencia(inc.id, e.target.value)} className="text-xs p-2 rounded-xl font-bold border border-current/15 bg-transparent">
+                            {Object.entries(INCIDENT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{tl(label)}</option>)}
                           </select>
                           <Button type="button" variant="secondary" size="sm" icon={History} onClick={() => alternarHistorialIncidencia(inc.id)}>{tl("Historial")}</Button>
                         </div>
@@ -1227,7 +1227,7 @@ export function Panel() {
                         <div className="border-t border-current/10 pt-3 space-y-2">
                           {(incidenciaHistorial[inc.id] || []).length === 0 ? <p className="text-xs opacity-60">{tl("Todavía no hay cambios registrados.")}</p> : incidenciaHistorial[inc.id].map((entry) => (
                             <div key={entry.id} className="flex flex-col sm:flex-row sm:justify-between gap-1 text-xs">
-                              <span>{entry.actor_name || entry.actor_user_id || (inc.origin === 'public' ? 'Comunidad' : 'Administrador')} · {entry.action === 'created' ? (inc.origin === 'public' ? 'envió el reporte' : 'registró la incidencia') : `${INCIDENT_STATUS_LABELS[entry.previous_status] || entry.previous_status} → ${INCIDENT_STATUS_LABELS[entry.new_status] || entry.new_status}`}{entry.note ? ` · ${entry.note}` : ''}</span>
+                              <span>{entry.actor_name || entry.actor_user_id || (inc.origin === 'public' ? tl('Comunidad') : tl('Administrador'))} · {entry.action === 'created' ? (inc.origin === 'public' ? tl('envió el reporte') : tl('registró la incidencia')) : `${tl(INCIDENT_STATUS_LABELS[entry.previous_status] || entry.previous_status)} → ${tl(INCIDENT_STATUS_LABELS[entry.new_status] || entry.new_status)}`}{entry.note ? ` · ${entry.note}` : ''}</span>
                               <time className="opacity-60">{new Date(entry.created_at).toLocaleString()}</time>
                             </div>
                           ))}
@@ -1254,10 +1254,10 @@ export function Panel() {
                     </div>
                     <div>
                       <h3 className="font-serif font-bold text-lg">
-                        Auditoría de Seguridad • Intentos de Salto y Malandros
+                        {tl('Auditoría de Seguridad • Intentos de Salto y Malandros')}
                       </h3>
                       <p className="text-xs opacity-70">
-                        Registro persistente de usuarios que intentaron acceder sin permisos, usar tokens manipulados o saltar rutas protegidas.
+                        {tl('Registro persistente de usuarios que intentaron acceder sin permisos, usar tokens manipulados o saltar rutas protegidas.')}
                       </p>
                     </div>
                   </div>
@@ -1266,7 +1266,7 @@ export function Panel() {
                       type="text"
                       value={busquedaMalandro}
                       onChange={(e) => setBusquedaMalandro(e.target.value)}
-                      placeholder="Buscar nombre, correo o ruta..."
+                      placeholder={tl('Buscar nombre, correo o ruta...')}
                       className="px-3 py-1.5 rounded-xl border border-current/20 bg-transparent text-xs outline-none focus:border-rose-500 w-52"
                     />
                     <Button
@@ -1277,7 +1277,7 @@ export function Panel() {
                       onClick={cargarAuditoria}
                       disabled={cargandoAuditoria}
                     >
-                      {cargandoAuditoria ? 'Cargando...' : 'Actualizar'}
+                      {cargandoAuditoria ? tl('Cargando...') : tl('Actualizar')}
                     </Button>
                   </div>
                 </div>
@@ -1285,19 +1285,19 @@ export function Panel() {
                 {/* KPIs de Seguridad */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="p-3.5 rounded-2xl border border-current/10 bg-current/[0.03]">
-                    <span className="text-[10px] uppercase font-bold opacity-60 block">Intentos Bloqueados</span>
+                    <span className="text-[10px] uppercase font-bold opacity-60 block">{tl('Intentos Bloqueados')}</span>
                     <strong className="font-serif text-2xl text-rose-500">{resumenSeguridad.total_incidents}</strong>
                   </div>
                   <div className="p-3.5 rounded-2xl border border-current/10 bg-current/[0.03]">
-                    <span className="text-[10px] uppercase font-bold opacity-60 block">Malandros Detectados</span>
+                    <span className="text-[10px] uppercase font-bold opacity-60 block">{tl('Malandros Detectados')}</span>
                     <strong className="font-serif text-2xl text-amber-500">{resumenSeguridad.unique_offenders}</strong>
                   </div>
                   <div className="p-3.5 rounded-2xl border border-current/10 bg-current/[0.03]">
-                    <span className="text-[10px] uppercase font-bold opacity-60 block">Pendientes de Revisión</span>
+                    <span className="text-[10px] uppercase font-bold opacity-60 block">{tl('Pendientes de Revisión')}</span>
                     <strong className="font-serif text-2xl">{resumenSeguridad.pending_incidents}</strong>
                   </div>
                   <div className="p-3.5 rounded-2xl border border-current/10 bg-current/[0.03]">
-                    <span className="text-[10px] uppercase font-bold opacity-60 block">Críticos</span>
+                    <span className="text-[10px] uppercase font-bold opacity-60 block">{tl('Críticos')}</span>
                     <strong className="font-serif text-2xl text-rose-600">{resumenSeguridad.critical_incidents}</strong>
                   </div>
                 </div>
@@ -1306,7 +1306,7 @@ export function Panel() {
                 {malandrosDetectados.length > 0 && (
                   <div className="space-y-2.5">
                     <h4 className="text-xs font-bold uppercase tracking-wider opacity-75">
-                      Lista de Malandros Detectados ({malandrosDetectados.length})
+                      {tl('Lista de Malandros Detectados')} ({malandrosDetectados.length})
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                       {malandrosDetectados
@@ -1326,16 +1326,16 @@ export function Panel() {
                           >
                             <div className="min-w-0 space-y-0.5">
                               <p className="font-bold text-sm truncate">{m.user_name}</p>
-                              <p className="text-[11px] opacity-70 truncate">{m.user_email || 'Sin correo (Anónimo)'}</p>
+                              <p className="text-[11px] opacity-70 truncate">{m.user_email || tl('Sin correo (Anónimo)')}</p>
                               <p className="text-[10px] font-mono opacity-60">
-                                Rol: {m.user_role || '—'} &bull; IP: {m.ip_address || '—'}
+                                {tl('Rol')}: {m.user_role || '—'} &bull; IP: {m.ip_address || '—'}
                               </p>
                               <p className="text-[10px] text-rose-500 font-semibold truncate">
-                                Último: {m.latest_attempt_type}
+                                {tl('Último')}: {m.latest_attempt_type}
                               </p>
                             </div>
                             <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-600 text-white shrink-0">
-                              {m.total_attempts} {m.total_attempts === 1 ? 'intento' : 'intentos'}
+                              {m.total_attempts} {m.total_attempts === 1 ? tl('intento') : tl('intentos')}
                             </span>
                           </div>
                         ))}
@@ -1346,17 +1346,17 @@ export function Panel() {
                 {/* Tabla Detallada de Intentos */}
                 {incidentesSeguridad.length === 0 ? (
                   <div className="p-5 rounded-2xl border border-dashed border-current/15 text-xs text-center opacity-75">
-                    Sin intentos de intrusión o salto de seguridad registrados todavía.
+                    {tl('Sin intentos de intrusión o salto de seguridad registrados todavía.')}
                   </div>
                 ) : (
                   <Tabla
                     headers={[
-                      'Fecha / Hora',
-                      'Nombre del Malandro',
-                      'Tipo de Salto',
-                      'Ruta Atacada',
-                      'Detalle / IP',
-                      'Estado & Acción'
+                      tl('Fecha / Hora'),
+                      tl('Nombre del Malandro'),
+                      tl('Tipo de Salto'),
+                      tl('Ruta Atacada'),
+                      tl('Detalle / IP'),
+                      tl('Estado & Acción')
                     ]}
                   >
                     {incidentesSeguridad
@@ -1380,7 +1380,7 @@ export function Panel() {
                           <Td>
                             <div className="text-xs">
                               <strong className="block">{inc.user_name}</strong>
-                              <span className="text-[10px] opacity-70">{inc.user_email || 'Sin correo'}</span>
+                              <span className="text-[10px] opacity-70">{inc.user_email || tl('Sin correo')}</span>
                             </div>
                           </Td>
                           <Td>
@@ -1408,7 +1408,7 @@ export function Panel() {
                                     : 'warning'
                                 }
                               >
-                                {inc.status}
+                                {tl(inc.status)}
                               </Badge>
                               {inc.status !== 'revisado' && (
                                 <button
@@ -1417,7 +1417,7 @@ export function Panel() {
                                   onClick={() => actualizarEstadoIncidente(inc.id, 'revisado')}
                                   className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-600/15 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-600/25 cursor-pointer"
                                 >
-                                  Revisado
+                                  {tl('Revisado')}
                                 </button>
                               )}
                               {inc.status !== 'bloqueado' && (
@@ -1427,7 +1427,7 @@ export function Panel() {
                                   onClick={() => actualizarEstadoIncidente(inc.id, 'bloqueado')}
                                   className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-600/15 text-rose-600 dark:text-rose-300 hover:bg-rose-600/25 cursor-pointer"
                                 >
-                                  Bloquear
+                                  {tl('Bloquear')}
                                 </button>
                               )}
                             </div>
@@ -1457,11 +1457,11 @@ export function Panel() {
 
               {cargandoAuditoria && auditoriaBackend.length === 0 ? (
                 <Card className="p-6 text-xs text-center opacity-75">
-                  Consultando bitácora persistente del backend...
+                  {tl('Consultando bitácora persistente del backend...')}
                 </Card>
               ) : auditoriaBackend.length === 0 ? (
                 <Card className="p-6 text-xs text-center opacity-75">
-                  No hay registros en /api/admin/audit-logs todavía.
+                  {tl('No hay registros en /api/admin/audit-logs todavía.')}
                 </Card>
               ) : (
                 <>
@@ -1470,12 +1470,12 @@ export function Panel() {
                       <Card key={a.id} className="p-4 space-y-2">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-mono text-xs font-bold text-[#F27B91] break-all">{a.id}</span>
-                          <Badge variant="info">{a.change_type || 'cambio'}</Badge>
+                          <Badge variant="info">{a.change_type || tl('cambio')}</Badge>
                         </div>
                         <div className="text-[11px] opacity-80 space-y-0.5">
-                          <p><strong>Fecha:</strong> {a.created_at ? new Date(a.created_at).toLocaleString() : '—'}</p>
-                          <p className="break-all"><strong>Actor:</strong> <span className="font-mono">{a.actor_id || 'sistema'}</span></p>
-                          <p><strong>Plan:</strong> <span className="font-mono">{a.plan_id || '—'} {a.revision != null ? `(rev ${a.revision})` : ''}</span></p>
+                          <p><strong>{tl('Fecha')}:</strong> {a.created_at ? new Date(a.created_at).toLocaleString() : '—'}</p>
+                          <p className="break-all"><strong>{tl('Actor')}:</strong> <span className="font-mono">{a.actor_id || tl('sistema')}</span></p>
+                          <p><strong>{tl('Plan')}:</strong> <span className="font-mono">{a.plan_id || '—'} {a.revision != null ? `(rev ${a.revision})` : ''}</span></p>
                           {a.snapshot && (
                             <p className="font-mono text-[10px] opacity-70 break-all pt-1">{JSON.stringify(a.snapshot)}</p>
                           )}
@@ -1488,10 +1488,10 @@ export function Panel() {
                   headers={[
                     t('panelExt.thIdEvento'),
                     t('panelExt.thFechaHora'),
-                    'Actor',
+                    tl('Actor'),
                     t('panelExt.thAccionEjec'),
-                    'Plan / Rev.',
-                    'Snapshot'
+                    tl('Plan / Rev.'),
+                    tl('Snapshot')
                   ]}
                 >
                   {auditoriaBackend.map((a) => (
@@ -1502,8 +1502,8 @@ export function Panel() {
                           {a.created_at ? new Date(a.created_at).toLocaleString() : '—'}
                         </span>
                       </Td>
-                      <Td><span className="font-mono text-xs font-semibold">{a.actor_id || 'sistema'}</span></Td>
-                      <Td><Badge variant="info">{a.change_type || 'cambio'}</Badge></Td>
+                      <Td><span className="font-mono text-xs font-semibold">{a.actor_id || tl('sistema')}</span></Td>
+                      <Td><Badge variant="info">{a.change_type || tl('cambio')}</Badge></Td>
                       <Td>
                         <span className="font-mono text-xs">
                           {a.plan_id || '—'} {a.revision != null ? `(rev ${a.revision})` : ''}
@@ -1524,7 +1524,7 @@ export function Panel() {
               {auditoria.length > 0 && (
                 <div className="space-y-2 pt-2">
                   <p className="text-xs font-semibold opacity-70">
-                    Eventos locales de esta sesión UI (no persistidos en bitácora del servidor)
+                    {tl('Eventos locales de esta sesión UI (no persistidos en bitácora del servidor)')}
                   </p>
                   <div className="md:hidden space-y-3">
                     {auditoria.map((a) => (
@@ -1573,7 +1573,7 @@ export function Panel() {
           {tabActiva === 'flota' && (
             <div className="space-y-6">
               <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
-                Flota de demostración. No hay unidades conectadas al servidor; el despacho está deshabilitado.
+                {tl('Flota de demostración. No hay unidades conectadas al servidor; el despacho está deshabilitado.')}
               </div>
               <div className="space-y-1">
                 <h2 className="font-serif font-bold text-2xl text-[#111827] dark:text-white">
@@ -1777,16 +1777,16 @@ export function Panel() {
                       <Bot className="w-4 h-4" />
                     </div>
                     <div>
-                      <h3 className="font-serif font-bold text-base">Agentes Autónomos (/api/admin/agents/*)</h3>
+                      <h3 className="font-serif font-bold text-base">{tl('Agentes Autónomos (/api/admin/agents/*)')}</h3>
                       <p className="text-xs opacity-70">
-                        Estado del scheduler, historial de ejecución y disparo manual por job
+                        {tl('Estado del scheduler, historial de ejecución y disparo manual por job')}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     {agentesEstado && (
                       <Badge variant={agentesEstado.scheduler_running ? 'success' : 'warning'}>
-                        {agentesEstado.scheduler_running ? 'Scheduler Activo' : 'Scheduler Detenido'}
+                        {agentesEstado.scheduler_running ? tl('Scheduler Activo') : tl('Scheduler Detenido')}
                       </Badge>
                     )}
                     <Button
@@ -1797,7 +1797,7 @@ export function Panel() {
                       onClick={cargarAgentes}
                       disabled={cargandoAgentes}
                     >
-                      {cargandoAgentes ? 'Actualizando...' : 'Actualizar agentes'}
+                      {cargandoAgentes ? tl('Actualizando...') : tl('Actualizar agentes')}
                     </Button>
                   </div>
                 </div>
@@ -1814,7 +1814,7 @@ export function Panel() {
                     <div className="flex items-center gap-2 font-bold">
                       <CheckCircle2 className="w-4 h-4 shrink-0" />
                       <span>
-                        Job ejecutado: {ultimoResultadoJob.job} ({ultimoResultadoJob.duration_ms} ms)
+                        {tl('Job ejecutado')}: {ultimoResultadoJob.job} ({ultimoResultadoJob.duration_ms} ms)
                       </span>
                     </div>
                     <pre className="p-2 rounded bg-black/20 text-[11px] overflow-x-auto">
@@ -1824,9 +1824,9 @@ export function Panel() {
                 )}
 
                 {cargandoAgentes && !agentesEstado ? (
-                  <p className="text-xs opacity-70">Cargando estado de agentes autónomos...</p>
+                  <p className="text-xs opacity-70">{tl('Cargando estado de agentes autónomos...')}</p>
                 ) : !agentesEstado?.jobs?.length ? (
-                  <p className="text-xs opacity-70">No se encontraron jobs registrados.</p>
+                  <p className="text-xs opacity-70">{tl('No se encontraron jobs registrados.')}</p>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {agentesEstado.jobs.map((job) => (
@@ -1838,19 +1838,19 @@ export function Panel() {
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-mono text-xs font-bold">{job.name}</span>
                             <Badge variant={job.active ? 'success' : 'info'}>
-                              {job.active ? 'Programado' : 'Manual'}
+                              {job.active ? tl('Programado') : tl('Manual')}
                             </Badge>
                           </div>
                           {job.description && (
                             <p className="text-xs opacity-80">{job.description}</p>
                           )}
                           <div className="flex flex-wrap gap-3 text-[11px] opacity-70 pt-1">
-                            <span>Intervalo: {job.interval_seconds ?? '—'} s</span>
-                            <span>Ejecuciones: {job.run_count ?? 0}</span>
-                            <span>Duración: {job.duration_ms ?? 0} ms</span>
+                            <span>{tl('Intervalo')}: {job.interval_seconds ?? '—'} s</span>
+                            <span>{tl('Ejecuciones')}: {job.run_count ?? 0}</span>
+                            <span>{tl('Duración')}: {job.duration_ms ?? 0} ms</span>
                           </div>
                           <p className="text-[11px] opacity-65">
-                            Última ejecución: {job.last_run ? new Date(job.last_run).toLocaleString() : 'Nunca'}
+                            {tl('Última ejecución')}: {job.last_run ? new Date(job.last_run).toLocaleString() : tl('Nunca')}
                           </p>
                           {job.last_result && (
                             <pre className="p-2 rounded-lg bg-slate-900 text-slate-100 text-[10px] overflow-x-auto max-h-24">
@@ -1868,7 +1868,7 @@ export function Panel() {
                             disabled={ejecutandoJob === job.name}
                             onClick={() => ejecutarJobAgente(job.name)}
                           >
-                            {ejecutandoJob === job.name ? 'Ejecutando...' : 'Ejecutar ahora'}
+                            {ejecutandoJob === job.name ? tl('Ejecutando...') : tl('Ejecutar ahora')}
                           </Button>
                         </div>
                       </div>
@@ -1885,9 +1885,9 @@ export function Panel() {
                       <Bell className="w-4 h-4" />
                     </div>
                     <div>
-                      <h3 className="font-serif font-bold text-base">Cola de Notificaciones (/api/admin/notifications*)</h3>
+                      <h3 className="font-serif font-bold text-base">{tl('Cola de Notificaciones (/api/admin/notifications*)')}</h3>
                       <p className="text-xs opacity-70">
-                        Estado de entregas Outbox y reintento manual para envíos fallidos o pendientes
+                        {tl('Estado de entregas Outbox y reintento manual para envíos fallidos o pendientes')}
                       </p>
                     </div>
                   </div>
@@ -1899,7 +1899,7 @@ export function Panel() {
                     onClick={cargarNotificaciones}
                     disabled={cargandoNotificaciones}
                   >
-                    {cargandoNotificaciones ? 'Actualizando...' : 'Actualizar cola'}
+                    {cargandoNotificaciones ? tl('Actualizando...') : tl('Actualizar cola')}
                   </Button>
                 </div>
 
@@ -1914,7 +1914,7 @@ export function Panel() {
                   <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs space-y-1">
                     <div className="flex items-center gap-2 font-bold">
                       <CheckCircle2 className="w-4 h-4 shrink-0" />
-                      <span>Reintento procesado para notificación {ultimoResultadoRetry.id}</span>
+                      <span>{tl('Reintento procesado para notificación')} {ultimoResultadoRetry.id}</span>
                     </div>
                     <pre className="p-2 rounded bg-black/20 text-[11px] overflow-x-auto">
                       {JSON.stringify(ultimoResultadoRetry.res, null, 2)}
@@ -1930,7 +1930,7 @@ export function Panel() {
                             key={row.status || idx}
                             className="px-3 py-1.5 rounded-xl bg-current/5 border border-current/10 text-xs flex items-center gap-2"
                           >
-                            <span className="font-semibold uppercase">{row.status || 'estado'}:</span>
+                            <span className="font-semibold uppercase">{row.status ? tl(row.status) : tl('estado')}:</span>
                             <span className="font-mono font-bold">{row.count ?? row.total ?? 0}</span>
                           </div>
                         ))
@@ -1939,7 +1939,7 @@ export function Panel() {
                             key={clave}
                             className="px-3 py-1.5 rounded-xl bg-current/5 border border-current/10 text-xs flex items-center gap-2"
                           >
-                            <span className="font-semibold uppercase">{clave}:</span>
+                            <span className="font-semibold uppercase">{tl(clave)}:</span>
                             <span className="font-mono font-bold">{String(valor ?? 0)}</span>
                           </div>
                         ))}
@@ -1947,19 +1947,19 @@ export function Panel() {
                 )}
 
                 {cargandoNotificaciones && !notificacionesData ? (
-                  <p className="text-xs opacity-70">Cargando cola de notificaciones...</p>
+                  <p className="text-xs opacity-70">{tl('Cargando cola de notificaciones...')}</p>
                 ) : !notificacionesData?.recent?.length ? (
-                  <p className="text-xs opacity-70">No hay notificaciones recientes en la cola Outbox.</p>
+                  <p className="text-xs opacity-70">{tl('No hay notificaciones recientes en la cola Outbox.')}</p>
                 ) : (
                   <Tabla
                     headers={[
                       'ID',
-                      'Destinatario',
-                      'Tipo',
-                      'Estado',
-                      'Intentos',
-                      'Último error',
-                      'Acción'
+                      tl('Destinatario'),
+                      tl('Tipo'),
+                      tl('Estado'),
+                      tl('Intentos'),
+                      tl('Último error'),
+                      tl('Acción')
                     ]}
                   >
                     {notificacionesData.recent.map((notif) => {
@@ -2001,10 +2001,10 @@ export function Panel() {
                                 disabled={reintentandoNotifId === notif.id}
                                 onClick={() => reintentarNotificacion(notif.id)}
                               >
-                                {reintentandoNotifId === notif.id ? 'Reintentando...' : 'Reintentar'}
+                                {reintentandoNotifId === notif.id ? tl('Reintentando...') : tl('Reintentar')}
                               </Button>
                             ) : (
-                              <span className="text-[11px] opacity-60">Enviada</span>
+                              <span className="text-[11px] opacity-60">{tl('Enviada')}</span>
                             )}
                           </Td>
                         </Tr>

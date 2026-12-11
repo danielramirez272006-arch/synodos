@@ -138,14 +138,14 @@ function formatResultFallback(result) {
 }
 
 export function ConsolaIA() {
-  const { t, idiomaActual } = useIdioma();
+  const { t, tl, idiomaActual } = useIdioma();
   const localeTiempo = idiomaActual?.ttsLang || 'es-CR';
 
   const sugerenciasAdmin = [
-    'Resumen operativo actual: locales sin verificar, cola de mascotas y notificaciones fallidas',
-    '¿Qué acciones administrativas recomiendas ejecutar ahora según el snapshot?',
-    'Revisa eventos de automatización de mascotas abiertos y políticas desactualizadas',
-    'Evalúa el estado de jobs autónomos disponibles y si conviene disparar alguno'
+    tl('Resumen operativo actual: locales sin verificar, cola de mascotas y notificaciones fallidas'),
+    tl('¿Qué acciones administrativas recomiendas ejecutar ahora según el snapshot?'),
+    tl('Revisa eventos de automatización de mascotas abiertos y políticas desactualizadas'),
+    tl('Evalúa el estado de jobs autónomos disponibles y si conviene disparar alguno')
   ];
 
   const [consulta, setConsulta] = useState('');
@@ -191,7 +191,7 @@ export function ConsolaIA() {
       const data = await api.get('/admin/ai/context');
       setContextoAdmin(data);
     } catch (err) {
-      setErrorContexto(err?.message || 'No se pudo cargar /api/admin/ai/context.');
+      setErrorContexto(err?.message || tl('No se pudo cargar /api/admin/ai/context.'));
     } finally {
       setCargandoContexto(false);
     }
@@ -214,7 +214,7 @@ export function ConsolaIA() {
 
     const nombreOrigen = agenteMeta
       ? t(`consolaIA.agentes.${agenteMeta.id}.nombre`)
-      : 'Copiloto Administrativo';
+      : tl('Copiloto Administrativo');
 
     try {
       const data = await api.post('/admin/ai/query', {
@@ -232,17 +232,17 @@ export function ConsolaIA() {
       registrarEnBitacora(
         nombreOrigen,
         data?.model || modeloSeleccionado,
-        data?.is_live ? 'IA Remota (DeepSeek Cloud)' : 'Fallback Local (Backend)',
+        data?.is_live ? tl('IA Remota (DeepSeek Cloud)') : tl('Fallback Local (Backend)'),
         Boolean(data?.is_live)
       );
     } catch (err) {
       setErrorConsulta(
-        err?.message || 'Error de conexión al consultar /api/admin/ai/query. Verifica tu sesión de administrador.'
+        err?.message || tl('Error de conexión al consultar /api/admin/ai/query. Verifica tu sesión de administrador.')
       );
       registrarEnBitacora(
         nombreOrigen,
         modeloSeleccionado,
-        `Error (${err?.status || 'red'})`,
+        `${tl('Error')} (${err?.status || tl('red')})`,
         false
       );
     } finally {
@@ -270,16 +270,16 @@ export function ConsolaIA() {
       });
       setResultadoAccion(res);
       registrarEnBitacora(
-        `Acción: ${accionPendienteConfirmacion.action_type}`,
+        `${tl('Acción')}: ${accionPendienteConfirmacion.action_type}`,
         'Admin Execute API',
-        'Ejecutado con confirmación',
+        tl('Ejecutado con confirmación'),
         true
       );
       setAccionPendienteConfirmacion(null);
       cargarContexto();
     } catch (err) {
       setErrorAccion(
-        err?.message || 'No se pudo ejecutar la acción administrativa solicitada.'
+        err?.message || tl('No se pudo ejecutar la acción administrativa solicitada.')
       );
     } finally {
       setEjecutandoAccion(false);
@@ -299,10 +299,10 @@ export function ConsolaIA() {
           </div>
           <div>
             <h3 className="font-serif font-bold text-base sm:text-lg text-[#111827] dark:text-white">
-              Consola de IA Administrativa
+              {tl('Consola de IA Administrativa')}
             </h3>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              Copiloto operacional conectado a /api/admin/ai/* con confirmación humana obligatoria
+              {tl('Copiloto operacional conectado a /api/admin/ai/* con confirmación humana obligatoria')}
             </span>
           </div>
         </div>
@@ -310,8 +310,8 @@ export function ConsolaIA() {
           {contextoAdmin && (
             <Badge variant={contextoAdmin.is_key_configured ? 'success' : 'warning'}>
               {contextoAdmin.is_key_configured
-                ? `${contextoAdmin.provider || 'DeepSeek Cloud'} Activo`
-                : 'Sin API Key (Fallback Local)'}
+                ? `${contextoAdmin.provider || 'DeepSeek Cloud'} ${tl('Activo')}`
+                : tl('Sin API Key (Fallback Local)')}
             </Badge>
           )}
           <Button
@@ -322,7 +322,7 @@ export function ConsolaIA() {
             onClick={cargarContexto}
             disabled={cargandoContexto}
           >
-            {cargandoContexto ? 'Actualizando...' : 'Actualizar snapshot'}
+            {cargandoContexto ? tl('Actualizando...') : tl('Actualizar snapshot')}
           </Button>
         </div>
       </div>
@@ -338,40 +338,40 @@ export function ConsolaIA() {
       {snapshot && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#162032] border border-slate-200/70 dark:border-white/10">
-            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">Locales</p>
+            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">{tl('Locales')}</p>
             <p className="text-base font-bold text-[#111827] dark:text-white">{snapshot.places?.total ?? 0}</p>
             <p className="text-[10px] text-emerald-600 dark:text-emerald-400">
-              {snapshot.places?.verified_by_admin ?? 0} verificados
+              {snapshot.places?.verified_by_admin ?? 0} {tl('verificados')}
             </p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#162032] border border-slate-200/70 dark:border-white/10">
-            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">Cola Mascotas</p>
+            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">{tl('Cola Mascotas')}</p>
             <p className="text-base font-bold text-[#111827] dark:text-white">{snapshot.pet_review_queue?.total_open ?? 0}</p>
-            <p className="text-[10px] text-amber-600 dark:text-amber-400">Eventos abiertos</p>
+            <p className="text-[10px] text-amber-600 dark:text-amber-400">{tl('Eventos abiertos')}</p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#162032] border border-slate-200/70 dark:border-white/10">
-            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">Correcciones</p>
+            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">{tl('Correcciones')}</p>
             <p className="text-base font-bold text-[#111827] dark:text-white">{snapshot.corrections?.pending_count ?? 0}</p>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400">Pendientes</p>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">{tl('Pendientes')}</p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#162032] border border-slate-200/70 dark:border-white/10">
-            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">Usuarios</p>
+            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">{tl('Usuarios')}</p>
             <p className="text-base font-bold text-[#111827] dark:text-white">{snapshot.users?.total ?? 0}</p>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400">Registrados</p>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">{tl('Registrados')}</p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#162032] border border-slate-200/70 dark:border-white/10">
-            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">Jobs Agentes</p>
+            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">{tl('Jobs Agentes')}</p>
             <p className="text-base font-bold text-[#111827] dark:text-white">
               {snapshot.agents?.available_jobs?.length ?? 0}
             </p>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400">Disponibles</p>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">{tl('Disponibles')}</p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#162032] border border-slate-200/70 dark:border-white/10">
-            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">Acciones Admin</p>
+            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">{tl('Acciones Admin')}</p>
             <p className="text-base font-bold text-[#111827] dark:text-white">
               {contextoAdmin?.allowed_actions?.length ?? 0}
             </p>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400">Permitidas</p>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">{tl('Permitidas')}</p>
           </div>
         </div>
       )}
@@ -397,7 +397,7 @@ export function ConsolaIA() {
           <div className="flex items-center gap-2">
             <Cpu className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
             <label htmlFor="admin-ai-model" className="font-semibold text-slate-600 dark:text-slate-300">
-              Modelo:
+              {tl('Modelo:')}
             </label>
             <select
               id="admin-ai-model"
@@ -417,7 +417,7 @@ export function ConsolaIA() {
               onChange={(e) => setIncluirContexto(e.target.checked)}
               className="rounded border-slate-300 accent-[#501228]"
             />
-            <span>Incluir snapshot operacional en tiempo real</span>
+            <span>{tl('Incluir snapshot operacional en tiempo real')}</span>
           </label>
         </div>
 
@@ -426,7 +426,7 @@ export function ConsolaIA() {
             type="text"
             value={consulta}
             onChange={(e) => setConsulta(e.target.value)}
-            placeholder="Escribe una consulta operativa para el Copiloto Administrativo..."
+            placeholder={tl('Escribe una consulta operativa para el Copiloto Administrativo...')}
             className="w-full bg-white dark:bg-[#162032] text-sm text-[#111827] dark:text-white rounded-xl border border-slate-200 dark:border-white/10 pl-4 pr-12 py-3 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#501228]/20 dark:focus:ring-white/20 focus:border-[#501228] dark:focus:border-white/30 transition-all"
           />
           <button
@@ -445,7 +445,7 @@ export function ConsolaIA() {
         <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold">No se pudo completar la consulta administrativa</p>
+            <p className="font-bold">{tl('No se pudo completar la consulta administrativa')}</p>
             <p className="mt-0.5">{errorConsulta}</p>
           </div>
         </div>
@@ -458,10 +458,10 @@ export function ConsolaIA() {
             <Bot className="w-4 h-4 text-[#501228] dark:text-[#F27B91]" />
             <span className="font-semibold text-xs text-[#111827] dark:text-white">
               {cargandoConsulta
-                ? 'Consultando /api/admin/ai/query...'
+                ? tl('Consultando /api/admin/ai/query...')
                 : respuestaAdmin
                   ? respuestaAdmin.origenNombre
-                  : 'Esperando consulta administrativa'}
+                  : tl('Esperando consulta administrativa')}
             </span>
           </div>
 
@@ -475,8 +475,8 @@ export function ConsolaIA() {
                 }`}
               >
                 {respuestaAdmin.is_live
-                  ? `IA Remota · ${respuestaAdmin.provider || 'DeepSeek Cloud'}`
-                  : `Respuesta Local (${respuestaAdmin.provider || 'Fallback Heurístico del Backend'})`}
+                  ? `${tl('IA Remota')} · ${respuestaAdmin.provider || 'DeepSeek Cloud'}`
+                  : `${tl('Respuesta Local')} (${respuestaAdmin.provider || tl('Fallback Heurístico del Backend')})`}
               </span>
               {respuestaAdmin.model && (
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200/70 dark:bg-white/10">
@@ -489,11 +489,11 @@ export function ConsolaIA() {
 
         {cargandoConsulta ? (
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-            Analizando estado operacional en vivo y preparando propuestas...
+            {tl('Analizando estado operacional en vivo y preparando propuestas...')}
           </p>
         ) : !respuestaAdmin ? (
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-            Envía una consulta o selecciona un agente para consultar el diagnóstico real del backend. Si DeepSeek Cloud no tiene API key configurada, se indicará explícitamente si el backend respondió con fallback local.
+            {tl('Envía una consulta o selecciona un agente para consultar el diagnóstico real del backend. Si DeepSeek Cloud no tiene API key configurada, se indicará explícitamente si el backend respondió con fallback local.')}
           </p>
         ) : (
           <div className="space-y-3">
@@ -501,7 +501,7 @@ export function ConsolaIA() {
               <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-[11px] flex items-center gap-2">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 <span>
-                  Aviso de origen: esta respuesta proviene del modo heurístico local del backend (no se usó inferencia remota en la nube).
+                  {tl('Aviso de origen: esta respuesta proviene del modo heurístico local del backend (no se usó inferencia remota en la nube).')}
                 </span>
               </div>
             )}
@@ -515,7 +515,7 @@ export function ConsolaIA() {
             {parseado?.hallazgos?.length > 0 && (
               <div className="space-y-1">
                 <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Hallazgos
+                  {tl('Hallazgos')}
                 </p>
                 <ul className="list-disc pl-5 space-y-1 text-xs text-slate-700 dark:text-slate-300">
                   {parseado.hallazgos.map((item, idx) => (
@@ -528,7 +528,7 @@ export function ConsolaIA() {
             {parseado?.prioridades?.length > 0 && (
               <div className="space-y-1.5">
                 <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Prioridades sugeridas
+                  {tl('Prioridades sugeridas')}
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {parseado.prioridades.map((prio, idx) => (
@@ -537,7 +537,7 @@ export function ConsolaIA() {
                       className="p-2.5 rounded-lg bg-white dark:bg-[#0D131F] border border-slate-200/80 dark:border-white/10 text-xs space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-[#111827] dark:text-white">{prio.titulo || `Prioridad ${idx + 1}`}</span>
+                        <span className="font-bold text-[#111827] dark:text-white">{prio.titulo || `${tl('Prioridad')} ${idx + 1}`}</span>
                         {prio.impacto && (
                           <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">
                             {prio.impacto}
@@ -564,7 +564,7 @@ export function ConsolaIA() {
               <div className="pt-2 border-t border-slate-200/70 dark:border-white/10 space-y-2">
                 <p className="text-xs font-bold text-[#501228] dark:text-[#F27B91] flex items-center gap-1.5">
                   <Terminal className="w-3.5 h-3.5" />
-                  Acciones propuestas por la IA (requieren confirmación explícita)
+                  {tl('Acciones propuestas por la IA (requieren confirmación explícita)')}
                 </p>
                 <div className="space-y-2">
                   {respuestaAdmin.proposed_actions.map((accion, idx) => (
@@ -581,7 +581,7 @@ export function ConsolaIA() {
                             {accion.action_type}
                           </span>
                           <Badge variant={accion.risk_level === 'medium' ? 'warning' : 'info'}>
-                            Riesgo: {accion.risk_level || 'low'}
+                            {tl('Riesgo')}: {accion.risk_level || 'low'}
                           </Badge>
                         </div>
                         {accion.reason && (
@@ -597,7 +597,7 @@ export function ConsolaIA() {
                           setAccionPendienteConfirmacion(accion);
                         }}
                       >
-                        Revisar y ejecutar
+                        {tl('Revisar y ejecutar')}
                       </Button>
                     </div>
                   ))}
@@ -620,7 +620,7 @@ export function ConsolaIA() {
         <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs space-y-2">
           <div className="flex items-center gap-2 font-bold">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>Acción ejecutada y confirmada: {resultadoAccion.action_type}</span>
+            <span>{tl('Acción ejecutada y confirmada')}: {resultadoAccion.action_type}</span>
           </div>
           <pre className="p-2.5 rounded-lg bg-slate-900/90 text-slate-100 text-[11px] overflow-x-auto">
             {JSON.stringify(resultadoAccion.result, null, 2)}
@@ -639,9 +639,9 @@ export function ConsolaIA() {
             <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200">
               <AlertTriangle className="w-5 h-5 shrink-0" />
               <div>
-                <h4 className="font-bold text-sm">Confirmar ejecución de acción administrativa</h4>
+                <h4 className="font-bold text-sm">{tl('Confirmar ejecución de acción administrativa')}</h4>
                 <p className="text-[11px] opacity-85">
-                  Revisa el tipo de acción, nivel de riesgo y parámetros exactos antes de ejecutar en backend.
+                  {tl('Revisa el tipo de acción, nivel de riesgo y parámetros exactos antes de ejecutar en backend.')}
                 </p>
               </div>
             </div>
@@ -650,7 +650,7 @@ export function ConsolaIA() {
               onClick={() => setAccionPendienteConfirmacion(null)}
               disabled={ejecutandoAccion}
               className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10"
-              aria-label="Cerrar confirmación"
+              aria-label={tl('Cerrar confirmación')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -668,7 +668,7 @@ export function ConsolaIA() {
           </div>
 
           <div>
-            <span className="text-[10px] uppercase font-bold opacity-75 block mb-1">Parámetros JSON</span>
+            <span className="text-[10px] uppercase font-bold opacity-75 block mb-1">{tl('Parámetros JSON')}</span>
             <pre className="p-2.5 rounded-lg bg-slate-900 text-slate-100 text-[11px] overflow-x-auto">
               {JSON.stringify(accionPendienteConfirmacion.params || {}, null, 2)}
             </pre>
@@ -682,7 +682,7 @@ export function ConsolaIA() {
               disabled={ejecutandoAccion}
               onClick={() => setAccionPendienteConfirmacion(null)}
             >
-              Cancelar
+              {tl('Cancelar')}
             </Button>
             <Button
               type="button"
@@ -691,7 +691,7 @@ export function ConsolaIA() {
               disabled={ejecutandoAccion}
               onClick={confirmarYEjecutarAccion}
             >
-              {ejecutandoAccion ? 'Ejecutando...' : 'Confirmar ejecución'}
+              {ejecutandoAccion ? tl('Ejecutando...') : tl('Confirmar ejecución')}
             </Button>
           </div>
         </div>
@@ -723,7 +723,7 @@ export function ConsolaIA() {
                     {t(`consolaIA.agentes.${ag.id}.nombre`)}
                   </span>
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FDF2F4] dark:bg-[#55152D]/50 text-[#501228] dark:text-[#F27B91] shrink-0">
-                    {ag.modelo}
+                    {tl(ag.modelo)}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
@@ -731,11 +731,11 @@ export function ConsolaIA() {
                 </p>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 space-y-0.5 pt-1">
                   <p><strong>{t('consolaIA.lblRol')}</strong> {t(`consolaIA.agentes.${ag.id}.rol`)}</p>
-                  <p><strong>{t('consolaIA.lblEntrada')}</strong> {ag.entrada}</p>
-                  <p><strong>{t('consolaIA.lblSalida')}</strong> {ag.salida}</p>
+                  <p><strong>{t('consolaIA.lblEntrada')}</strong> {tl(ag.entrada)}</p>
+                  <p><strong>{t('consolaIA.lblSalida')}</strong> {tl(ag.salida)}</p>
                   <p className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1 pt-0.5">
                     <Lock className="w-3 h-3 shrink-0" />
-                    <span>{ag.proteccionDatos}</span>
+                    <span>{tl(ag.proteccionDatos)}</span>
                   </p>
                 </div>
               </div>
@@ -747,7 +747,7 @@ export function ConsolaIA() {
                   variant="secondary"
                   disabled={cargandoConsulta}
                   icon={Play}
-                  onClick={() => procesarConsulta(ag.promptDemo, ag)}
+                  onClick={() => procesarConsulta(tl(ag.promptDemo), ag)}
                   className="text-[11px] py-1 px-2.5"
                 >
                   {agenteEjecutando === ag.id ? t('consolaIA.btnEjecutando') : t('consolaIA.btnEjecutar')}
@@ -771,7 +771,7 @@ export function ConsolaIA() {
         </div>
         {bitacoraEjecuciones.length === 0 ? (
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            Sin consultas ejecutadas en esta sesión todavía.
+            {tl('Sin consultas ejecutadas en esta sesión todavía.')}
           </p>
         ) : (
           <div className="space-y-1.5 max-h-40 overflow-y-auto gotox-scrollbar">

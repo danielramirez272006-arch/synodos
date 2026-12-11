@@ -227,7 +227,7 @@ function calcularDistanciaKm(lat1, lng1, lat2, lng2) {
 }
 
 export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
-  const { idioma } = useIdioma();
+  const { idioma, tl } = useIdioma();
   const { esClaro, esMorado } = useTema();
   const { telemetria } = useTelemetria();
   const tx = TEXTOS_BUSCADOR[idioma] || TEXTOS_BUSCADOR.es;
@@ -264,7 +264,7 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
         onResultsChange(data.places);
       }
     } catch (err) {
-      setError(err?.message || 'No se pudo completar la búsqueda inteligente.');
+      setError(err?.message ? tl(err.message) : tl('No se pudo completar la búsqueda inteligente.'));
     } finally {
       setBuscando(false);
     }
@@ -272,7 +272,7 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
 
   const buscarCercaDeMi = () => {
     if (!navigator.geolocation) {
-      setError('Tu navegador no soporta geolocalización GPS.');
+      setError(tl('Tu navegador no soporta geolocalización GPS.'));
       return;
     }
     setBuscandoGps(true);
@@ -283,11 +283,11 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
         const lng = Number(pos.coords.longitude.toFixed(5));
         setCoordsUsuario({ lat, lng });
         setBuscandoGps(false);
-        ejecutarBusqueda(`Restaurantes pet-friendly cerca de coordenadas ${lat}, ${lng} en Costa Rica`);
+        ejecutarBusqueda(`${tl('Restaurantes pet-friendly cerca de coordenadas')} ${lat}, ${lng} (${'Costa Rica'})`);
       },
       () => {
         setBuscandoGps(false);
-        setError('No se pudo obtener tu ubicación GPS. Verifica los permisos del navegador.');
+        setError(tl('No se pudo obtener tu ubicación GPS. Verifica los permisos del navegador.'));
       },
       { enableHighAccuracy: false, timeout: 8000 }
     );
@@ -296,7 +296,7 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
   const iniciarBusquedaVoz = () => {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      setError('La búsqueda por voz no está disponible en este navegador.');
+      setError(tl('La búsqueda por voz no está disponible en este navegador.'));
       return;
     }
     try {
@@ -332,7 +332,7 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
 
   const toggleFavoritoLugar = (lugar) => {
     if (!isLoggedIn) {
-      setAvisoSesion('Necesitas iniciar sesión para guardar lugares en favoritos o agregarlos al calendario.');
+      setAvisoSesion(tl('Necesitas iniciar sesión para guardar lugares en favoritos o agregarlos al calendario.'));
       return;
     }
     setAvisoSesion('');
@@ -383,10 +383,10 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
                     ? 'bg-slate-100 text-slate-700 border-slate-200'
                     : 'bg-white/5 text-slate-300 border-white/10'
               }`}
-              title="El agente adapta recomendaciones según el clima y temperatura del asfalto"
+              title={tl('El agente adapta recomendaciones según el clima y temperatura del asfalto')}
             >
               <Thermometer className="w-3 h-3 text-[#F27B91]" />
-              {climaAdverso ? `Asfalto ${telemetria.temperaturaAsfalto}°C • Techado` : `Asfalto ${telemetria.temperaturaAsfalto}°C`}
+              {climaAdverso ? `${tl('Asfalto')} ${telemetria.temperaturaAsfalto}°C • ${tl('Techado')}` : `${tl('Asfalto')} ${telemetria.temperaturaAsfalto}°C`}
             </span>
           )}
           <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
@@ -408,7 +408,7 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
           type="text"
           value={consulta}
           onChange={(e) => setConsulta(e.target.value)}
-          placeholder={escuchandoVoz ? 'Escuchando tu voz...' : tx.placeholder}
+          placeholder={escuchandoVoz ? tl('Escuchando tu voz...') : tx.placeholder}
           className={`syn-pill-search__input ${
             esClaro
               ? 'text-[#351324] placeholder:text-[#8E6D7D]'
@@ -419,7 +419,7 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
           type="button"
           onClick={buscarCercaDeMi}
           disabled={buscando || buscandoGps}
-          title="Buscar cerca de mi ubicación GPS"
+          title={tl('Buscar cerca de mi ubicación GPS')}
           className={`p-2 rounded-full transition-colors cursor-pointer shrink-0 ${
             coordsUsuario
               ? 'text-emerald-400 bg-emerald-500/15'
@@ -434,7 +434,7 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
           type="button"
           onClick={iniciarBusquedaVoz}
           disabled={buscando}
-          title="Buscar por voz"
+          title={tl('Buscar por voz')}
           className={`p-2 rounded-full transition-colors cursor-pointer shrink-0 ${
             escuchandoVoz
               ? 'text-rose-400 bg-rose-500/20 animate-pulse'
@@ -545,7 +545,7 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
                         {idx === 0 && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#55152D] text-white shadow-sm shrink-0">
                             <Award className="w-3 h-3 text-[#FDE047]" />
-                            <span>Mejor Match #1</span>
+                            <span>{tl('Mejor Match #1')}</span>
                           </span>
                         )}
                         <span
@@ -599,7 +599,7 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
                           href={wazeUrl}
                           target="_blank"
                           rel="noreferrer"
-                          title="Ir con Waze"
+                          title={tl('Ir con Waze')}
                           className="px-2.5 py-2 rounded-xl border border-sky-400/35 bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 text-xs font-semibold transition-colors inline-flex items-center justify-center"
                         >
                           <Navigation className="w-3.5 h-3.5" />
@@ -627,7 +627,7 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
                         ) : (
                           <button
                             type="button"
-                            onClick={() => setAvisoSesion('Necesitas iniciar sesión para guardar lugares en favoritos o agregarlos al calendario.')}
+                            onClick={() => setAvisoSesion(tl('Necesitas iniciar sesión para guardar lugares en favoritos o agregarlos al calendario.'))}
                             title={tx.crearPlan}
                             className="px-2.5 py-2 rounded-xl border border-white/15 hover:bg-white/10 text-xs font-semibold transition-colors cursor-pointer"
                           >
@@ -654,7 +654,7 @@ export function BuscadorIARestaurantes({ onResultsChange = null } = {}) {
                 to="/acceso"
                 className="px-3 py-1.5 rounded-xl bg-[#501228] text-white font-bold hover:bg-[#6E1E3A] transition-colors"
               >
-                Iniciar sesión
+                {tl('Iniciar sesión')}
               </Link>
             </div>
           )}

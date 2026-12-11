@@ -128,22 +128,22 @@ export function Perfil({ embebido = false }) {
     setErrorMemoriaArgos('');
     api.get('/client/ai-memory')
       .then((data) => { if (activo) setMemoriaArgos(data); })
-      .catch((err) => { if (activo) setErrorMemoriaArgos(err.message || 'No se pudo cargar la memoria de Argos.'); })
+      .catch((err) => { if (activo) setErrorMemoriaArgos(err.message ? tl(err.message) : tl('No se pudo cargar la memoria de Argos.')); })
       .finally(() => { if (activo) setCargandoMemoriaArgos(false); });
     return () => { activo = false; };
   }, [tabPerfil, isLoggedIn, usuario?.id]);
 
   const handleBorrarMemoriaArgos = async () => {
-    if (!window.confirm('¿Borrar la memoria y el historial de conversación de Argos de tu cuenta? Esta acción no se puede deshacer.')) return;
+    if (!window.confirm(tl('¿Borrar la memoria y el historial de conversación de Argos de tu cuenta? Esta acción no se puede deshacer.'))) return;
     setBorrandoMemoriaArgos(true);
     setErrorMemoriaArgos('');
     setExitoMemoriaArgos('');
     try {
       await api.delete('/client/ai-memory');
       setMemoriaArgos({ summary: '', updated_at: null, messages_saved: 0 });
-      setExitoMemoriaArgos('Se borraron la memoria y el historial de Argos de tu cuenta.');
+      setExitoMemoriaArgos(tl('Se borraron la memoria y el historial de Argos de tu cuenta.'));
     } catch (err) {
-      setErrorMemoriaArgos(err.message || 'No se pudo borrar la memoria de Argos.');
+      setErrorMemoriaArgos(err.message ? tl(err.message) : tl('No se pudo borrar la memoria de Argos.'));
     } finally {
       setBorrandoMemoriaArgos(false);
     }
@@ -261,10 +261,10 @@ export function Perfil({ embebido = false }) {
   const [errorPassword, setErrorPassword] = useState('');
 
   const reglasPassword = [
-    { id: 'len', label: '8+ caracteres', ok: nuevaPassword.length >= 8 },
-    { id: 'case', label: 'Mayúscula y minúscula', ok: /[A-Z]/.test(nuevaPassword) && /[a-z]/.test(nuevaPassword) },
-    { id: 'num', label: 'Al menos 1 número', ok: /[0-9]/.test(nuevaPassword) },
-    { id: 'sym', label: '1 símbolo (@$!%*?&#._-)', ok: /[^A-Za-z0-9]/.test(nuevaPassword) }
+    { id: 'len', label: tl('8+ caracteres'), ok: nuevaPassword.length >= 8 },
+    { id: 'case', label: tl('Mayúscula y minúscula'), ok: /[A-Z]/.test(nuevaPassword) && /[a-z]/.test(nuevaPassword) },
+    { id: 'num', label: tl('Al menos 1 número'), ok: /[0-9]/.test(nuevaPassword) },
+    { id: 'sym', label: tl('1 símbolo (@$!%*?&#._-)'), ok: /[^A-Za-z0-9]/.test(nuevaPassword) }
   ];
   const puntajePassword = reglasPassword.filter((r) => r.ok).length;
 
@@ -274,15 +274,15 @@ export function Perfil({ embebido = false }) {
     setMensajePasswordOk('');
 
     if (tienePasswordLocal && !passwordActual.trim()) {
-      setErrorPassword('Ingresa tu contraseña actual para confirmar el cambio.');
+      setErrorPassword(tl('Ingresa tu contraseña actual para confirmar el cambio.'));
       return;
     }
     if (puntajePassword < 4) {
-      setErrorPassword('La nueva contraseña debe cumplir los 4 requisitos de seguridad.');
+      setErrorPassword(tl('La nueva contraseña debe cumplir los 4 requisitos de seguridad.'));
       return;
     }
     if (nuevaPassword !== confirmarPassword) {
-      setErrorPassword('Las contraseñas no coinciden.');
+      setErrorPassword(tl('Las contraseñas no coinciden.'));
       return;
     }
 
@@ -297,10 +297,10 @@ export function Perfil({ embebido = false }) {
       setNuevaPassword('');
       setConfirmarPassword('');
       setMostrarFormPassword(false);
-      setMensajePasswordOk(res.message);
+      setMensajePasswordOk(res.message ? tl(res.message) : '');
       setTimeout(() => setMensajePasswordOk(''), 6000);
     } catch (err) {
-      setErrorPassword(err?.message || 'No se pudo guardar la contraseña.');
+      setErrorPassword(err?.message ? tl(err.message) : tl('No se pudo guardar la contraseña.'));
     } finally {
       setGuardandoPassword(false);
     }
@@ -323,7 +323,7 @@ export function Perfil({ embebido = false }) {
       const correoIngresado = String(passwordBaja || '').trim().toLowerCase();
       const correoCuenta = String(perfilUsuario.correo || '').trim().toLowerCase();
       if (correoIngresado !== correoCuenta && correoIngresado !== 'eliminar') {
-        setErrorBaja(`Escribe tu correo (${perfilUsuario.correo}) para confirmar la baja.`);
+        setErrorBaja(`${tl('Escribe tu correo')} (${perfilUsuario.correo}) ${tl('para confirmar la baja.')}`);
         return;
       }
     } else if (!passwordBaja || passwordBaja.trim().length < 4) {
@@ -492,7 +492,7 @@ export function Perfil({ embebido = false }) {
           <div className="relative h-28 sm:h-32 overflow-hidden synodos-kenburns">
             <img
               src="/imagenes/usuario-espacio-art.svg"
-              alt="Espacio Personal Synodos"
+              alt={tl('Espacio Personal Synodos')}
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
@@ -537,7 +537,7 @@ export function Perfil({ embebido = false }) {
                     {esAdmin
                       ? t('perfil.rolAdmin')
                       : esDuenoLocal
-                      ? 'Dueño de Local Verificado'
+                      ? tl('Dueño de Local Verificado')
                       : t('perfil.rolUsuario')}
                   </Badge>
                   {esDuenoLocal && (
@@ -545,8 +545,8 @@ export function Perfil({ embebido = false }) {
                       <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                       <span>
                         {localPrincipalDueno?.name
-                          ? `Certificado: ${localPrincipalDueno.name}`
-                          : 'Certificado de Propietario'}
+                          ? `${tl('Certificado:')} ${localPrincipalDueno.name}`
+                          : tl('Certificado de Propietario')}
                       </span>
                     </span>
                   )}
@@ -1194,8 +1194,8 @@ export function Perfil({ embebido = false }) {
                     }
                     aria-label={
                       tienePasswordLocal
-                        ? 'Confirma tu contraseña para eliminar cuenta'
-                        : 'Confirma tu correo electrónico para eliminar cuenta'
+                        ? tl('Confirma tu contraseña para eliminar cuenta')
+                        : tl('Confirma tu correo electrónico para eliminar cuenta')
                     }
                     className="flex-1 px-3 py-2 rounded-xl border border-rose-500/30 bg-transparent text-xs outline-none"
                   />
@@ -1220,10 +1220,11 @@ export function Perfil({ embebido = false }) {
                         });
                       } catch (err) {
                         setMensajeBaja(
-                          err?.message ||
-                            (tienePasswordLocal
-                              ? 'Contraseña incorrecta o sesión no válida.'
-                              : 'El correo ingresado no coincide con el de tu cuenta.')
+                          err?.message
+                            ? tl(err.message)
+                            : tienePasswordLocal
+                              ? tl('Contraseña incorrecta o sesión no válida.')
+                              : tl('El correo ingresado no coincide con el de tu cuenta.')
                         );
                       } finally {
                         setEliminandoCuenta(false);
@@ -1603,7 +1604,7 @@ export function Perfil({ embebido = false }) {
                     disabled={cargandoMemoriaArgos || borrandoMemoriaArgos || !memoriaArgos?.messages_saved}
                     onClick={handleBorrarMemoriaArgos}
                   >
-                    {borrandoMemoriaArgos ? 'Borrando memoria…' : 'Borrar memoria e historial de Argos'}
+                    {borrandoMemoriaArgos ? tl('Borrando memoria…') : tl('Borrar memoria e historial de Argos')}
                   </Button>
                 </div>
               </Card>
@@ -1750,7 +1751,7 @@ export function Perfil({ embebido = false }) {
                         <label className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
                           {tienePasswordLocal
                             ? t('perfil.lblPassBaja')
-                            : 'Confirma tu correo electrónico (Cuenta Google)'}
+                            : tl('Confirma tu correo electrónico (Cuenta Google)')}
                         </label>
                         <input
                           type={tienePasswordLocal ? 'password' : 'email'}
@@ -1759,7 +1760,7 @@ export function Perfil({ embebido = false }) {
                           placeholder={
                             tienePasswordLocal
                               ? t('perfil.phPassBaja')
-                              : `Escribe ${perfilUsuario.correo || 'tu correo'}`
+                              : `${tl('Escribe')} ${perfilUsuario.correo || tl('tu correo')}`
                           }
                           required
                           className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-[#162032] text-slate-900 dark:text-white"

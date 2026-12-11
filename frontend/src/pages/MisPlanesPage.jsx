@@ -93,7 +93,7 @@ export function MisPlanesPage() {
   const [fechaPlan, setFechaPlan] = useState(() => new Date(Date.now() + 86400000).toISOString().slice(0, 10));
   const [opcionesDraft, setOpcionesDraft] = useState([
     {
-      title: 'Opción 1 · Terraza principal',
+      title: tl('Opción 1 · Terraza principal'),
       estimated_cost_crc: '18000',
       place_id: '',
       start_hhmm: '10:00',
@@ -910,7 +910,7 @@ export function MisPlanesPage() {
                                     )}
                                     {stp.event_title && (
                                       <span className="text-[11px] text-[#F27B91] block">
-                                        {tl('Evento:')} {stp.event_title} ({stp.event_status || 'published'})
+                                        {tl('Evento:')} {stp.event_title} ({etiquetaEstadoEvento(stp.event_status, tl).texto})
                                       </span>
                                     )}
                                   </div>
