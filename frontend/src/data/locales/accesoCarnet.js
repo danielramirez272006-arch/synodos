@@ -104,7 +104,7 @@ export const LOCALES_ACCESO_CARNET = {
       tutorLabel: 'Tutor:',
       alternar: 'Haz click para alternar',
       validoGam: 'Válido en red GAM',
-      aseguradoraDefault: 'Bóveda Médica GoToX',
+      aseguradoraDefault: 'Bóveda Médica Synodos',
       polizaDefault: 'PET-GAM-ACTIVO',
       mestizo: 'Mestizo',
       variado: 'Variado'
@@ -250,7 +250,7 @@ export const LOCALES_ACCESO_CARNET = {
       tutorLabel: 'Owner:',
       alternar: 'Click to toggle',
       validoGam: 'Valid on GAM network',
-      aseguradoraDefault: 'GoToX Medical Vault',
+      aseguradoraDefault: 'Synodos Medical Vault',
       polizaDefault: 'PET-GAM-ACTIVE',
       mestizo: 'Mixed Breed',
       variado: 'Mixed'
@@ -396,7 +396,7 @@ export const LOCALES_ACCESO_CARNET = {
       tutorLabel: 'Tuteur :',
       alternar: 'Cliquer pour basculer',
       validoGam: 'Valide réseau GAM',
-      aseguradoraDefault: 'Coffre Médical GoToX',
+      aseguradoraDefault: 'Coffre Médical Synodos',
       polizaDefault: 'PET-GAM-ACTIF',
       mestizo: 'Croisé',
       variado: 'Varié'
@@ -542,7 +542,7 @@ export const LOCALES_ACCESO_CARNET = {
       tutorLabel: 'Halter:',
       alternar: 'Klicken zum Wechseln',
       validoGam: 'Im GAM-Netz gültig',
-      aseguradoraDefault: 'GoToX Medizintresor',
+      aseguradoraDefault: 'Synodos Medizintresor',
       polizaDefault: 'PET-GAM-AKTIV',
       mestizo: 'Mischling',
       variado: 'Gemischt'
@@ -688,7 +688,7 @@ export const LOCALES_ACCESO_CARNET = {
       tutorLabel: 'Tutor:',
       alternar: 'Clique para alternar',
       validoGam: 'Válido na rede GAM',
-      aseguradoraDefault: 'Cofre Médico GoToX',
+      aseguradoraDefault: 'Cofre Médico Synodos',
       polizaDefault: 'PET-GAM-ATIVO',
       mestizo: 'Sem Raça Definida',
       variado: 'Variado'
@@ -834,7 +834,7 @@ export const LOCALES_ACCESO_CARNET = {
       tutorLabel: 'Tutore:',
       alternar: 'Clicca per ruotare',
       validoGam: 'Valido nella rete GAM',
-      aseguradoraDefault: 'Vault Medico GoToX',
+      aseguradoraDefault: 'Vault Medico Synodos',
       polizaDefault: 'PET-GAM-ATTIVO',
       mestizo: 'Meticcio',
       variado: 'Misto'
@@ -980,7 +980,7 @@ export const LOCALES_ACCESO_CARNET = {
       tutorLabel: '宠主：',
       alternar: '点击交互翻转',
       validoGam: 'GAM 网络内有效',
-      aseguradoraDefault: 'GoToX 医疗档案',
+      aseguradoraDefault: 'Synodos 医疗档案',
       polizaDefault: 'PET-GAM-ACTIVE',
       mestizo: '混血犬',
       variado: '多色'
@@ -1126,7 +1126,7 @@ export const LOCALES_ACCESO_CARNET = {
       tutorLabel: '飼い主:',
       alternar: 'クリックで切替',
       validoGam: 'GAM ネットワーク有効',
-      aseguradoraDefault: 'GoToX 医療保管庫',
+      aseguradoraDefault: 'Synodos 医療保管庫',
       polizaDefault: 'PET-GAM-ACTIVE',
       mestizo: 'ミックス',
       variado: 'ミックス'
@@ -1272,7 +1272,7 @@ export const LOCALES_ACCESO_CARNET = {
       tutorLabel: '보호자:',
       alternar: '클릭하여 전환',
       validoGam: 'GAM 네트워크 유효',
-      aseguradoraDefault: 'GoToX 의료 보관함',
+      aseguradoraDefault: 'Synodos 의료 보관함',
       polizaDefault: 'PET-GAM-ACTIVE',
       mestizo: '믹스견',
       variado: '혼합'
@@ -1418,7 +1418,7 @@ export const LOCALES_ACCESO_CARNET = {
       tutorLabel: 'Владелец:',
       alternar: 'Нажмите для просмотра',
       validoGam: 'Действует в сети GAM',
-      aseguradoraDefault: 'Медкарта GoToX',
+      aseguradoraDefault: 'Медкарта Synodos',
       polizaDefault: 'PET-GAM-ACTIVE',
       mestizo: 'Метис',
       variado: 'Смешанный'

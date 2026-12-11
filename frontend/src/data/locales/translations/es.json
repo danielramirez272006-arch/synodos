@@ -305,7 +305,7 @@
     "reintentar": "Reintentar"
   },
   "cookies": {
-    "titulo": "Tu privacidad en GoToX Pet OS",
+    "titulo": "Tu privacidad en Synodos Pet OS",
     "ley": "Ley N° 8968 CR",
     "descIntro": "Guardamos en tu navegador lo necesario para mantener tu sesión y recordar tus preferencias, favoritos y planes. Solo usamos tu ubicación si lo permites. No usamos cookies de publicidad ni de analítica de terceros. Detalle completo en la",
     "politicaCookies": "Política de Cookies",
@@ -327,9 +327,9 @@
     "funDesc": "Recuerdan el tema visual, el idioma, el menú contraído y los favoritos y planes que tú creas. Se guardan solo en tu dispositivo porque tú los pides; puedes borrarlos con «Borrar mis datos locales».",
     "geoTitulo": "Geolocalización (opcional)",
     "geoClaves": "gotox_cookie_consent_v1 (solo guarda tu elección)",
-    "geoDesc": "Si la activas, GoToX puede pedir la ubicación de tu dispositivo para centrar el mapa y buscar lugares cerca de ti. Tu navegador te pedirá además su propio permiso. Si la desactivas, usamos el centro del GAM y nunca solicitamos tu ubicación.",
+    "geoDesc": "Si la activas, Synodos puede pedir la ubicación de tu dispositivo para centrar el mapa y buscar lugares cerca de ti. Tu navegador te pedirá además su propio permiso. Si la desactivas, usamos el centro del GAM y nunca solicitamos tu ubicación.",
     "confirmTitulo": "¿Borrar tus datos locales?",
-    "confirmMensaje": "Vamos a eliminar lo que GoToX guardó en este navegador. No afecta a tu cuenta en el servidor.",
+    "confirmMensaje": "Vamos a eliminar lo que Synodos guardó en este navegador. No afecta a tu cuenta en el servidor.",
     "confirmDet1": "Se cerrará tu sesión",
     "confirmDet2": "Se eliminarán tus favoritos y planes guardados",
     "confirmDet3": "Se restablecerán tema, idioma y menú lateral",
@@ -481,7 +481,7 @@
     "tutorLabel": "Tutor:",
     "alternar": "Haz click para alternar",
     "validoGam": "Válido en red GAM",
-    "aseguradoraDefault": "Bóveda Médica GoToX",
+    "aseguradoraDefault": "Bóveda Médica Synodos",
     "polizaDefault": "PET-GAM-ACTIVO",
     "mestizo": "Mestizo",
     "variado": "Variado"
@@ -605,7 +605,7 @@
     "aforoCanino": "Aforo Canino",
     "verAuditoria": "Ver Auditoría",
     "protoBadge": "Protocolo de Certificación Urbana",
-    "protoTitulo": "¿Cómo audita GoToX los espacios gastronómicos?",
+    "protoTitulo": "¿Cómo audita Synodos los espacios gastronómicos?",
     "protoSub": "No otorgamos insignias simbólicas. Nuestro equipo técnico evalúa rigurosamente 3 factores fisiológicos y ambientales para garantizar bienestar canino absoluto.",
     "p1Titulo": "1. Mapeo de Decibelios",
     "p1Desc": "Medición continua de presión acústica. Las terrazas deben mantenerse bajo 60 dB en horas pico para evitar pánico y sobreestimulación auditiva.",
@@ -999,7 +999,7 @@
     "minAbr": "min",
     "paradasTitulo": "Paradas del Recorrido ({n})",
     "anadirParadas": "Añadir más paradas desde el catálogo",
-    "descDefecto": "Salida organizada con GoToX",
+    "descDefecto": "Salida organizada con Synodos",
     "notaPartida": "Punto de partida del itinerario",
     "btnEliminarPlanAria": "Eliminar plan",
     "btnVerLugarAria": "Ver lugar",
@@ -1211,7 +1211,7 @@
     "subtabQr": "Collar Inteligente QR",
     "subtabCartilla": "Cartilla de Referencia",
     "sinMascotaPerfilTitulo": "Sin mascota registrada actualmente",
-    "sinMascotaPerfilDesc": "Puedes usar GoToX perfectamente sin registrar mascota. Si deseas activar la Bóveda Biométrica y el Carnet 3D, haz clic abajo.",
+    "sinMascotaPerfilDesc": "Puedes usar Synodos perfectamente sin registrar mascota. Si deseas activar la Bóveda Biométrica y el Carnet 3D, haz clic abajo.",
     "sinMascotaPerfilBtn": "Registrar Mascota Ahora",
     "editarMascotaTitulo": "Editar Datos de Mi Mascota",
     "lblNombreMascota": "Nombre de la Mascota",
@@ -1257,7 +1257,7 @@
     "phPassBaja": "Ingresa tu contraseña para confirmar",
     "lblMotivoBaja": "Motivo de la solicitud",
     "motivoOpt1": "Ejercicio de derecho de supresión (Ley 8968 CR)",
-    "motivoOpt2": "Ya no utilizo el servicio GoToX",
+    "motivoOpt2": "Ya no utilizo el servicio Synodos",
     "motivoOpt3": "Privacidad y minimización de datos",
     "chkConfirmBaja": "Entiendo que esta acción eliminará mis datos, favoritos e itinerarios de manera irreversible.",
     "btnConservar": "Conservar mi cuenta",
@@ -1270,7 +1270,7 @@
     "errPassReq": "Ingresa tu contraseña actual para confirmar la baja.",
     "errChkReq": "Debes confirmar que comprendes la irreversibilidad de esta eliminación.",
     "errBajaGen": "No se pudo procesar la solicitud de baja en el servidor.",
-    "msgGuardadoOk": "Cambios guardados en tu perfil GoToX",
+    "msgGuardadoOk": "Cambios guardados en tu perfil Synodos",
     "msgGuardadoErr": "No se pudieron guardar los cambios en el servidor."
   },
   "panelExt": {
@@ -1288,7 +1288,7 @@
       "flota": "Flota de Ambulancias SOS GAM",
       "ajustes": "Ajustes de Umbrales & Sistema"
     },
-    "centroMandoTag": "Centro de Mando GoToX • Red de Monitoreo Ambiental y Bienestar Animal en Tiempo Real.",
+    "centroMandoTag": "Centro de Mando Synodos • Red de Monitoreo Ambiental y Bienestar Animal en Tiempo Real.",
     "sensoresLinea": "Sensores GAM En Línea",
     "kpiAforo": "Aforo Global Canino",
     "kpiAforoSub": "de {max} plazas ({pct}%)",
@@ -1333,7 +1333,7 @@
     "thGestion": "Gestión",
     "rolesLista": {
       "admin": "Administrador General",
-      "usuario": "Usuario GoToX",
+      "usuario": "Usuario Synodos",
       "inspector": "Inspector Ambiental",
       "vet": "Coordinadora Veterinaria",
       "tutor": "Tutor Certificado"
@@ -1543,7 +1543,7 @@
     "versionDoc": "Noviembre 2026 (v2)",
     "versionBadge": "Versión {v}",
     "titulo": "Términos, condiciones, privacidad y cookies",
-    "intro": "Reglas de uso de GoToX Pet OS: cómo tratamos tus datos y los de tu mascota, qué guardamos en tu navegador, qué terceros intervienen y cuáles son tus derechos.",
+    "intro": "Reglas de uso de Synodos Pet OS: cómo tratamos tus datos y los de tu mascota, qué guardamos en tu navegador, qué terceros intervienen y cuáles son tus derechos.",
     "resumenTitulo": "Lo esencial en 30 segundos",
     "resumenItems": [
       "No vendemos tus datos ni usamos cookies de publicidad.",
@@ -1569,7 +1569,7 @@
         "titulo": "Naturaleza del servicio y procedencia de los datos",
         "resumen": "Qué es verificado, qué es una señal externa y qué es demostración.",
         "puntos": [
-          "GoToX Pet OS combina datos propios con fuentes abiertas y de terceros (OpenStreetMap / Overpass, Geoapify, Foursquare y Wikimedia Commons) para mostrar lugares y condiciones de ingreso con mascotas.",
+          "Synodos Pet OS combina datos propios con fuentes abiertas y de terceros (OpenStreetMap / Overpass, Geoapify, Foursquare y Wikimedia Commons) para mostrar lugares y condiciones de ingreso con mascotas.",
           "Un establecimiento solo se muestra como «Confirmado» cuando existe evidencia activa registrada por el comercio (business_confirmation) o por revisión administrativa (admin_review) y su vigencia no ha vencido (180 días).",
           "Una señal externa sin confirmar se muestra como tal. No garantiza el ingreso: consulta siempre con el local antes de ir, porque las políticas pueden cambiar.",
           "Los elementos marcados como «Demo» o «Referencia editorial» son ilustrativos y no son mediciones oficiales en tiempo real."
@@ -1628,7 +1628,7 @@
           "Inteligencia artificial: Google Gemini procesa el texto de las preguntas que envías al asistente. No incluyas datos sensibles en tus preguntas.",
           "Videos: YouTube sirve los videos incrustados y puede aplicar sus propias políticas de privacidad al reproducirlos.",
           "Clima y voz: según la función que uses y la configuración activa, se consultan servicios de clima (Open-Meteo) y de síntesis de voz (ElevenLabs).",
-          "No todos los proveedores están activos en todo momento. Cada uno trata los datos según sus propios términos; GoToX no controla esas políticas."
+          "No todos los proveedores están activos en todo momento. Cada uno trata los datos según sus propios términos; Synodos no controla esas políticas."
         ]
       },
       {
@@ -1662,7 +1662,7 @@
         "titulo": "Herramientas financieras y ley aplicable",
         "resumen": "Alcance de las calculadoras y jurisdicción.",
         "puntos": [
-          "Las utilidades de división de cuenta (IVA 13 % y servicio 10 %), tipo de cambio referencial y enlaces para SINPE Móvil son ayudas de cálculo. GoToX no procesa ni retiene dinero.",
+          "Las utilidades de división de cuenta (IVA 13 % y servicio 10 %), tipo de cambio referencial y enlaces para SINPE Móvil son ayudas de cálculo. Synodos no procesa ni retiene dinero.",
           "Estos términos se rigen por las leyes de la República de Costa Rica. Cualquier controversia se someterá a los tribunales competentes de San José."
         ]
       },
@@ -1673,7 +1673,7 @@
         "titulo": "Política de cookies y almacenamiento local",
         "resumen": "Qué guardamos en tu navegador, por qué y cómo borrarlo.",
         "puntos": [
-          "GoToX usa principalmente el almacenamiento local del navegador (localStorage) y una única cookie propia (gotox_cookie_consent) que recuerda tu elección durante 180 días con SameSite=Lax.",
+          "Synodos usa principalmente el almacenamiento local del navegador (localStorage) y una única cookie propia (gotox_cookie_consent) que recuerda tu elección durante 180 días con SameSite=Lax.",
           "No usamos cookies de publicidad ni de analítica de terceros.",
           "Solo la geolocalización es opcional: si la desactivas, la aplicación no solicita la ubicación de tu dispositivo. Las demás categorías son necesarias para el servicio o las genera tu propia actividad (favoritos, planes, preferencias).",
           "Puedes cambiar tu elección en cualquier momento desde «Preferencias de Cookies» (pie de página) y borrar todo lo guardado con «Borrar mis datos locales»."
@@ -1719,7 +1719,7 @@
       }
     ],
     "contactoTitulo": "Contacto para ejercer tus derechos",
-    "contactoPendiente": "Canal de contacto pendiente de definir por el equipo de GoToX antes de la publicación.",
+    "contactoPendiente": "Canal de contacto pendiente de definir por el equipo de Synodos antes de la publicación.",
     "prefCookiesBtn": "Preferencias de cookies (geolocalización: {estado})",
     "prefActivada": "activada",
     "prefDesactivada": "desactivada",

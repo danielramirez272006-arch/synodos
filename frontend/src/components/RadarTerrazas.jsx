@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 
 export function RadarTerrazas() {
-  const { t } = useIdioma();
+  const { t, tl } = useIdioma();
   const [filtroRuido, setFiltroRuido] = useState('todos'); // 'todos' | 'silencioso' | 'moderado'
   const [soloEspacioDisponible, setSoloEspacioDisponible] = useState(false);
   const [busqueda, setBusqueda] = useState('');
@@ -263,7 +263,7 @@ export function RadarTerrazas() {
                         className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border border-[#F27B91]/40 shadow-md"
                       >
                         <ShieldCheck className="w-3.5 h-3.5 text-[#F27B91]" />
-                        <span style={{ color: '#FFFFFF' }}>{terraza.insignia}</span>
+                        <span style={{ color: '#FFFFFF' }}>{tl(terraza.insignia)}</span>
                       </span>
                       {terraza.procedenciaVerificacion && (
                         <span
@@ -282,7 +282,7 @@ export function RadarTerrazas() {
                     >
                       <Volume2 className="w-3.5 h-3.5 text-[#F27B91]" />
                       <span className="tabular-nums" style={{ color: '#FFFFFF' }}>{terraza.decibelios} dB</span>
-                      <span className="text-[10px]" style={{ color: '#CBD5E1' }}>({terraza.nivelRuido})</span>
+                      <span className="text-[10px]" style={{ color: '#CBD5E1' }}>({tl(terraza.nivelRuido)})</span>
                     </div>
                   </div>
 
@@ -413,7 +413,7 @@ export function RadarTerrazas() {
                   <ShieldCheck className="w-5 h-5 text-[#F27B91]" />
                   <div>
                     <span className="font-semibold text-[#E8EDF5] block">
-                      {terrazaSeleccionada.insignia}
+                      {tl(terrazaSeleccionada.insignia)}
                     </span>
                     <span className="text-[10px] text-[#94A3B8]">
                       {terrazaSeleccionada.procedenciaVerificacion || t('radar.auditoriaDefault')}
@@ -430,7 +430,7 @@ export function RadarTerrazas() {
                 <div className="p-3 bg-[#162032] rounded-xl border border-white/5 space-y-1">
                   <span className="text-[#94A3B8] block uppercase text-[10px]">{t('radar.nivelAcustico')}</span>
                   <p className="font-bold text-base text-[#E8EDF5]">
-                    {terrazaSeleccionada.decibelios} dB ({terrazaSeleccionada.nivelRuido})
+                    {terrazaSeleccionada.decibelios} dB ({tl(terrazaSeleccionada.nivelRuido)})
                   </p>
                   <p className="text-[11px] text-[#94A3B8]">{t('radar.aptoSensibles')}</p>
                 </div>

@@ -612,7 +612,7 @@ export function TerrazasPage() {
                         style={{ color: '#FFFFFF' }}
                         className="px-3 py-1 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[#55152D]/90 text-white backdrop-blur-md border border-white/20 shadow-md"
                       >
-                        {terraza.insignia}
+                        {tl(terraza.insignia)}
                       </span>
                     </div>
 
@@ -654,7 +654,7 @@ export function TerrazasPage() {
                           {terraza.decibelios} dB
                         </p>
                         <span className="text-[9px] text-emerald-400 block font-medium">
-                          {terraza.nivelRuido}
+                          {tl(terraza.nivelRuido)}
                         </span>
                       </div>
 
@@ -904,7 +904,7 @@ export function TerrazasPage() {
                   <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
                   <div>
                     <p className="text-xs font-bold text-[#E8EDF5]">
-                      {terrazaSeleccionada.insignia}
+                      {tl(terrazaSeleccionada.insignia)}
                     </p>
                     <p className="text-[10px] text-[#94A3B8]">
                       {terrazaSeleccionada.procedenciaVerificacion}
@@ -921,7 +921,7 @@ export function TerrazasPage() {
                 <div className="p-3.5 bg-[#162032] rounded-2xl border border-white/5 space-y-1">
                   <span className="text-[10px] uppercase font-bold text-[#94A3B8] block">{t('radar.nivelAcustico')}</span>
                   <p className="font-bold text-base text-[#E8EDF5]">
-                    {terrazaSeleccionada.decibelios} dB ({terrazaSeleccionada.nivelRuido})
+                    {terrazaSeleccionada.decibelios} dB ({tl(terrazaSeleccionada.nivelRuido)})
                   </p>
                   <p className="text-[11px] text-[#94A3B8]">
                     {t('terrazasExt.aislamientoDesc')}

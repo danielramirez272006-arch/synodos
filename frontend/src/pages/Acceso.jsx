@@ -697,7 +697,8 @@ export function Acceso() {
                           label={t('accesoExt.nuevaClave')}
                           type="password"
                           icon={Lock}
-                          value={nuevaClaveRecuperar}
+                          autoComplete="new-password"
+                           value={nuevaClaveRecuperar}
                           onChange={(e) => setNuevaClaveRecuperar(e.target.value)}
                           error={errores.nuevaClaveRecuperar}
                           placeholder="••••••••••"
@@ -707,7 +708,8 @@ export function Acceso() {
                           label={t('accesoExt.confirmarClave')}
                           type="password"
                           icon={Lock}
-                          value={confirmarClaveRecuperar}
+                          autoComplete="new-password"
+                           value={confirmarClaveRecuperar}
                           onChange={(e) => setConfirmarClaveRecuperar(e.target.value)}
                           error={errores.confirmarClaveRecuperar}
                           placeholder="••••••••••"
@@ -735,7 +737,8 @@ export function Acceso() {
                       label={t('accesoExt.claveLabel')}
                       type="password"
                       icon={Lock}
-                      value={claveLogin}
+                      autoComplete="current-password"
+                       value={claveLogin}
                       onChange={(e) => setClaveLogin(e.target.value)}
                       error={errores.claveLogin}
                       placeholder="••••••••••"
@@ -779,7 +782,8 @@ export function Acceso() {
                     <Input
                       label={t('accesoExt.nombreCompleto')}
                       icon={User}
-                      value={nombreUsuario}
+                      autoComplete="name"
+                       value={nombreUsuario}
                       onChange={(e) => setNombreUsuario(e.target.value)}
                       error={errores.nombreUsuario}
                       placeholder={t('accesoExt.nombrePlaceholder')}
@@ -801,7 +805,8 @@ export function Acceso() {
                         label={tl('Contraseña (mín. 8 caracteres)')}
                         type="password"
                         icon={Lock}
-                        value={claveRegistro}
+                        autoComplete="new-password"
+                         value={claveRegistro}
                         onChange={(e) => setClaveRegistro(e.target.value)}
                         error={errores.claveRegistro}
                         placeholder={tl('Ej: MiClave2026!')}

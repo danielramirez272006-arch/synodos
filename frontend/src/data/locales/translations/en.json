@@ -305,7 +305,7 @@
     "reintentar": "Retry"
   },
   "cookies": {
-    "titulo": "Your privacy in GoToX Pet OS",
+    "titulo": "Your privacy in Synodos Pet OS",
     "ley": "Law N° 8968 CR",
     "descIntro": "We store only what is necessary in your browser to keep you signed in and remember your preferences, favorites, and plans. We only use your location if you allow it. We use zero third-party advertising or analytics cookies. Full details in the",
     "politicaCookies": "Cookie Policy",
@@ -327,9 +327,9 @@
     "funDesc": "Remember your visual theme, language, collapsed sidebar, and the favorites and plans you save locally. You can erase them anytime with \"Delete my local data\".",
     "geoTitulo": "Geolocation (optional)",
     "geoClaves": "gotox_cookie_consent_v1 (stores only your choice)",
-    "geoDesc": "When enabled, GoToX may request device location to center the map and search nearby places. Your browser will also prompt for permission. Otherwise we center on GAM.",
+    "geoDesc": "When enabled, Synodos may request device location to center the map and search nearby places. Your browser will also prompt for permission. Otherwise we center on GAM.",
     "confirmTitulo": "Delete your local data?",
-    "confirmMensaje": "This will remove data GoToX stored in this browser. Your server account will remain intact.",
+    "confirmMensaje": "This will remove data Synodos stored in this browser. Your server account will remain intact.",
     "confirmDet1": "Your session will be signed out",
     "confirmDet2": "Saved favorites and plans will be cleared",
     "confirmDet3": "Theme, language, and sidebar layout will reset",
@@ -481,7 +481,7 @@
     "tutorLabel": "Owner:",
     "alternar": "Click to toggle",
     "validoGam": "Valid on GAM network",
-    "aseguradoraDefault": "GoToX Medical Vault",
+    "aseguradoraDefault": "Synodos Medical Vault",
     "polizaDefault": "PET-GAM-ACTIVE",
     "mestizo": "Mixed Breed",
     "variado": "Mixed"
@@ -605,7 +605,7 @@
     "aforoCanino": "Pet Capacity",
     "verAuditoria": "View Audit",
     "protoBadge": "Urban Certification Protocol",
-    "protoTitulo": "How does GoToX audit dining spaces?",
+    "protoTitulo": "How does Synodos audit dining spaces?",
     "protoSub": "We never hand out empty badges. Our technical team rigorously evaluates 3 physiological and environmental factors.",
     "p1Titulo": "1. Decibel Mapping",
     "p1Desc": "Continuous sound pressure measurement. Terraces must stay under 60 dB at peak hours to prevent canine auditory overload.",
@@ -999,7 +999,7 @@
     "minAbr": "m",
     "paradasTitulo": "Route Stops ({n})",
     "anadirParadas": "Add more stops from the directory",
-    "descDefecto": "Outing organized with GoToX",
+    "descDefecto": "Outing organized with Synodos",
     "notaPartida": "Itinerary starting point",
     "btnEliminarPlanAria": "Delete plan",
     "btnVerLugarAria": "View place",
@@ -1050,7 +1050,7 @@
     "msgGuardadoOk": "Your pet’s details and photo were saved successfully!",
     "msgGuardadoErr": "Could not save data in browser storage.",
     "msgFotoElegida": "{raza} photo selected. Click \"Save Pet\" to apply it.",
-    "sinMascotaTitulo": "GoToX is built for everyone",
+    "sinMascotaTitulo": "Synodos is built for everyone",
     "sinMascotaDesc": "You don’t need a pet to enjoy Synodos. Organize outings with friends, discover specialty dining, museums, and cultural activities across the GAM with our smart directory.",
     "sinMascotaTipTitulo": "Planning to adopt or walk someone else’s dog?",
     "sinMascotaTipDesc": "If you decide to adopt or register a pet later, this module activates your 3D pet ID, asphalt checks, and acoustic telemetry anytime.",
@@ -1257,7 +1257,7 @@
     "phPassBaja": "Enter your password to confirm",
     "lblMotivoBaja": "Reason for deletion",
     "motivoOpt1": "Exercising right to erasure (CR Law 8968)",
-    "motivoOpt2": "No longer using GoToX",
+    "motivoOpt2": "No longer using Synodos",
     "motivoOpt3": "Privacy & data minimization",
     "chkConfirmBaja": "I understand this will permanently delete my data, favorites, and itineraries.",
     "btnConservar": "Keep my account",
@@ -1270,7 +1270,7 @@
     "errPassReq": "Enter your current password to confirm deletion.",
     "errChkReq": "Please confirm that you understand this deletion is irreversible.",
     "errBajaGen": "Could not process the deletion request on the server.",
-    "msgGuardadoOk": "Changes saved to your GoToX profile",
+    "msgGuardadoOk": "Changes saved to your Synodos profile",
     "msgGuardadoErr": "Could not save changes to the server."
   },
   "panelExt": {
@@ -1288,7 +1288,7 @@
       "flota": "GAM SOS Ambulance Fleet",
       "ajustes": "Thresholds & System Settings"
     },
-    "centroMandoTag": "GoToX Command Center • Real-Time Environmental & Animal Welfare Network.",
+    "centroMandoTag": "Synodos Command Center • Real-Time Environmental & Animal Welfare Network.",
     "sensoresLinea": "GAM Sensors Online",
     "kpiAforo": "Global Canine Occupancy",
     "kpiAforoSub": "of {max} spots ({pct}%)",
@@ -1333,7 +1333,7 @@
     "thGestion": "Management",
     "rolesLista": {
       "admin": "General Administrator",
-      "usuario": "GoToX User",
+      "usuario": "Synodos User",
       "inspector": "Environmental Inspector",
       "vet": "Veterinary Coordinator",
       "tutor": "Certified Guardian"
@@ -1543,7 +1543,7 @@
     "versionDoc": "November 2026 (v2)",
     "versionBadge": "Version {v}",
     "titulo": "Terms, Conditions, Privacy & Cookies",
-    "intro": "Rules for using GoToX Pet OS: how we handle your data and your pet’s records, what stays in your browser, third parties involved, and your legal rights.",
+    "intro": "Rules for using Synodos Pet OS: how we handle your data and your pet’s records, what stays in your browser, third parties involved, and your legal rights.",
     "resumenTitulo": "Key takeaways in 30 seconds",
     "resumenItems": [
       "We never sell your data or use advertising cookies.",
@@ -1569,7 +1569,7 @@
         "titulo": "Nature of the service & data sources",
         "resumen": "What is verified, what is an external signal, and what is demo data.",
         "puntos": [
-          "GoToX Pet OS combines proprietary data with open and third-party sources (OpenStreetMap / Overpass, Geoapify, Foursquare, and Wikimedia Commons) to display venues and pet-entry conditions.",
+          "Synodos Pet OS combines proprietary data with open and third-party sources (OpenStreetMap / Overpass, Geoapify, Foursquare, and Wikimedia Commons) to display venues and pet-entry conditions.",
           "A venue appears as \"Confirmed\" only when active business confirmation (business_confirmation) or administrative review (admin_review) evidence exists within its 180-day validity window.",
           "An unconfirmed external signal is shown as such and never guarantees entry—always confirm directly with the venue before visiting.",
           "Items labeled \"Demo\" or \"Editorial Reference\" are illustrative rather than live sensor readings."
@@ -1628,7 +1628,7 @@
           "AI Assistant: Google Gemini processes questions sent to the assistant. Avoid entering sensitive personal details in prompts.",
           "Video playback: YouTube serves embedded educational videos under its own privacy policy.",
           "Weather & speech: Open-Meteo and speech synthesis providers (e.g., ElevenLabs) may be queried based on active settings.",
-          "Not all providers are active simultaneously; each operates under its own terms beyond GoToX’s control."
+          "Not all providers are active simultaneously; each operates under its own terms beyond Synodos’s control."
         ]
       },
       {
@@ -1662,7 +1662,7 @@
         "titulo": "Financial utilities & governing law",
         "resumen": "Scope of helper tools and legal jurisdiction.",
         "puntos": [
-          "Bill-splitting calculators (13% VAT & 10% service), FX estimates, and SINPE Móvil links are convenience utilities; GoToX never processes or holds funds.",
+          "Bill-splitting calculators (13% VAT & 10% service), FX estimates, and SINPE Móvil links are convenience utilities; Synodos never processes or holds funds.",
           "These terms are governed by the laws of the Republic of Costa Rica and the competent courts of San José."
         ]
       },
@@ -1673,7 +1673,7 @@
         "titulo": "Cookie & local storage policy",
         "resumen": "What is saved in your browser, why, and how to delete it.",
         "puntos": [
-          "GoToX primarily uses browser localStorage plus one first-party cookie (gotox_cookie_consent) valid for 180 days with SameSite=Lax.",
+          "Synodos primarily uses browser localStorage plus one first-party cookie (gotox_cookie_consent) valid for 180 days with SameSite=Lax.",
           "We use zero advertising or third-party analytics cookies.",
           "Only geolocation is optional; essential session tokens and items you create (favorites, plans, settings) remain functional.",
           "Manage your decision anytime from Cookie Preferences or clear everything via \"Delete my local data\"."
@@ -1719,7 +1719,7 @@
       }
     ],
     "contactoTitulo": "Rights & Privacy Contact Channel",
-    "contactoPendiente": "Official contact channel to be finalized by the GoToX team prior to public launch.",
+    "contactoPendiente": "Official contact channel to be finalized by the Synodos team prior to public launch.",
     "prefCookiesBtn": "Cookie preferences (geolocation: {estado})",
     "prefActivada": "enabled",
     "prefDesactivada": "disabled",

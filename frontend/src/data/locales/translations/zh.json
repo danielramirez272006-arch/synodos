@@ -305,7 +305,7 @@
     "reintentar": "重试"
   },
   "cookies": {
-    "titulo": "您在 GoToX Pet OS 的隐私保护",
+    "titulo": "您在 Synodos Pet OS 的隐私保护",
     "ley": "哥斯达黎加第 8968 号法",
     "descIntro": "我们仅在浏览器中保存维持会话和偏好、收藏与行程所需的数据。不含第三方广告 Cookie。详情请见",
     "politicaCookies": "Cookie 政策",
@@ -481,7 +481,7 @@
     "tutorLabel": "宠主：",
     "alternar": "点击交互翻转",
     "validoGam": "GAM 网络内有效",
-    "aseguradoraDefault": "GoToX 医疗档案",
+    "aseguradoraDefault": "Synodos 医疗档案",
     "polizaDefault": "PET-GAM-ACTIVE",
     "mestizo": "混血犬",
     "variado": "多色"
@@ -605,7 +605,7 @@
     "aforoCanino": "宠物余位",
     "verAuditoria": "查看审核",
     "protoBadge": "城市认证标准协议",
-    "protoTitulo": "GoToX 如何审核餐饮空间？",
+    "protoTitulo": "Synodos 如何审核餐饮空间？",
     "protoSub": "我们从不发空头徽章，技术团队严格评估 3 项生理与环境指标。",
     "p1Titulo": "1. 分贝测绘",
     "p1Desc": "高峰时段持续保持在 60 dB 以下，防止犬只听觉过载。",
@@ -999,7 +999,7 @@
     "minAbr": "分",
     "paradasTitulo": "行程站点 ({n})",
     "anadirParadas": "从目录添加站点",
-    "descDefecto": "由 GoToX 组织的出行",
+    "descDefecto": "由 Synodos 组织的出行",
     "notaPartida": "出发点",
     "btnEliminarPlanAria": "删除计划",
     "btnVerLugarAria": "查看地点",
@@ -1288,7 +1288,7 @@
       "flota": "SOS 急救车队",
       "ajustes": "阈值与系统设置"
     },
-    "centroMandoTag": "GoToX 指挥中心 • 实时环境与动物福利监测网络。",
+    "centroMandoTag": "Synodos 指挥中心 • 实时环境与动物福利监测网络。",
     "sensoresLinea": "GAM 传感器在线",
     "kpiAforo": "全局狗狗容纳率",
     "kpiAforoSub": "共 {max} 席 ({pct}%)",
@@ -1333,7 +1333,7 @@
     "thGestion": "管理",
     "rolesLista": {
       "admin": "总管理员",
-      "usuario": "GoToX 用户",
+      "usuario": "Synodos 用户",
       "inspector": "环境巡检员",
       "vet": "兽医协调员",
       "tutor": "认证监护人"
@@ -1543,7 +1543,7 @@
     "versionDoc": "2026年11月 (v2)",
     "versionBadge": "版本 {v}",
     "titulo": "服务条款、条件、隐私与 Cookie",
-    "intro": "GoToX Pet OS 使用规范、个人与宠物数据处理及浏览器本地存储说明。",
+    "intro": "Synodos Pet OS 使用规范、个人与宠物数据处理及浏览器本地存储说明。",
     "resumenTitulo": "30 秒核心要点",
     "resumenItems": [
       "绝不出售数据，不使用广告 Cookie。",
@@ -1704,7 +1704,7 @@
       }
     ],
     "contactoTitulo": "隐私权利联系渠道",
-    "contactoPendiente": "正式联系渠道将于公开发布前由 GoToX 团队公布。",
+    "contactoPendiente": "正式联系渠道将于公开发布前由 Synodos 团队公布。",
     "prefCookiesBtn": "Cookie 偏好（定位：{estado}）",
     "prefActivada": "已开启",
     "prefDesactivada": "已关闭",

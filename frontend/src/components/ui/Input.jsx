@@ -8,9 +8,14 @@ export function Input({
   className = '',
   id,
   type = 'text',
+  name,
+  autoComplete,
   ...props
 }) {
   const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
+  // Atributos name/autocomplete por defecto para que el navegador y los gestores de contraseñas autocompleten bien.
+  const inputName = name || inputId;
+  const inputAutoComplete = autoComplete || (type === 'email' ? 'email' : undefined);
 
   return (
     <div className="w-full space-y-1.5 text-left">
@@ -27,6 +32,8 @@ export function Input({
         )}
         <input
           id={inputId}
+          name={inputName}
+          autoComplete={inputAutoComplete}
           type={type}
           className={`w-full bg-white text-[#111827] text-sm rounded-xl border ${
             error ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200/80 focus:border-[#501228] focus:ring-[#501228]/15'

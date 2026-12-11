@@ -195,7 +195,7 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
             {lugar.verificado && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white shadow-md">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>{lugar.insignia || t('detalleLugar.verificadoSynodos')}</span>
+                <span>{lugar.insignia ? tl(lugar.insignia) : t('detalleLugar.verificadoSynodos')}</span>
               </span>
             )}
             <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-white/90 text-slate-900 backdrop-blur-sm">
@@ -294,7 +294,7 @@ export function ModalDetalleLugar({ lugar, onClose, onFavoritoCambiado }) {
                 <Volume2 className="w-3.5 h-3.5 text-purple-400" />
                 <span>{t('detalleLugar.acustica')}</span>
               </div>
-              <p className="text-xs font-bold">{lugar.decibelios} dB ({lugar.nivelRuido})</p>
+              <p className="text-xs font-bold">{lugar.decibelios} dB ({tl(lugar.nivelRuido)})</p>
             </div>
 
             <div className="p-3 rounded-2xl bg-current/5 border border-current/10 space-y-1">

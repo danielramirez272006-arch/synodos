@@ -305,7 +305,7 @@
     "reintentar": "再試行"
   },
   "cookies": {
-    "titulo": "GoToX Pet OS のプライバシー保護",
+    "titulo": "Synodos Pet OS のプライバシー保護",
     "ley": "法律 N° 8968 CR",
     "descIntro": "セッション維持やお気に入り・予定の保存に必要な情報のみブラウザに保存します。広告用Cookieは使用しません。詳細は",
     "politicaCookies": "Cookieポリシー",
@@ -481,7 +481,7 @@
     "tutorLabel": "飼い主:",
     "alternar": "クリックで切替",
     "validoGam": "GAM ネットワーク有効",
-    "aseguradoraDefault": "GoToX 医療保管庫",
+    "aseguradoraDefault": "Synodos 医療保管庫",
     "polizaDefault": "PET-GAM-ACTIVE",
     "mestizo": "ミックス",
     "variado": "ミックス"
@@ -605,7 +605,7 @@
     "aforoCanino": "ペット枠",
     "verAuditoria": "監査を見る",
     "protoBadge": "都市認定プロトコル",
-    "protoTitulo": "GoToX はどのように店舗を監査しますか？",
+    "protoTitulo": "Synodos はどのように店舗を監査しますか？",
     "protoSub": "3つの生理的・環境的指標を厳格に評価します。",
     "p1Titulo": "1. デシベル計測",
     "p1Desc": "ピーク時も 60 dB 未満を維持し聴覚ストレスを防止。",
@@ -999,7 +999,7 @@
     "minAbr": "分",
     "paradasTitulo": "立ち寄り先 ({n})",
     "anadirParadas": "カタログから追加",
-    "descDefecto": "GoToX プラン",
+    "descDefecto": "Synodos プラン",
     "notaPartida": "出発地点",
     "btnEliminarPlanAria": "削除",
     "btnVerLugarAria": "場所を見る",
@@ -1050,7 +1050,7 @@
     "msgGuardadoOk": "保存しました！",
     "msgGuardadoErr": "保存に失敗しました。",
     "msgFotoElegida": "{raza} の写真を選択しました。「保存」を押してください。",
-    "sinMascotaTitulo": "GoToX はすべての方向け",
+    "sinMascotaTitulo": "Synodos はすべての方向け",
     "sinMascotaDesc": "ペットがいなくてもカフェや文化施設を楽しめます。",
     "sinMascotaTipTitulo": "将来ペットを迎える予定がありますか？",
     "sinMascotaTipDesc": "いつでも 3D カードを有効化できます。",
@@ -1158,7 +1158,7 @@
     "adminAvisoTitulo": "管理者リダイレクトは無効です",
     "adminAvisoDesc": "/panel をご利用ください。",
     "rolAdmin": "管理者アカウント",
-    "rolUsuario": "GoToX ユーザー",
+    "rolUsuario": "Synodos ユーザー",
     "badgeMascota": "ペット: {nombre}",
     "badgeConMascota": "ペット登録済",
     "badgeExplorador": "都市エクスプローラー",
@@ -1288,7 +1288,7 @@
       "flota": "SOS 救急車隊",
       "ajustes": "閾値＆システム設定"
     },
-    "centroMandoTag": "GoToX コマンドセンター • リアルタイム環境・動物福祉監視。",
+    "centroMandoTag": "Synodos コマンドセンター • リアルタイム環境・動物福祉監視。",
     "sensoresLinea": "GAM センサー稼働中",
     "kpiAforo": "全体犬同伴率",
     "kpiAforoSub": "{max} 席中 ({pct}%)",
@@ -1333,7 +1333,7 @@
     "thGestion": "管理",
     "rolesLista": {
       "admin": "総括管理者",
-      "usuario": "GoToX ユーザー",
+      "usuario": "Synodos ユーザー",
       "inspector": "環境検査官",
       "vet": "獣医コーディネーター",
       "tutor": "認証保護者"
@@ -1543,7 +1543,7 @@
     "versionDoc": "2026年11月 (v2)",
     "versionBadge": "バージョン {v}",
     "titulo": "利用規約・プライバシー・Cookie ポリシー",
-    "intro": "GoToX Pet OS の利用規約、データ取扱い、ローカル保存および権利について説明します。",
+    "intro": "Synodos Pet OS の利用規約、データ取扱い、ローカル保存および権利について説明します。",
     "resumenTitulo": "30秒でわかる要点",
     "resumenItems": [
       "データの販売や広告 Cookie は一切ありません。",
@@ -1702,7 +1702,7 @@
       }
     ],
     "contactoTitulo": "権利行使窓口",
-    "contactoPendiente": "公開前に GoToX チームより正式窓口を告知予定。",
+    "contactoPendiente": "公開前に Synodos チームより正式窓口を告知予定。",
     "prefCookiesBtn": "Cookie 設定（位置情報: {estado}）",
     "prefActivada": "有効",
     "prefDesactivada": "無効",
