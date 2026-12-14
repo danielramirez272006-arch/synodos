@@ -179,7 +179,10 @@ class AdminService {
   }
 
   async listUsers({ role, search } = {}) {
-    const clauses = [];
+    const clauses = [
+      "LOWER(email) NOT LIKE 'deleted_%@anonymized.%'",
+      "LOWER(COALESCE(name, '')) NOT LIKE 'usuario eliminado%'"
+    ];
     const params = [];
 
     if (role && VALID_USER_ROLES.includes(String(role).trim())) {

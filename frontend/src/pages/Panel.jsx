@@ -113,7 +113,7 @@ export function Panel() {
   const [auditoria, setAuditoria] = useState([]);
 
   // Filtros y paginación de locales
-  const LOCALES_POR_PAGINA = 12;
+  const LOCALES_POR_PAGINA = 10;
   const [busquedaLocal, setBusquedaLocal] = useState('');
   const [filtroEstadoLocal, setFiltroEstadoLocal] = useState('todos');
   const [ordenCampo, setOrdenCampo] = useState('nombre');
@@ -176,7 +176,12 @@ export function Panel() {
           return 'Usuario GoToX';
         };
         if (!activo) return;
-        setUsuarios(list.map((u) => ({
+        const activos = list.filter((u) => {
+          const em = String(u.email || '').toLowerCase();
+          const nm = String(u.name || '').toLowerCase();
+          return !em.startsWith('deleted_') && !em.includes('@anonymized.') && !nm.startsWith('usuario eliminado');
+        });
+        setUsuarios(activos.map((u) => ({
           id: u.id,
           nombre: u.name,
           email: u.email,
