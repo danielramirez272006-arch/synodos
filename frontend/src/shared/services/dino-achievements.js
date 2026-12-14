@@ -72,6 +72,78 @@ export const CATALOGO_LOGROS_ARGOS = [
     categoria: 'Constancia',
     meta: 2500,
     progreso: (stats, run) => (stats.totalScore || 0) + (run?.uncommittedScore || 0)
+  },
+  {
+    id: 'velocista_urbano',
+    icono: '🚀',
+    titulo: 'Velocista Urbano',
+    descripcion: 'Alcanza 2,500 puntos en una sola carrera sin chocar.',
+    categoria: 'Élite',
+    meta: 2500,
+    progreso: (stats, run) => Math.max(stats.bestScore || 0, run?.score || 0)
+  },
+  {
+    id: 'titan_del_gam',
+    icono: '🏆',
+    titulo: 'Titán del GAM',
+    descripcion: 'Supera los 5,000 puntos en una sola carrera legendaria.',
+    categoria: 'Élite',
+    meta: 5000,
+    progreso: (stats, run) => Math.max(stats.bestScore || 0, run?.score || 0)
+  },
+  {
+    id: 'fiebre_del_oro',
+    icono: '💎',
+    titulo: 'Fiebre del Oro',
+    descripcion: 'Atrapa 12 huesitos dorados en una misma partida.',
+    categoria: 'Habilidad',
+    meta: 12,
+    progreso: (stats, run) => Math.max(stats.maxBonusesInRun || 0, run?.bonusesRun || 0)
+  },
+  {
+    id: 'maestro_del_esquive',
+    icono: '🌪️',
+    titulo: 'Maestro del Esquive',
+    descripcion: 'Esquiva 10 pterodáctilos pasando agachado o por debajo en una carrera.',
+    categoria: 'Habilidad',
+    meta: 10,
+    progreso: (stats, run) => Math.max(stats.maxPterosDodgedInRun || 0, run?.pterosDodgedRun || 0)
+  },
+  {
+    id: 'boveda_dorada',
+    icono: '🏅',
+    titulo: 'Bóveda Dorada',
+    descripcion: 'Recolecta 50 premios dorados acumulados entre tus partidas.',
+    categoria: 'Colección',
+    meta: 50,
+    progreso: (stats, run) => (stats.totalBonuses || 0) + (run?.uncommittedBonuses || 0)
+  },
+  {
+    id: 'coleccionista_supremo',
+    icono: '🌟',
+    titulo: 'Coleccionista Supremo',
+    descripcion: 'Recolecta 150 premios dorados acumulados en tu historial.',
+    categoria: 'Colección',
+    meta: 150,
+    progreso: (stats, run) => (stats.totalBonuses || 0) + (run?.uncommittedBonuses || 0)
+  },
+  {
+    id: 'corredor_incansable',
+    icono: '🎯',
+    titulo: 'Corredor Incansable',
+    descripcion: 'Completa 25 partidas en ARGOS Runner.',
+    categoria: 'Constancia',
+    meta: 25,
+    progreso: (stats) => stats.totalRuns || 0
+  },
+  {
+    id: 'viajero_eterno',
+    icono: '🌌',
+    titulo: 'Viajero Eterno',
+    descripcion: 'Acumula 50,000 puntos recorridos en total entre todas tus carreras.',
+    categoria: 'Constancia',
+    meta: 50000,
+    progreso: (stats, run) => (stats.totalScore || 0) + (run?.uncommittedScore || 0)
   }
 ];
 
