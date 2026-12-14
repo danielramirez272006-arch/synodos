@@ -1,4 +1,4 @@
-# 04 — Migraciones SQL (`008`–`010`), Base de Datos Dual y Suite de 117 Pruebas
+# 04 — Migraciones SQL (`001`–`027`), Base de Datos Dual y Suite de 183 Pruebas
 
 ## 1. Adaptador de Base de Datos Dual e Idempotente (`database.js`)
 
@@ -10,7 +10,7 @@ El backend soporta dos motores de base de datos con una interfaz SQL unificada (
    - Conectado al esquema privado **`app_private`** (`search_path = app_private, public`) mediante `SUPABASE_DB_URL`.
    - Cuenta con **29 tablas** activas verificadas en vivo.
 2. **SQLite Nativo en Memoria (`node:sqlite`, `:memory:`)**:
-   - Utilizado automáticamente cuando `NODE_ENV=test` para que las 117 pruebas de integración corran en pocos segundos sin requerir red externa ni contaminar datos de producción.
+   - Utilizado automáticamente cuando `NODE_ENV=test` para que las 183 pruebas de integración corran en segundos sin requerir red externa ni contaminar datos de producción.
    - `runMigrations()` ejecuta sentencia por sentencia y maneja de forma idempotente `ALTER TABLE ... ADD COLUMN` cuando una columna ya existe en SQLite (`duplicate column name`).
 
 ---
@@ -37,18 +37,21 @@ El backend soporta dos motores de base de datos con una interfaz SQL unificada (
 - **`photo_import_batches`**:
   - Registro auditable de lotes de importación (`id`, `status`, `source_manifest`, `base_dir`, `total_items`, `imported_count`, `skipped_count`, `pending_count`, `failed_count`, `last_processed_index`, `processed_keys_json`, `report_json`).
 
+### Migraciones Posteriores (`011`–`027`)
+- **`011`–`015`**: bóvedas de usuario (`user_vaults`), roles/gobernanza/recuperación de contraseña (`password_reset_tokens`) y recompensas/logros del minijuego (`game_rewards`, `game_reward_transactions`, `game_reward_unlocks`).
+- **`016`–`022`**: aislamiento del esquema `app_private` con RLS, propietarios de locales (`place_owners`), buckets compartidos de rate-limit IA, reportes de barreras de accesibilidad y tabla `rag_documents`.
+- **`023`–`027`**: incidencias urbanas (`urban_incidents` e índices), incidentes de seguridad (`security_incidents`) y **`027-fix-plans-postgres-constraints.postgres.sql`** (compatibilidad PostgreSQL de `plan_guests.guest_name` y restricciones de planes grupales).
+
 ---
 
-## 3. Suite de 117 Pruebas Automatizadas (`backend/test/`)
+## 3. Suite de 183 Pruebas Automatizadas (`backend/test/`)
 
-Todas las pruebas se ejecutan con el runner nativo de Node.js (`npm --prefix backend test`):
+Todas las pruebas se ejecutan con el runner nativo de Node.js (`npm --prefix backend test`) y se validan en CI (`.github/workflows/backend-postgres.yml`) junto con `npm run db:postgres:smoke` sobre PostgreSQL 16:
 
-| Archivo de Prueba | Casos | Cobertura Principal |
-| :--- | :---: | :--- |
-| `test/enterprise-features.test.js` | **43** | Trazabilidad `x-request-id`, métricas Prometheus, transacciones ACID, PBKDF2, rotación JWT, Gemini Multi-Turn, webhooks HMAC, Hash Chain Ledger, notificaciones Outbox, códigos QR firmados, huella de carbono MINAE, motor financiero BCCR, confort climático IMN, feriados CR, monitor sísmico OVSICORI y SINPE Móvil. |
-| `test/system-complete.test.js` | **40** | Autenticación, eventos, mesas sociales (`social-dining`), radar gastronómico, telemetría en vivo, rescate urbano, centro veterinario, accesibilidad, sinergia y panel de cliente. |
-| `test/pet-care-videos.test.js` | **15** | Catálogo de videos verificados de bienestar animal, rotación en vivo, asistente **Bruno** («Pregúntale al video») con **Google Gemini** y fallback heurístico, reporte de enlaces rotos y moderación admin. |
-| `test/pet-friendly-real-search.test.js` | **7** | Validación estricta de coordenadas/radio OSM, preservación de estados `null`/`unknown`, deduplicación por sucursal, motor de compatibilidad por especie/tamaño/terraza, cliente Google Places con FieldMask, endpoints admin de políticas pet-friendly y emisión idempotente de eventos n8n. |
-| `test/multisource-places.test.js` | **7** | Coordinador multi-fuente, bloqueo de operaciones de pago en Foursquare/Geoapify, bloqueo de fotos sin licencia en Wikimedia, aislamiento de sucursales homónimas, caché por `place_id` y control de tasa (`ProviderRateGuard`). |
-| `test/photo-storage-pipeline.test.js` | **5** | Eliminación de metadatos EXIF `APP1`, validación de dimensiones mínimas, bloqueo de *Path Traversal* y *SSRF*, rechazo sin fallback silencioso cuando falta `SUPABASE_SERVICE_ROLE_KEY`, importación por lotes con reanudación, compensación Storage ↔ BD, subida Base64 y protección HTTP `requireAdmin`. |
-| **Total** | **117** | **117 aprobadas / 0 fallos** |
+| Área / Cobertura | Estado |
+| :--- | :---: |
+| Seguridad OWASP, RBAC, Auth/JWT, Google Sign-In, Ley 8968 y Firewall SQL | ✅ |
+| Suite Enterprise (observabilidad, transacciones ACID, webhooks HMAC, finanzas BCCR, clima, SINPE, Brevo API v3, Outbox) | ✅ |
+| Motor RAG Híbrido, Copiloto Admin DeepSeek (`Human-in-the-Loop`), 8 Agentes IA y 5 Escáneres IA multi-idioma (`pet-smart-scanners.test.js`) | ✅ |
+| Catálogo multi-fuente, políticas pet-friendly, videos de cuidado animal y pipeline de fotografías sin EXIF | ✅ |
+| **Total actual (`npm --prefix backend test`)** | **183 aprobadas / 0 fallos** |
