@@ -999,7 +999,7 @@ export function Panel() {
               </div>
 
               {localesProcesados.length > LOCALES_POR_PAGINA && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-current/10 text-xs">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 pb-16 md:pr-44 border-t border-current/10 text-xs">
                   <span className="opacity-75 tabular-nums">
                     {tl('Página')} <strong>{paginaLocalesSegura}</strong> / <strong>{totalPaginasLocales}</strong> &bull;{' '}
                     <strong>{inicioLocales + 1}-{Math.min(inicioLocales + LOCALES_POR_PAGINA, localesProcesados.length)}</strong> / {localesProcesados.length}
