@@ -11,12 +11,12 @@
    ============================================================ */
 :root[data-tema='claro'] {
   color-scheme: light;
-  --bg-principal: #FBF8FF;
-  --superficie-1: #FFFFFF;
-  --superficie-2: #F8FAFC;
-  --superficie-3: #F1F5F9;
-  --borde-suave: rgba(226, 232, 240, 0.85);
-  --borde-fuerte: rgba(203, 213, 225, 0.9);
+  --bg-principal: #E2E2E2;
+  --superficie-1: #EFEFEF;
+  --superficie-2: #E6E6E6;
+  --superficie-3: #DCDCDC;
+  --borde-suave: rgba(190, 190, 190, 0.85);
+  --borde-fuerte: rgba(168, 168, 168, 0.92);
   --texto-titulo: #111827;
   --texto-cuerpo: #334155;
   --texto-muted: #64748B;
@@ -28,38 +28,123 @@
 :root[data-tema='claro'] .gotox-root,
 :root[data-tema='claro'] .gotox-layout-publico,
 :root[data-tema='claro'] .tema-publico,
-:root[data-tema='claro'] .panel-admin {
-  background-color: #FBF8FF !important;
+:root[data-tema='claro'] .panel-admin,
+:root[data-tema='claro'] .usuario-portal,
+:root[data-tema='claro'] .bg-\[\#FAF9FE\],
+:root[data-tema='claro'] .bg-\[\#FBF8FF\] {
+  background-color: #E2E2E2 !important;
   color: #111827 !important;
 }
 
-/* Transformación de Secciones Hero en Modo Claro */
+/* Superficies blancas llevadas a Blanco Perla (#E2E2E2 base / #EFEFEF tarjetas) */
+:root[data-tema='claro'] .bg-white,
+:root[data-tema='claro'] .bg-\[\#FFFFFF\],
+:root[data-tema='claro'] .bg-\[\#FDF7FA\],
+:root[data-tema='claro'] .bg-\[\#FAF5F8\],
+:root[data-tema='claro'] .leaflet-popup-content-wrapper,
+:root[data-tema='claro'] .leaflet-popup-tip,
+:root[data-tema='claro'] .leaflet-bar a {
+  background-color: #EFEFEF !important;
+}
+
+:root[data-tema='claro'] .bg-white\/95 {
+  background-color: rgba(239, 239, 239, 0.95) !important;
+}
+
+:root[data-tema='claro'] .bg-white\/90 {
+  background-color: rgba(239, 239, 239, 0.92) !important;
+}
+
+:root[data-tema='claro'] .bg-white\/85 {
+  background-color: rgba(239, 239, 239, 0.88) !important;
+}
+
+:root[data-tema='claro'] .bg-white\/80 {
+  background-color: rgba(239, 239, 239, 0.84) !important;
+}
+
+:root[data-tema='claro'] .bg-white\/75 {
+  background-color: rgba(239, 239, 239, 0.78) !important;
+}
+
+:root[data-tema='claro'] .bg-white\/70 {
+  background-color: rgba(239, 239, 239, 0.72) !important;
+}
+
+:root[data-tema='claro'] .bg-white\/60 {
+  background-color: rgba(239, 239, 239, 0.62) !important;
+}
+
+:root[data-tema='claro'] .bg-slate-50,
+:root[data-tema='claro'] .bg-slate-50\/90,
+:root[data-tema='claro'] .bg-slate-50\/80,
+:root[data-tema='claro'] .bg-slate-50\/70 {
+  background-color: #E6E6E6 !important;
+}
+
+:root[data-tema='claro'] .bg-slate-100 {
+  background-color: #DCDCDC !important;
+}
+
+:root[data-tema='claro'] .border-slate-100,
+:root[data-tema='claro'] .border-slate-200,
+:root[data-tema='claro'] .border-slate-200\/60,
+:root[data-tema='claro'] .border-slate-200\/70,
+:root[data-tema='claro'] .border-slate-200\/80,
+:root[data-tema='claro'] .border-slate-200\/90 {
+  border-color: rgba(190, 190, 190, 0.85) !important;
+}
+
+:root[data-tema='claro'] .from-white {
+  --tw-gradient-from: #F0F0F0 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(240 240 240 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+:root[data-tema='claro'] .via-white {
+  --tw-gradient-to: rgb(232 232 232 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #E8E8E8 var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
+}
+
+:root[data-tema='claro'] .from-slate-50 {
+  --tw-gradient-from: #E6E6E6 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(230 230 230 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+:root[data-tema='claro'] .to-white,
+:root[data-tema='claro'] .to-slate-50,
+:root[data-tema='claro'] .to-\[\#FAF9FE\] {
+  --tw-gradient-to: #E6E6E6 var(--tw-gradient-to-position) !important;
+}
+
+/* Transformación de Secciones Hero en Modo Claro (Blanco Perla) */
 :root[data-tema='claro'] section.bg-gradient-to-b,
 :root[data-tema='claro'] .gotox-hero-section,
 :root[data-tema='claro'] .bg-gradient-to-b.from-\[\#111827\] {
-  background-image: linear-gradient(to bottom, #FFFFFF 0%, #FAF5F9 55%, #F4ECF3 100%) !important;
-  background-color: #FFFFFF !important;
-  border-color: rgba(226, 232, 240, 0.8) !important;
+  background-image: linear-gradient(to bottom, #ECECEC 0%, #E4E4E4 55%, #DADADA 100%) !important;
+  background-color: #E2E2E2 !important;
+  border-color: rgba(190, 190, 190, 0.85) !important;
 }
 
 :root[data-tema='claro'] .from-\[\#111827\],
 :root[data-tema='claro'] .from-\[\#090D14\] {
-  --tw-gradient-from: #FFFFFF !important;
-  --tw-gradient-to: #F6EDF3 !important;
-  --tw-gradient-stops: var(--tw-gradient-from), #FAF5F9 50%, var(--tw-gradient-to) !important;
+  --tw-gradient-from: #ECECEC !important;
+  --tw-gradient-to: #DADADA !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #E4E4E4 50%, var(--tw-gradient-to) !important;
 }
 
 :root[data-tema='claro'] .via-\[\#090D14\],
 :root[data-tema='claro'] .via-\[\#162032\] {
-  --tw-gradient-stops: var(--tw-gradient-from), #FAF5F9 50%, var(--tw-gradient-to) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #E4E4E4 50%, var(--tw-gradient-to) !important;
 }
 
 :root[data-tema='claro'] .to-\[\#090D14\],
 :root[data-tema='claro'] .to-\[\#111827\] {
-  --tw-gradient-to: #F4ECF3 !important;
+  --tw-gradient-to: #DADADA !important;
 }
 
-/* Superficies Oscuras Convertidas a Blancas / Claras */
+/* Superficies Oscuras Convertidas a Blanco Perla */
 :root[data-tema='claro'] .bg-\[\#111827\],
 :root[data-tema='claro'] .bg-\[\#111827\]\/92,
 :root[data-tema='claro'] .bg-\[\#111827\]\/90,
@@ -71,9 +156,9 @@
 :root[data-tema='claro'] .bg-\[\#090D14\]\/95,
 :root[data-tema='claro'] .bg-\[\#090D14\]\/90,
 :root[data-tema='claro'] .bg-\[\#090D14\]\/80 {
-  background-color: #FFFFFF !important;
+  background-color: #EFEFEF !important;
   color: #111827 !important;
-  border-color: rgba(226, 232, 240, 0.85) !important;
+  border-color: rgba(190, 190, 190, 0.85) !important;
 }
 
 :root[data-tema='claro'] .bg-\[\#162032\],
@@ -81,9 +166,9 @@
 :root[data-tema='claro'] .bg-\[\#162032\]\/80,
 :root[data-tema='claro'] .bg-\[\#162032\]\/70,
 :root[data-tema='claro'] .bg-\[\#162032\]\/60 {
-  background-color: #F8FAFC !important;
+  background-color: #E6E6E6 !important;
   color: #1E293B !important;
-  border-color: rgba(226, 232, 240, 0.8) !important;
+  border-color: rgba(190, 190, 190, 0.85) !important;
 }
 
 /* Textos en Modo Claro */
@@ -111,7 +196,7 @@
 :root[data-tema='claro'] .border-white\/10,
 :root[data-tema='claro'] .border-white\/15,
 :root[data-tema='claro'] .border-white\/20 {
-  border-color: rgba(226, 232, 240, 0.85) !important;
+  border-color: rgba(190, 190, 190, 0.85) !important;
 }
 
 /* Excepciones de Texto Blanco en Elementos con Fondo de Marca Oscuro */
@@ -193,9 +278,9 @@
 :root[data-tema='claro'] input,
 :root[data-tema='claro'] select,
 :root[data-tema='claro'] textarea {
-  background-color: #FFFFFF !important;
+  background-color: #F4F4F4 !important;
   color: #111827 !important;
-  border-color: #CBD5E1 !important;
+  border-color: #BDBDBD !important;
 }
 
 :root[data-tema='claro'] input::placeholder,
@@ -583,8 +668,8 @@
 
 /* Footer adaptativo */
 :root[data-tema='claro'] footer {
-  background-color: rgba(255, 255, 255, 0.8) !important;
-  border-color: rgba(226, 232, 240, 0.8) !important;
+  background-color: rgba(230, 230, 230, 0.92) !important;
+  border-color: rgba(190, 190, 190, 0.85) !important;
   color: #475569 !important;
 }
 :root[data-tema='oscuro'] footer {
@@ -598,7 +683,10 @@
   color: #B99DAA !important;
 }
 
-/* Medalla QR Digital (debe mantenerse nítida para escaneo de cámara) */
+/* Medalla QR Digital y controles pequeños (deben mantenerse nítidos) */
+:root[data-tema='claro'] .qr-claro,
+:root[data-tema='claro'] .qr-claro .bg-white,
+:root[data-tema='claro'] [role='switch'] .bg-white,
 :root[data-tema='morado'] .qr-claro,
 :root[data-tema='oscuro'] .qr-claro,
 :root[data-tema='morado'] .qr-claro .bg-white,
@@ -613,7 +701,7 @@
 
 /* Carnet Digital 3D */
 :root[data-tema='claro'] .carnet-digital-card {
-  background-image: linear-gradient(145deg, #FFFFFF 0%, #FAF5F8 100%) !important;
+  background-image: linear-gradient(145deg, #F0F0F0 0%, #DFDFDF 100%) !important;
   border-color: rgba(80, 18, 40, 0.12) !important;
   color: #111827 !important;
 }
@@ -694,8 +782,13 @@
 }
 
 /* Botón Principal del Banner (Blanco con texto vino en Claro y Morado; Vino con texto blanco en Oscuro) */
+:root[data-tema='claro'] .gotox-banner-cta .cta-btn-primary {
+  background-color: #EFEFEF !important;
+  color: #501228 !important;
+  border: 1px solid transparent !important;
+}
+
 .gotox-banner-cta .cta-btn-primary,
-:root[data-tema='claro'] .gotox-banner-cta .cta-btn-primary,
 :root[data-tema='morado'] .gotox-banner-cta .cta-btn-primary {
   background-color: #FFFFFF !important;
   color: #501228 !important;
@@ -756,8 +849,8 @@
 }
 
 :root[data-tema='claro'] .selector-idioma-popup {
-  background-color: #FFFFFF !important;
-  border-color: #E2E8F0 !important;
+  background-color: #F0F0F0 !important;
+  border-color: #C4C4C4 !important;
   color: #111827 !important;
   box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.15) !important;
 }
@@ -767,7 +860,7 @@
 }
 
 :root[data-tema='claro'] .selector-idioma-popup button:hover {
-  background-color: #F8FAFC !important;
+  background-color: #E0E0E0 !important;
 }
 
 :root[data-tema='claro'] .selector-idioma-popup button[aria-selected='true'] {
@@ -893,10 +986,10 @@
   gap: 8px;
   padding: 6px 6px 6px 16px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(242, 242, 242, 0.9);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(85, 21, 45, 0.16);
+  border: 1px solid rgba(85, 21, 45, 0.18);
   box-shadow: 0 8px 24px -10px rgba(85, 21, 45, 0.14);
   transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
 }
@@ -904,7 +997,7 @@
 .syn-pill-search:focus-within {
   border-color: rgba(85, 21, 45, 0.45);
   box-shadow: 0 12px 32px -8px rgba(85, 21, 45, 0.26), 0 0 0 3px rgba(242, 123, 145, 0.18);
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(248, 248, 248, 0.97);
 }
 
 [data-tema='oscuro'] .syn-pill-search,
