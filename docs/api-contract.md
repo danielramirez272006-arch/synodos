@@ -211,3 +211,14 @@ Todas las respuestas del backend siguen estrictamente la estructura envolvente c
 - **`POST /api/admin/pet-videos/:id/retire`**: Retiro de video del catálogo público (`status: 'retired'`), con motivo opcional.
 - **`GET /api/admin/pet-videos`**: Listado administrativo con soporte de filtro por estado (`draft`, `approved`, `retired`).
 - **`GET /api/admin/pet-videos/broken-reports`**: Listado de reportes de enlaces rotos recibidos.
+
+### 3.25 Escáneres IA sin Chat para Mascotas (Multi-Idioma)
+- **`POST /api/pets/scan-food`**: Semáforo toxicológico de alimentos (`lang` / `Accept-Language` en los 10 idiomas).
+- **`POST /api/pets/scan-vaccine`**: Escáner OCR de carnets de vacunas y recetas veterinarias con exportación `.ics`.
+- **`POST /api/pets/generate-plan`**: Generador automático de plan de salida pet-friendly según especie, ánimo y zona GAM.
+- **`POST /api/pets/match-lost-pet`**: Emparejador visual de mascotas extraviadas.
+- **`POST /api/pets/scan-receipt`**: Escáner OCR de facturas veterinarias y restaurantes.
+
+### 3.26 Accesibilidad en la Nube y Renovación de Sesión Silenciosa
+- **`GET /api/auth/accessibility`** y **`PATCH /api/auth/accessibility`**: Persistencia y sincronización en la nube de preferencias WCAG 2.1 AAA (perfiles, regla de lectura, filtros de daltonismo y cursor ampliado) en `user_vaults` (requiere `Authorization: Bearer`).
+- **`POST /api/auth/refresh`**: Renueva el JWT usando la cookie `HttpOnly`. Si el visitante no tiene cookie de sesión activa, responde **`204 No Content`** silencioso (sin ruido de error en consola); si el token es inválido o revocado, responde `401 Unauthorized`.
