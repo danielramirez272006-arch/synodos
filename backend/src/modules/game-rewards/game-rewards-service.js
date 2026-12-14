@@ -12,6 +12,34 @@ const REWARD_CATALOG = [
     description: 'Una insignia coleccionable por acompañar las aventuras de la comunidad.',
     cost: 50,
     icon: 'sparkles'
+  },
+  {
+    code: 'costume_cyber',
+    name: '⚡ Disfraz Cyber-Neón',
+    description: 'Desbloquea el disfraz y estela Cyber-Neón en el Armario de ARGOS Runner.',
+    cost: 30,
+    icon: 'zap'
+  },
+  {
+    code: 'costume_fuego',
+    name: '🔥 Disfraz Manto Volcánico',
+    description: 'Desbloquea el disfraz y estela Manto Volcánico en el Armario de ARGOS Runner.',
+    cost: 40,
+    icon: 'flame'
+  },
+  {
+    code: 'costume_ninja',
+    name: '🥷 Disfraz Sombra Ninja',
+    description: 'Desbloquea el disfraz y estela Sombra Ninja en el Armario de ARGOS Runner.',
+    cost: 60,
+    icon: 'shield'
+  },
+  {
+    code: 'costume_dorado',
+    name: '✨ Disfraz Armadura Solar',
+    description: 'Desbloquea el disfraz legendario Armadura Solar en el Armario de ARGOS Runner.',
+    cost: 100,
+    icon: 'crown'
   }
 ];
 let tableReady;

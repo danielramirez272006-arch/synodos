@@ -154,7 +154,13 @@ export function MinijuegoPage() {
               </button>
             </div>
           ))}
-          <MinijuegoDino onGameStart={iniciarPartida} onGameOver={terminarPartida} />
+          <MinijuegoDino
+            onGameStart={iniciarPartida}
+            onGameOver={terminarPartida}
+            unlockedRewardCodes={rewards.filter((r) => r.unlocked).map((r) => r.code)}
+            huellitasBalance={balance ?? 0}
+            onRedeemReward={canjearPremio}
+          />
         </Card>
 
         {/* Vitrina de Logros y Progreso de ARGOS Runner */}

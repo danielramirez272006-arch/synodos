@@ -378,10 +378,10 @@ const HAT_CATALOG = [
 const COSTUME_CATALOG = [
   { id: 'clasico', label: 'Clásico', free: true },
   { id: 'super', label: '🦸 Capa Heroica', free: true },
-  { id: 'cyber', label: '⚡ Cyber-Neón' },
-  { id: 'fuego', label: '🔥 Manto Volcánico' },
-  { id: 'ninja', label: '🥷 Sombra Ninja' },
-  { id: 'dorado', label: '✨ Armadura Solar' }
+  { id: 'cyber', label: '⚡ Cyber-Neón', rewardCode: 'costume_cyber', cost: 30 },
+  { id: 'fuego', label: '🔥 Manto Volcánico', rewardCode: 'costume_fuego', cost: 40 },
+  { id: 'ninja', label: '🥷 Sombra Ninja', rewardCode: 'costume_ninja', cost: 60 },
+  { id: 'dorado', label: '✨ Armadura Solar', rewardCode: 'costume_dorado', cost: 100 }
 ];
 
 const BOSS_CATALOG = [
@@ -1127,7 +1127,14 @@ function playRetroSound(audioCtxRef, type, muted) {
   }
 }
 
-export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
+export function MinijuegoDino({
+  compact = false,
+  onGameStart,
+  onGameOver,
+  unlockedRewardCodes = [],
+  huellitasBalance = 0,
+  onRedeemReward
+}) {
   const { esClaro, esMorado } = useTema();
   const { tl } = useIdioma();
   const tlRef = useRef(tl);
@@ -1166,6 +1173,7 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
     }
   });
   const [avisoCuentaArmario, setAvisoCuentaArmario] = useState(false);
+  const [avisoHuellitas, setAvisoHuellitas] = useState('');
   const dificultadRef = useRef(dificultad);
   const sombreroRef = useRef(sombrero);
   const disfrazRef = useRef(disfraz);
@@ -2603,17 +2611,31 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] opacity-65 mr-1">{tl('Disfraz & Estela:')}</span>
           {COSTUME_CATALOG.map((item) => {
-            const locked = !item.free && !isLoggedIn;
+            const unlockedByReward = item.free || (item.rewardCode && unlockedRewardCodes.includes(item.rewardCode));
+            const needsAccount = !item.free && !isLoggedIn;
+            const locked = needsAccount || !unlockedByReward;
             const active = disfrazRef.current === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => {
-                  if (locked) {
+                onClick={async () => {
+                  if (needsAccount) {
                     setAvisoCuentaArmario(true);
                     return;
                   }
+                  if (!unlockedByReward && item.rewardCode) {
+                    if (huellitasBalance >= (item.cost || 0) && onRedeemReward) {
+                      setAvisoHuellitas('');
+                      await onRedeemReward(item.rewardCode);
+                      setDisfraz(item.id);
+                      try { localStorage.setItem('synodos_argos_costume', item.id); } catch {}
+                    } else {
+                      setAvisoHuellitas(tl('Te faltan Huellitas para desbloquear este disfraz. ¡Juega para ganar más!'));
+                    }
+                    return;
+                  }
+                  setAvisoHuellitas('');
                   setDisfraz(item.id);
                   try { localStorage.setItem('synodos_argos_costume', item.id); } catch {}
                 }}
@@ -2621,15 +2643,22 @@ export function MinijuegoDino({ compact = false, onGameStart, onGameOver }) {
                   active
                     ? 'bg-[#55152D] text-white border-[#F27B91]/60'
                     : locked
-                      ? 'opacity-55 border-current/15 hover:opacity-80'
+                      ? 'opacity-65 border-current/15 hover:opacity-90'
                       : 'border-current/15 hover:border-[#F27B91]/50'
                 }`}
               >
-                {locked ? `🔒 ${tl(item.label)}` : tl(item.label)}
+                {locked
+                  ? `🔒 ${tl(item.label)}${item.cost ? ` · ${item.cost} 🐾` : ''}`
+                  : tl(item.label)}
               </button>
             );
           })}
         </div>
+        {avisoHuellitas && (
+          <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-300">
+            {avisoHuellitas}
+          </p>
+        )}
       </div>
     </div>
   );
