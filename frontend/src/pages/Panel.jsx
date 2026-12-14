@@ -112,11 +112,13 @@ export function Panel() {
   const [historialAbiertoId, setHistorialAbiertoId] = useState('');
   const [auditoria, setAuditoria] = useState([]);
 
-  // Filtros de locales
+  // Filtros y paginación de locales
+  const LOCALES_POR_PAGINA = 12;
   const [busquedaLocal, setBusquedaLocal] = useState('');
   const [filtroEstadoLocal, setFiltroEstadoLocal] = useState('todos');
   const [ordenCampo, setOrdenCampo] = useState('nombre');
   const [ordenAsc, setOrdenAsc] = useState(true);
+  const [paginaLocales, setPaginaLocales] = useState(1);
 
   // Estado para ajustes
   const [ajustesLocales, setAjustesLocales] = useState(ajustes);
@@ -496,6 +498,14 @@ export function Panel() {
     });
   }, [locales, busquedaLocal, filtroEstadoLocal, ordenCampo, ordenAsc]);
 
+  const totalPaginasLocales = Math.max(1, Math.ceil(localesProcesados.length / LOCALES_POR_PAGINA));
+  const paginaLocalesSegura = Math.min(paginaLocales, totalPaginasLocales);
+  const inicioLocales = (paginaLocalesSegura - 1) * LOCALES_POR_PAGINA;
+  const localesPaginados = useMemo(
+    () => localesProcesados.slice(inicioLocales, inicioLocales + LOCALES_POR_PAGINA),
+    [localesProcesados, inicioLocales]
+  );
+
   const toggleOrden = (campo) => {
     if (ordenCampo === campo) {
       setOrdenAsc(!ordenAsc);
@@ -772,7 +782,10 @@ export function Panel() {
                     <button
                       key={st}
                       type="button"
-                      onClick={() => setFiltroEstadoLocal(st)}
+                      onClick={() => {
+                        setFiltroEstadoLocal(st);
+                        setPaginaLocales(1);
+                      }}
                       className={`text-xs px-3 py-1 rounded-full border transition-all ${
                         filtroEstadoLocal === st
                           ? 'bg-[#501228] text-white font-bold border-[#F27B91]/40'
@@ -789,14 +802,17 @@ export function Panel() {
                     icon={Search}
                     placeholder={t('panelExt.buscarLocalPh')}
                     value={busquedaLocal}
-                    onChange={(e) => setBusquedaLocal(e.target.value)}
+                    onChange={(e) => {
+                      setBusquedaLocal(e.target.value);
+                      setPaginaLocales(1);
+                    }}
                   />
                 </div>
               </div>
 
               {/* Vista móvil en tarjetas (sin scroll horizontal) */}
               <div className="md:hidden space-y-3">
-                {localesProcesados.map((local) => {
+                {localesPaginados.map((local) => {
                   return (
                     <Card key={local.id} className="p-4 space-y-3">
                       <div className="flex items-start justify-between gap-2">
@@ -886,7 +902,7 @@ export function Panel() {
                   t('panelExt.thAccionesRapidas')
                 ]}
               >
-                {localesProcesados.map((local) => {
+                {localesPaginados.map((local) => {
                   return (
                     <Tr key={local.id}>
                       <Td>
@@ -976,6 +992,57 @@ export function Panel() {
                 )}
               </Tabla>
               </div>
+
+              {localesProcesados.length > LOCALES_POR_PAGINA && (
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-current/10 text-xs">
+                  <span className="opacity-75 tabular-nums">
+                    {tl('Página')} <strong>{paginaLocalesSegura}</strong> / <strong>{totalPaginasLocales}</strong> &bull;{' '}
+                    <strong>{inicioLocales + 1}-{Math.min(inicioLocales + LOCALES_POR_PAGINA, localesProcesados.length)}</strong> / {localesProcesados.length}
+                  </span>
+
+                  <div className="flex items-center gap-1.5 flex-wrap justify-center">
+                    <button
+                      type="button"
+                      disabled={paginaLocalesSegura <= 1}
+                      onClick={() => setPaginaLocales((p) => Math.max(1, p - 1))}
+                      className="px-3 py-1.5 rounded-xl border border-current/15 font-semibold disabled:opacity-40 hover:border-[#F27B91]/50 transition-colors cursor-pointer"
+                    >
+                      {tl('Anterior')}
+                    </button>
+
+                    {Array.from({ length: totalPaginasLocales }, (_, i) => i + 1)
+                      .filter((p) => p === 1 || p === totalPaginasLocales || Math.abs(p - paginaLocalesSegura) <= 2)
+                      .map((p, idx, arr) => {
+                        const prev = arr[idx - 1];
+                        return (
+                          <React.Fragment key={p}>
+                            {prev && p - prev > 1 && <span className="px-1 opacity-50">…</span>}
+                            <button
+                              type="button"
+                              onClick={() => setPaginaLocales(p)}
+                              className={`w-8 h-8 rounded-xl font-bold transition-all cursor-pointer ${
+                                paginaLocalesSegura === p
+                                  ? 'bg-[#501228] text-white border border-[#F27B91]/50'
+                                  : 'border border-current/15 opacity-75 hover:opacity-100'
+                              }`}
+                            >
+                              {p}
+                            </button>
+                          </React.Fragment>
+                        );
+                      })}
+
+                    <button
+                      type="button"
+                      disabled={paginaLocalesSegura >= totalPaginasLocales}
+                      onClick={() => setPaginaLocales((p) => Math.min(totalPaginasLocales, p + 1))}
+                      className="px-3 py-1.5 rounded-xl border border-current/15 font-semibold disabled:opacity-40 hover:border-[#F27B91]/50 transition-colors cursor-pointer"
+                    >
+                      {tl('Siguiente')}
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {localEditandoPolitica && (
                 <ModalPoliticaPetAdmin
