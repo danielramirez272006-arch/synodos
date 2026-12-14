@@ -144,6 +144,7 @@ class NotificationService {
         await outboxRepository.markSent(item.id);
         results.push({ id: item.id, status: 'sent' });
       } catch (err) {
+        console.error(`[EmailWorker] Falló el envío outbox id=${item.id} tipo=${item.type} intento=${Number(item.attempts || 0) + 1}: ${String(err.message || err).slice(0, 200)}`);
         await outboxRepository.markFailed(item.id, err.message, item.attempts);
         results.push({ id: item.id, status: 'retry_scheduled', error: err.message });
       }

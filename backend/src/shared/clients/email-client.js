@@ -112,7 +112,30 @@ class EmailClient {
     };
   }
 
-  async sendMail({
+  _maskEmail(address) {
+    const [user = '', domain = ''] = String(address || '').split('@');
+    return `${user.slice(0, 1)}***@${domain}`;
+  }
+
+  // Envuelve el envío real para dejar trazas claras en los logs (Render) sin exponer el correo completo.
+  async sendMail(options) {
+    const started = Date.now();
+    const label = `to=${this._maskEmail(options?.to)} tags=${(options?.tags || []).join(',') || '-'}`;
+    try {
+      const result = await this._sendMailCore(options);
+      if (!env.isTest) {
+        console.log(`[Email] enviado provider=${result.provider} ${label} messageId=${result.messageId} ms=${Date.now() - started}`);
+      }
+      return result;
+    } catch (err) {
+      if (!env.isTest) {
+        console.error(`[Email] FALLÓ ${label} ms=${Date.now() - started} error=${String(err.message || err).slice(0, 200)}`);
+      }
+      throw err;
+    }
+  }
+
+  async _sendMailCore({
     to,
     toName = '',
     subject,

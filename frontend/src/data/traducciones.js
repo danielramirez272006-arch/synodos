@@ -33,3 +33,22 @@ export async function cargarTraducciones(codigo) {
   if (!cargar) return TRADUCCIONES_ES;
   return (await cargar()).default;
 }
+
+// Traducciones literales para tl(): un archivo por idioma, cargado solo cuando ese idioma está activo.
+const cargadoresLiterales = {
+  en: () => import('./locales/literals/en.json'),
+  fr: () => import('./locales/literals/fr.json'),
+  de: () => import('./locales/literals/de.json'),
+  pt: () => import('./locales/literals/pt.json'),
+  it: () => import('./locales/literals/it.json'),
+  zh: () => import('./locales/literals/zh.json'),
+  ja: () => import('./locales/literals/ja.json'),
+  ko: () => import('./locales/literals/ko.json'),
+  ru: () => import('./locales/literals/ru.json')
+};
+
+export async function cargarLiterales(codigo) {
+  const cargar = cargadoresLiterales[codigo];
+  if (!cargar) return {};
+  return (await cargar()).default;
+}

@@ -1,7 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../shared/services/api-client';
-import { cargarTraducciones, IDIOMAS_SOPORTADOS, TRADUCCIONES_ES } from '../data/traducciones';
-import { UI_LITERAL_OVERRIDES } from '../data/locales/ui-literal-overrides';
+import { cargarTraducciones, cargarLiterales, IDIOMAS_SOPORTADOS, TRADUCCIONES_ES } from '../data/traducciones';
 import { useA11yAnnouncer } from '../shared/hooks/use-a11y-announcer';
 
 const CLAVE_IDIOMA = 'sn_language';
@@ -50,6 +49,7 @@ export function IdiomaProvider({ children }) {
   const [idioma, setIdiomaState] = useState(leerIdiomaInicial);
   const [idiomas, setIdiomas] = useState(IDIOMAS_SOPORTADOS);
   const [diccionariosLocales, setDiccionariosLocales] = useState({ es: TRADUCCIONES_ES });
+  const [literalesLocales, setLiteralesLocales] = useState({});
   const [diccionariosBackend, setDiccionariosBackend] = useState({});
   const [backendConectado, setBackendConectado] = useState(false);
   const solicitandoRef = useRef(new Set());
@@ -100,6 +100,22 @@ export function IdiomaProvider({ children }) {
     };
   }, [idioma, diccionariosLocales]);
 
+  // Cargar las traducciones literales (tl) solo del idioma activo.
+  useEffect(() => {
+    if (idioma === 'es' || literalesLocales[idioma]) return undefined;
+    let activo = true;
+    cargarLiterales(idioma)
+      .then((mapa) => {
+        if (activo) {
+          setLiteralesLocales((prev) => ({ ...prev, [idioma]: mapa }));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      activo = false;
+    };
+  }, [idioma, literalesLocales]);
+
   // Sincronizar diccionario del idioma activo desde /api/i18n/translations/:lang
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -147,8 +163,8 @@ export function IdiomaProvider({ children }) {
 
   const tl = useCallback((texto) => {
     const literal = String(texto ?? '').replace(/\s+/g, ' ').trim();
-    return UI_LITERAL_OVERRIDES[literal]?.[idioma] || indiceTextos.get(literal) || literal;
-  }, [idioma, indiceTextos]);
+    return literalesLocales[idioma]?.[literal] || indiceTextos.get(literal) || literal;
+  }, [idioma, indiceTextos, literalesLocales]);
 
   const cambiarIdioma = useCallback(
     (nuevoCodigo) => {

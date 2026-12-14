@@ -31,6 +31,8 @@ class ApiClient {
         body: JSON.stringify({})
       })
         .then(async (res) => {
+          // 204 = visitante sin sesión: no es un error ni expira ninguna sesión.
+          if (res.status === 204) return null;
           if (!res.ok) throw new Error('REFRESH_FAILED');
           const json = await res.json();
           const payload = json?.data || json;

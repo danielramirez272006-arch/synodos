@@ -1,0 +1,56 @@
+{
+  "name": "06 - Keep-alive de Render (evita el arranque en frío)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "id": "wf6-cron",
+      "name": "1. Schedule Cada 10 Minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [140, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.API_BASE_URL || 'https://synodos-pet-os.onrender.com') + '/api/health' }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "wf6-http-health",
+      "name": "2. Ping /api/health",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [420, 300]
+    }
+  ],
+  "connections": {
+    "1. Schedule Cada 10 Minutos": {
+      "main": [
+        [
+          {
+            "node": "2. Ping /api/health",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "America/Costa_Rica"
+  },
+  "meta": {
+    "purpose": "Render (plan gratuito) duerme el servicio tras ~15 min sin tráfico; este ping cada 10 min evita el primer arranque lento de ~25 s."
+  }
+}

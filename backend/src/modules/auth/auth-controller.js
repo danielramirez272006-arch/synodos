@@ -162,7 +162,8 @@ class AuthController {
     try {
       if (!isAllowedCookieRequest(req)) return forbidden(res, 'Origen no autorizado para renovar la sesión.');
       const refreshToken = req.body?.refresh_token || parseCookieValue(req.headers?.cookie, REFRESH_COOKIE_NAME);
-      if (!refreshToken) return badRequest(res, 'Se requiere refresh_token o la cookie de renovación.');
+      // Visitante sin sesión: 204 silencioso (evita un error rojo en la consola del navegador en cada página).
+      if (!refreshToken) return res.status(204).end();
 
       const result = await authService.refreshSession(refreshToken, req);
       return success(res, publicAuthResult(res, result));
