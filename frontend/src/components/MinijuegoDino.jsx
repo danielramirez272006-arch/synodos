@@ -1174,6 +1174,15 @@ export function MinijuegoDino({
   });
   const [avisoCuentaArmario, setAvisoCuentaArmario] = useState(false);
   const [avisoHuellitas, setAvisoHuellitas] = useState('');
+  const [canjeandoDisfraz, setCanjeandoDisfraz] = useState(false);
+
+  // Asegura que un disfraz guardado en localStorage sin desbloquear con Huellitas vuelva a 'clasico'
+  useEffect(() => {
+    const item = COSTUME_CATALOG.find((c) => c.id === disfraz);
+    if (item && !item.free && item.rewardCode && !unlockedRewardCodes.includes(item.rewardCode)) {
+      setDisfraz('clasico');
+    }
+  }, [disfraz, unlockedRewardCodes]);
   const dificultadRef = useRef(dificultad);
   const sombreroRef = useRef(sombrero);
   const disfrazRef = useRef(disfraz);
@@ -2619,6 +2628,7 @@ export function MinijuegoDino({
               <button
                 key={item.id}
                 type="button"
+                disabled={canjeandoDisfraz}
                 onClick={async () => {
                   if (needsAccount) {
                     setAvisoCuentaArmario(true);
@@ -2627,9 +2637,16 @@ export function MinijuegoDino({
                   if (!unlockedByReward && item.rewardCode) {
                     if (huellitasBalance >= (item.cost || 0) && onRedeemReward) {
                       setAvisoHuellitas('');
-                      await onRedeemReward(item.rewardCode);
-                      setDisfraz(item.id);
-                      try { localStorage.setItem('synodos_argos_costume', item.id); } catch {}
+                      setCanjeandoDisfraz(true);
+                      try {
+                        const ok = await onRedeemReward(item.rewardCode);
+                        if (ok) {
+                          setDisfraz(item.id);
+                          try { localStorage.setItem('synodos_argos_costume', item.id); } catch {}
+                        }
+                      } finally {
+                        setCanjeandoDisfraz(false);
+                      }
                     } else {
                       setAvisoHuellitas(tl('Te faltan Huellitas para desbloquear este disfraz. ¡Juega para ganar más!'));
                     }

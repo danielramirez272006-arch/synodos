@@ -80,8 +80,10 @@ export function MinijuegoPage() {
       const catalog = await api.get('/rewards/catalog', { silent: true });
       setRewards(Array.isArray(catalog?.rewards) ? catalog.rewards : []);
       setRewardMessage(result?.message ? tl(result.message) : tl('Premio actualizado.'));
+      return true;
     } catch (err) {
       setRewardMessage(err?.message ? tl(err.message) : tl('No pudimos canjear el premio.'));
+      return false;
     }
   }, [tl]);
 
