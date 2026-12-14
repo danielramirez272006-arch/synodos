@@ -40,6 +40,34 @@ const REWARD_CATALOG = [
     description: 'Desbloquea el disfraz legendario Armadura Solar en el Armario de ARGOS Runner.',
     cost: 100,
     icon: 'crown'
+  },
+  {
+    code: 'costume_hielo',
+    name: '❄️ Disfraz Aliento Glacial',
+    description: 'Desbloquea el disfraz y estela Aliento Glacial en el Armario de ARGOS Runner.',
+    cost: 50,
+    icon: 'snowflake'
+  },
+  {
+    code: 'costume_galaxia',
+    name: '🌌 Disfraz Capa Galáctica',
+    description: 'Desbloquea el disfraz y estela Capa Galáctica en el Armario de ARGOS Runner.',
+    cost: 70,
+    icon: 'star'
+  },
+  {
+    code: 'costume_arcoiris',
+    name: '🌈 Disfraz Arcoíris Tico',
+    description: 'Desbloquea el disfraz y estela Arcoíris Tico en el Armario de ARGOS Runner.',
+    cost: 80,
+    icon: 'sparkles'
+  },
+  {
+    code: 'costume_sakura',
+    name: '🌸 Disfraz Samurái Sakura',
+    description: 'Desbloquea el disfraz legendario Samurái Sakura en el Armario de ARGOS Runner.',
+    cost: 120,
+    icon: 'crown'
   }
 ];
 let tableReady;

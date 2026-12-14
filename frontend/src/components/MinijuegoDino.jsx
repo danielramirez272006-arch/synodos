@@ -381,7 +381,11 @@ const COSTUME_CATALOG = [
   { id: 'cyber', label: '⚡ Cyber-Neón', rewardCode: 'costume_cyber', cost: 30 },
   { id: 'fuego', label: '🔥 Manto Volcánico', rewardCode: 'costume_fuego', cost: 40 },
   { id: 'ninja', label: '🥷 Sombra Ninja', rewardCode: 'costume_ninja', cost: 60 },
-  { id: 'dorado', label: '✨ Armadura Solar', rewardCode: 'costume_dorado', cost: 100 }
+  { id: 'dorado', label: '✨ Armadura Solar', rewardCode: 'costume_dorado', cost: 100 },
+  { id: 'hielo', label: '❄️ Aliento Glacial', rewardCode: 'costume_hielo', cost: 50 },
+  { id: 'galaxia', label: '🌌 Capa Galáctica', rewardCode: 'costume_galaxia', cost: 70 },
+  { id: 'arcoiris', label: '🌈 Arcoíris Tico', rewardCode: 'costume_arcoiris', cost: 80 },
+  { id: 'sakura', label: '🌸 Samurái Sakura', rewardCode: 'costume_sakura', cost: 120 }
 ];
 
 const BOSS_CATALOG = [
@@ -535,6 +539,59 @@ function drawCosmeticCostumeBack(ctx, costume, anchor, distance, tVis) {
     ctx.fillStyle = '#FEF08A';
     ctx.fillRect(sx - 6, wingY + 1, 7, 4);
     ctx.fillRect(sx - 12, wingY - 1, 5, 3);
+  } else if (costume === 'galaxia') {
+    // Capa galáctica ondulante con estrellas que titilan
+    const flap = Math.round(Math.sin(distance * 0.3 + tVis * 7) * 2);
+    ctx.fillStyle = '#312E81';
+    ctx.fillRect(sx - 6, sy, 9, 8);
+    ctx.fillRect(sx - 13, sy + 2 + flap, 8, 9);
+    ctx.fillRect(sx - 20, sy + 5 - flap, 8, 8);
+    ctx.fillStyle = '#6D28D9';
+    ctx.fillRect(sx - 5, sy - 1, 8, 5);
+    ctx.fillRect(sx - 12, sy + 1 + flap, 8, 6);
+    ctx.fillRect(sx - 19, sy + 4 - flap, 7, 5);
+    for (let k = 0; k < 5; k++) {
+      const on = Math.floor(tVis * 6 + k * 1.3) % 2 === 0;
+      ctx.fillStyle = on ? '#FEF08A' : '#A5B4FC';
+      const stX = sx - 3 - k * 4;
+      const stY = sy + 1 + ((k * 5) % 9) + (k % 2 ? flap : -flap);
+      ctx.fillRect(stX, stY, on ? 2 : 1, on ? 2 : 1);
+    }
+  } else if (costume === 'hielo') {
+    // Cristales de hielo y copos que se desprenden de la espalda
+    for (let k = 0; k < 6; k++) {
+      const fase = (tVis * 2.4 + k * 0.17) % 1;
+      const fx = Math.round(sx + 2 - fase * 22);
+      const fy = Math.round(sy - 8 + k * 3 + Math.sin(tVis * 8 + k) * 1.5 + fase * 5);
+      ctx.fillStyle = fase < 0.45 ? '#FFFFFF' : fase < 0.75 ? '#BAE6FD' : '#7DD3FC';
+      ctx.fillRect(fx, fy, 3, 3);
+      if (fase < 0.45) {
+        ctx.fillRect(fx + 1, fy - 2, 1, 7);
+        ctx.fillRect(fx - 2, fy + 1, 7, 1);
+      }
+    }
+    ctx.fillStyle = 'rgba(125, 211, 252, 0.28)';
+    ctx.fillRect(sx - 6, anchor.craniumY + 4, 9, 18);
+  } else if (costume === 'arcoiris') {
+    // Cinta arcoíris ondulante pegada a la espalda
+    const bandas = ['#EF4444', '#F97316', '#FACC15', '#22C55E', '#38BDF8', '#A855F7'];
+    for (let i = 0; i < bandas.length; i++) {
+      ctx.fillStyle = bandas[i];
+      for (let seg = 0; seg < 5; seg++) {
+        const wy = Math.round(Math.sin(tVis * 10 + seg * 0.9 + distance * 0.05) * 2);
+        ctx.fillRect(sx - 3 - seg * 5, sy - 6 + i * 3 + wy, 5, 3);
+      }
+    }
+  } else if (costume === 'sakura') {
+    // Pétalos de cerezo flotando tras el samurái
+    for (let k = 0; k < 7; k++) {
+      const fase = (tVis * 1.6 + k * 0.15) % 1;
+      const px = Math.round(sx + 6 - fase * 28);
+      const py = Math.round(anchor.craniumY - 6 + fase * 34 + Math.sin(tVis * 6 + k * 2) * 3);
+      ctx.fillStyle = k % 2 ? '#FBCFE8' : '#F472B6';
+      ctx.fillRect(px, py, 3, 2);
+      if (fase < 0.5) ctx.fillRect(px + 1, py - 1, 1, 1);
+    }
   }
   ctx.restore();
 }
@@ -593,6 +650,45 @@ function drawCosmeticCostumeFront(ctx, costume, anchor, tVis) {
     ctx.fillRect(neckBackX + 2, neckY, torsoW - 3, 3);
     ctx.fillStyle = '#FEF08A';
     ctx.fillRect(neckFrontX - 7, neckY, 4, 2);
+  } else if (costume === 'hielo') {
+    // Bufanda glacial con cristal brillante
+    ctx.fillStyle = '#38BDF8';
+    ctx.fillRect(neckBackX, neckY - 1, torsoW, 5);
+    ctx.fillStyle = '#E0F2FE';
+    ctx.fillRect(neckBackX + 1, neckY, torsoW - 2, 2);
+    ctx.fillStyle = Math.floor(tVis * 5) % 2 === 0 ? '#FFFFFF' : '#7DD3FC';
+    ctx.fillRect(neckFrontX - 6, neckY - 2, 3, 6);
+  } else if (costume === 'galaxia') {
+    // Collar nebulosa con broche estelar
+    ctx.fillStyle = '#1E1B4B';
+    ctx.fillRect(neckBackX, neckY - 1, torsoW, 5);
+    ctx.fillStyle = '#7C3AED';
+    ctx.fillRect(neckBackX + 2, neckY, torsoW - 4, 2);
+    ctx.fillStyle = Math.floor(tVis * 6) % 2 === 0 ? '#FEF08A' : '#FFFFFF';
+    ctx.fillRect(neckFrontX - 6, neckY - 1, 4, 4);
+    ctx.fillRect(neckFrontX - 5, neckY - 2, 2, 6);
+  } else if (costume === 'arcoiris') {
+    // Cuello a rayas de colores
+    const franjas = ['#EF4444', '#FACC15', '#22C55E', '#38BDF8'];
+    const fw = Math.max(3, Math.floor(torsoW / franjas.length));
+    franjas.forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(neckBackX + i * fw, neckY - 1, fw, 5);
+    });
+  } else if (costume === 'sakura') {
+    // Kimono con solapa blanca, obi rosa y diadema de flor
+    ctx.fillStyle = '#BE185D';
+    ctx.fillRect(neckBackX, neckY - 1, torsoW, 6);
+    ctx.fillStyle = '#FDF2F8';
+    ctx.fillRect(neckBackX + 2, neckY - 1, 3, 4);
+    ctx.fillRect(neckBackX + 5, neckY + 1, 3, 3);
+    ctx.fillStyle = '#FBCFE8';
+    ctx.fillRect(neckBackX, neckY + 3, torsoW, 2);
+    const brilla = Math.floor(tVis * 4) % 2 === 0;
+    ctx.fillStyle = brilla ? '#F472B6' : '#FBCFE8';
+    ctx.fillRect(headX - 12, craniumY + 1, 4, 4);
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(headX - 11, craniumY + 2, 2, 2);
   }
   ctx.restore();
 }
@@ -2191,6 +2287,56 @@ export function MinijuegoDino({
           const sz = fase < 0.5 ? 3 : 2;
           ctx.fillRect(Math.round(d.x + 4 - fase * 20), Math.round(groundY - 4 - fase * 7), sz, sz);
         }
+      }
+
+      // Animaciones frescas: ráfaga de polvo al aterrizar + destellos al saltar
+      if (!g.fxParts) g.fxParts = [];
+      if (g.status === 'running') {
+        if (g.prevJumping && !d.jumping) {
+          for (let k = 0; k < 10; k++) {
+            const dir = k < 5 ? -1 : 1;
+            g.fxParts.push({
+              x: anchor.bodyX + dir * (2 + (k % 5) * 2),
+              y: groundY - 2,
+              vx: dir * (0.5 + (k % 5) * 0.35),
+              vy: -0.4 - (k % 3) * 0.35,
+              life: 1,
+              c: k % 2 ? '#E2E8F0' : '#94A3B8'
+            });
+          }
+        }
+        if (d.jumping && Math.floor(tVis * 30) % 2 === 0) {
+          const spark = ['#F27B91', '#FACC15', '#38BDF8', '#A78BFA'][Math.floor(tVis * 30) % 4 % 4];
+          g.fxParts.push({
+            x: anchor.bodyX - 6 + (Math.floor(tVis * 100) % 12),
+            y: anchor.bodyY + 10,
+            vx: -1.1,
+            vy: 0.3,
+            life: 0.9,
+            c: spark,
+            star: true
+          });
+        }
+      }
+      g.prevJumping = d.jumping;
+      if (g.fxParts.length) {
+        ctx.save();
+        g.fxParts = g.fxParts.filter((p) => p.life > 0);
+        g.fxParts.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.star ? 0.02 : 0.05;
+          p.life -= p.star ? 0.045 : 0.06;
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.c;
+          const sz = p.life > 0.5 ? 3 : 2;
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), sz, sz);
+          if (p.star && p.life > 0.5) {
+            ctx.fillRect(Math.round(p.x) + 1, Math.round(p.y) - 2, 1, 7);
+            ctx.fillRect(Math.round(p.x) - 2, Math.round(p.y) + 1, 7, 1);
+          }
+        });
+        ctx.restore();
       }
 
       // Capa trasera del disfraz / estela pegada a la espalda
