@@ -1,6 +1,6 @@
 # Workflows de n8n
 
-Los cinco archivos de `workflows/` son exportaciones para n8n 3.4.5 o posterior. Se mantienen inactivos al importarse: configura las credenciales y variables, revisa cada flujo y actívalo desde n8n cuando esté listo.
+Los seis archivos de `workflows/` son exportaciones para n8n 3.4.5 o posterior. Se mantienen inactivos al importarse: configura las credenciales y variables, revisa cada flujo y actívalo desde n8n cuando esté listo.
 
 ## Configuración
 
@@ -57,3 +57,9 @@ Cada día consulta correcciones pendientes y posibles duplicados, y envía un re
 Archivo: [`workflows/05-security-incident-digest.json`](./workflows/05-security-incident-digest.json)
 
 Cada día consulta incidentes con estado `pendiente` y envía a `SECURITY_OFFICER_EMAIL` un resumen sin correos, IP ni otros datos personales. No modifica su estado. Los incidentes seguirán apareciendo en los resúmenes diarios hasta que el equipo los revise desde el panel.
+
+### 6. Keep-alive de Render (evita el arranque en frío)
+
+Archivo: [`workflows/06-render-keepalive.json`](./workflows/06-render-keepalive.json)
+
+Ejecuta `GET /api/health` cada 10 minutos para evitar que el servicio gratuito de Render entre en reposo tras ~15 minutos sin tráfico. No requiere credenciales ni secretos adicionales.

@@ -18,7 +18,7 @@ graph TD
     BE -->|Correo Transaccional + Plantilla V2| BREVO["Brevo REST API v3 (Recuperación & Bienvenida)"]
     SB_CRON["Supabase Cron (pg_cron 08:00 CR)"] -->|x-cron-secret + Vault| SB_EF["Supabase Edge Function (pet-policy-review-batch)"]
     SB_EF -->|RPCs service_role| SB_DB
-    BE <-->|Confirmación Comercio & Alertas| N8N["n8n Workflows (01..05) + Google Workspace"]
+    BE <-->|Confirmación Comercio & Alertas| N8N["n8n Workflows (01..06) + Google Workspace"]
     BE -.->|Fallback Offline / Tests| SQLITE["SQLite Integrado (:memory: / local)"]
 ```
 
@@ -38,8 +38,8 @@ sn/
 │   │   ├── migrations/20261127_pet_policy_review_cron.sql
 │   │   └── schema/
 │   └── test/                  # Pruebas automatizadas con node:test
-├── frontend/                  # Aplicación web React + Vite (3 temas visuales, Mapa GAM, Terrazas, Argos, Admin)
-├── n8n/workflows/             # Workflows 01..05; algunos integran Google Workspace
+├── frontend/                  # Aplicación web React + Vite (3 temas visuales, accesibilidad WCAG AAA, 10 idiomas)
+├── n8n/workflows/             # Workflows 01..06 (automatizaciones + keep-alive de Render)
 ├── docs/                      # Contratos de API, arquitectura, matriz RBAC y diagramas ER
 └── render.yaml                # Blueprint de despliegue unificado (API + SPA) en Render
 ```
@@ -67,8 +67,8 @@ sn/
 - **Pipeline de Moderación (`/api/admin/places/photos/*`):** Subida privada a `gotox-place-photos-private`, validación de *magic bytes* y dimensiones mínimas, y promoción controlada al bucket público tras aprobación administrativa.
 
 ### 5. ✉️ Correo Transaccional Real con Brevo API v3 (`email-client.js`)
-- Envío nativo vía `POST https://api.brevo.com/v3/smtp/email` (sin dependencias pesadas y con respaldo local automático si no hay `BREVO_API_KEY`).
-- Integrado en **Recuperación de contraseña (`POST /api/auth/forgot-password`)** con código alfanumérico `XXXX-XXXX` (sensible a mayúsculas, un solo token activo por usuario, bloqueo tras 5 intentos fallidos y rate limit por correo) y **Plantilla Visual V2** en Brevo (`BREVO_RESET_TEMPLATE_ID=1`, logo oficial, paleta Synodos y enlace directo `/acceso?reset_token=...`).
+- Envío nativo vía `POST https://api.brevo.com/v3/smtp/email` (sin dependencias pesadas y con respaldo local automático si no hay `BREVO_API_KEY`), con trazas de envío/fallo (`[Email]`) enmascaradas y alertas periódicas de cola en `EmailWorker`.
+- Integrado en **Recuperación de contraseña (`POST /api/auth/forgot-password`)** con entrega directa a Brevo en producción (y respaldo automático en `notification_outbox`), código alfanumérico `XXXX-XXXX` (sensible a mayúsculas, un solo token activo por usuario, bloqueo tras 5 intentos fallidos y rate limit por correo) y **Plantilla Visual V2** en Brevo (`BREVO_RESET_TEMPLATE_ID=1`, logo oficial, paleta Synodos y enlace directo `/acceso?reset_token=...`).
 - Incluye correos HTML diseñados (con preheader para Gmail y branding oficial) para **Bienvenida** (registro normal y Google), **Alerta de creación/cambio de contraseña** y **Comprobante de eliminación de cuenta (Ley N.º 8968)**.
 
 ### 6. 🔐 Autenticación Google, Contraseña en 1 Paso, Seguridad Endurecida y Ley N.º 8968
@@ -81,7 +81,7 @@ sn/
 ### 7. 🧠 Copiloto Admin con DeepSeek Cloud (`Human-in-the-Loop`) y Hub de 8 Agentes
 - **Consola IA Administrativa (`/api/admin/ai/context`, `/query`, `/execute-action`):** **DeepSeek Cloud** (`deepseek-chat` / `deepseek-reasoner`) recibe un snapshot operativo real de Supabase encapsulado en `<operational_data>` (anti-prompt-injection) y propone acciones dentro de una lista blanca de **6 operaciones seguras** que requieren confirmación humana explícita (`confirmed: true`) y quedan auditadas en `audit_trail`.
 - **8 Agentes de IA (`/api/agents`) con RBAC y redacción PII** en `ai_interaction_logs`: `bruno-concierge`, `video-analyzer`, `auto-tagger`, `propose-alternative`, `daily-briefing`, `lost-pet-matcher`, `invoice-extractor` y `report-consensus`.
-- **5 Workflows opcionales en `n8n/workflows/`** para automatización de mascotas, resumen diario GAM, solicitudes de baja Ley 8968, revisión administrativa de comercios y alertas de seguridad. Se importan inactivos y se habilitan después de configurar credenciales; consulta [`n8n/README.md`](n8n/README.md).
+- **6 Workflows opcionales en `n8n/workflows/`** para automatización de mascotas, resumen diario GAM, solicitudes de baja Ley 8968, revisión administrativa de comercios, alertas de seguridad y *keep-alive* de Render (`06-render-keepalive.json`). Se importan inactivos y se habilitan después de configurar credenciales; consulta [`n8n/README.md`](n8n/README.md).
 
 ### 8. 🚩 Reportes de incidencias urbanas (`/reportar-incidencia`)
 - El envío requiere una cuenta registrada y una sesión activa. La ruta de frontend y `POST /api/incidents` exigen autenticación; cada reporte queda asociado a la cuenta que lo envía.
@@ -90,7 +90,7 @@ sn/
 ### 9. 🛠️ Suite de 5 Herramientas IA sin Chat, Minijuego ARGOS Runner y Multi-Idioma
 - **5 Escáneres IA sin Chat (`/api/pets/scan-food`, `scan-vaccine`, `generate-plan`, `match-lost-pet`, `scan-receipt`):** Semáforo de alimentos, lector de carnet de vacunas con exportación `.ics` a calendario, generador de plan semanal, emparejador visual de mascotas perdidas y escáner de facturas veterinarias, más impresión de Pasaporte Digital PDF.
 - **ARGOS Runner (`/minijuego`):** Minijuego arcade 100% offline con **12 jefes pixel-art**, modo *Nightmare*, cosméticos (sombreros y disfraces) ligados a la cuenta y recompensas de **Huellitas**.
-- **Experiencia Visual & 10 Idiomas:** Avatar **3D WebGL de ARGOS** estilo Pixar interactivo, **3 temas visuales** (Claro, Oscuro Obsidiana y Vino) y soporte completo en **10 idiomas** (`es`, `en`, `pt`, `fr`, `de`, `it`, `ja`, `ko`, `zh`, `ru`) con **1,555 llaves** en paridad exacta.
+- **Experiencia Visual, Accesibilidad WCAG 2.1 AAA & 10 Idiomas:** Avatar **3D WebGL de ARGOS** estilo Pixar interactivo, **3 temas visuales** (Claro en **Blanco Perla `#E2E2E2`**, Oscuro Obsidiana y Vino), suite de accesibilidad con perfiles en 1 clic, regla de lectura, filtros de daltonismo y sincronización en la nube (`GET/PATCH /api/auth/accessibility`), y soporte completo en **10 idiomas** (`es`, `en`, `pt`, `fr`, `de`, `it`, `ja`, `ko`, `zh`, `ru`) con **1,566 llaves `t()`** y **969 traducciones literales `tl()`** cargadas bajo demanda por idioma y validadas en CI (`frontend.yml`).
 
 ---
 
@@ -104,10 +104,16 @@ npm run dev
 - **Backend API:** `http://localhost:4000/api` (Swagger/OpenAPI en `http://localhost:4000/api/docs`)
 - **Frontend Vite:** `http://localhost:5173`
 
-### 2. Comandos Útiles del Backend
+### 2. Comandos Útiles (Backend y Frontend)
 ```bash
-# Ejecutar las pruebas automatizadas del backend
+# Ejecutar las 183 pruebas automatizadas del backend
 npm --prefix backend test
+
+# Verificar paridad y cobertura de los 10 idiomas en el frontend
+npm --prefix frontend run i18n:check
+
+# Compilar el frontend para producción
+npm --prefix frontend run build
 
 # Verificar conexión y aplicar esquema en Supabase PostgreSQL
 npm --prefix backend run db:supabase:check
