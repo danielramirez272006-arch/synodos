@@ -1018,5 +1018,11 @@
   "Ventana Seca": "无雨窗口",
   "Índice UV": "紫外线指数",
   "Escala normalizada (% del umbral máximo por sensor) • Actualización:": "归一化比例（各传感器最大阈值的百分比）• 更新时间：",
-  "Distribución sobre el catálogo sincronizado": "同步目录中的状态分布"
+  "Distribución sobre el catálogo sincronizado": "同步目录中的状态分布",
+  "Unidades conectadas en vivo": "实时连接单位",
+  "Flota conectada en vivo con el servidor. Puedes despachar o liberar unidades.": "车队已实时连接服务器。您可以调度或释放车辆。",
+  "despachada en vivo.": "已实时调度。",
+  "marcada como Disponible.": "已标记为可用。",
+  "No se pudo actualizar el estado de la unidad.": "无法更新车辆状态。",
+  "Liberar": "释放"
 }

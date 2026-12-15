@@ -306,6 +306,123 @@ class AdminService {
       suspended: isSuspended,
     };
   }
+
+  async ensureFleetTable() {
+    await execute(`
+      CREATE TABLE IF NOT EXISTS sos_fleet_units (
+        id VARCHAR(64) PRIMARY KEY,
+        nombre VARCHAR(120) NOT NULL,
+        tipo VARCHAR(140) NOT NULL,
+        estado VARCHAR(60) NOT NULL DEFAULT 'Disponible',
+        base VARCHAR(140) NOT NULL,
+        tiempo_respuesta_est VARCHAR(40) NOT NULL,
+        bateria INTEGER NOT NULL DEFAULT 100,
+        equipamiento_json TEXT NOT NULL DEFAULT '[]',
+        veterinario VARCHAR(120) NOT NULL,
+        destino_actual VARCHAR(180) DEFAULT NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    const countRows = await query('SELECT COUNT(*) AS total FROM sos_fleet_units');
+    const total = Number(countRows?.[0]?.total || 0);
+    if (total === 0) {
+      const defaults = [
+        [
+          'SOS-UNIDAD-01',
+          'Ambulancia Canina Alpha-1',
+          'Unidad Médica de Triage Crítico',
+          'Disponible',
+          'Subestación Rohrmoser / Sabana',
+          '4 - 7 min',
+          94,
+          JSON.stringify(['Kit shock térmico', 'Monitor EKG portátil', 'Camilla de vacío canina', 'Fármacos de urgencia']),
+          'Dra. Carolina Segura'
+        ],
+        [
+          'SOS-UNIDAD-02',
+          'Móvil Vet Express-2',
+          'Intervención Rápida y Estabilización',
+          'En Patrullaje Preventivo',
+          'Estación Barrio Escalante',
+          '3 - 5 min',
+          78,
+          JSON.stringify(['Suero salino frío', 'Termómetro timpánico', 'Punto de rehidratación móvil']),
+          'Dr. Marco Vindas'
+        ],
+        [
+          'SOS-UNIDAD-03',
+          'Patrulla Bienestar-3',
+          'Monitoreo Acústico y Confort Urbano',
+          'Disponible',
+          'Parque La Sabana Central',
+          '6 - 10 min',
+          88,
+          JSON.stringify(['Medidor sonométrico Clase 1', 'Pistola láser de temperatura de calzada', 'Microchip escáner universal']),
+          'Dra. Valeria Mora'
+        ]
+      ];
+      for (const row of defaults) {
+        await execute(
+          `INSERT INTO sos_fleet_units (id, nombre, tipo, estado, base, tiempo_respuesta_est, bateria, equipamiento_json, veterinario)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          row
+        );
+      }
+    }
+  }
+
+  async listFleetUnits() {
+    await this.ensureFleetTable();
+    const rows = await query('SELECT * FROM sos_fleet_units ORDER BY id ASC');
+    return (rows || []).map((r) => {
+      let equip = [];
+      try {
+        equip = typeof r.equipamiento_json === 'string' ? JSON.parse(r.equipamiento_json) : (r.equipamiento_json || []);
+      } catch {}
+      return {
+        id: r.id,
+        nombre: r.nombre,
+        tipo: r.tipo,
+        estado: r.estado,
+        base: r.base,
+        tiempoRespuestaEst: r.tiempo_respuesta_est,
+        bateria: Number(r.bateria ?? 100),
+        equipamiento: Array.isArray(equip) ? equip : [],
+        veterinario: r.veterinario,
+        destinoActual: r.destino_actual || null,
+        updatedAt: r.updated_at || null
+      };
+    });
+  }
+
+  async dispatchFleetUnit(unitId, { action = 'dispatch', destination = null, actorUserId = null, req = null } = {}) {
+    await this.ensureFleetTable();
+    const rows = await query('SELECT * FROM sos_fleet_units WHERE id = ?', [String(unitId)]);
+    if (!rows || rows.length === 0) {
+      throw new Error('FLEET_UNIT_NOT_FOUND');
+    }
+    const unit = rows[0];
+    const isRelease = action === 'release' || (action === 'toggle' && unit.estado === 'Despachada');
+    const nextEstado = isRelease ? 'Disponible' : 'Despachada';
+    const nextDestino = isRelease ? null : (String(destination || '').trim() || 'Emergencia GAM');
+
+    await execute(
+      'UPDATE sos_fleet_units SET estado = ?, destino_actual = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      [nextEstado, nextDestino, unit.id]
+    );
+
+    await auditService.record({
+      userId: actorUserId,
+      action: isRelease ? 'FLEET_UNIT_RELEASED' : 'FLEET_UNIT_DISPATCHED',
+      resource: 'sos_fleet_units',
+      resourceId: unit.id,
+      details: { estado: nextEstado, destino: nextDestino },
+      req,
+    });
+
+    const list = await this.listFleetUnits();
+    return list.find((u) => u.id === unit.id);
+  }
 }
 
 module.exports = new AdminService();

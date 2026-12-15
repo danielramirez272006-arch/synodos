@@ -468,6 +468,33 @@ class AdminController {
       next(err);
     }
   }
+
+  async listFleet(req, res, next) {
+    try {
+      const units = await adminService.listFleetUnits();
+      return success(res, { units, connected: true });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async dispatchFleetUnit(req, res, next) {
+    try {
+      const { action, destination } = req.body || {};
+      const unit = await adminService.dispatchFleetUnit(req.params.id, {
+        action: action || 'toggle',
+        destination: destination || null,
+        actorUserId: req.user?.id || null,
+        req
+      });
+      return success(res, { unit });
+    } catch (err) {
+      if (err.message === 'FLEET_UNIT_NOT_FOUND') {
+        return notFound(res, 'Unidad de flota no encontrada');
+      }
+      next(err);
+    }
+  }
 }
 
 module.exports = new AdminController();

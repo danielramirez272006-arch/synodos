@@ -113,6 +113,11 @@ export function Panel() {
   const [incidenciaHistorial, setIncidenciaHistorial] = useState({});
   const [historialAbiertoId, setHistorialAbiertoId] = useState('');
   const [auditoria, setAuditoria] = useState([]);
+  const [flotaUnidades, setFlotaUnidades] = useState([]);
+  const [flotaConectada, setFlotaConectada] = useState(false);
+  const [despachandoUnidadId, setDespachandoUnidadId] = useState('');
+  const [mensajeFlota, setMensajeFlota] = useState('');
+  const [errorFlota, setErrorFlota] = useState('');
 
   // Filtros y paginación de locales
   const LOCALES_POR_PAGINA = 10;
@@ -205,6 +210,48 @@ export function Panel() {
       });
     return () => { activo = false; };
   }, [esAdmin, usuario?.id]);
+
+  const cargarFlota = useCallback(async () => {
+    if (!esAdmin) return;
+    setErrorFlota('');
+    try {
+      const resp = await api.get('/admin/fleet');
+      const list = Array.isArray(resp?.units) ? resp.units : Array.isArray(resp) ? resp : [];
+      setFlotaUnidades(list);
+      setFlotaConectada(true);
+    } catch {
+      setFlotaUnidades(UNIDADES_FLOTA);
+      setFlotaConectada(false);
+    }
+  }, [esAdmin]);
+
+  React.useEffect(() => {
+    cargarFlota();
+  }, [cargarFlota]);
+
+  const toggleDespachoUnidad = async (unidad) => {
+    if (!flotaConectada || !unidad?.id) return;
+    setDespachandoUnidadId(unidad.id);
+    setMensajeFlota('');
+    setErrorFlota('');
+    const action = unidad.estado === 'Despachada' ? 'release' : 'dispatch';
+    try {
+      const resp = await api.patch(`/admin/fleet/${encodeURIComponent(unidad.id)}/dispatch`, { action });
+      const updated = resp?.unit;
+      if (updated) {
+        setFlotaUnidades((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+      }
+      const msg = action === 'dispatch'
+        ? `${unidad.nombre}: ${tl('despachada en vivo.')}`
+        : `${unidad.nombre}: ${tl('marcada como Disponible.')}`;
+      setMensajeFlota(msg);
+      registrarAuditoria(action === 'dispatch' ? 'FLEET_DISPATCH' : 'FLEET_RELEASE', unidad.id);
+    } catch (err) {
+      setErrorFlota(err?.message || tl('No se pudo actualizar el estado de la unidad.'));
+    } finally {
+      setDespachandoUnidadId('');
+    }
+  };
   React.useEffect(() => {
     if (!esAdmin) return undefined;
     let activo = true;
@@ -734,8 +781,14 @@ export function Panel() {
                     <Ambulance className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">—</span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{tl("Sin unidades conectadas")}</span>
+                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
+                      {flotaConectada
+                        ? `${flotaUnidades.filter((u) => u.estado !== 'Despachada').length}/${flotaUnidades.length}`
+                        : '—'}
+                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                      {flotaConectada ? tl('Unidades conectadas en vivo') : tl('Sin unidades conectadas')}
+                    </span>
                   </div>
                   <span className="text-[11px] text-emerald-600 dark:text-emerald-400 block font-semibold">
                     {t('panelExt.kpiTriageSub')}
@@ -1811,9 +1864,24 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'flota' && (
             <div className="space-y-6">
-              <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
-                {tl('Flota de demostración. No hay unidades conectadas al servidor; el despacho está deshabilitado.')}
-              </div>
+              {flotaConectada ? (
+                <div role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-3 flex-wrap">
+                  <span>{tl('Flota conectada en vivo con el servidor. Puedes despachar o liberar unidades.')}</span>
+                  <Button size="sm" variant="secondary" icon={RefreshCw} onClick={cargarFlota}>
+                    {tl('Actualizar')}
+                  </Button>
+                </div>
+              ) : (
+                <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
+                  {tl('Flota de demostración. No hay unidades conectadas al servidor; el despacho está deshabilitado.')}
+                </div>
+              )}
+              {mensajeFlota && (
+                <p role="status" className="text-xs font-semibold text-emerald-600 dark:text-emerald-300">{mensajeFlota}</p>
+              )}
+              {errorFlota && (
+                <p role="alert" className="text-xs font-semibold text-rose-600 dark:text-rose-300">{errorFlota}</p>
+              )}
               <div className="space-y-1">
                 <h2 className="font-serif font-bold text-2xl text-[#111827] dark:text-white">
                   {t('panelExt.flotaTitulo')}
@@ -1824,7 +1892,9 @@ export function Panel() {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
-                {UNIDADES_FLOTA.map((u) => (
+                {(flotaUnidades.length > 0 ? flotaUnidades : UNIDADES_FLOTA).map((u) => {
+                  const despachada = u.estado === 'Despachada';
+                  return (
                   <Card key={u.id} className="p-6 border-slate-200/80 dark:border-white/10 space-y-4 bg-white dark:bg-[#111827] shadow-sm flex flex-col justify-between">
                     <div className="space-y-3">
                       <div className="flex items-start justify-between">
@@ -1836,7 +1906,7 @@ export function Panel() {
                             {u.nombre}
                           </h3>
                         </div>
-                        <Badge variant="success">{u.estado}</Badge>
+                        <Badge variant={despachada ? 'warning' : 'success'}>{u.estado}</Badge>
                       </div>
 
                       <p className="text-xs text-slate-500 dark:text-slate-400">{u.tipo}</p>
@@ -1871,14 +1941,25 @@ export function Panel() {
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between">
+                    <div className="pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between gap-2">
                       <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{t('panelExt.flotaMedico')} {u.veterinario}</span>
-                      <Button size="sm" variant="secondary" icon={PhoneCall} disabled>
-                        {t('panelExt.flotaDespachar')}
+                      <Button
+                        size="sm"
+                        variant={despachada ? 'secondary' : 'primary'}
+                        icon={PhoneCall}
+                        disabled={!flotaConectada || despachandoUnidadId === u.id}
+                        onClick={() => toggleDespachoUnidad(u)}
+                      >
+                        {despachandoUnidadId === u.id
+                          ? tl('Enviando...')
+                          : despachada
+                            ? tl('Liberar')
+                            : t('panelExt.flotaDespachar')}
                       </Button>
                     </div>
                   </Card>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

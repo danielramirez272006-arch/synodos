@@ -1018,5 +1018,11 @@
   "Ventana Seca": "Trockenfenster",
   "Índice UV": "UV-Index",
   "Escala normalizada (% del umbral máximo por sensor) • Actualización:": "Normalisierte Skala (% des Max.-Schwellenwerts je Sensor) • Aktualisiert:",
-  "Distribución sobre el catálogo sincronizado": "Verteilung über den synchronisierten Katalog"
+  "Distribución sobre el catálogo sincronizado": "Verteilung über den synchronisierten Katalog",
+  "Unidades conectadas en vivo": "Live verbundene Einheiten",
+  "Flota conectada en vivo con el servidor. Puedes despachar o liberar unidades.": "Flotte live mit dem Server verbunden. Sie können Einheiten entsenden oder freigeben.",
+  "despachada en vivo.": "live entsandt.",
+  "marcada como Disponible.": "als Verfügbar markiert.",
+  "No se pudo actualizar el estado de la unidad.": "Einheitenstatus konnte nicht aktualisiert werden.",
+  "Liberar": "Freigeben"
 }

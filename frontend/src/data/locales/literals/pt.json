@@ -1018,5 +1018,11 @@
   "Ventana Seca": "Janela Seca",
   "Índice UV": "Índice UV",
   "Escala normalizada (% del umbral máximo por sensor) • Actualización:": "Escala normalizada (% do limite máximo por sensor) • Atualização:",
-  "Distribución sobre el catálogo sincronizado": "Distribuição sobre o catálogo sincronizado"
+  "Distribución sobre el catálogo sincronizado": "Distribuição sobre o catálogo sincronizado",
+  "Unidades conectadas en vivo": "Unidades conectadas ao vivo",
+  "Flota conectada en vivo con el servidor. Puedes despachar o liberar unidades.": "Frota conectada ao vivo ao servidor. Você pode despachar ou liberar unidades.",
+  "despachada en vivo.": "despachada ao vivo.",
+  "marcada como Disponible.": "marcada como Disponível.",
+  "No se pudo actualizar el estado de la unidad.": "Não foi possível atualizar o status da unidade.",
+  "Liberar": "Liberar"
 }

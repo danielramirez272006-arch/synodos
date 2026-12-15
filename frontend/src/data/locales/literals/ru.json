@@ -1018,5 +1018,11 @@
   "Ventana Seca": "Сухое окно",
   "Índice UV": "УФ-индекс",
   "Escala normalizada (% del umbral máximo por sensor) • Actualización:": "Нормализованная шкала (% от макс. порога датчика) • Обновлено:",
-  "Distribución sobre el catálogo sincronizado": "Распределение по синхронизированному каталогу"
+  "Distribución sobre el catálogo sincronizado": "Распределение по синхронизированному каталогу",
+  "Unidades conectadas en vivo": "Подключённые экипажи",
+  "Flota conectada en vivo con el servidor. Puedes despachar o liberar unidades.": "Автопарк подключён к серверу в реальном времени. Можно отправлять и освобождать экипажи.",
+  "despachada en vivo.": "отправлен в реальном времени.",
+  "marcada como Disponible.": "отмечен как Доступен.",
+  "No se pudo actualizar el estado de la unidad.": "Не удалось обновить статус экипажа.",
+  "Liberar": "Освободить"
 }

@@ -1018,5 +1018,11 @@
   "Ventana Seca": "건조 시간",
   "Índice UV": "자외선 지수",
   "Escala normalizada (% del umbral máximo por sensor) • Actualización:": "정규화 스케일 (센서별 최대 임계값 대비 %) • 업데이트:",
-  "Distribución sobre el catálogo sincronizado": "동기화된 카탈로그 기준 분포"
+  "Distribución sobre el catálogo sincronizado": "동기화된 카탈로그 기준 분포",
+  "Unidades conectadas en vivo": "실시간 연결 차량",
+  "Flota conectada en vivo con el servidor. Puedes despachar o liberar unidades.": "차량단이 서버에 실시간 연결되었습니다. 출동 또는 복귀 처리가 가능합니다.",
+  "despachada en vivo.": "실시간 출동 처리되었습니다.",
+  "marcada como Disponible.": "대기 중으로 변경되었습니다.",
+  "No se pudo actualizar el estado de la unidad.": "차량 상태를 업데이트할 수 없습니다.",
+  "Liberar": "복귀"
 }

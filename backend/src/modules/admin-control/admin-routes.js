@@ -29,6 +29,10 @@ router.get('/incidents/:id/history', (req, res, next) => incidentsController.his
 // Gestión de usuarios registrados (solo administradores exclusivos)
 router.get('/users', (req, res, next) => adminController.listUsers(req, res, next));
 
+// Flota de Ambulancias SOS GAM
+router.get('/fleet', (req, res, next) => adminController.listFleet(req, res, next));
+router.patch('/fleet/:id/dispatch', (req, res, next) => adminController.dispatchFleetUnit(req, res, next));
+
 // Gestión y reprogramación de eventos
 router.patch('/events/:id', (req, res, next) => adminController.patchEvent(req, res, next));
 

@@ -1018,5 +1018,11 @@
   "Ventana Seca": "Dry Window",
   "Índice UV": "UV Index",
   "Escala normalizada (% del umbral máximo por sensor) • Actualización:": "Normalized scale (% of max threshold per sensor) • Updated:",
-  "Distribución sobre el catálogo sincronizado": "Distribution across synchronized catalog"
+  "Distribución sobre el catálogo sincronizado": "Distribution across synchronized catalog",
+  "Unidades conectadas en vivo": "Units connected live",
+  "Flota conectada en vivo con el servidor. Puedes despachar o liberar unidades.": "Fleet connected live to the server. You can dispatch or release units.",
+  "despachada en vivo.": "dispatched live.",
+  "marcada como Disponible.": "marked as Available.",
+  "No se pudo actualizar el estado de la unidad.": "Could not update unit status.",
+  "Liberar": "Release"
 }

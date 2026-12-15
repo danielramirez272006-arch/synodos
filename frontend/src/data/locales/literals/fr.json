@@ -1018,5 +1018,11 @@
   "Ventana Seca": "Fenêtre Sèche",
   "Índice UV": "Indice UV",
   "Escala normalizada (% del umbral máximo por sensor) • Actualización:": "Échelle normalisée (% du seuil max par capteur) • Mise à jour :",
-  "Distribución sobre el catálogo sincronizado": "Répartition sur le catalogue synchronisé"
+  "Distribución sobre el catálogo sincronizado": "Répartition sur le catalogue synchronisé",
+  "Unidades conectadas en vivo": "Unités connectées en direct",
+  "Flota conectada en vivo con el servidor. Puedes despachar o liberar unidades.": "Flotte connectée en direct au serveur. Vous pouvez dépêcher ou libérer des unités.",
+  "despachada en vivo.": "dépêchée en direct.",
+  "marcada como Disponible.": "marquée comme Disponible.",
+  "No se pudo actualizar el estado de la unidad.": "Impossible de mettre à jour le statut de l'unité.",
+  "Liberar": "Libérer"
 }

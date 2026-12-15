@@ -1018,5 +1018,11 @@
   "Ventana Seca": "晴天枠",
   "Índice UV": "UV指数",
   "Escala normalizada (% del umbral máximo por sensor) • Actualización:": "正規化スケール（センサー最大閾値に対する割合）• 更新：",
-  "Distribución sobre el catálogo sincronizado": "同期カタログ上のステータス分布"
+  "Distribución sobre el catálogo sincronizado": "同期カタログ上のステータス分布",
+  "Unidades conectadas en vivo": "ライブ接続ユニット",
+  "Flota conectada en vivo con el servidor. Puedes despachar o liberar unidades.": "フリートがサーバーにライブ接続されています。出動・待機解除が可能です。",
+  "despachada en vivo.": "ライブ出動しました。",
+  "marcada como Disponible.": "待機中に戻しました。",
+  "No se pudo actualizar el estado de la unidad.": "ユニットの状態を更新できませんでした。",
+  "Liberar": "待機に戻す"
 }
