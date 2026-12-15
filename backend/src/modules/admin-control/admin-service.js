@@ -423,6 +423,83 @@ class AdminService {
     const list = await this.listFleetUnits();
     return list.find((u) => u.id === unit.id);
   }
+
+  async getPlatformOverview() {
+    const safeCount = async (sql, params = []) => {
+      try {
+        const rows = await query(sql, params);
+        const first = Array.isArray(rows) ? rows[0] : null;
+        return first ? Number(Object.values(first)[0]) || 0 : 0;
+      } catch {
+        return 0;
+      }
+    };
+
+    const verifiedSql = getDialect() === 'postgres'
+      ? 'SELECT COUNT(*) AS total FROM places WHERE verified_by_admin IS TRUE'
+      : 'SELECT COUNT(*) AS total FROM places WHERE verified_by_admin = 1';
+
+    const activeUsersWhere = "LOWER(email) NOT LIKE 'deleted_%@anonymized.%' AND LOWER(COALESCE(name, '')) NOT LIKE 'usuario eliminado%'";
+
+    const [
+      placesTotal,
+      placesVerified,
+      usersTotal,
+      petsTotal,
+      plansTotal,
+      eventsTotal,
+      eventsPublished,
+      photosTotal,
+      photosApproved,
+      incidentsTotal,
+      incidentsOpen,
+      videosTotal,
+      correctionsPending,
+      ragActive,
+      fleetRows,
+      roleRows,
+    ] = await Promise.all([
+      safeCount('SELECT COUNT(*) AS total FROM places'),
+      safeCount(verifiedSql),
+      safeCount(`SELECT COUNT(*) AS total FROM users WHERE ${activeUsersWhere}`),
+      safeCount('SELECT COUNT(*) AS total FROM user_pets'),
+      safeCount('SELECT COUNT(*) AS total FROM plans'),
+      safeCount('SELECT COUNT(*) AS total FROM events'),
+      safeCount("SELECT COUNT(*) AS total FROM events WHERE status = 'published'"),
+      safeCount('SELECT COUNT(*) AS total FROM place_photos'),
+      safeCount("SELECT COUNT(*) AS total FROM place_photos WHERE approval_status = 'approved'"),
+      safeCount('SELECT COUNT(*) AS total FROM urban_incidents'),
+      safeCount("SELECT COUNT(*) AS total FROM urban_incidents WHERE status != 'resolved'"),
+      safeCount('SELECT COUNT(*) AS total FROM pet_videos'),
+      safeCount("SELECT COUNT(*) AS total FROM place_corrections WHERE status = 'pending'"),
+      safeCount('SELECT COUNT(*) AS total FROM rag_documents WHERE is_active = 1'),
+      query('SELECT estado FROM sos_fleet_units').catch(() => []),
+      query(`SELECT role, COUNT(*) AS total FROM users WHERE ${activeUsersWhere} GROUP BY role`).catch(() => []),
+    ]);
+
+    const usersByRole = {};
+    for (const row of roleRows || []) {
+      if (row?.role) usersByRole[row.role] = Number(row.total) || 0;
+    }
+
+    const fleetList = Array.isArray(fleetRows) ? fleetRows : [];
+    const fleetAvailable = fleetList.filter((u) => u.estado !== 'Despachada').length;
+
+    return {
+      captured_at: new Date().toISOString(),
+      places: { total: placesTotal, verified: placesVerified },
+      users: { total: usersTotal, by_role: usersByRole },
+      pets: { total: petsTotal },
+      plans: { total: plansTotal },
+      events: { total: eventsTotal, published: eventsPublished },
+      photos: { total: photosTotal, approved: photosApproved },
+      incidents: { total: incidentsTotal, open: incidentsOpen },
+      videos: { total: videosTotal },
+      corrections: { pending: correctionsPending },
+      rag: { active_docs: ragActive },
+      fleet: { total: fleetList.length, available: fleetAvailable },
+    };
+  }
 }
 
 module.exports = new AdminService();

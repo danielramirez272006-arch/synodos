@@ -61,7 +61,8 @@ router.post('/agents/:jobName/run', (req, res, next) => adminController.runAgent
 // Catálogo «Videos para cuidar a tu mascota»
 router.use('/pet-videos', require('../vet-hub').petCareVideosAdminRoutes);
 
-// Telemetría del copiloto IA, auditoría y consultas/acciones supervisadas con DeepSeek
+// Telemetría del copiloto IA, panorama general y consultas supervisadas con DeepSeek
+router.get('/platform-overview', (req, res, next) => adminController.getPlatformOverview(req, res, next));
 router.get('/telemetry', (req, res) => adminController.getCopilotTelemetry(req, res));
 router.get('/ai/context', (req, res, next) => adminController.getAdminAiContext(req, res, next));
 router.post('/ai/query', aiLimiter, (req, res, next) => adminController.runAdminAiQuery(req, res, next));

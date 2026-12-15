@@ -82,7 +82,8 @@ export function Panel() {
   const { esClaro, esMorado, esOscuro } = useTema();
   const { t, tl } = useIdioma();
   const [tabActiva, setTabActiva] = useState('vitals');
-  const [modoGraficoTelemetria, setModoGraficoTelemetria] = useState('ambiental');
+  const [modoGraficoTelemetria, setModoGraficoTelemetria] = useState('general');
+  const [platformOverview, setPlatformOverview] = useState(null);
   const [modalConfirmacionAbierto, setModalConfirmacionAbierto] = useState(false);
   const [animandoSalida, setAnimandoSalida] = useState(false);
   const telemetria = useTelemetria();
@@ -299,6 +300,17 @@ export function Panel() {
         }
       })
       .finally(() => { if (activo) setCargandoLocales(false); });
+    return () => { activo = false; };
+  }, [esAdmin]);
+
+  React.useEffect(() => {
+    if (!esAdmin) return undefined;
+    let activo = true;
+    api.get('/admin/platform-overview')
+      .then((data) => {
+        if (activo && data) setPlatformOverview(data);
+      })
+      .catch(() => {});
     return () => { activo = false; };
   }, [esAdmin]);
 
@@ -812,12 +824,14 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'vitals' && (
             <div className="space-y-6">
-              {/* KPIs Globales */}
               {(() => {
                 const localesConAforo = locales.filter((l) => l.aforoActual !== null && l.aforoMaximo !== null);
                 const totalAforoActual = localesConAforo.reduce((acc, l) => acc + l.aforoActual, 0);
                 const totalAforoMax = localesConAforo.reduce((acc, l) => acc + l.aforoMaximo, 0);
                 const localesConRuido = locales.filter((l) => l.ruidoDb !== null);
+                const localesConTelemetria = locales.filter(
+                  (l) => l.ruidoDb !== null || (l.aforoActual !== null && l.aforoMaximo !== null)
+                ).length;
                 const promedioRuidoDb =
                   localesConRuido.length > 0
                     ? Math.round(
@@ -825,88 +839,10 @@ export function Panel() {
                       ) / 10
                     : null;
 
-                return (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
-                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                    <span className="uppercase font-semibold tracking-wider">{t('panelExt.kpiAforo')}</span>
-                    <Users className="w-4 h-4 text-[#501228] dark:text-[#F27B91]" />
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      {localesConAforo.length > 0 ? `${totalAforoActual}/${totalAforoMax}` : locales.length}
-                    </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      {localesConAforo.length > 0
-                        ? `${localesConAforo.length} ${tl("locales con medición")}`
-                        : tl("Locales sincronizados en vivo")}
-                    </span>
-                  </div>
-                </Card>
+                const ruidoBarraValor = promedioRuidoDb !== null
+                  ? promedioRuidoDb
+                  : Number(telemetria.aforoAcusticoDb || 0);
 
-                <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
-                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                    <span className="uppercase font-semibold tracking-wider">{t('panelExt.kpiAsfalto')}</span>
-                    <Thermometer className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      {telemetria.temperaturaAsfalto} °C
-                    </span>
-                    <Badge variant="success" className="text-[10px]">{t('panelExt.kpiAlmohadillasSeguras')}</Badge>
-                  </div>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-                    {t('panelExt.kpiSensorSub', { temp: telemetria.temperaturaAmbiente })}
-                  </span>
-                </Card>
-
-                <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
-                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                    <span className="uppercase font-semibold tracking-wider">{t('panelExt.kpiRuido')}</span>
-                    <Volume2 className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      {promedioRuidoDb !== null ? `${promedioRuidoDb} dB` : '—'}
-                    </span>
-                    <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-medium">
-                      {localesConRuido.length > 0
-                        ? `${localesConRuido.length} ${tl("estaciones activas")}`
-                        : tl("Sin mediciones aún")}
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-                    {localesConRuido.length > 0
-                      ? tl("Promedio acústico real guardado en PostgreSQL.")
-                      : tl("Registra dB por local en Control de Locales.")}
-                  </span>
-                </Card>
-
-                <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
-                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                    <span className="uppercase font-semibold tracking-wider">{t('panelExt.kpiFlota')}</span>
-                    <Ambulance className="w-4 h-4 text-rose-600 dark:text-rose-400" />
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      {flotaConectada
-                        ? `${flotaUnidades.filter((u) => u.estado !== 'Despachada').length}/${flotaUnidades.length}`
-                        : '—'}
-                    </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                      {flotaConectada ? tl('Unidades conectadas en vivo') : tl('Sin unidades conectadas')}
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400 block font-semibold">
-                    {t('panelExt.kpiTriageSub')}
-                  </span>
-                </Card>
-              </div>
-                );
-              })()}
-
-              {/* Gráfico de Barras de Telemetría Ambiental & Red GAM */}
-              {(() => {
                 const barrasAmbientales = [
                   {
                     id: 'asfalto',
@@ -933,10 +869,11 @@ export function Panel() {
                   {
                     id: 'ruido',
                     label: tl('Ruido'),
-                    valor: Number(telemetria.aforoAcusticoDb || 0),
+                    valor: ruidoBarraValor,
                     unidad: 'dB',
                     max: 90,
-                    meta: 'Máx 90 dB',
+                    critica: ruidoBarraValor >= 65,
+                    meta: promedioRuidoDb !== null ? `${localesConRuido.length} est. BD` : 'Máx 90 dB',
                     barCls: 'from-purple-700 to-fuchsia-400'
                   },
                   {
@@ -972,6 +909,7 @@ export function Panel() {
                     valor: Number(telemetria.indiceUv || 0),
                     unidad: 'UV',
                     max: 11,
+                    critica: Number(telemetria.indiceUv || 0) >= 8,
                     meta: 'Escala 0–11',
                     barCls: 'from-orange-600 to-amber-300'
                   }
@@ -981,7 +919,7 @@ export function Panel() {
                   st,
                   count: locales.filter((l) => l.estado === st).length
                 }));
-                const maxLocalesEstado = Math.max(1, ...conteoEstados.map((x) => x.count));
+                const totalCatalogo = Math.max(1, locales.length);
                 const coloresEstado = {
                   'Óptimo': 'from-emerald-600 to-emerald-400',
                   'Moderado': 'from-sky-600 to-cyan-400',
@@ -989,26 +927,352 @@ export function Panel() {
                   'Ruido Elevado': 'from-rose-600 to-pink-400',
                   'Sin revisar': 'from-slate-600 to-slate-400'
                 };
-                const barrasLocales = conteoEstados.map((item) => ({
-                  id: item.st,
-                  label: traducirEstadoLocal(item.st),
-                  valor: item.count,
-                  unidad: '',
-                  max: maxLocalesEstado,
-                  meta: locales.length > 0 ? `${Math.round((item.count / locales.length) * 100)}%` : '0%',
-                  barCls: coloresEstado[item.st] || 'from-[#501228] to-[#F27B91]'
-                }));
+                const barrasLocales = conteoEstados.map((item) => {
+                  const pctReal = locales.length > 0 ? (item.count / totalCatalogo) * 100 : 0;
+                  const pctTxt = pctReal > 0 && pctReal < 1 ? '<1%' : `${Math.round(pctReal)}%`;
+                  return {
+                    id: item.st,
+                    estadoFiltro: item.st,
+                    label: traducirEstadoLocal(item.st),
+                    valor: item.count,
+                    unidad: '',
+                    max: totalCatalogo,
+                    critica: item.st === 'Alerta Aforo' || item.st === 'Ruido Elevado',
+                    meta: `${pctTxt} ${tl('del catálogo')}`,
+                    barCls: coloresEstado[item.st] || 'from-[#501228] to-[#F27B91]'
+                  };
+                });
 
-                const barrasActivas = modoGraficoTelemetria === 'ambiental' ? barrasAmbientales : barrasLocales;
+                const ov = platformOverview || {};
+                const placesTotalOv = Number(ov.places?.total ?? locales.length);
+                const placesVerifiedOv = Number(ov.places?.verified ?? 0);
+                const usersTotalOv = Number(ov.users?.total ?? usuarios.length);
+                const petsTotalOv = Number(ov.pets?.total ?? 0);
+                const plansTotalOv = Number(ov.plans?.total ?? 0);
+                const eventsTotalOv = Number(ov.events?.total ?? 0);
+                const eventsPubOv = Number(ov.events?.published ?? 0);
+                const photosTotalOv = Number(ov.photos?.total ?? 0);
+                const photosApprovedOv = Number(ov.photos?.approved ?? 0);
+                const incidentsTotalOv = Number(ov.incidents?.total ?? incidencias.length);
+                const incidentsOpenOv = Number(
+                  ov.incidents?.open ?? incidencias.filter((i) => i.status !== 'resolved').length
+                );
+                const maxGeneral = Math.max(
+                  1,
+                  placesTotalOv,
+                  usersTotalOv,
+                  petsTotalOv,
+                  plansTotalOv,
+                  eventsTotalOv,
+                  photosTotalOv,
+                  incidentsTotalOv
+                );
+
+                const barrasGeneral = [
+                  {
+                    id: 'places',
+                    targetTab: 'locales',
+                    label: tl('Locales'),
+                    valor: placesTotalOv,
+                    max: maxGeneral,
+                    tag: `${placesVerifiedOv} ${tl('verif.')}`,
+                    meta: tl('Catálogo GAM'),
+                    barCls: 'from-[#501228] via-[#89284B] to-[#F27B91]'
+                  },
+                  {
+                    id: 'users',
+                    targetTab: 'usuarios',
+                    label: tl('Usuarios'),
+                    valor: usersTotalOv,
+                    max: maxGeneral,
+                    tag: `${usuarios.filter((u) => u.estado === 'Activo').length || usersTotalOv} ${tl('activos')}`,
+                    meta: tl('Cuentas'),
+                    barCls: 'from-sky-600 to-cyan-400'
+                  },
+                  {
+                    id: 'pets',
+                    targetTab: 'usuarios',
+                    label: tl('Mascotas'),
+                    valor: petsTotalOv,
+                    max: maxGeneral,
+                    tag: tl('Bóveda 3D'),
+                    meta: tl('Perfiles'),
+                    barCls: 'from-emerald-600 to-teal-400'
+                  },
+                  {
+                    id: 'plans',
+                    targetTab: 'auditoria',
+                    label: tl('Planes'),
+                    valor: plansTotalOv,
+                    max: maxGeneral,
+                    tag: tl('Itinerarios'),
+                    meta: tl('Grupales'),
+                    barCls: 'from-indigo-600 to-violet-400'
+                  },
+                  {
+                    id: 'events',
+                    targetTab: 'eventos',
+                    label: tl('Eventos'),
+                    valor: eventsTotalOv,
+                    max: maxGeneral,
+                    tag: `${eventsPubOv} ${tl('publ.')}`,
+                    meta: tl('Agenda GAM'),
+                    barCls: 'from-amber-600 to-yellow-400'
+                  },
+                  {
+                    id: 'photos',
+                    targetTab: 'fotos',
+                    label: tl('Fotos'),
+                    valor: photosTotalOv,
+                    max: maxGeneral,
+                    tag: `${photosApprovedOv} ${tl('aprob.')}`,
+                    meta: tl('Galería'),
+                    barCls: 'from-purple-700 to-fuchsia-400'
+                  },
+                  {
+                    id: 'incidents',
+                    targetTab: 'incidencias',
+                    label: tl('Incidencias'),
+                    valor: incidentsTotalOv,
+                    max: maxGeneral,
+                    critica: incidentsOpenOv > 0,
+                    tag: `${incidentsOpenOv} ${tl('abiertas')}`,
+                    meta: tl('Reportes'),
+                    barCls: incidentsOpenOv > 0 ? 'from-rose-600 to-amber-400' : 'from-slate-600 to-slate-400'
+                  }
+                ];
+
+                const rolesMap = ov.users?.by_role || {};
+                const clientesCount = Number(rolesMap.client ?? usuarios.filter((u) => u.rolRaw === 'client').length);
+                const comerciosCount =
+                  Number(rolesMap.business_owner ?? 0) + Number(rolesMap.merchant ?? 0) ||
+                  usuarios.filter((u) => u.rolRaw === 'business_owner' || u.rolRaw === 'merchant').length;
+                const organizadoresCount = Number(
+                  rolesMap.organizer ?? usuarios.filter((u) => u.rolRaw === 'organizer').length
+                );
+                const adminsCount = Number(rolesMap.admin ?? usuarios.filter((u) => u.rolRaw === 'admin').length);
+                const flotaTotalOv = Number(ov.fleet?.total ?? flotaUnidades.length);
+                const flotaDispOv = Number(
+                  ov.fleet?.available ?? flotaUnidades.filter((u) => u.estado !== 'Despachada').length
+                );
+                const videosTotalOv = Number(ov.videos?.total ?? 0);
+                const ragDocsOv = Number(ov.rag?.active_docs ?? 0);
+                const maxOperacion = Math.max(
+                  1,
+                  clientesCount,
+                  comerciosCount,
+                  organizadoresCount,
+                  adminsCount,
+                  flotaTotalOv,
+                  videosTotalOv,
+                  ragDocsOv
+                );
+
+                const barrasOperacion = [
+                  {
+                    id: 'role-client',
+                    targetTab: 'usuarios',
+                    label: tl('Clientes'),
+                    valor: clientesCount,
+                    max: maxOperacion,
+                    tag: tl('Rol client'),
+                    meta: tl('Comunidad'),
+                    barCls: 'from-sky-600 to-cyan-400'
+                  },
+                  {
+                    id: 'role-merchant',
+                    targetTab: 'usuarios',
+                    label: tl('Comercios'),
+                    valor: comerciosCount,
+                    max: maxOperacion,
+                    tag: tl('Aliados'),
+                    meta: tl('Locales'),
+                    barCls: 'from-emerald-600 to-teal-400'
+                  },
+                  {
+                    id: 'role-org',
+                    targetTab: 'eventos',
+                    label: tl('Organizadores'),
+                    valor: organizadoresCount,
+                    max: maxOperacion,
+                    tag: tl('Rol org'),
+                    meta: tl('Eventos'),
+                    barCls: 'from-amber-600 to-yellow-400'
+                  },
+                  {
+                    id: 'role-admin',
+                    targetTab: 'usuarios',
+                    label: tl('Admins'),
+                    valor: adminsCount,
+                    max: maxOperacion,
+                    tag: tl('Control'),
+                    meta: tl('Mando'),
+                    barCls: 'from-[#501228] to-[#F27B91]'
+                  },
+                  {
+                    id: 'op-fleet',
+                    targetTab: 'flota',
+                    label: tl('Flota SOS'),
+                    valor: flotaTotalOv,
+                    max: maxOperacion,
+                    tag: `${flotaDispOv} ${tl('disp.')}`,
+                    meta: tl('Unidades'),
+                    barCls: 'from-rose-600 to-pink-400'
+                  },
+                  {
+                    id: 'op-videos',
+                    targetTab: 'videos',
+                    label: tl('Videos Vet'),
+                    valor: videosTotalOv,
+                    max: maxOperacion,
+                    tag: tl('YouTube + IA'),
+                    meta: tl('Catálogo'),
+                    barCls: 'from-purple-700 to-fuchsia-400'
+                  },
+                  {
+                    id: 'op-rag',
+                    targetTab: 'auditoria',
+                    label: tl('Docs RAG'),
+                    valor: ragDocsOv,
+                    max: maxOperacion,
+                    tag: tl('Activos'),
+                    meta: tl('Base IA'),
+                    barCls: 'from-indigo-600 to-blue-400'
+                  }
+                ];
+
+                const barrasActivas =
+                  modoGraficoTelemetria === 'general'
+                    ? barrasGeneral
+                    : modoGraficoTelemetria === 'operacion'
+                      ? barrasOperacion
+                      : modoGraficoTelemetria === 'locales'
+                        ? barrasLocales
+                        : barrasAmbientales;
+
+                const totalRegistrosGeneral =
+                  placesTotalOv +
+                  usersTotalOv +
+                  petsTotalOv +
+                  plansTotalOv +
+                  eventsTotalOv +
+                  photosTotalOv +
+                  incidentsTotalOv;
 
                 return (
-                  <GraficoBarrasTelemetria
-                    barras={barrasActivas}
-                    modo={modoGraficoTelemetria}
-                    onCambiarModo={setModoGraficoTelemetria}
-                    totalLocales={locales.length}
-                    ultimaActualizacion={telemetria.ultimaActualizacion}
-                  />
+                  <>
+                    {/* KPIs Globales */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
+                        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                          <span className="uppercase font-semibold tracking-wider">{t('panelExt.kpiAforo')}</span>
+                          <Users className="w-4 h-4 text-[#501228] dark:text-[#F27B91]" />
+                        </div>
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
+                            {localesConAforo.length > 0 ? `${totalAforoActual}/${totalAforoMax}` : locales.length}
+                          </span>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
+                            {localesConAforo.length > 0
+                              ? `${localesConAforo.length} ${tl("locales con medición")}`
+                              : tl("Locales sincronizados en vivo")}
+                          </span>
+                        </div>
+                      </Card>
+
+                      <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
+                        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                          <span className="uppercase font-semibold tracking-wider">{t('panelExt.kpiAsfalto')}</span>
+                          <Thermometer className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                        </div>
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
+                            {telemetria.temperaturaAsfalto} °C
+                          </span>
+                          <Badge variant={telemetria.nivelRiesgoAsfalto === 'Crítico' ? 'danger' : telemetria.nivelRiesgoAsfalto === 'Precaución' ? 'warning' : 'success'} className="text-[10px]">
+                            {telemetria.nivelRiesgoAsfalto === 'Seguro' ? t('panelExt.kpiAlmohadillasSeguras') : tl(telemetria.nivelRiesgoAsfalto)}
+                          </Badge>
+                        </div>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
+                          {t('panelExt.kpiSensorSub', { temp: telemetria.temperaturaAmbiente })}
+                        </span>
+                      </Card>
+
+                      <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
+                        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                          <span className="uppercase font-semibold tracking-wider">{t('panelExt.kpiRuido')}</span>
+                          <Volume2 className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                        </div>
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
+                            {promedioRuidoDb !== null ? `${promedioRuidoDb} dB` : '—'}
+                          </span>
+                          <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-medium">
+                            {localesConRuido.length > 0
+                              ? `${localesConRuido.length} ${tl("estaciones activas")}`
+                              : tl("Sin mediciones aún")}
+                          </span>
+                        </div>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
+                          {localesConRuido.length > 0
+                            ? tl("Promedio acústico real guardado en PostgreSQL.")
+                            : tl("Registra dB por local en Control de Locales.")}
+                        </span>
+                      </Card>
+
+                      <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
+                        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                          <span className="uppercase font-semibold tracking-wider">{t('panelExt.kpiFlota')}</span>
+                          <Ambulance className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                        </div>
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
+                            {flotaConectada
+                              ? `${flotaUnidades.filter((u) => u.estado !== 'Despachada').length}/${flotaUnidades.length}`
+                              : '—'}
+                          </span>
+                          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                            {flotaConectada ? tl('Unidades conectadas en vivo') : tl('Sin unidades conectadas')}
+                          </span>
+                        </div>
+                        <span className="text-[11px] text-emerald-600 dark:text-emerald-400 block font-semibold">
+                          {t('panelExt.kpiTriageSub')}
+                        </span>
+                      </Card>
+                    </div>
+
+                    {/* Gráfico General de la Plataforma & Telemetría */}
+                    <GraficoBarrasTelemetria
+                      barras={barrasActivas}
+                      modo={modoGraficoTelemetria}
+                      onCambiarModo={setModoGraficoTelemetria}
+                      totalLocales={locales.length}
+                      ultimaActualizacion={telemetria.ultimaActualizacion}
+                      conectadoBackend={Boolean(telemetria.conectadoBackend)}
+                      fuenteDatos={telemetria.fuenteDatos || 'local_fallback'}
+                      resumen={{
+                        totalRegistrosGeneral,
+                        correccionesPendientes: Number(ov.corrections?.pending ?? 0),
+                        totalUsuarios: usersTotalOv,
+                        totalAgentes: agentesEstado?.jobs?.length ?? 4,
+                        estacionesRuido: localesConRuido.length,
+                        promedioRuidoDb,
+                        riesgoAsfalto: telemetria.nivelRiesgoAsfalto,
+                        localesConTelemetria,
+                        totalAforoActual,
+                        totalAforoMax
+                      }}
+                      onSeleccionarBarra={(barra) => {
+                        if (barra?.estadoFiltro) {
+                          setFiltroEstadoLocal(barra.estadoFiltro);
+                          setPaginaLocales(1);
+                          setTabActiva('locales');
+                        } else if (barra?.targetTab) {
+                          setTabActiva(barra.targetTab);
+                        }
+                      }}
+                    />
+                  </>
                 );
               })()}
 
