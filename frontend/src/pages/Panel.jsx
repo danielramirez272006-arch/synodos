@@ -4,6 +4,7 @@ import { LayoutPanel } from '../layouts/LayoutPanel';
 import { PageWrapper } from '../components/PageWrapper';
 import { UNIDADES_FLOTA } from '../data/flota';
 import { ConsolaIA } from '../components/ConsolaIA';
+import { GraficoBarrasTelemetria } from '../components/GraficoBarrasTelemetria';
 import { AdminGobernanzaIA } from '../components/AdminGobernanzaIA';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
@@ -81,6 +82,7 @@ export function Panel() {
   const { esClaro, esMorado, esOscuro } = useTema();
   const { t, tl } = useIdioma();
   const [tabActiva, setTabActiva] = useState('vitals');
+  const [modoGraficoTelemetria, setModoGraficoTelemetria] = useState('ambiental');
   const [modalConfirmacionAbierto, setModalConfirmacionAbierto] = useState(false);
   const [animandoSalida, setAnimandoSalida] = useState(false);
   const telemetria = useTelemetria();
@@ -740,6 +742,113 @@ export function Panel() {
                   </span>
                 </Card>
               </div>
+
+              {/* Gráfico de Barras de Telemetría Ambiental & Red GAM */}
+              {(() => {
+                const barrasAmbientales = [
+                  {
+                    id: 'asfalto',
+                    label: tl('Asfalto'),
+                    valor: Number(telemetria.temperaturaAsfalto || 0),
+                    unidad: '°C',
+                    max: 45,
+                    critica: Number(telemetria.temperaturaAsfalto || 0) >= 28,
+                    meta: 'Máx 45 °C',
+                    barCls:
+                      Number(telemetria.temperaturaAsfalto || 0) >= 28
+                        ? 'from-rose-600 to-amber-400'
+                        : 'from-[#501228] via-[#9F1239] to-[#F27B91]'
+                  },
+                  {
+                    id: 'ambiente',
+                    label: tl('Ambiente'),
+                    valor: Number(telemetria.temperaturaAmbiente || 0),
+                    unidad: '°C',
+                    max: 45,
+                    meta: 'Máx 45 °C',
+                    barCls: 'from-emerald-600 to-teal-400'
+                  },
+                  {
+                    id: 'ruido',
+                    label: tl('Ruido'),
+                    valor: Number(telemetria.aforoAcusticoDb || 0),
+                    unidad: 'dB',
+                    max: 90,
+                    meta: 'Máx 90 dB',
+                    barCls: 'from-purple-700 to-fuchsia-400'
+                  },
+                  {
+                    id: 'humedad',
+                    label: tl('Humedad'),
+                    valor: Number(telemetria.humedadRelativa || 0),
+                    unidad: '%',
+                    max: 100,
+                    meta: '0–100 %',
+                    barCls: 'from-sky-600 to-cyan-400'
+                  },
+                  {
+                    id: 'ica',
+                    label: tl('Aire (ICA)'),
+                    valor: Number(telemetria.calidadAireIca || 0),
+                    unidad: 'ICA',
+                    max: 100,
+                    meta: 'Óptimo < 50',
+                    barCls: 'from-teal-600 to-emerald-400'
+                  },
+                  {
+                    id: 'ventana',
+                    label: tl('Ventana Seca'),
+                    valor: Number(telemetria.ventanaSecaMinutos || 0),
+                    unidad: 'min',
+                    max: 60,
+                    meta: '0–60 min',
+                    barCls: 'from-amber-600 to-yellow-400'
+                  },
+                  {
+                    id: 'uv',
+                    label: tl('Índice UV'),
+                    valor: Number(telemetria.indiceUv || 0),
+                    unidad: 'UV',
+                    max: 11,
+                    meta: 'Escala 0–11',
+                    barCls: 'from-orange-600 to-amber-300'
+                  }
+                ];
+
+                const conteoEstados = ['Óptimo', 'Moderado', 'Alerta Aforo', 'Ruido Elevado', 'Sin revisar'].map((st) => ({
+                  st,
+                  count: locales.filter((l) => l.estado === st).length
+                }));
+                const maxLocalesEstado = Math.max(1, ...conteoEstados.map((x) => x.count));
+                const coloresEstado = {
+                  'Óptimo': 'from-emerald-600 to-emerald-400',
+                  'Moderado': 'from-sky-600 to-cyan-400',
+                  'Alerta Aforo': 'from-amber-600 to-yellow-400',
+                  'Ruido Elevado': 'from-rose-600 to-pink-400',
+                  'Sin revisar': 'from-slate-600 to-slate-400'
+                };
+                const barrasLocales = conteoEstados.map((item) => ({
+                  id: item.st,
+                  label: traducirEstadoLocal(item.st),
+                  valor: item.count,
+                  unidad: '',
+                  max: maxLocalesEstado,
+                  meta: locales.length > 0 ? `${Math.round((item.count / locales.length) * 100)}%` : '0%',
+                  barCls: coloresEstado[item.st] || 'from-[#501228] to-[#F27B91]'
+                }));
+
+                const barrasActivas = modoGraficoTelemetria === 'ambiental' ? barrasAmbientales : barrasLocales;
+
+                return (
+                  <GraficoBarrasTelemetria
+                    barras={barrasActivas}
+                    modo={modoGraficoTelemetria}
+                    onCambiarModo={setModoGraficoTelemetria}
+                    totalLocales={locales.length}
+                    ultimaActualizacion={telemetria.ultimaActualizacion}
+                  />
+                );
+              })()}
 
               {/* Consola IA Urbana */}
               <ConsolaIA />

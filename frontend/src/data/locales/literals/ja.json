@@ -1006,5 +1006,17 @@
   "🌸 Disfraz Samurái Sakura": "🌸 衣装 桜侍",
   "Desbloquea el disfraz legendario Samurái Sakura en el Armario de ARGOS Runner.": "ARGOS Runnerのクローゼットで伝説の桜侍衣装を解除します。",
   "Insignia Corredor Cósmico": "コズミックランナーバッジ",
-  "Una insignia coleccionable por acompañar las aventuras de la comunidad.": "コミュニティの冒険に参加した記念のコレクションバッジです。"
+  "Una insignia coleccionable por acompañar las aventuras de la comunidad.": "コミュニティの冒険に参加した記念のコレクションバッジです。",
+  "Gráfico de Barras — Telemetría Ambiental & Red GAM": "棒グラフ — 環境テレメトリ＆GAMネットワーク",
+  "Visualización comparativa en vivo de microclima urbano y estado operativo de establecimientos.": "都市マイクロクライメートと店舗稼働状況のリアルタイム比較表示。",
+  "Índices Ambientales": "環境指標",
+  "Estados de Locales": "店舗ステータス",
+  "Ambiente": "気温",
+  "Ruido": "騒音",
+  "Humedad": "湿度",
+  "Aire (ICA)": "空気質 (AQI)",
+  "Ventana Seca": "晴天枠",
+  "Índice UV": "UV指数",
+  "Escala normalizada (% del umbral máximo por sensor) • Actualización:": "正規化スケール（センサー最大閾値に対する割合）• 更新：",
+  "Distribución sobre el catálogo sincronizado": "同期カタログ上のステータス分布"
 }
