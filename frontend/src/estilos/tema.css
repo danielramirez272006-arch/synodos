@@ -683,6 +683,26 @@
   color: #B99DAA !important;
 }
 
+/* Garantizar texto blanco en pestaña activa del gráfico de telemetría en los 3 temas */
+.syn-chart-tab--active,
+:root[data-tema='claro'] .syn-chart-tab--active,
+:root[data-tema='oscuro'] .syn-chart-tab--active,
+:root[data-tema='morado'] .syn-chart-tab--active {
+  color: #FFFFFF !important;
+}
+
+:root[data-tema='claro'] .syn-chart-tab--inactive {
+  color: #334155 !important;
+}
+
+:root[data-tema='oscuro'] .syn-chart-tab--inactive {
+  color: #CBD5E1 !important;
+}
+
+:root[data-tema='morado'] .syn-chart-tab--inactive {
+  color: #E7D5DD !important;
+}
+
 /* Medalla QR Digital y controles pequeños (deben mantenerse nítidos) */
 :root[data-tema='claro'] .qr-claro,
 :root[data-tema='claro'] .qr-claro .bg-white,

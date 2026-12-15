@@ -727,17 +727,17 @@ html {
 .syn-chart-card { animation: syn-chart-rise 0.55s ease-out both; }
 .syn-chart-guide {
   transform-origin: left center;
-  animation: syn-chart-guide-in 0.6s ease-out both;
-  animation-delay: calc(var(--g, 0) * 70ms);
+  animation: syn-chart-guide-in 0.5s ease-out both;
+  animation-delay: calc(var(--g, 0) * 60ms);
 }
 .syn-chart-col .syn-chart-bar {
   transform-origin: bottom center;
-  animation: syn-bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+  animation: syn-bar-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 75ms + 80ms);
 }
 .syn-chart-col .syn-chart-label {
-  animation: syn-chart-rise 0.6s ease-out both;
-  animation-delay: calc(var(--i, 0) * 90ms + 500ms);
+  animation: syn-chart-rise 0.5s ease-out both;
+  animation-delay: calc(var(--i, 0) * 75ms + 220ms);
 }
 .syn-chart-shine {
   background: linear-gradient(to top, transparent, rgba(255, 255, 255, 0.45), transparent);

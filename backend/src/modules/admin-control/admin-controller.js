@@ -550,6 +550,15 @@ class AdminController {
       next(err);
     }
   }
+
+  async getPlatformOverview(req, res, next) {
+    try {
+      const overview = await adminService.getPlatformOverview();
+      return success(res, overview);
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 module.exports = new AdminController();
