@@ -219,7 +219,7 @@ export function Panel() {
     return () => { activo = false; };
   }, [esAdmin, usuario?.id]);
 
-  const cargarFlota = useCallback(async () => {
+  const cargarFlota = useCallback(async (mostrarAviso = false) => {
     if (!esAdmin) return;
     setErrorFlota('');
     try {
@@ -227,6 +227,10 @@ export function Panel() {
       const list = Array.isArray(resp?.units) ? resp.units : Array.isArray(resp) ? resp : [];
       setFlotaUnidades(list);
       setFlotaConectada(true);
+      if (mostrarAviso) {
+        setMensajeFlota(tl('Flota conectada en vivo con el servidor.'));
+        setTimeout(() => setMensajeFlota(''), 3500);
+      }
     } catch {
       setFlotaUnidades(UNIDADES_FLOTA);
       setFlotaConectada(false);
@@ -234,7 +238,7 @@ export function Panel() {
   }, [esAdmin]);
 
   React.useEffect(() => {
-    cargarFlota();
+    cargarFlota(true);
   }, [cargarFlota]);
 
   const toggleDespachoUnidad = async (unidad) => {
@@ -2117,31 +2121,31 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'flota' && (
             <div className="space-y-6">
-              {flotaConectada ? (
-                <div role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-3 flex-wrap">
-                  <span>{tl('Flota conectada en vivo con el servidor. Puedes despachar o liberar unidades.')}</span>
-                  <Button size="sm" variant="secondary" icon={RefreshCw} onClick={cargarFlota}>
-                    {tl('Actualizar')}
-                  </Button>
-                </div>
-              ) : (
+              {!flotaConectada && (
                 <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
                   {tl('Flota de demostración. No hay unidades conectadas al servidor; el despacho está deshabilitado.')}
                 </div>
               )}
               {mensajeFlota && (
-                <p role="status" className="text-xs font-semibold text-emerald-600 dark:text-emerald-300">{mensajeFlota}</p>
+                <div role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  {mensajeFlota}
+                </div>
               )}
               {errorFlota && (
                 <p role="alert" className="text-xs font-semibold text-rose-600 dark:text-rose-300">{errorFlota}</p>
               )}
-              <div className="space-y-1">
-                <h2 className="font-serif font-bold text-2xl text-[#111827] dark:text-white">
-                  {t('panelExt.flotaTitulo')}
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {t('panelExt.flotaSub')}
-                </p>
+              <div className="flex items-start justify-between gap-3 flex-wrap">
+                <div className="space-y-1">
+                  <h2 className="font-serif font-bold text-2xl text-[#111827] dark:text-white">
+                    {t('panelExt.flotaTitulo')}
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {t('panelExt.flotaSub')}
+                  </p>
+                </div>
+                <Button size="sm" variant="secondary" icon={RefreshCw} onClick={() => cargarFlota(true)}>
+                  {tl('Actualizar')}
+                </Button>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
