@@ -73,8 +73,7 @@ router.patch('/security-incidents/:id', (req, res, next) => adminController.upda
 router.get('/accessibility/barrier-reports', (req, res, next) => a11yAdminController.listBarrierReports(req, res, next));
 router.patch('/accessibility/barrier-reports/:id', (req, res, next) => a11yAdminController.updateBarrierReportStatus(req, res, next));
 
-// Gestión administrativa de usuarios y roles
-router.get('/users', (req, res, next) => adminController.listUsers(req, res, next));
+// Gestión administrativa de roles y suspensión de usuarios
 router.patch('/users/:id/role', (req, res, next) => adminController.updateUserRole(req, res, next));
 router.patch('/users/:id/status', (req, res, next) => adminController.updateUserStatus(req, res, next));
 
