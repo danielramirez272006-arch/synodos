@@ -80,6 +80,7 @@ sn/
 
 ### 7. 🧠 Copiloto Admin con DeepSeek Cloud (`Human-in-the-Loop`) y Hub de 8 Agentes
 - **Consola IA Administrativa (`/api/admin/ai/context`, `/query`, `/execute-action`):** **DeepSeek Cloud** (`deepseek-chat` / `deepseek-reasoner`) recibe un snapshot operativo real de Supabase encapsulado en `<operational_data>` (anti-prompt-injection) y propone acciones dentro de una lista blanca de **6 operaciones seguras** que requieren confirmación humana explícita (`confirmed: true`) y quedan auditadas en `audit_trail`.
+- **Panel Operativo en PostgreSQL:** Gráfico general multi-vista (`GET /api/admin/platform-overview` con Vista General, Operación & Roles, Locales GAM y Clima & Sensores), telemetría de aforo y ruido por local (`PATCH /api/admin/places/:id/telemetry`), despacho en vivo de Flota SOS GAM (`GET /api/admin/fleet`, `PATCH /api/admin/fleet/:id/dispatch`) e índices ambientales ampliados (`GET /api/weather/indices`).
 - **8 Agentes de IA (`/api/agents`) con RBAC y redacción PII** en `ai_interaction_logs`: `bruno-concierge`, `video-analyzer`, `auto-tagger`, `propose-alternative`, `daily-briefing`, `lost-pet-matcher`, `invoice-extractor` y `report-consensus`.
 - **6 Workflows opcionales en `n8n/workflows/`** para automatización de mascotas, resumen diario GAM, solicitudes de baja Ley 8968, revisión administrativa de comercios, alertas de seguridad y *keep-alive* de Render (`06-render-keepalive.json`). Se importan inactivos y se habilitan después de configurar credenciales; consulta [`n8n/README.md`](n8n/README.md).
 
@@ -90,7 +91,7 @@ sn/
 ### 9. 🛠️ Suite de 5 Herramientas IA sin Chat, Minijuego ARGOS Runner y Multi-Idioma
 - **5 Escáneres IA sin Chat (`/api/pets/scan-food`, `scan-vaccine`, `generate-plan`, `match-lost-pet`, `scan-receipt`):** Semáforo de alimentos, lector de carnet de vacunas con exportación `.ics` a calendario, generador de plan semanal, emparejador visual de mascotas perdidas y escáner de facturas veterinarias, más impresión de Pasaporte Digital PDF.
 - **ARGOS Runner (`/minijuego`):** Minijuego arcade 100% offline con **12 jefes pixel-art**, modo *Nightmare*, cosméticos (sombreros y disfraces) ligados a la cuenta y recompensas de **Huellitas**.
-- **Experiencia Visual, Accesibilidad WCAG 2.1 AAA & 10 Idiomas:** Avatar **3D WebGL de ARGOS** estilo Pixar interactivo, **3 temas visuales** (Claro en **Blanco Perla `#E2E2E2`**, Oscuro Obsidiana y Vino), suite de accesibilidad con perfiles en 1 clic, regla de lectura, filtros de daltonismo y sincronización en la nube (`GET/PATCH /api/auth/accessibility`), y soporte completo en **10 idiomas** (`es`, `en`, `pt`, `fr`, `de`, `it`, `ja`, `ko`, `zh`, `ru`) con **1,566 llaves `t()`** y **969 traducciones literales `tl()`** cargadas bajo demanda por idioma y validadas en CI (`frontend.yml`).
+- **Experiencia Visual, Accesibilidad WCAG 2.1 AAA & 10 Idiomas:** Avatar **3D WebGL de ARGOS** estilo Pixar interactivo, **3 temas visuales** (Claro en **Blanco Perla `#E2E2E2`**, Oscuro Obsidiana y Vino), suite de accesibilidad con perfiles en 1 clic, regla de lectura, filtros de daltonismo y sincronización en la nube (`GET/PATCH /api/auth/accessibility`), y soporte completo en **10 idiomas** (`es`, `en`, `pt`, `fr`, `de`, `it`, `ja`, `ko`, `zh`, `ru`) con **1,566 llaves `t()`** y **1,113 traducciones literales `tl()`** cargadas bajo demanda por idioma y validadas en CI (`frontend.yml`).
 
 ---
 
@@ -130,4 +131,4 @@ El repositorio incluye [`render.yaml`](render.yaml) para desplegar **Frontend co
 
 ## 🧪 Pruebas automatizadas
 
-Las pruebas del backend usan `node:test` (**176 pruebas pasando**) y se ejecutan con `npm --prefix backend test`. Cubren autenticación, API y OpenAPI, permisos, límites de solicitudes, IA y RAG, fotos, catálogo, reportes y flujos administrativos. La integración de PostgreSQL (**27 migraciones**) se valida por separado con `npm --prefix backend run db:postgres:smoke` y requiere `PG_TEST_URL`.
+Las pruebas del backend usan `node:test` (**183 pruebas pasando**) y se ejecutan con `npm --prefix backend test`. Cubren autenticación, API y OpenAPI, permisos, límites de solicitudes, IA y RAG, fotos, catálogo, reportes y flujos administrativos. La integración de PostgreSQL (**27 migraciones**) se valida por separado con `npm --prefix backend run db:postgres:smoke` y requiere `PG_TEST_URL`.

@@ -116,8 +116,12 @@ Todas las respuestas del backend siguen estrictamente la estructura envolvente c
 
 ### 3.7 Administración y Auditoría
 - **`GET /api/audit/history`**: Pista inmutable de auditoría (quién, qué IP, qué cambió, timestamp).
+- **`GET /api/admin/platform-overview`**: Conteos globales en vivo desde PostgreSQL (`places`, `users` por rol, `user_pets`, `plans`, `events`, `place_photos`, `urban_incidents`, `pet_videos`, `place_corrections`, `rag_documents` y `sos_fleet_units`) para el gráfico general del Panel Admin.
+- **`PATCH /api/admin/places/:id/telemetry`**: Guarda aforo actual/máximo, ruido acústico (dB) y estación en PostgreSQL con registro en `audit_chain_ledger`.
+- **`GET /api/admin/fleet`** y **`PATCH /api/admin/fleet/:id/dispatch`**: Consulta y despacho/liberación en vivo de unidades de la Flota SOS GAM (`sos_fleet_units`).
 - **`GET /api/admin/agents/status`**: Estado del orquestador y tareas en background.
 - **`POST /api/admin/agents/:jobName/run`**: Ejecución manual forzada de agentes autónomos.
+- **`GET /api/weather/indices`**: Índices ambientales en vivo desde Open-Meteo (`ambient_temperature_c`, `asphalt_temperature_c`, `relative_humidity_pct`, `uv_index`, `precipitation_mm`, `wind_speed_kmh`, `dry_window_minutes`, `dog_paw_burn_alert`, `mud_in_parks_risk`, `source`).
 
 ### 3.8 Internacionalización Dinámica (i18n — 10 Idiomas Oficiales)
 - **`GET /api/i18n/languages`**: Listado de los 10 idiomas oficiales (`es`, `en`, `fr`, `de`, `pt`, `it`, `zh`, `ja`, `ko`, `ru`) con metadatos.

@@ -95,7 +95,7 @@ Ejecutar desde el directorio raíz:
 # Backend: 183 pruebas automatizadas (seguridad OWASP, auth/JWT, Postgres/SQLite, RAG, 8 agentes IA, 5 escáneres, Brevo y fotos)
 npm --prefix backend test
 
-# Frontend: paridad y cobertura de los 10 idiomas (1,566 llaves t() + 969 literales tl()) y compilación de producción
+# Frontend: paridad y cobertura de los 10 idiomas (1,566 llaves t() + 1,113 literales tl()) y compilación de producción
 npm --prefix frontend run i18n:check
 npm --prefix frontend run build
 ```
