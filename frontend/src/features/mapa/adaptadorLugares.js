@@ -140,7 +140,7 @@ export function adaptarTerrazaDemo(terraza, coord, ubicacionUsuario = null) {
     esDemo: true,
     confirmadoPorEstablecimiento: false,
     etiquetaProcedencia: 'Datos de demostración (no verificados oficialmente)',
-    fuente: 'Catálogo Demo GoToX Pet OS',
+    fuente: 'Catálogo Demo Synodos Pet OS',
   };
 }
 

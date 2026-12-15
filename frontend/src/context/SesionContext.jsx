@@ -56,7 +56,7 @@ const SESION_DEFECTO = {
 function construirMascotaParaUsuario(petData, user) {
   const baseTutor = {
     ...MASCOTA_ACTIVA_DEFECTO.tutor,
-    nombre: user?.name || user?.nombre || 'Tutor GoToX',
+    nombre: user?.name || user?.nombre || 'Tutor Synodos',
     correo: user?.email || user?.correo || '',
     telefono: user?.phone || user?.telefono || '+506 0000-0000',
     direccion: user?.zone || user?.ubicacion || 'San José, Costa Rica'
@@ -162,7 +162,7 @@ export function SesionProvider({ children }) {
         usuario: {
           ...prev.usuario,
           id: user.id,
-          nombre: user.name || user.nombre || 'Usuario GoToX',
+          nombre: user.name || user.nombre || 'Usuario Synodos',
           correo: user.email || user.correo || '',
           role: user.role || 'client',
           telefono: user.phone || user.telefono || '',

@@ -9,12 +9,13 @@ export function QrCollar({ mascota }) {
   const { t } = useIdioma();
   const [copiado, setCopiado] = useState(false);
   const [imprimiendo, setImprimiendo] = useState(false);
+  const [avisoDescarga, setAvisoDescarga] = useState('');
 
   const nombreMascota = mascota?.nombre || t('comun.miMascotaDefault');
   const microchip = mascota?.microchipId || t('comun.pendiente').toUpperCase();
   const telefonoTutor = mascota?.tutor?.telefono || t('comun.sinRegistrar');
   const nombreTutor = mascota?.tutor?.nombre || t('comun.tutorDefault');
-  const qrUrl = `https://gotox.cr/sos/${microchip}`;
+  const qrUrl = `https://synodos.cr/sos/${microchip}`;
 
   const handleCopiarEnlace = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -26,10 +27,12 @@ export function QrCollar({ mascota }) {
 
   const handleSimularImpresion = () => {
     setImprimiendo(true);
+    setAvisoDescarga('');
     setTimeout(() => {
       setImprimiendo(false);
-      alert(t('qrCollar.alertSvg', { nombre: nombreMascota }));
-    }, 800);
+      setAvisoDescarga(t('qrCollar.alertSvg', { nombre: nombreMascota }));
+      setTimeout(() => setAvisoDescarga(''), 5000);
+    }, 600);
   };
 
   return (
@@ -162,6 +165,16 @@ export function QrCollar({ mascota }) {
               {imprimiendo ? t('qrCollar.generando') : t('qrCollar.descargarSvg')}
             </Button>
           </div>
+
+          {avisoDescarga && (
+            <div
+              role="status"
+              className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-medium flex items-center gap-2"
+            >
+              <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>{avisoDescarga}</span>
+            </div>
+          )}
         </div>
       </div>
     </Card>

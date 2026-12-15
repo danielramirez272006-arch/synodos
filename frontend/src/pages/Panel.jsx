@@ -138,6 +138,8 @@ export function Panel() {
   const [actualizandoIncidenteId, setActualizandoIncidenteId] = useState('');
   const [cargandoAuditoria, setCargandoAuditoria] = useState(false);
   const [errorAuditoria, setErrorAuditoria] = useState('');
+  const AUDITORIA_POR_PAGINA = 10;
+  const [paginaAuditoria, setPaginaAuditoria] = useState(1);
 
   const [agentesEstado, setAgentesEstado] = useState(null);
   const [cargandoAgentes, setCargandoAgentes] = useState(false);
@@ -173,7 +175,7 @@ export function Panel() {
           if (role === 'admin') return 'Administrador General';
           if (role === 'organizer') return 'Organizador';
           if (role === 'merchant' || role === 'business_owner') return 'Comercio Aliado';
-          return 'Usuario GoToX';
+          return 'Usuario Synodos';
         };
         if (!activo) return;
         const activos = list.filter((u) => {
@@ -477,7 +479,7 @@ export function Panel() {
         : 'neutral';
   const traducirRolUsuario = (rol) => {
     if (rol === 'Administrador General') return t('panelExt.rolesLista.admin');
-    if (rol === 'Usuario GoToX') return t('panelExt.rolesLista.usuario');
+    if (rol === 'Usuario GoToX' || rol === 'Usuario Synodos') return t('panelExt.rolesLista.usuario');
     if (rol === 'Inspector Ambiental') return t('panelExt.rolesLista.inspector');
     if (rol === 'Coordinadora Veterinaria') return t('panelExt.rolesLista.vet');
     if (rol === 'Tutor Certificado') return t('panelExt.rolesLista.tutor');
@@ -1106,7 +1108,7 @@ export function Panel() {
                         className="text-xs p-1.5 rounded-lg border border-current/20 bg-transparent outline-none font-semibold disabled:opacity-60 flex-1 min-w-[140px]"
                       >
                         <option value="Administrador General">{t('panelExt.rolesLista.admin')}</option>
-                        <option value="Usuario GoToX">{t('panelExt.rolesLista.usuario')}</option>
+                        <option value="Usuario Synodos">{t('panelExt.rolesLista.usuario')}</option>
                         <option value="Organizador">{tl("Organizador")}</option>
                         <option value="Comercio Aliado">{tl("Comercio Aliado")}</option>
                         <option value="Inspector Ambiental">{t('panelExt.rolesLista.inspector')}</option>
@@ -1161,7 +1163,7 @@ export function Panel() {
                         className="text-xs p-1.5 rounded-lg border border-current/20 bg-transparent outline-none font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         <option value="Administrador General">{t('panelExt.rolesLista.admin')}</option>
-                        <option value="Usuario GoToX">{t('panelExt.rolesLista.usuario')}</option>
+                        <option value="Usuario Synodos">{t('panelExt.rolesLista.usuario')}</option>
                         <option value="Organizador">{tl("Organizador")}</option>
                         <option value="Comercio Aliado">{tl("Comercio Aliado")}</option>
                         <option value="Inspector Ambiental">{t('panelExt.rolesLista.inspector')}</option>
@@ -1538,7 +1540,9 @@ export function Panel() {
               ) : (
                 <>
                   <div className="md:hidden space-y-3">
-                    {auditoriaBackend.map((a) => (
+                    {auditoriaBackend
+                      .slice((Math.min(paginaAuditoria, Math.max(1, Math.ceil(auditoriaBackend.length / AUDITORIA_POR_PAGINA))) - 1) * AUDITORIA_POR_PAGINA, Math.min(paginaAuditoria, Math.max(1, Math.ceil(auditoriaBackend.length / AUDITORIA_POR_PAGINA))) * AUDITORIA_POR_PAGINA)
+                      .map((a) => (
                       <Card key={a.id} className="p-4 space-y-2">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-mono text-xs font-bold text-[#F27B91] break-all">{a.id}</span>
@@ -1566,7 +1570,9 @@ export function Panel() {
                     tl('Snapshot')
                   ]}
                 >
-                  {auditoriaBackend.map((a) => (
+                  {auditoriaBackend
+                    .slice((Math.min(paginaAuditoria, Math.max(1, Math.ceil(auditoriaBackend.length / AUDITORIA_POR_PAGINA))) - 1) * AUDITORIA_POR_PAGINA, Math.min(paginaAuditoria, Math.max(1, Math.ceil(auditoriaBackend.length / AUDITORIA_POR_PAGINA))) * AUDITORIA_POR_PAGINA)
+                    .map((a) => (
                     <Tr key={a.id}>
                       <Td><span className="font-mono text-xs font-bold text-[#F27B91]">{a.id}</span></Td>
                       <Td>
@@ -1590,6 +1596,58 @@ export function Panel() {
                   ))}
                 </Tabla>
                   </div>
+                  {auditoriaBackend.length > AUDITORIA_POR_PAGINA && (() => {
+                    const totalPagsAud = Math.max(1, Math.ceil(auditoriaBackend.length / AUDITORIA_POR_PAGINA));
+                    const pagAudSegura = Math.min(paginaAuditoria, totalPagsAud);
+                    const inicioAud = (pagAudSegura - 1) * AUDITORIA_POR_PAGINA;
+                    return (
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 pb-16 md:pr-44 border-t border-current/10 text-xs">
+                        <span className="opacity-75 tabular-nums">
+                          {tl('Página')} <strong>{pagAudSegura}</strong> / <strong>{totalPagsAud}</strong> &bull;{' '}
+                          <strong>{inicioAud + 1}-{Math.min(inicioAud + AUDITORIA_POR_PAGINA, auditoriaBackend.length)}</strong> / {auditoriaBackend.length}
+                        </span>
+                        <div className="flex items-center gap-1.5 flex-wrap justify-center">
+                          <button
+                            type="button"
+                            disabled={pagAudSegura <= 1}
+                            onClick={() => setPaginaAuditoria((p) => Math.max(1, p - 1))}
+                            className="px-3 py-1.5 rounded-xl border border-current/15 font-semibold disabled:opacity-40 hover:border-[#F27B91]/50 transition-colors cursor-pointer"
+                          >
+                            {tl('Anterior')}
+                          </button>
+                          {Array.from({ length: totalPagsAud }, (_, i) => i + 1)
+                            .filter((p) => p === 1 || p === totalPagsAud || Math.abs(p - pagAudSegura) <= 2)
+                            .map((p, idx, arr) => {
+                              const prev = arr[idx - 1];
+                              return (
+                                <React.Fragment key={p}>
+                                  {prev && p - prev > 1 && <span className="px-1 opacity-50">…</span>}
+                                  <button
+                                    type="button"
+                                    onClick={() => setPaginaAuditoria(p)}
+                                    className={`w-8 h-8 rounded-xl font-bold transition-all cursor-pointer ${
+                                      pagAudSegura === p
+                                        ? 'bg-[#501228] text-white border border-[#F27B91]/50'
+                                        : 'border border-current/15 opacity-75 hover:opacity-100'
+                                    }`}
+                                  >
+                                    {p}
+                                  </button>
+                                </React.Fragment>
+                              );
+                            })}
+                          <button
+                            type="button"
+                            disabled={pagAudSegura >= totalPagsAud}
+                            onClick={() => setPaginaAuditoria((p) => Math.min(totalPagsAud, p + 1))}
+                            className="px-3 py-1.5 rounded-xl border border-current/15 font-semibold disabled:opacity-40 hover:border-[#F27B91]/50 transition-colors cursor-pointer"
+                          >
+                            {tl('Siguiente')}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </>
               )}
 

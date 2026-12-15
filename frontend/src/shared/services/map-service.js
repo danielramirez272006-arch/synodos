@@ -58,7 +58,7 @@ export const mapService = {
     const query = new URLSearchParams({
       lat: String(lat),
       lng: String(lng),
-      label: label || 'Restaurante GoToX'
+      label: label || 'Restaurante Synodos'
     });
     return api.get(`/places/navigation-links?${query.toString()}`);
   },
