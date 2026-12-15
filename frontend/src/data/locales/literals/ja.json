@@ -1110,5 +1110,6 @@
   "Capacidad máxima": "最大収容数",
   "Ruido acústico (dB)": "騒音レベル (dB)",
   "Estación / Sensor": "ステーション / センサー",
-  "Guardar telemetría": "テレメトリを保存"
+  "Guardar telemetría": "テレメトリを保存",
+  "Flota conectada en vivo con el servidor.": "車両隊がサーバーとライブ接続されました。"
 }

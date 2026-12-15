@@ -1110,5 +1110,6 @@
   "Capacidad máxima": "Capacité maximale",
   "Ruido acústico (dB)": "Bruit acoustique (dB)",
   "Estación / Sensor": "Station / Capteur",
-  "Guardar telemetría": "Enregistrer la télémétrie"
+  "Guardar telemetría": "Enregistrer la télémétrie",
+  "Flota conectada en vivo con el servidor.": "Flotte connectée en direct avec le serveur."
 }

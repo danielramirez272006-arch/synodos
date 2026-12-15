@@ -1110,5 +1110,6 @@
   "Capacidad máxima": "최대 수용량",
   "Ruido acústico (dB)": "음향 소음 (dB)",
   "Estación / Sensor": "스테이션 / 센서",
-  "Guardar telemetría": "텔레메트리 저장"
+  "Guardar telemetría": "텔레메트리 저장",
+  "Flota conectada en vivo con el servidor.": "출동대가 서버와 실시간으로 연결되었습니다."
 }

@@ -1110,5 +1110,6 @@
   "Capacidad máxima": "最大容量",
   "Ruido acústico (dB)": "声学噪音 (dB)",
   "Estación / Sensor": "站点 / 传感器",
-  "Guardar telemetría": "保存遥测"
+  "Guardar telemetría": "保存遥测",
+  "Flota conectada en vivo con el servidor.": "车队已与服务器实时连接。"
 }

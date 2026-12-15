@@ -1110,5 +1110,6 @@
   "Capacidad máxima": "Max capacity",
   "Ruido acústico (dB)": "Acoustic noise (dB)",
   "Estación / Sensor": "Station / Sensor",
-  "Guardar telemetría": "Save telemetry"
+  "Guardar telemetría": "Save telemetry",
+  "Flota conectada en vivo con el servidor.": "Fleet connected live with the server."
 }

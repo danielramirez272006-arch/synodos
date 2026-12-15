@@ -1110,5 +1110,6 @@
   "Capacidad máxima": "Макс. вместимость",
   "Ruido acústico (dB)": "Уровень шума (дБ)",
   "Estación / Sensor": "Станция / Датчик",
-  "Guardar telemetría": "Сохранить телеметрию"
+  "Guardar telemetría": "Сохранить телеметрию",
+  "Flota conectada en vivo con el servidor.": "Флот подключён к серверу в реальном времени."
 }
