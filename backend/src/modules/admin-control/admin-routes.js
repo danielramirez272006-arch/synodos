@@ -41,6 +41,7 @@ router.get('/places', (req, res, next) => adminController.listPlaces(req, res, n
 router.post('/places', (req, res, next) => adminController.createPlace(req, res, next));
 router.put('/places/:id', (req, res, next) => adminController.updatePlace(req, res, next));
 router.patch('/places/:id/operational-status', (req, res, next) => adminController.updatePlaceOperationalStatus(req, res, next));
+router.patch('/places/:id/telemetry', (req, res, next) => adminController.updatePlaceTelemetry(req, res, next));
 router.put('/places/:id/lock', (req, res, next) => adminController.setPlaceLock(req, res, next));
 router.get('/duplicates', (req, res, next) => adminController.getDuplicateCandidates(req, res, next));
 router.post('/merge-duplicates', (req, res, next) => adminController.mergePlaces(req, res, next));

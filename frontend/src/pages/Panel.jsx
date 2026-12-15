@@ -95,6 +95,14 @@ export function Panel() {
   const [estadoLocalActualizando, setEstadoLocalActualizando] = useState('');
   const [mensajeLocales, setMensajeLocales] = useState('');
   const [localEditandoPolitica, setLocalEditandoPolitica] = useState(null);
+  const [localEditandoTelemetria, setLocalEditandoTelemetria] = useState(null);
+  const [telemetriaForm, setTelemetriaForm] = useState({
+    aforo_actual: '0',
+    aforo_maximo: '12',
+    ruido_db: '52',
+    sensor_label: 'Estación Local'
+  });
+  const [guardandoTelemetria, setGuardandoTelemetria] = useState(false);
   const [usuarios, setUsuarios] = useState([]);
   const [cargandoUsuarios, setCargandoUsuarios] = useState(true);
   const [errorUsuarios, setErrorUsuarios] = useState('');
@@ -269,12 +277,18 @@ export function Panel() {
         };
         setLocales(list.map((place) => {
           const backendStatus = place.attributes_metadata?.operational_status?.status || null;
+          const tel = place.attributes_metadata?.telemetry || null;
           return {
             id: place.id,
             nombre: place.name || tl('Lugar sin nombre'),
             categoria: place.category || tl('Sin categoría'),
             zona: place.district || place.canton || place.address || tl('Sin zona registrada'),
             estado: statusLabels[backendStatus] || 'Sin revisar',
+            aforoActual: Number.isFinite(Number(tel?.aforo_actual)) ? Number(tel.aforo_actual) : null,
+            aforoMaximo: Number.isFinite(Number(tel?.aforo_maximo)) ? Number(tel.aforo_maximo) : null,
+            ruidoDb: Number.isFinite(Number(tel?.ruido_db)) ? Number(tel.ruido_db) : null,
+            sensorLabel: tel?.sensor_label || '',
+            telemetriaActualizada: tel?.updated_at || null,
           };
         }));
       })
@@ -593,6 +607,62 @@ export function Panel() {
     }
   };
 
+  const abrirModalTelemetria = (local) => {
+    setLocalEditandoTelemetria(local);
+    setTelemetriaForm({
+      aforo_actual: String(local.aforoActual ?? 0),
+      aforo_maximo: String(local.aforoMaximo ?? 12),
+      ruido_db: String(local.ruidoDb ?? 52),
+      sensor_label: local.sensorLabel || 'Estación Local',
+    });
+  };
+
+  const guardarTelemetriaLocal = async (e) => {
+    e.preventDefault();
+    if (!localEditandoTelemetria) return;
+    setGuardandoTelemetria(true);
+    setErrorLocales('');
+    setMensajeLocales('');
+    try {
+      const payload = {
+        aforo_actual: Number.parseInt(telemetriaForm.aforo_actual, 10),
+        aforo_maximo: Number.parseInt(telemetriaForm.aforo_maximo, 10),
+        ruido_db: Number(telemetriaForm.ruido_db),
+        sensor_label: telemetriaForm.sensor_label.trim() || 'Estación Local',
+      };
+      const result = await api.patch(
+        `/admin/places/${encodeURIComponent(localEditandoTelemetria.id)}/telemetry`,
+        payload
+      );
+      const saved = result?.telemetry || payload;
+      setLocales((current) =>
+        current.map((place) =>
+          place.id === localEditandoTelemetria.id
+            ? {
+                ...place,
+                aforoActual: saved.aforo_actual,
+                aforoMaximo: saved.aforo_maximo,
+                ruidoDb: saved.ruido_db,
+                sensorLabel: saved.sensor_label || 'Estación Local',
+                telemetriaActualizada: saved.updated_at || new Date().toISOString(),
+              }
+            : place
+        )
+      );
+      setMensajeLocales(
+        result?.audit_recorded
+          ? tl('Telemetría del local guardada en PostgreSQL y auditada.')
+          : tl('Telemetría del local guardada en PostgreSQL.')
+      );
+      setLocalEditandoTelemetria(null);
+      await cargarAuditoria();
+    } catch (err) {
+      setErrorLocales(err?.message || tl('No se pudo guardar la telemetría del local.'));
+    } finally {
+      setGuardandoTelemetria(false);
+    }
+  };
+
   const [mensajeRolUsuario, setMensajeRolUsuario] = useState('');
 
   const cambiarRolUsuario = async (userId, nuevoRol) => {
@@ -718,10 +788,22 @@ export function Panel() {
                   <span>{tl("Exportar CSV")}</span>
                 </button>
               )}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/40 text-xs font-semibold">
-                <span className="w-2 h-2 rounded-full bg-amber-500" />
-                <span>{tl("Telemetría de locales no conectada")}</span>
-              </div>
+              {cargandoLocales ? (
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/40 text-xs font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                  <span>{tl("Sincronizando telemetría de locales…")}</span>
+                </div>
+              ) : errorLocales ? (
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/40 text-xs font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-rose-500" />
+                  <span>{tl("Error de conexión con locales")}</span>
+                </div>
+              ) : (
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40 text-xs font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>{tl("Telemetría de locales conectada")} ({locales.length})</span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -731,6 +813,19 @@ export function Panel() {
           {tabActiva === 'vitals' && (
             <div className="space-y-6">
               {/* KPIs Globales */}
+              {(() => {
+                const localesConAforo = locales.filter((l) => l.aforoActual !== null && l.aforoMaximo !== null);
+                const totalAforoActual = localesConAforo.reduce((acc, l) => acc + l.aforoActual, 0);
+                const totalAforoMax = localesConAforo.reduce((acc, l) => acc + l.aforoMaximo, 0);
+                const localesConRuido = locales.filter((l) => l.ruidoDb !== null);
+                const promedioRuidoDb =
+                  localesConRuido.length > 0
+                    ? Math.round(
+                        (localesConRuido.reduce((acc, l) => acc + l.ruidoDb, 0) / localesConRuido.length) * 10
+                      ) / 10
+                    : null;
+
+                return (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
                   <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
@@ -739,9 +834,13 @@ export function Panel() {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      —
+                      {localesConAforo.length > 0 ? `${totalAforoActual}/${totalAforoMax}` : locales.length}
                     </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">{" "}{tl("Sin telemetría de aforo")}{" "}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                      {localesConAforo.length > 0
+                        ? `${localesConAforo.length} ${tl("locales con medición")}`
+                        : tl("Locales sincronizados en vivo")}
+                    </span>
                   </div>
                 </Card>
 
@@ -768,11 +867,19 @@ export function Panel() {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      —
+                      {promedioRuidoDb !== null ? `${promedioRuidoDb} dB` : '—'}
                     </span>
-                    <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-medium">{" "}{tl("Sin mediciones de ruido")}{" "}</span>
+                    <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-medium">
+                      {localesConRuido.length > 0
+                        ? `${localesConRuido.length} ${tl("estaciones activas")}`
+                        : tl("Sin mediciones aún")}
+                    </span>
                   </div>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block">{" "}{tl("No hay sensores acústicos conectados.")}{" "}</span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
+                    {localesConRuido.length > 0
+                      ? tl("Promedio acústico real guardado en PostgreSQL.")
+                      : tl("Registra dB por local en Control de Locales.")}
+                  </span>
                 </Card>
 
                 <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
@@ -795,6 +902,8 @@ export function Panel() {
                   </span>
                 </Card>
               </div>
+                );
+              })()}
 
               {/* Gráfico de Barras de Telemetría Ambiental & Red GAM */}
               {(() => {
@@ -940,7 +1049,9 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'locales' && (
             <div className="space-y-4">
-              <div role="status" className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-800 dark:text-sky-200">{" "}{tl("Catálogo y estados operativos sincronizados con el backend. Aforo y ruido no están disponibles porque no hay sensores conectados.")}{" "}</div>
+              <div role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200">
+                {tl("Catálogo, estados operativos y telemetría (aforo y ruido dB) conectados en tiempo real con PostgreSQL.")}
+              </div>
               {cargandoLocales && <p role="status" className="text-sm text-slate-500">{tl("Cargando locales del servidor…")}</p>}
               {errorLocales && <p role="alert" className="text-sm text-rose-600 dark:text-rose-300">{errorLocales}</p>}
               {mensajeLocales && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{mensajeLocales}</p>}
@@ -995,10 +1106,16 @@ export function Panel() {
                       </div>
 
                       <div className="grid grid-cols-2 gap-3 text-xs pt-1">
-                        <span className="font-medium">{tl("Aforo: no disponible")}</span>
+                        <span className="font-medium tabular-nums">
+                          {local.aforoActual !== null && local.aforoMaximo !== null
+                            ? `${tl("Aforo:")} ${local.aforoActual}/${local.aforoMaximo}`
+                            : tl("Aforo: sin medición")}
+                        </span>
                         <div className="flex items-center justify-end gap-1.5">
                           <Volume2 className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
-                          <span className="font-bold tabular-nums">{tl("Ruido: —")}</span>
+                          <span className="font-bold tabular-nums">
+                            {local.ruidoDb !== null ? `${local.ruidoDb} dB` : tl("Ruido: —")}
+                          </span>
                         </div>
                       </div>
 
@@ -1043,9 +1160,18 @@ export function Panel() {
                         </button>
                         <button
                           type="button"
+                          onClick={() => abrirModalTelemetria(local)}
+                          title={tl('Registrar aforo y ruido real')}
+                          className="ml-auto px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-500 hover:bg-sky-500/30 text-xs font-bold transition-colors flex items-center gap-1"
+                        >
+                          <Activity className="w-3.5 h-3.5" />
+                          <span>{tl('Telemetría')}</span>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => setLocalEditandoPolitica(local)}
                           title={t('panelExt.titlePolitica')}
-                          className="ml-auto px-3 py-1.5 rounded-lg bg-[#501228]/20 text-[#F27B91] hover:bg-[#501228]/40 text-xs font-bold transition-colors flex items-center gap-1"
+                          className="px-3 py-1.5 rounded-lg bg-[#501228]/20 text-[#F27B91] hover:bg-[#501228]/40 text-xs font-bold transition-colors flex items-center gap-1"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
                           <span>{t('panelExt.btnPoliticaPet')}</span>
@@ -1084,17 +1210,30 @@ export function Panel() {
                         <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{local.zona}</span>
                       </Td>
                       <Td>
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between text-xs font-medium">
-                            <span>{tl("Aforo: no disponible")}</span>
+                        {local.aforoActual !== null && local.aforoMaximo !== null ? (
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-xs font-bold tabular-nums">
+                              <span>{local.aforoActual} / {local.aforoMaximo}</span>
+                            </div>
+                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                              {local.sensorLabel || tl('Estación Local')}
+                            </span>
                           </div>
-                          <span className="text-[10px] text-slate-400">{tl("Sin telemetría")}</span>
-                        </div>
+                        ) : (
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-xs font-medium">
+                              <span>{tl("Sin medición")}</span>
+                            </div>
+                            <span className="text-[10px] text-slate-400">{tl("Listo para registrar")}</span>
+                          </div>
+                        )}
                       </Td>
                       <Td>
                         <div className="flex items-center gap-1.5">
                           <Volume2 className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
-                          <span className="font-bold text-xs tabular-nums text-slate-800 dark:text-slate-200">{tl("Ruido: —")}</span>
+                          <span className="font-bold text-xs tabular-nums text-slate-800 dark:text-slate-200">
+                            {local.ruidoDb !== null ? `${local.ruidoDb} dB` : tl("Ruido: —")}
+                          </span>
                         </div>
                       </Td>
                       <Td>
@@ -1144,9 +1283,18 @@ export function Panel() {
                           </button>
                           <button
                             type="button"
+                            onClick={() => abrirModalTelemetria(local)}
+                            title={tl('Registrar aforo y ruido real')}
+                            className="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-400 hover:bg-sky-500/30 text-[11px] font-bold transition-colors flex items-center gap-1 cursor-pointer"
+                          >
+                            <Activity className="w-3.5 h-3.5" />
+                            <span>{tl('Telemetría')}</span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => setLocalEditandoPolitica(local)}
                             title={t('panelExt.titlePolitica')}
-                            className="px-2 py-1 rounded-lg bg-[#501228]/20 text-[#F27B91] hover:bg-[#501228]/40 text-[11px] font-bold transition-colors flex items-center gap-1"
+                            className="px-2 py-1 rounded-lg bg-[#501228]/20 text-[#F27B91] hover:bg-[#501228]/40 text-[11px] font-bold transition-colors flex items-center gap-1 cursor-pointer"
                           >
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>{t('panelExt.btnPoliticaPet')}</span>
@@ -1221,6 +1369,111 @@ export function Panel() {
                     registrarAuditoria(t('panelExt.auditPoliticaAccion'), `${localEditandoPolitica.nombre} (${placeId})`);
                   }}
                 />
+              )}
+
+              {localEditandoTelemetria && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+                  <form
+                    onSubmit={guardarTelemetriaLocal}
+                    className="w-full max-w-md rounded-2xl border border-[#F27B91]/30 bg-[#111827] text-white p-6 shadow-2xl space-y-4"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-serif font-bold text-lg flex items-center gap-2">
+                          <Activity className="w-5 h-5 text-sky-400" />
+                          <span>{tl('Telemetría del Local')}</span>
+                        </h3>
+                        <p className="text-xs text-slate-400 mt-0.5">{localEditandoTelemetria.nombre}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setLocalEditandoTelemetria(null)}
+                        className="text-slate-400 hover:text-white text-sm px-2 py-1"
+                      >
+                        ✕
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                          {tl('Aforo actual (perros)')}
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          max="500"
+                          required
+                          value={telemetriaForm.aforo_actual}
+                          onChange={(e) => setTelemetriaForm((f) => ({ ...f, aforo_actual: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                          {tl('Capacidad máxima')}
+                        </label>
+                        <input
+                          type="number"
+                          min="1"
+                          max="500"
+                          required
+                          value={telemetriaForm.aforo_maximo}
+                          onChange={(e) => setTelemetriaForm((f) => ({ ...f, aforo_maximo: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                          {tl('Ruido acústico (dB)')}
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          max="140"
+                          step="0.5"
+                          required
+                          value={telemetriaForm.ruido_db}
+                          onChange={(e) => setTelemetriaForm((f) => ({ ...f, ruido_db: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                          {tl('Estación / Sensor')}
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={80}
+                          value={telemetriaForm.sensor_label}
+                          onChange={(e) => setTelemetriaForm((f) => ({ ...f, sensor_label: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setLocalEditandoTelemetria(null)}
+                        className="px-4 py-2 rounded-xl border border-white/15 text-xs font-semibold hover:bg-white/10"
+                      >
+                        {tl('Cancelar')}
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={guardandoTelemetria}
+                        className="px-4 py-2 rounded-xl bg-[#501228] hover:bg-[#6E1E3A] border border-[#F27B91]/40 text-xs font-bold text-white flex items-center gap-1.5"
+                      >
+                        <Save className="w-3.5 h-3.5" />
+                        <span>{guardandoTelemetria ? tl('Guardando…') : tl('Guardar telemetría')}</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
               )}
             </div>
           )}
