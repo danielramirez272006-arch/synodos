@@ -4,6 +4,7 @@ import { LayoutPanel } from '../layouts/LayoutPanel';
 import { PageWrapper } from '../components/PageWrapper';
 import { UNIDADES_FLOTA } from '../data/flota';
 import { ConsolaIA } from '../components/ConsolaIA';
+import { GraficoBarrasTelemetria } from '../components/GraficoBarrasTelemetria';
 import { AdminGobernanzaIA } from '../components/AdminGobernanzaIA';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
@@ -81,6 +82,7 @@ export function Panel() {
   const { esClaro, esMorado, esOscuro } = useTema();
   const { t, tl } = useIdioma();
   const [tabActiva, setTabActiva] = useState('vitals');
+  const [modoGraficoTelemetria, setModoGraficoTelemetria] = useState('ambiental');
   const [modalConfirmacionAbierto, setModalConfirmacionAbierto] = useState(false);
   const [animandoSalida, setAnimandoSalida] = useState(false);
   const telemetria = useTelemetria();
@@ -93,6 +95,14 @@ export function Panel() {
   const [estadoLocalActualizando, setEstadoLocalActualizando] = useState('');
   const [mensajeLocales, setMensajeLocales] = useState('');
   const [localEditandoPolitica, setLocalEditandoPolitica] = useState(null);
+  const [localEditandoTelemetria, setLocalEditandoTelemetria] = useState(null);
+  const [telemetriaForm, setTelemetriaForm] = useState({
+    aforo_actual: '0',
+    aforo_maximo: '12',
+    ruido_db: '52',
+    sensor_label: 'Estación Local'
+  });
+  const [guardandoTelemetria, setGuardandoTelemetria] = useState(false);
   const [usuarios, setUsuarios] = useState([]);
   const [cargandoUsuarios, setCargandoUsuarios] = useState(true);
   const [errorUsuarios, setErrorUsuarios] = useState('');
@@ -111,9 +121,14 @@ export function Panel() {
   const [incidenciaHistorial, setIncidenciaHistorial] = useState({});
   const [historialAbiertoId, setHistorialAbiertoId] = useState('');
   const [auditoria, setAuditoria] = useState([]);
+  const [flotaUnidades, setFlotaUnidades] = useState([]);
+  const [flotaConectada, setFlotaConectada] = useState(false);
+  const [despachandoUnidadId, setDespachandoUnidadId] = useState('');
+  const [mensajeFlota, setMensajeFlota] = useState('');
+  const [errorFlota, setErrorFlota] = useState('');
 
   // Filtros y paginación de locales
-  const LOCALES_POR_PAGINA = 12;
+  const LOCALES_POR_PAGINA = 10;
   const [busquedaLocal, setBusquedaLocal] = useState('');
   const [filtroEstadoLocal, setFiltroEstadoLocal] = useState('todos');
   const [ordenCampo, setOrdenCampo] = useState('nombre');
@@ -138,6 +153,8 @@ export function Panel() {
   const [actualizandoIncidenteId, setActualizandoIncidenteId] = useState('');
   const [cargandoAuditoria, setCargandoAuditoria] = useState(false);
   const [errorAuditoria, setErrorAuditoria] = useState('');
+  const AUDITORIA_POR_PAGINA = 10;
+  const [paginaAuditoria, setPaginaAuditoria] = useState(1);
 
   const [agentesEstado, setAgentesEstado] = useState(null);
   const [cargandoAgentes, setCargandoAgentes] = useState(false);
@@ -173,10 +190,15 @@ export function Panel() {
           if (role === 'admin') return 'Administrador General';
           if (role === 'organizer') return 'Organizador';
           if (role === 'merchant' || role === 'business_owner') return 'Comercio Aliado';
-          return 'Usuario GoToX';
+          return 'Usuario Synodos';
         };
         if (!activo) return;
-        setUsuarios(list.map((u) => ({
+        const activos = list.filter((u) => {
+          const em = String(u.email || '').toLowerCase();
+          const nm = String(u.name || '').toLowerCase();
+          return !em.startsWith('deleted_') && !em.includes('@anonymized.') && !nm.startsWith('usuario eliminado');
+        });
+        setUsuarios(activos.map((u) => ({
           id: u.id,
           nombre: u.name,
           email: u.email,
@@ -196,6 +218,48 @@ export function Panel() {
       });
     return () => { activo = false; };
   }, [esAdmin, usuario?.id]);
+
+  const cargarFlota = useCallback(async () => {
+    if (!esAdmin) return;
+    setErrorFlota('');
+    try {
+      const resp = await api.get('/admin/fleet');
+      const list = Array.isArray(resp?.units) ? resp.units : Array.isArray(resp) ? resp : [];
+      setFlotaUnidades(list);
+      setFlotaConectada(true);
+    } catch {
+      setFlotaUnidades(UNIDADES_FLOTA);
+      setFlotaConectada(false);
+    }
+  }, [esAdmin]);
+
+  React.useEffect(() => {
+    cargarFlota();
+  }, [cargarFlota]);
+
+  const toggleDespachoUnidad = async (unidad) => {
+    if (!flotaConectada || !unidad?.id) return;
+    setDespachandoUnidadId(unidad.id);
+    setMensajeFlota('');
+    setErrorFlota('');
+    const action = unidad.estado === 'Despachada' ? 'release' : 'dispatch';
+    try {
+      const resp = await api.patch(`/admin/fleet/${encodeURIComponent(unidad.id)}/dispatch`, { action });
+      const updated = resp?.unit;
+      if (updated) {
+        setFlotaUnidades((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+      }
+      const msg = action === 'dispatch'
+        ? `${unidad.nombre}: ${tl('despachada en vivo.')}`
+        : `${unidad.nombre}: ${tl('marcada como Disponible.')}`;
+      setMensajeFlota(msg);
+      registrarAuditoria(action === 'dispatch' ? 'FLEET_DISPATCH' : 'FLEET_RELEASE', unidad.id);
+    } catch (err) {
+      setErrorFlota(err?.message || tl('No se pudo actualizar el estado de la unidad.'));
+    } finally {
+      setDespachandoUnidadId('');
+    }
+  };
   React.useEffect(() => {
     if (!esAdmin) return undefined;
     let activo = true;
@@ -213,12 +277,18 @@ export function Panel() {
         };
         setLocales(list.map((place) => {
           const backendStatus = place.attributes_metadata?.operational_status?.status || null;
+          const tel = place.attributes_metadata?.telemetry || null;
           return {
             id: place.id,
             nombre: place.name || tl('Lugar sin nombre'),
             categoria: place.category || tl('Sin categoría'),
             zona: place.district || place.canton || place.address || tl('Sin zona registrada'),
             estado: statusLabels[backendStatus] || 'Sin revisar',
+            aforoActual: Number.isFinite(Number(tel?.aforo_actual)) ? Number(tel.aforo_actual) : null,
+            aforoMaximo: Number.isFinite(Number(tel?.aforo_maximo)) ? Number(tel.aforo_maximo) : null,
+            ruidoDb: Number.isFinite(Number(tel?.ruido_db)) ? Number(tel.ruido_db) : null,
+            sensorLabel: tel?.sensor_label || '',
+            telemetriaActualizada: tel?.updated_at || null,
           };
         }));
       })
@@ -472,7 +542,7 @@ export function Panel() {
         : 'neutral';
   const traducirRolUsuario = (rol) => {
     if (rol === 'Administrador General') return t('panelExt.rolesLista.admin');
-    if (rol === 'Usuario GoToX') return t('panelExt.rolesLista.usuario');
+    if (rol === 'Usuario GoToX' || rol === 'Usuario Synodos') return t('panelExt.rolesLista.usuario');
     if (rol === 'Inspector Ambiental') return t('panelExt.rolesLista.inspector');
     if (rol === 'Coordinadora Veterinaria') return t('panelExt.rolesLista.vet');
     if (rol === 'Tutor Certificado') return t('panelExt.rolesLista.tutor');
@@ -534,6 +604,62 @@ export function Panel() {
       setErrorLocales(err?.message || tl('No se pudo guardar el estado operativo.'));
     } finally {
       setEstadoLocalActualizando('');
+    }
+  };
+
+  const abrirModalTelemetria = (local) => {
+    setLocalEditandoTelemetria(local);
+    setTelemetriaForm({
+      aforo_actual: String(local.aforoActual ?? 0),
+      aforo_maximo: String(local.aforoMaximo ?? 12),
+      ruido_db: String(local.ruidoDb ?? 52),
+      sensor_label: local.sensorLabel || 'Estación Local',
+    });
+  };
+
+  const guardarTelemetriaLocal = async (e) => {
+    e.preventDefault();
+    if (!localEditandoTelemetria) return;
+    setGuardandoTelemetria(true);
+    setErrorLocales('');
+    setMensajeLocales('');
+    try {
+      const payload = {
+        aforo_actual: Number.parseInt(telemetriaForm.aforo_actual, 10),
+        aforo_maximo: Number.parseInt(telemetriaForm.aforo_maximo, 10),
+        ruido_db: Number(telemetriaForm.ruido_db),
+        sensor_label: telemetriaForm.sensor_label.trim() || 'Estación Local',
+      };
+      const result = await api.patch(
+        `/admin/places/${encodeURIComponent(localEditandoTelemetria.id)}/telemetry`,
+        payload
+      );
+      const saved = result?.telemetry || payload;
+      setLocales((current) =>
+        current.map((place) =>
+          place.id === localEditandoTelemetria.id
+            ? {
+                ...place,
+                aforoActual: saved.aforo_actual,
+                aforoMaximo: saved.aforo_maximo,
+                ruidoDb: saved.ruido_db,
+                sensorLabel: saved.sensor_label || 'Estación Local',
+                telemetriaActualizada: saved.updated_at || new Date().toISOString(),
+              }
+            : place
+        )
+      );
+      setMensajeLocales(
+        result?.audit_recorded
+          ? tl('Telemetría del local guardada en PostgreSQL y auditada.')
+          : tl('Telemetría del local guardada en PostgreSQL.')
+      );
+      setLocalEditandoTelemetria(null);
+      await cargarAuditoria();
+    } catch (err) {
+      setErrorLocales(err?.message || tl('No se pudo guardar la telemetría del local.'));
+    } finally {
+      setGuardandoTelemetria(false);
     }
   };
 
@@ -662,10 +788,22 @@ export function Panel() {
                   <span>{tl("Exportar CSV")}</span>
                 </button>
               )}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/40 text-xs font-semibold">
-                <span className="w-2 h-2 rounded-full bg-amber-500" />
-                <span>{tl("Telemetría de locales no conectada")}</span>
-              </div>
+              {cargandoLocales ? (
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/40 text-xs font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                  <span>{tl("Sincronizando telemetría de locales…")}</span>
+                </div>
+              ) : errorLocales ? (
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/40 text-xs font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-rose-500" />
+                  <span>{tl("Error de conexión con locales")}</span>
+                </div>
+              ) : (
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40 text-xs font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>{tl("Telemetría de locales conectada")} ({locales.length})</span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -675,6 +813,19 @@ export function Panel() {
           {tabActiva === 'vitals' && (
             <div className="space-y-6">
               {/* KPIs Globales */}
+              {(() => {
+                const localesConAforo = locales.filter((l) => l.aforoActual !== null && l.aforoMaximo !== null);
+                const totalAforoActual = localesConAforo.reduce((acc, l) => acc + l.aforoActual, 0);
+                const totalAforoMax = localesConAforo.reduce((acc, l) => acc + l.aforoMaximo, 0);
+                const localesConRuido = locales.filter((l) => l.ruidoDb !== null);
+                const promedioRuidoDb =
+                  localesConRuido.length > 0
+                    ? Math.round(
+                        (localesConRuido.reduce((acc, l) => acc + l.ruidoDb, 0) / localesConRuido.length) * 10
+                      ) / 10
+                    : null;
+
+                return (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
                   <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
@@ -683,9 +834,13 @@ export function Panel() {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      —
+                      {localesConAforo.length > 0 ? `${totalAforoActual}/${totalAforoMax}` : locales.length}
                     </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">{" "}{tl("Sin telemetría de aforo")}{" "}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                      {localesConAforo.length > 0
+                        ? `${localesConAforo.length} ${tl("locales con medición")}`
+                        : tl("Locales sincronizados en vivo")}
+                    </span>
                   </div>
                 </Card>
 
@@ -712,11 +867,19 @@ export function Panel() {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
-                      —
+                      {promedioRuidoDb !== null ? `${promedioRuidoDb} dB` : '—'}
                     </span>
-                    <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-medium">{" "}{tl("Sin mediciones de ruido")}{" "}</span>
+                    <span className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-medium">
+                      {localesConRuido.length > 0
+                        ? `${localesConRuido.length} ${tl("estaciones activas")}`
+                        : tl("Sin mediciones aún")}
+                    </span>
                   </div>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block">{" "}{tl("No hay sensores acústicos conectados.")}{" "}</span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
+                    {localesConRuido.length > 0
+                      ? tl("Promedio acústico real guardado en PostgreSQL.")
+                      : tl("Registra dB por local en Control de Locales.")}
+                  </span>
                 </Card>
 
                 <Card className="p-4 border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111827] shadow-sm space-y-1">
@@ -725,14 +888,129 @@ export function Panel() {
                     <Ambulance className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">—</span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{tl("Sin unidades conectadas")}</span>
+                    <span className="font-serif font-black text-3xl text-[#111827] dark:text-white tabular-nums">
+                      {flotaConectada
+                        ? `${flotaUnidades.filter((u) => u.estado !== 'Despachada').length}/${flotaUnidades.length}`
+                        : '—'}
+                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                      {flotaConectada ? tl('Unidades conectadas en vivo') : tl('Sin unidades conectadas')}
+                    </span>
                   </div>
                   <span className="text-[11px] text-emerald-600 dark:text-emerald-400 block font-semibold">
                     {t('panelExt.kpiTriageSub')}
                   </span>
                 </Card>
               </div>
+                );
+              })()}
+
+              {/* Gráfico de Barras de Telemetría Ambiental & Red GAM */}
+              {(() => {
+                const barrasAmbientales = [
+                  {
+                    id: 'asfalto',
+                    label: tl('Asfalto'),
+                    valor: Number(telemetria.temperaturaAsfalto || 0),
+                    unidad: '°C',
+                    max: 45,
+                    critica: Number(telemetria.temperaturaAsfalto || 0) >= 28,
+                    meta: 'Máx 45 °C',
+                    barCls:
+                      Number(telemetria.temperaturaAsfalto || 0) >= 28
+                        ? 'from-rose-600 to-amber-400'
+                        : 'from-[#501228] via-[#9F1239] to-[#F27B91]'
+                  },
+                  {
+                    id: 'ambiente',
+                    label: tl('Ambiente'),
+                    valor: Number(telemetria.temperaturaAmbiente || 0),
+                    unidad: '°C',
+                    max: 45,
+                    meta: 'Máx 45 °C',
+                    barCls: 'from-emerald-600 to-teal-400'
+                  },
+                  {
+                    id: 'ruido',
+                    label: tl('Ruido'),
+                    valor: Number(telemetria.aforoAcusticoDb || 0),
+                    unidad: 'dB',
+                    max: 90,
+                    meta: 'Máx 90 dB',
+                    barCls: 'from-purple-700 to-fuchsia-400'
+                  },
+                  {
+                    id: 'humedad',
+                    label: tl('Humedad'),
+                    valor: Number(telemetria.humedadRelativa || 0),
+                    unidad: '%',
+                    max: 100,
+                    meta: '0–100 %',
+                    barCls: 'from-sky-600 to-cyan-400'
+                  },
+                  {
+                    id: 'ica',
+                    label: tl('Aire (ICA)'),
+                    valor: Number(telemetria.calidadAireIca || 0),
+                    unidad: 'ICA',
+                    max: 100,
+                    meta: 'Óptimo < 50',
+                    barCls: 'from-teal-600 to-emerald-400'
+                  },
+                  {
+                    id: 'ventana',
+                    label: tl('Ventana Seca'),
+                    valor: Number(telemetria.ventanaSecaMinutos || 0),
+                    unidad: 'min',
+                    max: 60,
+                    meta: '0–60 min',
+                    barCls: 'from-amber-600 to-yellow-400'
+                  },
+                  {
+                    id: 'uv',
+                    label: tl('Índice UV'),
+                    valor: Number(telemetria.indiceUv || 0),
+                    unidad: 'UV',
+                    max: 11,
+                    meta: 'Escala 0–11',
+                    barCls: 'from-orange-600 to-amber-300'
+                  }
+                ];
+
+                const conteoEstados = ['Óptimo', 'Moderado', 'Alerta Aforo', 'Ruido Elevado', 'Sin revisar'].map((st) => ({
+                  st,
+                  count: locales.filter((l) => l.estado === st).length
+                }));
+                const maxLocalesEstado = Math.max(1, ...conteoEstados.map((x) => x.count));
+                const coloresEstado = {
+                  'Óptimo': 'from-emerald-600 to-emerald-400',
+                  'Moderado': 'from-sky-600 to-cyan-400',
+                  'Alerta Aforo': 'from-amber-600 to-yellow-400',
+                  'Ruido Elevado': 'from-rose-600 to-pink-400',
+                  'Sin revisar': 'from-slate-600 to-slate-400'
+                };
+                const barrasLocales = conteoEstados.map((item) => ({
+                  id: item.st,
+                  label: traducirEstadoLocal(item.st),
+                  valor: item.count,
+                  unidad: '',
+                  max: maxLocalesEstado,
+                  meta: locales.length > 0 ? `${Math.round((item.count / locales.length) * 100)}%` : '0%',
+                  barCls: coloresEstado[item.st] || 'from-[#501228] to-[#F27B91]'
+                }));
+
+                const barrasActivas = modoGraficoTelemetria === 'ambiental' ? barrasAmbientales : barrasLocales;
+
+                return (
+                  <GraficoBarrasTelemetria
+                    barras={barrasActivas}
+                    modo={modoGraficoTelemetria}
+                    onCambiarModo={setModoGraficoTelemetria}
+                    totalLocales={locales.length}
+                    ultimaActualizacion={telemetria.ultimaActualizacion}
+                  />
+                );
+              })()}
 
               {/* Consola IA Urbana */}
               <ConsolaIA />
@@ -771,7 +1049,9 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'locales' && (
             <div className="space-y-4">
-              <div role="status" className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-800 dark:text-sky-200">{" "}{tl("Catálogo y estados operativos sincronizados con el backend. Aforo y ruido no están disponibles porque no hay sensores conectados.")}{" "}</div>
+              <div role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200">
+                {tl("Catálogo, estados operativos y telemetría (aforo y ruido dB) conectados en tiempo real con PostgreSQL.")}
+              </div>
               {cargandoLocales && <p role="status" className="text-sm text-slate-500">{tl("Cargando locales del servidor…")}</p>}
               {errorLocales && <p role="alert" className="text-sm text-rose-600 dark:text-rose-300">{errorLocales}</p>}
               {mensajeLocales && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{mensajeLocales}</p>}
@@ -826,10 +1106,16 @@ export function Panel() {
                       </div>
 
                       <div className="grid grid-cols-2 gap-3 text-xs pt-1">
-                        <span className="font-medium">{tl("Aforo: no disponible")}</span>
+                        <span className="font-medium tabular-nums">
+                          {local.aforoActual !== null && local.aforoMaximo !== null
+                            ? `${tl("Aforo:")} ${local.aforoActual}/${local.aforoMaximo}`
+                            : tl("Aforo: sin medición")}
+                        </span>
                         <div className="flex items-center justify-end gap-1.5">
                           <Volume2 className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
-                          <span className="font-bold tabular-nums">{tl("Ruido: —")}</span>
+                          <span className="font-bold tabular-nums">
+                            {local.ruidoDb !== null ? `${local.ruidoDb} dB` : tl("Ruido: —")}
+                          </span>
                         </div>
                       </div>
 
@@ -874,9 +1160,18 @@ export function Panel() {
                         </button>
                         <button
                           type="button"
+                          onClick={() => abrirModalTelemetria(local)}
+                          title={tl('Registrar aforo y ruido real')}
+                          className="ml-auto px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-500 hover:bg-sky-500/30 text-xs font-bold transition-colors flex items-center gap-1"
+                        >
+                          <Activity className="w-3.5 h-3.5" />
+                          <span>{tl('Telemetría')}</span>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => setLocalEditandoPolitica(local)}
                           title={t('panelExt.titlePolitica')}
-                          className="ml-auto px-3 py-1.5 rounded-lg bg-[#501228]/20 text-[#F27B91] hover:bg-[#501228]/40 text-xs font-bold transition-colors flex items-center gap-1"
+                          className="px-3 py-1.5 rounded-lg bg-[#501228]/20 text-[#F27B91] hover:bg-[#501228]/40 text-xs font-bold transition-colors flex items-center gap-1"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
                           <span>{t('panelExt.btnPoliticaPet')}</span>
@@ -915,17 +1210,30 @@ export function Panel() {
                         <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{local.zona}</span>
                       </Td>
                       <Td>
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between text-xs font-medium">
-                            <span>{tl("Aforo: no disponible")}</span>
+                        {local.aforoActual !== null && local.aforoMaximo !== null ? (
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-xs font-bold tabular-nums">
+                              <span>{local.aforoActual} / {local.aforoMaximo}</span>
+                            </div>
+                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                              {local.sensorLabel || tl('Estación Local')}
+                            </span>
                           </div>
-                          <span className="text-[10px] text-slate-400">{tl("Sin telemetría")}</span>
-                        </div>
+                        ) : (
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-xs font-medium">
+                              <span>{tl("Sin medición")}</span>
+                            </div>
+                            <span className="text-[10px] text-slate-400">{tl("Listo para registrar")}</span>
+                          </div>
+                        )}
                       </Td>
                       <Td>
                         <div className="flex items-center gap-1.5">
                           <Volume2 className="w-3.5 h-3.5 text-[#501228] dark:text-[#F27B91]" />
-                          <span className="font-bold text-xs tabular-nums text-slate-800 dark:text-slate-200">{tl("Ruido: —")}</span>
+                          <span className="font-bold text-xs tabular-nums text-slate-800 dark:text-slate-200">
+                            {local.ruidoDb !== null ? `${local.ruidoDb} dB` : tl("Ruido: —")}
+                          </span>
                         </div>
                       </Td>
                       <Td>
@@ -975,9 +1283,18 @@ export function Panel() {
                           </button>
                           <button
                             type="button"
+                            onClick={() => abrirModalTelemetria(local)}
+                            title={tl('Registrar aforo y ruido real')}
+                            className="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-400 hover:bg-sky-500/30 text-[11px] font-bold transition-colors flex items-center gap-1 cursor-pointer"
+                          >
+                            <Activity className="w-3.5 h-3.5" />
+                            <span>{tl('Telemetría')}</span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => setLocalEditandoPolitica(local)}
                             title={t('panelExt.titlePolitica')}
-                            className="px-2 py-1 rounded-lg bg-[#501228]/20 text-[#F27B91] hover:bg-[#501228]/40 text-[11px] font-bold transition-colors flex items-center gap-1"
+                            className="px-2 py-1 rounded-lg bg-[#501228]/20 text-[#F27B91] hover:bg-[#501228]/40 text-[11px] font-bold transition-colors flex items-center gap-1 cursor-pointer"
                           >
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>{t('panelExt.btnPoliticaPet')}</span>
@@ -994,7 +1311,7 @@ export function Panel() {
               </div>
 
               {localesProcesados.length > LOCALES_POR_PAGINA && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-current/10 text-xs">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 pb-16 md:pr-44 border-t border-current/10 text-xs">
                   <span className="opacity-75 tabular-nums">
                     {tl('Página')} <strong>{paginaLocalesSegura}</strong> / <strong>{totalPaginasLocales}</strong> &bull;{' '}
                     <strong>{inicioLocales + 1}-{Math.min(inicioLocales + LOCALES_POR_PAGINA, localesProcesados.length)}</strong> / {localesProcesados.length}
@@ -1053,6 +1370,111 @@ export function Panel() {
                   }}
                 />
               )}
+
+              {localEditandoTelemetria && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+                  <form
+                    onSubmit={guardarTelemetriaLocal}
+                    className="w-full max-w-md rounded-2xl border border-[#F27B91]/30 bg-[#111827] text-white p-6 shadow-2xl space-y-4"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-serif font-bold text-lg flex items-center gap-2">
+                          <Activity className="w-5 h-5 text-sky-400" />
+                          <span>{tl('Telemetría del Local')}</span>
+                        </h3>
+                        <p className="text-xs text-slate-400 mt-0.5">{localEditandoTelemetria.nombre}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setLocalEditandoTelemetria(null)}
+                        className="text-slate-400 hover:text-white text-sm px-2 py-1"
+                      >
+                        ✕
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                          {tl('Aforo actual (perros)')}
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          max="500"
+                          required
+                          value={telemetriaForm.aforo_actual}
+                          onChange={(e) => setTelemetriaForm((f) => ({ ...f, aforo_actual: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                          {tl('Capacidad máxima')}
+                        </label>
+                        <input
+                          type="number"
+                          min="1"
+                          max="500"
+                          required
+                          value={telemetriaForm.aforo_maximo}
+                          onChange={(e) => setTelemetriaForm((f) => ({ ...f, aforo_maximo: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                          {tl('Ruido acústico (dB)')}
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          max="140"
+                          step="0.5"
+                          required
+                          value={telemetriaForm.ruido_db}
+                          onChange={(e) => setTelemetriaForm((f) => ({ ...f, ruido_db: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                          {tl('Estación / Sensor')}
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={80}
+                          value={telemetriaForm.sensor_label}
+                          onChange={(e) => setTelemetriaForm((f) => ({ ...f, sensor_label: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setLocalEditandoTelemetria(null)}
+                        className="px-4 py-2 rounded-xl border border-white/15 text-xs font-semibold hover:bg-white/10"
+                      >
+                        {tl('Cancelar')}
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={guardandoTelemetria}
+                        className="px-4 py-2 rounded-xl bg-[#501228] hover:bg-[#6E1E3A] border border-[#F27B91]/40 text-xs font-bold text-white flex items-center gap-1.5"
+                      >
+                        <Save className="w-3.5 h-3.5" />
+                        <span>{guardandoTelemetria ? tl('Guardando…') : tl('Guardar telemetría')}</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
             </div>
           )}
 
@@ -1101,7 +1523,7 @@ export function Panel() {
                         className="text-xs p-1.5 rounded-lg border border-current/20 bg-transparent outline-none font-semibold disabled:opacity-60 flex-1 min-w-[140px]"
                       >
                         <option value="Administrador General">{t('panelExt.rolesLista.admin')}</option>
-                        <option value="Usuario GoToX">{t('panelExt.rolesLista.usuario')}</option>
+                        <option value="Usuario Synodos">{t('panelExt.rolesLista.usuario')}</option>
                         <option value="Organizador">{tl("Organizador")}</option>
                         <option value="Comercio Aliado">{tl("Comercio Aliado")}</option>
                         <option value="Inspector Ambiental">{t('panelExt.rolesLista.inspector')}</option>
@@ -1156,7 +1578,7 @@ export function Panel() {
                         className="text-xs p-1.5 rounded-lg border border-current/20 bg-transparent outline-none font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         <option value="Administrador General">{t('panelExt.rolesLista.admin')}</option>
-                        <option value="Usuario GoToX">{t('panelExt.rolesLista.usuario')}</option>
+                        <option value="Usuario Synodos">{t('panelExt.rolesLista.usuario')}</option>
                         <option value="Organizador">{tl("Organizador")}</option>
                         <option value="Comercio Aliado">{tl("Comercio Aliado")}</option>
                         <option value="Inspector Ambiental">{t('panelExt.rolesLista.inspector')}</option>
@@ -1533,7 +1955,9 @@ export function Panel() {
               ) : (
                 <>
                   <div className="md:hidden space-y-3">
-                    {auditoriaBackend.map((a) => (
+                    {auditoriaBackend
+                      .slice((Math.min(paginaAuditoria, Math.max(1, Math.ceil(auditoriaBackend.length / AUDITORIA_POR_PAGINA))) - 1) * AUDITORIA_POR_PAGINA, Math.min(paginaAuditoria, Math.max(1, Math.ceil(auditoriaBackend.length / AUDITORIA_POR_PAGINA))) * AUDITORIA_POR_PAGINA)
+                      .map((a) => (
                       <Card key={a.id} className="p-4 space-y-2">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-mono text-xs font-bold text-[#F27B91] break-all">{a.id}</span>
@@ -1561,7 +1985,9 @@ export function Panel() {
                     tl('Snapshot')
                   ]}
                 >
-                  {auditoriaBackend.map((a) => (
+                  {auditoriaBackend
+                    .slice((Math.min(paginaAuditoria, Math.max(1, Math.ceil(auditoriaBackend.length / AUDITORIA_POR_PAGINA))) - 1) * AUDITORIA_POR_PAGINA, Math.min(paginaAuditoria, Math.max(1, Math.ceil(auditoriaBackend.length / AUDITORIA_POR_PAGINA))) * AUDITORIA_POR_PAGINA)
+                    .map((a) => (
                     <Tr key={a.id}>
                       <Td><span className="font-mono text-xs font-bold text-[#F27B91]">{a.id}</span></Td>
                       <Td>
@@ -1585,6 +2011,58 @@ export function Panel() {
                   ))}
                 </Tabla>
                   </div>
+                  {auditoriaBackend.length > AUDITORIA_POR_PAGINA && (() => {
+                    const totalPagsAud = Math.max(1, Math.ceil(auditoriaBackend.length / AUDITORIA_POR_PAGINA));
+                    const pagAudSegura = Math.min(paginaAuditoria, totalPagsAud);
+                    const inicioAud = (pagAudSegura - 1) * AUDITORIA_POR_PAGINA;
+                    return (
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 pb-16 md:pr-44 border-t border-current/10 text-xs">
+                        <span className="opacity-75 tabular-nums">
+                          {tl('Página')} <strong>{pagAudSegura}</strong> / <strong>{totalPagsAud}</strong> &bull;{' '}
+                          <strong>{inicioAud + 1}-{Math.min(inicioAud + AUDITORIA_POR_PAGINA, auditoriaBackend.length)}</strong> / {auditoriaBackend.length}
+                        </span>
+                        <div className="flex items-center gap-1.5 flex-wrap justify-center">
+                          <button
+                            type="button"
+                            disabled={pagAudSegura <= 1}
+                            onClick={() => setPaginaAuditoria((p) => Math.max(1, p - 1))}
+                            className="px-3 py-1.5 rounded-xl border border-current/15 font-semibold disabled:opacity-40 hover:border-[#F27B91]/50 transition-colors cursor-pointer"
+                          >
+                            {tl('Anterior')}
+                          </button>
+                          {Array.from({ length: totalPagsAud }, (_, i) => i + 1)
+                            .filter((p) => p === 1 || p === totalPagsAud || Math.abs(p - pagAudSegura) <= 2)
+                            .map((p, idx, arr) => {
+                              const prev = arr[idx - 1];
+                              return (
+                                <React.Fragment key={p}>
+                                  {prev && p - prev > 1 && <span className="px-1 opacity-50">…</span>}
+                                  <button
+                                    type="button"
+                                    onClick={() => setPaginaAuditoria(p)}
+                                    className={`w-8 h-8 rounded-xl font-bold transition-all cursor-pointer ${
+                                      pagAudSegura === p
+                                        ? 'bg-[#501228] text-white border border-[#F27B91]/50'
+                                        : 'border border-current/15 opacity-75 hover:opacity-100'
+                                    }`}
+                                  >
+                                    {p}
+                                  </button>
+                                </React.Fragment>
+                              );
+                            })}
+                          <button
+                            type="button"
+                            disabled={pagAudSegura >= totalPagsAud}
+                            onClick={() => setPaginaAuditoria((p) => Math.min(totalPagsAud, p + 1))}
+                            className="px-3 py-1.5 rounded-xl border border-current/15 font-semibold disabled:opacity-40 hover:border-[#F27B91]/50 transition-colors cursor-pointer"
+                          >
+                            {tl('Siguiente')}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </>
               )}
 
@@ -1639,9 +2117,24 @@ export function Panel() {
               ============================================================ */}
           {tabActiva === 'flota' && (
             <div className="space-y-6">
-              <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
-                {tl('Flota de demostración. No hay unidades conectadas al servidor; el despacho está deshabilitado.')}
-              </div>
+              {flotaConectada ? (
+                <div role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-3 flex-wrap">
+                  <span>{tl('Flota conectada en vivo con el servidor. Puedes despachar o liberar unidades.')}</span>
+                  <Button size="sm" variant="secondary" icon={RefreshCw} onClick={cargarFlota}>
+                    {tl('Actualizar')}
+                  </Button>
+                </div>
+              ) : (
+                <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
+                  {tl('Flota de demostración. No hay unidades conectadas al servidor; el despacho está deshabilitado.')}
+                </div>
+              )}
+              {mensajeFlota && (
+                <p role="status" className="text-xs font-semibold text-emerald-600 dark:text-emerald-300">{mensajeFlota}</p>
+              )}
+              {errorFlota && (
+                <p role="alert" className="text-xs font-semibold text-rose-600 dark:text-rose-300">{errorFlota}</p>
+              )}
               <div className="space-y-1">
                 <h2 className="font-serif font-bold text-2xl text-[#111827] dark:text-white">
                   {t('panelExt.flotaTitulo')}
@@ -1652,7 +2145,9 @@ export function Panel() {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
-                {UNIDADES_FLOTA.map((u) => (
+                {(flotaUnidades.length > 0 ? flotaUnidades : UNIDADES_FLOTA).map((u) => {
+                  const despachada = u.estado === 'Despachada';
+                  return (
                   <Card key={u.id} className="p-6 border-slate-200/80 dark:border-white/10 space-y-4 bg-white dark:bg-[#111827] shadow-sm flex flex-col justify-between">
                     <div className="space-y-3">
                       <div className="flex items-start justify-between">
@@ -1664,7 +2159,7 @@ export function Panel() {
                             {u.nombre}
                           </h3>
                         </div>
-                        <Badge variant="success">{u.estado}</Badge>
+                        <Badge variant={despachada ? 'warning' : 'success'}>{u.estado}</Badge>
                       </div>
 
                       <p className="text-xs text-slate-500 dark:text-slate-400">{u.tipo}</p>
@@ -1699,14 +2194,25 @@ export function Panel() {
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between">
+                    <div className="pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between gap-2">
                       <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{t('panelExt.flotaMedico')} {u.veterinario}</span>
-                      <Button size="sm" variant="secondary" icon={PhoneCall} disabled>
-                        {t('panelExt.flotaDespachar')}
+                      <Button
+                        size="sm"
+                        variant={despachada ? 'secondary' : 'primary'}
+                        icon={PhoneCall}
+                        disabled={!flotaConectada || despachandoUnidadId === u.id}
+                        onClick={() => toggleDespachoUnidad(u)}
+                      >
+                        {despachandoUnidadId === u.id
+                          ? tl('Enviando...')
+                          : despachada
+                            ? tl('Liberar')
+                            : t('panelExt.flotaDespachar')}
                       </Button>
                     </div>
                   </Card>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

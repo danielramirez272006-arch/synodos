@@ -92,7 +92,7 @@ export const LOCALES_SHELL = {
       reintentar: 'Reintentar'
     },
     cookies: {
-      titulo: 'Tu privacidad en GoToX Pet OS',
+      titulo: 'Tu privacidad en Synodos Pet OS',
       ley: 'Ley N° 8968 CR',
       descIntro: 'Guardamos en tu navegador lo necesario para mantener tu sesión y recordar tus preferencias, favoritos y planes. Solo usamos tu ubicación si lo permites. No usamos cookies de publicidad ni de analítica de terceros. Detalle completo en la',
       politicaCookies: 'Política de Cookies',
@@ -114,9 +114,9 @@ export const LOCALES_SHELL = {
       funDesc: 'Recuerdan el tema visual, el idioma, el menú contraído y los favoritos y planes que tú creas. Se guardan solo en tu dispositivo porque tú los pides; puedes borrarlos con «Borrar mis datos locales».',
       geoTitulo: 'Geolocalización (opcional)',
       geoClaves: 'gotox_cookie_consent_v1 (solo guarda tu elección)',
-      geoDesc: 'Si la activas, GoToX puede pedir la ubicación de tu dispositivo para centrar el mapa y buscar lugares cerca de ti. Tu navegador te pedirá además su propio permiso. Si la desactivas, usamos el centro del GAM y nunca solicitamos tu ubicación.',
+      geoDesc: 'Si la activas, Synodos puede pedir la ubicación de tu dispositivo para centrar el mapa y buscar lugares cerca de ti. Tu navegador te pedirá además su propio permiso. Si la desactivas, usamos el centro del GAM y nunca solicitamos tu ubicación.',
       confirmTitulo: '¿Borrar tus datos locales?',
-      confirmMensaje: 'Vamos a eliminar lo que GoToX guardó en este navegador. No afecta a tu cuenta en el servidor.',
+      confirmMensaje: 'Vamos a eliminar lo que Synodos guardó en este navegador. No afecta a tu cuenta en el servidor.',
       confirmDet1: 'Se cerrará tu sesión',
       confirmDet2: 'Se eliminarán tus favoritos y planes guardados',
       confirmDet3: 'Se restablecerán tema, idioma y menú lateral',
@@ -257,7 +257,7 @@ export const LOCALES_SHELL = {
       reintentar: 'Retry'
     },
     cookies: {
-      titulo: 'Your privacy in GoToX Pet OS',
+      titulo: 'Your privacy in Synodos Pet OS',
       ley: 'Law N° 8968 CR',
       descIntro: 'We store only what is necessary in your browser to keep you signed in and remember your preferences, favorites, and plans. We only use your location if you allow it. We use zero third-party advertising or analytics cookies. Full details in the',
       politicaCookies: 'Cookie Policy',
@@ -279,9 +279,9 @@ export const LOCALES_SHELL = {
       funDesc: 'Remember your visual theme, language, collapsed sidebar, and the favorites and plans you save locally. You can erase them anytime with "Delete my local data".',
       geoTitulo: 'Geolocation (optional)',
       geoClaves: 'gotox_cookie_consent_v1 (stores only your choice)',
-      geoDesc: 'When enabled, GoToX may request device location to center the map and search nearby places. Your browser will also prompt for permission. Otherwise we center on GAM.',
+      geoDesc: 'When enabled, Synodos may request device location to center the map and search nearby places. Your browser will also prompt for permission. Otherwise we center on GAM.',
       confirmTitulo: 'Delete your local data?',
-      confirmMensaje: 'This will remove data GoToX stored in this browser. Your server account will remain intact.',
+      confirmMensaje: 'This will remove data Synodos stored in this browser. Your server account will remain intact.',
       confirmDet1: 'Your session will be signed out',
       confirmDet2: 'Saved favorites and plans will be cleared',
       confirmDet3: 'Theme, language, and sidebar layout will reset',
@@ -422,7 +422,7 @@ export const LOCALES_SHELL = {
       reintentar: 'Réessayer'
     },
     cookies: {
-      titulo: 'Votre confidentialité sur GoToX Pet OS',
+      titulo: 'Votre confidentialité sur Synodos Pet OS',
       ley: 'Loi N° 8968 CR',
       descIntro: 'Nous stockons uniquement le nécessaire dans votre navigateur pour maintenir votre session et mémoriser préférences, favoris et plans. Géolocalisation uniquement avec votre accord. Aucun cookie publicitaire tiers. Détails dans la',
       politicaCookies: 'Politique de Cookies',
@@ -587,7 +587,7 @@ export const LOCALES_SHELL = {
       reintentar: 'Erneut versuchen'
     },
     cookies: {
-      titulo: 'Deine Privatsphäre bei GoToX Pet OS',
+      titulo: 'Deine Privatsphäre bei Synodos Pet OS',
       ley: 'Gesetz Nr. 8968 CR',
       descIntro: 'Wir speichern im Browser nur das Nötigste für Sitzung, Favoriten und Pläne. Standort nur bei Zustimmung. Keine Werbe-Cookies. Details in der',
       politicaCookies: 'Cookie-Richtlinie',
@@ -752,7 +752,7 @@ export const LOCALES_SHELL = {
       reintentar: 'Tentar novamente'
     },
     cookies: {
-      titulo: 'Sua privacidade no GoToX Pet OS',
+      titulo: 'Sua privacidade no Synodos Pet OS',
       ley: 'Lei N° 8968 CR',
       descIntro: 'Armazenamos no navegador apenas o necessário para manter sua sessão e salvar preferências, favoritos e planos. Sem cookies de anúncios. Detalhes na',
       politicaCookies: 'Política de Cookies',
@@ -917,7 +917,7 @@ export const LOCALES_SHELL = {
       reintentar: 'Riprova'
     },
     cookies: {
-      titulo: 'La tua privacy su GoToX Pet OS',
+      titulo: 'La tua privacy su Synodos Pet OS',
       ley: 'Legge N° 8968 CR',
       descIntro: 'Salviamo nel browser solo ciò che serve per mantenere la sessione, le preferenze, i preferiti e i piani. Nessun cookie pubblicitario. Dettagli nella',
       politicaCookies: 'Informativa Cookie',
@@ -1082,7 +1082,7 @@ export const LOCALES_SHELL = {
       reintentar: '重试'
     },
     cookies: {
-      titulo: '您在 GoToX Pet OS 的隐私保护',
+      titulo: '您在 Synodos Pet OS 的隐私保护',
       ley: '哥斯达黎加第 8968 号法',
       descIntro: '我们仅在浏览器中保存维持会话和偏好、收藏与行程所需的数据。不含第三方广告 Cookie。详情请见',
       politicaCookies: 'Cookie 政策',
@@ -1247,7 +1247,7 @@ export const LOCALES_SHELL = {
       reintentar: '再試行'
     },
     cookies: {
-      titulo: 'GoToX Pet OS のプライバシー保護',
+      titulo: 'Synodos Pet OS のプライバシー保護',
       ley: '法律 N° 8968 CR',
       descIntro: 'セッション維持やお気に入り・予定の保存に必要な情報のみブラウザに保存します。広告用Cookieは使用しません。詳細は',
       politicaCookies: 'Cookieポリシー',
@@ -1412,7 +1412,7 @@ export const LOCALES_SHELL = {
       reintentar: '다시 시도'
     },
     cookies: {
-      titulo: 'GoToX Pet OS 개인정보 보호',
+      titulo: 'Synodos Pet OS 개인정보 보호',
       ley: '코스타리카 법 N° 8968',
       descIntro: '세션 유지, 환경설정, 즐겨찾기, 일정 저장에 필요한 최소 정보만 브라우저에 보관합니다. 광고 쿠키를 사용하지 않습니다. 자세한 내용은',
       politicaCookies: '쿠키 정책',
@@ -1577,7 +1577,7 @@ export const LOCALES_SHELL = {
       reintentar: 'Повторить'
     },
     cookies: {
-      titulo: 'Ваша приватность в GoToX Pet OS',
+      titulo: 'Ваша приватность в Synodos Pet OS',
       ley: 'Закон № 8968 CR',
       descIntro: 'Мы сохраняем в браузере только необходимые данные для сессии, настроек, избранного и планов. Рекламные cookies не используются. Подробности:',
       politicaCookies: 'Политика Cookies',

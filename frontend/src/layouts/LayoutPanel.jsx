@@ -346,7 +346,7 @@ export function LayoutPanel({ children, tabs, tabActiva, onTabChange }) {
           </nav>
 
           {/* Sección Inferior del Sidebar: Idioma, Selector de 3 Temas y Perfil */}
-          <div className={`panel-sidebar-pie shrink-0 px-3 py-3 border-t space-y-2 bg-transparent ${clasesTema.cabeceraBorde}`}>
+          <div className={`panel-sidebar-pie shrink-0 px-3 py-2 border-t space-y-1.5 bg-transparent ${clasesTema.cabeceraBorde}`}>
             <SelectorIdioma
               variant="sidebar"
               compacto={compacta}

@@ -29,6 +29,10 @@ router.get('/incidents/:id/history', (req, res, next) => incidentsController.his
 // Gestión de usuarios registrados (solo administradores exclusivos)
 router.get('/users', (req, res, next) => adminController.listUsers(req, res, next));
 
+// Flota de Ambulancias SOS GAM
+router.get('/fleet', (req, res, next) => adminController.listFleet(req, res, next));
+router.patch('/fleet/:id/dispatch', (req, res, next) => adminController.dispatchFleetUnit(req, res, next));
+
 // Gestión y reprogramación de eventos
 router.patch('/events/:id', (req, res, next) => adminController.patchEvent(req, res, next));
 
@@ -37,6 +41,7 @@ router.get('/places', (req, res, next) => adminController.listPlaces(req, res, n
 router.post('/places', (req, res, next) => adminController.createPlace(req, res, next));
 router.put('/places/:id', (req, res, next) => adminController.updatePlace(req, res, next));
 router.patch('/places/:id/operational-status', (req, res, next) => adminController.updatePlaceOperationalStatus(req, res, next));
+router.patch('/places/:id/telemetry', (req, res, next) => adminController.updatePlaceTelemetry(req, res, next));
 router.put('/places/:id/lock', (req, res, next) => adminController.setPlaceLock(req, res, next));
 router.get('/duplicates', (req, res, next) => adminController.getDuplicateCandidates(req, res, next));
 router.post('/merge-duplicates', (req, res, next) => adminController.mergePlaces(req, res, next));

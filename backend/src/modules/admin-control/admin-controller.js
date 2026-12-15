@@ -62,6 +62,61 @@ class AdminController {
     }
   }
 
+  async updatePlaceTelemetry(req, res, next) {
+    try {
+      const aforoActual = Number.parseInt(req.body?.aforo_actual, 10);
+      const aforoMaximo = Number.parseInt(req.body?.aforo_maximo, 10);
+      const ruidoDb = Number(req.body?.ruido_db);
+      const sensorLabel = String(req.body?.sensor_label || 'Estación Local').trim().slice(0, 80);
+
+      if (!Number.isInteger(aforoActual) || aforoActual < 0 || aforoActual > 500) {
+        return badRequest(res, 'aforo_actual debe ser un entero entre 0 y 500.');
+      }
+      if (!Number.isInteger(aforoMaximo) || aforoMaximo < 1 || aforoMaximo > 500) {
+        return badRequest(res, 'aforo_maximo debe ser un entero entre 1 y 500.');
+      }
+      if (!Number.isFinite(ruidoDb) || ruidoDb < 0 || ruidoDb > 140) {
+        return badRequest(res, 'ruido_db debe ser un número entre 0 y 140 dB.');
+      }
+
+      const place = await placesRepository.findById(req.params.id);
+      if (!place) return notFound(res, 'Lugar no encontrado');
+
+      const telemetry = {
+        aforo_actual: aforoActual,
+        aforo_maximo: aforoMaximo,
+        ruido_db: Math.round(ruidoDb * 10) / 10,
+        sensor_label: sensorLabel || 'Estación Local',
+        updated_at: new Date().toISOString(),
+        updated_by: req.user?.id || null,
+      };
+
+      const updated = await placesRepository.update(place.id, {
+        attributes_metadata: {
+          ...(place.attributes_metadata || {}),
+          telemetry,
+        },
+      });
+      if (!updated) return notFound(res, 'Lugar no encontrado');
+
+      const audit = await hashChainService.recordBlock({
+        recordId: place.id,
+        entityType: 'place_telemetry',
+        action: 'update',
+        actorId: req.user?.id || null,
+        data: { previous: place.attributes_metadata?.telemetry || null, next: telemetry },
+      });
+
+      return success(res, {
+        ...updated,
+        telemetry,
+        audit_recorded: audit.verified === true,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async patchEvent(req, res, next) {
     try {
       const { status, start_time, end_time } = req.body || {};
@@ -465,6 +520,33 @@ class AdminController {
       return success(res, result);
     } catch (err) {
       if (err.status === 404) return notFound(res, err.message);
+      next(err);
+    }
+  }
+
+  async listFleet(req, res, next) {
+    try {
+      const units = await adminService.listFleetUnits();
+      return success(res, { units, connected: true });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async dispatchFleetUnit(req, res, next) {
+    try {
+      const { action, destination } = req.body || {};
+      const unit = await adminService.dispatchFleetUnit(req.params.id, {
+        action: action || 'toggle',
+        destination: destination || null,
+        actorUserId: req.user?.id || null,
+        req
+      });
+      return success(res, { unit });
+    } catch (err) {
+      if (err.message === 'FLEET_UNIT_NOT_FOUND') {
+        return notFound(res, 'Unidad de flota no encontrada');
+      }
       next(err);
     }
   }

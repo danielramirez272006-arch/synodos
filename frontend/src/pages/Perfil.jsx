@@ -89,7 +89,7 @@ export function Perfil({ embebido = false }) {
 
   // Estado del usuario conectado
   const [perfilUsuario, setPerfilUsuario] = useState({
-    nombre: usuario?.nombre || 'Usuario GoToX',
+    nombre: usuario?.nombre || 'Usuario Synodos',
     correo: usuario?.correo || '',
     telefono: usuario?.telefono || '',
     ubicacionHabitual: usuario?.ubicacion || 'San José, Costa Rica',
